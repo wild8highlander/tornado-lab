@@ -1,0 +1,33 @@
+{
+  "indicator_rows": 747,
+  "selected_case_rows": 50,
+  "category_counts": {
+    "case_event_indicator": 496,
+    "catalog_aggregate": 13,
+    "derived_environmental_indicator": 2,
+    "descriptive_comparison_not_validation": 6,
+    "environmental_observation": 26,
+    "event_qc": 5,
+    "event_reconciliation": 9,
+    "model_output": 34,
+    "ncei_aggregate": 4,
+    "ncei_reconciliation_qc": 4,
+    "ncei_year_aggregate": 81,
+    "radar_metadata": 21,
+    "radar_observation": 40,
+    "radar_screening": 6
+  },
+  "physical_comparable_false_rows": 40,
+  "coverage_rows": 12,
+  "notice": "Long-form library combines empirical event indicators, Moore environmental/radar observations, and separate reduced-model diagnostics. It is not a common physical validation target.",
+  "files": {
+    "library": "data/curated/indicator_library.csv",
+    "coverage": "data/curated/indicator_coverage.csv",
+    "reviews": [
+      "event_indicators.csv",
+      "environmental_indicators.csv",
+      "radar_indicators.csv",
+      "model_indicators.csv"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://unidata-nexrad-level2.s3.amazonaws.com/?list-type=2&prefix=2013%2F05%2F20%2FKTLX%2F",
+  "listing_path": "data/raw/unidata_nexrad_ktlx_20130520_list.xml",
+  "listing_sha256": "778633b4acd75d2449d949741977f25e95c9f6df28f33cbead949b6bec78d627",
+  "object_count": 323,
+  "total_compressed_bytes": 2445066817,
+  "total_compressed_gib": 2.277145923115313,
+  "downloaded": false,
+  "note": "Inventory only; no full-day radar objects were downloaded."
+}

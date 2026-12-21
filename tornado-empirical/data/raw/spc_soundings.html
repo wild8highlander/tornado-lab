@@ -1,0 +1,69 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<title>SPC Sounding Analysis Page - 05/20/2013 17 UTC
+</title>
+<style type="text/css">
+<!--
+.style5 {
+	color: #FFFFFF;
+	font-family: Arial, Helvetica, sans-serif;
+	font-weight: bold;
+}
+.style7 {
+	font-size: 10px;
+	font-family: Arial, Helvetica, sans-serif;
+	color: #FFFF00;
+}
+.style9 {font-size: 10px; font-family: Arial, Helvetica, sans-serif; color: #333333; }
+-->
+</style>
+
+<script type="text/javascript">
+function show_soundings(stn)
+   {
+   document.sndg.src = stn + ".gif";
+   document.getElementById("viewtab").innerHTML = "<a href='"+ stn + ".txt'>" + stn + " Tabular Data</a>";
+   }
+
+function textwin()
+   {
+   window.open("/exper/soundings/help/help.html", "Tabular Data", "status=no, width=600, height=600, scrollbars=yes, resizeable=yes");
+   }
+</script>
+
+</head>
+
+<body>
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+  <tr>
+    <td width="260" aling="center" valign="top" bgcolor="#003366">
+         <img src="../shared/sndgtitle.gif"><br><hr><br>
+         <center><span class="style5">Observed Radiosonde Data<br>
+         05/20/2013 17 UTC
+</span><br>
+         <img src="sndgmap.gif" usemap="#stations"><br><br><br>
+         <span class="style5"><a href=".."><font color="yellow">Choose another date/time period</font></a></span>
+         </center>
+    </td>
+    <td width="735" align="center" valign="top">
+         <img src="last.gif" border="1" name="sndg"><br>
+         <span class="style9" id="viewtab">View Tabular Sounding Data </span>
+    </td>
+  </tr>
+</table>
+<span class="style7">
+<font color="black">Click <a href="/exper/soundings/help/index.html" target="help">here</a> for a description of this page.</font><br><br>
+<font color="black">Contacts for this resource: <a href="mailto:john.hart@noaa.gov?subject=[sounding page feedback]">John Hart</a>
+and <a href="mailto:richard.thompson@noaa.gov?subject=[sounding page feedback]">Rich Thompson</a></font></span>
+
+<map name="stations">
+       <area shape="circle" coords="136,103,5" href=javascript:show_soundings("LMN") alt="LMN">
+       <area shape="circle" coords="137,114,5" href=javascript:show_soundings("OUN") alt="OUN">
+
+</map>
+
+</body>
+</html>

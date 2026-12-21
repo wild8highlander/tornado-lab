@@ -1,0 +1,13 @@
+event_key,category,status,coverage,source,limitations
+CATALOG:SPC_ACTUAL_1950_2025,event_damage,available,73458 actual single-track rows,https://www.spc.noaa.gov/wcm/data/1950-2025_actual_tornadoes.csv,Damage records; F/EF is not direct wind; segment scope and loss units require QC
+CATALOG:SPC_RAW_SEGMENTS,segment_geometry,available,74956 raw rows,https://www.spc.noaa.gov/wcm/data/1950-2025_all_tornadoes.csv,Includes state/county segments; do not count rows as independent tornadoes
+NCEI:CROSSCHECK,event_segments,available_bounded_nine_years,"1999, 2005–2008, 2011, 2013, 2016, 2020; details/locations/fatalities",https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/,County/zone segments are not independent tornadoes; candidate SPC links are not a universal crosswalk
+NCEI:OTHER_YEARS,event_segments,not_acquired,NCEI years outside the nine cross-check years,https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/,No values inferred; this is not a complete 1950–2025 NCEI reconciliation
+MOORE_2013,event_reconciliation,available,SPC whole track + NCEI McClain/Cleveland segments,https://www.weather.gov/oun/events-20130520,Source-specific time labels and fatality-date QC remain
+MOORE_2013,soundings,available,2 Wyoming profiles at 12 and 18 UTC,https://weather.uwyo.edu/wsgi/sounding?datetime=2013-05-20%2018%3A00%3A00&id=72357&type=TEXT%3ALIST,Environmental context only; not a complete 3D initial/boundary condition
+MOORE_2013,radar,available,KTLX volume 20130520_201643; sweeps 0 and 1,https://unidata-nexrad-level2.s3.amazonaws.com/2013/05/20/KTLX/KTLX20130520_201643_V06.gz,Radial moments at finite range/pulse volume/beam height; split-cut moments differ
+CATALOG:OTHER_EVENTS,soundings,not_acquired,No additional event-specific profiles in this phase,https://weather.uwyo.edu/,Blank/not acquired; values are not inferred
+CATALOG:OTHER_EVENTS,radar,not_acquired,No additional event-specific NEXRAD volumes in this phase,https://registry.opendata.aws/noaa-nexrad/,Blank/not acquired; values are not inferred
+CATALOG:ALL,reanalysis,not_downloaded_account_and_terms_required,ERA5 lead only,https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview,Account/terms and environmental-context limitations apply
+REDUCED_LAB,model_output,available_descriptive_only,Control/gyre reduced spectral diagnostics,../tornado-lab/solver.py,Periodic dimensionless solver; no physical mapping
+REDUCED_LAB_VS_CATALOG,physical_validation,not_possible_with_current_mapping,No validated empirical error metric,data/curated/comparison_manifest.json,"Requires coordinate, radar/damage forward operators, environmental boundary conditions and full-scale physically scaled solver"

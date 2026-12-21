@@ -1,0 +1,178 @@
+{
+  "generated_utc": "2026-12-21T08:45:10.859504+00:00",
+  "downloads": [
+    {
+      "url": "https://www.spc.noaa.gov/wcm/data/2013_torn.csv",
+      "path": "data/raw/spc_2013_torn.csv",
+      "status": "existing",
+      "bytes": 114297,
+      "sha256": "95af28188494223ac5314c3b6249685c128c34f1c426d4a2af346e37f898ff9f",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.spc.noaa.gov/wcm/data/SPC_severe_database_description.pdf",
+      "path": "data/raw/SPC_severe_database_description.pdf",
+      "status": "existing",
+      "bytes": 435348,
+      "sha256": "426bd3abc0aa12ff3a7f63f8fdd326d71448119b188f3da8f95b39578fa9779a",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2013_c20260323.csv.gz",
+      "path": "data/raw/StormEvents_details-ftp_v1.0_d2013_c20260323.csv.gz",
+      "status": "existing",
+      "bytes": 11725909,
+      "sha256": "4fa4036ed1c7ea9a779d5a5841d18de08596c423920189a9e6173488d1a98260",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2013_c20260707.csv.gz",
+      "path": "data/raw/StormEvents_locations-ftp_v1.0_d2013_c20260707.csv.gz",
+      "status": "existing",
+      "bytes": 1454190,
+      "sha256": "22d23e75d46a388abbe41c860813dd35467da0a61f7627e34b56b1075cdbb2ad",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_fatalities-ftp_v1.0_d2013_c20260323.csv.gz",
+      "path": "data/raw/StormEvents_fatalities-ftp_v1.0_d2013_c20260323.csv.gz",
+      "status": "existing",
+      "bytes": 7644,
+      "sha256": "848af3d957c282b98cc7118745c894f526fe7235ff5814de9933c264da97eec8",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.weather.gov/oun/events-20130520",
+      "path": "data/raw/nws_moore.html",
+      "status": "existing",
+      "bytes": 185125,
+      "sha256": "facf093919c18b7d91da030b92b3163c0e0f3b3696092cb40a2259712c70bc86",
+      "hash_verified": false
+    },
+    {
+      "url": "https://www.weather.gov/media/publications/assessments/13oklahoma_tornadoes.pdf",
+      "path": "data/raw/nws_assessment.pdf",
+      "status": "existing",
+      "bytes": 1276602,
+      "sha256": "a43a5c3a240418c9691b5966b47815d4171846a0a5243d9f76692ff608328087",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.weather.gov/media/oun/stormdata/oun201305.pdf",
+      "path": "data/raw/nws_stormdata.pdf",
+      "status": "existing",
+      "bytes": 303826,
+      "sha256": "aca841adb4f781fc7ebd232f88bbca6f37e2c36fe9051bc603f81f565078f223",
+      "hash_verified": true
+    },
+    {
+      "url": "https://weather.uwyo.edu/wsgi/sounding?datetime=2013-05-20+12%3A00%3A00&id=72357&type=TEXT%3ALIST",
+      "path": "data/raw/wyoming_oun_20130520_1200.html",
+      "status": "existing",
+      "bytes": 16422,
+      "sha256": "b3f9eee1610f425de2b19ba4ae264875281111feb576d9ba26b945d9a8cfcc07",
+      "hash_verified": true
+    },
+    {
+      "url": "https://weather.uwyo.edu/wsgi/sounding?datetime=2013-05-20+18%3A00%3A00&id=72357&type=TEXT%3ALIST",
+      "path": "data/raw/wyoming_oun_20130520_1800.html",
+      "status": "existing",
+      "bytes": 16887,
+      "sha256": "ce57c64c54608e1dba3368edc6680c0ab6a0ba52fa9a4a680a84957d5985c108",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.spc.noaa.gov/exper/archive/events/20130520/soundings/13052017_SNDG/",
+      "path": "data/raw/spc_soundings.html",
+      "status": "existing",
+      "bytes": 2404,
+      "sha256": "69aafa2631957c91736ba25f238da8cdb6fdeed8be4886a5254c8f3aa73108b7",
+      "hash_verified": false
+    },
+    {
+      "url": "https://www.spc.noaa.gov/exper/archive/events/20130520/soundings/13052017_SNDG/OUN.gif",
+      "path": "data/raw/spc_oun_2013052017.gif",
+      "status": "existing",
+      "bytes": 41344,
+      "sha256": "6953fe8037f70cd3640a6639843e3950b5b766ed9ded67e03d7cdcd9e2d425dd",
+      "hash_verified": true
+    },
+    {
+      "url": "https://unidata-nexrad-level2.s3.amazonaws.com/2013/05/20/KTLX/KTLX20130520_201643_V06.gz",
+      "path": "data/raw/KTLX20130520_201643_V06.gz",
+      "status": "existing",
+      "bytes": 9548976,
+      "sha256": "772e01b154a5c966982a6d0aa2fc78bc64f08a9b77165b74dc02d7aa5aa69275",
+      "hash_verified": true
+    },
+    {
+      "url": "https://www.spc.noaa.gov/wcm/",
+      "path": "data/raw/spc_wcm.html",
+      "status": "existing",
+      "bytes": 65186,
+      "sha256": "0fdb06fb8acf1090e78cda548fefea6323008802762d7357c6ecad751867d2b3",
+      "hash_verified": false
+    },
+    {
+      "url": "https://www.spc.noaa.gov/exper/soundings/help/stp.html",
+      "path": "data/raw/spc_stp_help.html",
+      "status": "existing",
+      "bytes": 1491,
+      "sha256": "bd6d7bee933e3da3e838c482e3d6f904ddcf80ce85344f8f9bcba14a0a5bbe5c",
+      "hash_verified": false
+    },
+    {
+      "url": "https://www.spc.noaa.gov/efscale/",
+      "path": "data/raw/spc_ef_scale.html",
+      "status": "existing",
+      "bytes": 24041,
+      "sha256": "83728f4693753059e2c16d899f2e15c0a9b7ee41db626ab606b809722edab66e",
+      "hash_verified": false
+    },
+    {
+      "url": "https://inside.nssl.noaa.gov/nsslnews/2013/05/radars-capture-valuable-scans-of-may-2013-tornadoes/",
+      "path": "data/raw/nssl_moore_radar.html",
+      "status": "existing",
+      "bytes": 103203,
+      "sha256": "15b2110460dde84ea45f86c805888001d917af3244bd322bff9d97ae028210ce",
+      "hash_verified": false
+    },
+    {
+      "url": "https://registry.opendata.aws/noaa-nexrad/",
+      "path": "data/raw/aws_nexrad_registry.html",
+      "status": "existing",
+      "bytes": 18618,
+      "sha256": "af0f7e47ae2703ac7d44e1e4591041eb5e9d368960442adfd1abf25d4f2155bc",
+      "hash_verified": false
+    },
+    {
+      "url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
+      "path": "data/raw/ncei_csv_index.html",
+      "status": "existing",
+      "bytes": 74619,
+      "sha256": "3e4fcc82d36f624d9e6b0a73fccbaf0e1455421b8d158d3369426cc4e1f0992a",
+      "hash_verified": false
+    }
+  ],
+  "radar_decompressed_derivative": {
+    "path": "data/raw/KTLX20130520_201643_V06.ar2v",
+    "status": "existing",
+    "bytes": 44897336,
+    "sha256": "6c1437c3fe80c6e34675f7812eef486ea84408aebf79bfaf70a39b4f1e44434e"
+  },
+  "nexrad_inventory": {
+    "url": "https://unidata-nexrad-level2.s3.amazonaws.com/?list-type=2&prefix=2013%2F05%2F20%2FKTLX%2F",
+    "listing_path": "data/raw/unidata_nexrad_ktlx_20130520_list.xml",
+    "listing_sha256": "778633b4acd75d2449d949741977f25e95c9f6df28f33cbead949b6bec78d627",
+    "object_count": 323,
+    "total_compressed_bytes": 2445066817,
+    "total_compressed_gib": 2.277145923115313,
+    "downloaded": false,
+    "note": "Inventory only; no full-day radar objects were downloaded."
+  },
+  "optional_spc_tabular_sounding": {
+    "url": "https://www.spc.noaa.gov/exper/archive/events/20130520/soundings/13052017_SNDG/OUN.txt",
+    "status": "http_404"
+  },
+  "full_day_download_performed": false
+}

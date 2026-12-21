@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>PHI·GYRE — лаборатория торнадо</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">φ</div>
+        <div>
+          <div class="brand-name">PHI<span>·</span>GYRE</div>
+          <div class="brand-subtitle">лаборатория торнадо / вихревая динамика</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="engine-pill"><span class="status-dot"></span><span id="engineStatus">DNS ядро готово</span></div>
+        <div class="time-readout"><span>MODEL TIME</span><strong id="modelTime">t = 0.000</strong></div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel control-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">EXPERIMENT</span><h2>Параметры</h2></div>
+          <span class="panel-index">01</span>
+        </div>
+
+        <label class="field-label" for="mode">Режим управления</label>
+        <select id="mode" class="select">
+          <option value="gyre">Фазовая гиря Bθ</option>
+          <option value="control">Контроль без управления</option>
+          <option value="pulsed">Импульсная гиря</option>
+        </select>
+        <p class="field-help" id="modeHelp">Поворот скорости вокруг локальной оси завихренности.</p>
+
+        <label class="field-label" for="initialCondition">Начальное поле</label>
+        <select id="initialCondition" class="select">
+          <option value="phi">φ-seed · reduced 3D</option>
+          <option value="taylor_green">Taylor–Green · exact planar</option>
+          <option value="abc">ABC/Beltrami · exact 3D</option>
+        </select>
+        <p class="field-help">Аналитические режимы используют control без Кориолиса. Lamb–Oseen запускается отдельным радиальным проверочным CLI.</p>
+
+        <div class="field">
+          <div class="field-label-row"><label for="re">Число Рейнольдса</label><output id="reValue">400</output></div>
+          <input id="re" type="range" min="100" max="1600" step="100" value="400">
+          <div class="range-ends"><span>100</span><span>1600</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row"><label for="theta">Угол поворота θ</label><output id="thetaValue">3.58°</output></div>
+          <input id="theta" type="range" min="0" max="12" step="0.01" value="3.5765">
+          <div class="range-ends"><span>0°</span><span>θ_b = 3.5765°</span></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row"><label for="gain">Сила гири</label><output id="gainValue">0.35</output></div>
+          <input id="gain" type="range" min="0" max="1" step="0.05" value="0.35">
+        </div>
+
+        <div class="field two-columns">
+          <div>
+            <label class="field-label" for="grid">Сетка</label>
+            <select id="grid" class="select compact">
+              <option value="16">16³ · быстро</option>
+              <option value="24">24³ · баланс</option>
+              <option value="32">32³ · DNS</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="seed">Затравка</label>
+            <input id="seed" class="text-input" type="number" min="1" max="999999" value="424242">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row"><label for="tornadoSeed">Ядро торнадо</label><output id="tornadoSeedValue">1.00</output></div>
+          <input id="tornadoSeed" type="range" min="0" max="2" step="0.05" value="1">
+        </div>
+
+        <label class="check-row"><input id="rotation" type="checkbox" checked><span>Вращающаяся система (Кориолис)</span></label>
+        <button id="applyButton" class="button primary full">Применить и перезапустить <span>↻</span></button>
+        <div class="source-note">
+          <span class="source-dot"></span>
+          <p>Reduced 3D seed: 4 вихря · циркуляции 13 / 13 / 21 / 21 · R₁/R₂ = φ. Аналитические эталоны проверяются отдельно.</p>
+        </div>
+      </aside>
+
+      <section class="panel viewport-panel">
+        <div class="panel-heading viewport-heading">
+          <div><span class="eyebrow">LIVE FIELD</span><h2 id="fieldTitle">φ-seed / вихревое поле</h2></div>
+          <div class="badges"><span class="badge cyan" id="gridBadge">16³</span><span class="badge violet" id="schemeBadge">RK2</span></div>
+        </div>
+        <div class="viewport" id="viewport">
+          <canvas id="vortexCanvas"></canvas>
+          <div class="viewport-topline"><span class="live-label"><span class="status-dot"></span> LIVE SIMULATION</span><span id="particleCount">600 трассеров</span></div>
+          <div class="axis-label axis-z">z · вертикальная ось</div>
+          <div class="viewport-hint">перетащите для вращения · колесо — масштаб</div>
+          <div id="errorBanner" class="error-banner" hidden></div>
+        </div>
+        <div class="transport">
+          <button id="playButton" class="button play"><span id="playIcon">▶</span><span id="playLabel">Запустить</span></button>
+          <button id="stepButton" class="button secondary" title="Один шаг">+ шаг</button>
+          <button id="resetButton" class="button secondary" title="Сбросить эксперимент">Сброс</button>
+          <div class="transport-spacer"></div>
+          <label class="speed-label" for="speed">Темп</label>
+          <select id="speed" class="select compact speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+          <a id="exportButton" class="button export" href="/api/export.csv" download>Экспорт CSV ↓</a>
+        </div>
+      </section>
+
+      <aside class="panel metrics-panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">DIAGNOSTICS</span><h2>Метрики</h2></div>
+          <span class="panel-index">02</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-card"><span>Энергия E</span><strong id="energyMetric">—</strong><small>0.5 ⟨|u|²⟩</small></div>
+          <div class="metric-card"><span>Энстрофия</span><strong id="enstrophyMetric">—</strong><small>0.5 ⟨|ω|²⟩</small></div>
+          <div class="metric-card"><span>Макс. завихрение</span><strong id="vorticityMetric">—</strong><small>‖ω‖∞</small></div>
+          <div class="metric-card accent"><span>Интеграл БКМ</span><strong id="bkmMetric">—</strong><small>∫ ‖ω‖∞ dt</small></div>
+        </div>
+        <div class="diagnostic-list">
+          <div><span>Диссипация ν⟨|ω|²⟩</span><b id="dissipationMetric">—</b></div>
+          <div><span>Дивергентность max</span><b id="divergenceMetric">—</b></div>
+          <div><span>Суммарная энергия гири</span><b id="gyreEnergyMetric">—</b></div>
+          <div><span>Средний угол кика</span><b id="gyreAngleMetric">—</b></div>
+        </div>
+        <div class="diagnostic-list validation-list">
+          <div><span>Аналитический режим</span><b id="validationKind">φ-seed</b></div>
+          <div><span>Относительная ошибка скорости</span><b id="validationError">—</b></div>
+          <div><span>Точная энергия</span><b id="validationExactEnergy">—</b></div>
+        </div>
+        <div class="phi-card">
+          <div class="phi-card-top"><span>Φ-АТТРАКТОР</span><strong>φ = 1.618</strong></div>
+          <div class="circulation-chips"><span>Γ₁ 13</span><span>Γ₂ 13</span><span>Γ₃ 21</span><span>Γ₄ 21</span></div>
+          <p>Две соосные параболические ветви. Отношение характерных расстояний задано золотым сечением.</p>
+        </div>
+        <div class="honesty-note"><span>!</span><p>Исследовательский прототип: периодический бокс, низкое разрешение, без рельефа и плавучести. Эталоны проверяют численную схему, но не валидируют прогноз реального торнадо.</p></div>
+      </aside>
+    </main>
+
+    <section class="bottom-grid">
+      <div class="panel chart-panel">
+        <div class="panel-heading compact-heading"><div><span class="eyebrow">TIME SERIES</span><h2>Эволюция поля</h2></div><div class="chart-legend"><span class="legend-energy">— E</span><span class="legend-enstrophy">— Ω</span><span class="legend-vorticity">— ‖ω‖∞</span></div></div>
+        <canvas id="metricsChart"></canvas>
+      </div>
+      <div class="panel slice-panel">
+        <div class="panel-heading compact-heading"><div><span class="eyebrow">MID-HEIGHT SLICE</span><h2>Вертикальная завихренность ωz</h2></div><span class="badge cyan">z = 0.5</span></div>
+        <div class="slice-wrap"><canvas id="sliceCanvas"></canvas><div class="slice-scale"><span>−</span><span>ωz</span><span>+</span></div></div>
+      </div>
+      <div class="panel fibonacci-panel">
+        <div class="panel-heading compact-heading"><div><span class="eyebrow">ATTRACTOR GEOMETRY</span><h2>Сходимость к φ</h2></div><span class="badge violet">Fibonacci</span></div>
+        <canvas id="fibonacciCanvas"></canvas>
+        <p class="fibonacci-caption">Fₙ₊₁ / Fₙ → (1 + √5) / 2</p>
+      </div>
+    </section>
+
+    <footer class="footer"><span>PHI·GYRE / рабочее пространство Navier–Stokes</span><span>Python-ядро · API одного источника · без внешних UI-зависимостей</span></footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

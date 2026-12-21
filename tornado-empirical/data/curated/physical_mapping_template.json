@@ -1,0 +1,28 @@
+{
+  "status": "template_only_not_a_mapping",
+  "coordinate_transform": {
+    "required": true,
+    "value": null
+  },
+  "storm_translation": {
+    "required": true,
+    "value": null
+  },
+  "radar_forward_operator": {
+    "required": true,
+    "value": null
+  },
+  "damage_forward_model": {
+    "required": true,
+    "value": null
+  },
+  "environment_initial_boundary_condition": {
+    "required": true,
+    "value": null
+  },
+  "physical_scaling": {
+    "required": true,
+    "value": null
+  },
+  "note": "Do not fill these fields by equating EF winds with radial radar velocity or by rescaling the reduced model arbitrarily."
+}

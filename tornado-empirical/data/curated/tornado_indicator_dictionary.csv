@@ -1,0 +1,21 @@
+indicator,definition,units_or_type,caveat
+mag_numeric,Numeric F/EF magnitude when 0–5; -9 and invalid values are blank,rating,SPC mag; scale changes around 2007
+rating_scale,"F before 2007, transition label in 2007, EF afterward",category,SPC specification; not a wind measurement
+significant_mag_ge3_flag,1 when known magnitude is at least 3,derived flag,Derived threshold; sg is not used as a significance flag
+violent_mag_ge4_flag,1 when known magnitude is at least 4,derived flag,Derived threshold
+mag5_flag,1 when known magnitude is exactly 5,derived flag,Derived threshold
+total_casualties,Injuries plus fatalities,people,Reported impact count; not a physical observable
+loss_usd_interpreted,Screening-only USD interpretation using source schema,USD,Pre-1996 categories and zero-loss caveats; not an official inflation-adjusted total
+loss_usd_log10,Base-10 logarithm of positive interpreted loss,log10 USD,"Blank for zero, missing, pre-1996 categories, or unresolved units"
+length_km,Reported path length converted from miles,km,"Damage-path length, not a radar track"
+width_m,Reported maximum damage-path width converted from yards,m,Not funnel diameter or circulation radius
+damage_width_to_path_length_ratio,Width in metres divided by path length in metres,dimensionless,Damage-geometry ratio only
+endpoint_distance_km,Haversine distance between source start/end coordinates,km,Not necessarily the reported damage-path length
+endpoint_distance_to_reported_length_ratio,Endpoint distance divided by reported path length,dimensionless,"Geometry QC indicator, not a track-fidelity score"
+duration_minutes,End minus start using source local clocks,minutes,Blank when end fields are absent or invalid
+segment_role,Role decoded from ns/sn/sg flags,category,Prevents treating continuing county/state segments as independent tornadoes
+om_occurrences_in_source,"Number of rows with the same (year, om) in the source file",rows,om is source-specific and not a universal NCEI EVENT_ID
+event_match_key,Date|time|state|magnitude matching key,text,Only a matching aid; not guaranteed unique
+source_night_flag,1 for source-clock hour <06 or >=18,flag,Source-clock based; not a universal local-night classification
+coordinate_valid_flag,"1 when coordinates are numeric, in range, and not all zero",flag,Does not validate survey accuracy
+loss_unit_interpretation,Schema-specific loss unit label,category,Read together with loss_unit_qc

@@ -1,0 +1,360 @@
+{
+  "event": {
+    "event": "Newcastle-Moore tornado, Oklahoma, 2013-05-20",
+    "checks": {
+      "spc_om": "451537",
+      "spc_record_scope": "whole track (ns=1, sn=1, sg=1)",
+      "spc_county_fips": [
+        "87",
+        "27"
+      ],
+      "ncei_event_ids": [
+        "451537",
+        "451572"
+      ],
+      "ncei_counties": [
+        "MCCLAIN",
+        "CLEVELAND"
+      ],
+      "ncei_ef_ratings": [
+        "EF4",
+        "EF5"
+      ],
+      "length_sum_miles": 13.85,
+      "spc_length_miles": 13.85,
+      "length_matches": true,
+      "injury_sum": 212,
+      "spc_injuries": 212,
+      "injuries_match": true,
+      "death_sum": 24,
+      "spc_fatalities": 24,
+      "fatalities_match": true,
+      "maximum_ef_rating": "EF5",
+      "spc_magnitude": "5",
+      "coordinate_continuity": true,
+      "spc_start_matches_first_segment": true,
+      "spc_end_matches_second_segment": true,
+      "spc_property_loss_million_usd": 2000.0,
+      "ncei_property_damage_usd": 2000000000.0,
+      "property_loss_matches": true,
+      "utc_start": "2013-05-20T19:56:00Z",
+      "utc_end": "2013-05-20T20:35:00Z",
+      "local_cdt_start": "2013-05-20T14:56:00-0500",
+      "local_cdt_end": "2013-05-20T15:35:00-0500",
+      "linked_fatality_rows": 24
+    },
+    "time_conversion": {
+      "spc_tz_code": "3",
+      "spc_specification": "tz=3 means CST; see SPC_severe_database_description.pdf",
+      "ncei_timezone": "CST-6",
+      "fixed_offset_hours": -6,
+      "utc_start": "2013-05-20T19:56:00Z",
+      "utc_end": "2013-05-20T20:35:00Z",
+      "america_chicago_start": "2013-05-20T14:56:00-0500",
+      "america_chicago_end": "2013-05-20T15:35:00-0500",
+      "note": "The database clock is interpreted with its stated fixed CST-6 offset. America/Chicago is shown separately as local daylight time; do not apply DST twice."
+    },
+    "fatalities_file": {
+      "event_id": "451572",
+      "linked_fatality_rows": 24,
+      "fatality_types": [
+        "D"
+      ],
+      "fatality_dates": [
+        "05/20/2013 00:00:00",
+        "08/01/2013 00:00:00"
+      ],
+      "fatality_date_counts": {
+        "05/20/2013 00:00:00": 23,
+        "08/01/2013 00:00:00": 1
+      },
+      "date_qc": "23 rows are dated 05/20/2013 and one row is dated 08/01/2013; the count reconciles to 24, but the anomalous date is not silently corrected.",
+      "curation_note": "Aggregate only; individual records are not used as physical indicators.",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_fatalities-ftp_v1.0_d2013_c20260323.csv.gz"
+    },
+    "source_time_qc": {
+      "conversion_policy": "The SPC/NCEI database clocks are converted with their stated fixed UTC-6 offset. The resulting America/Chicago values are shown separately as CDT; DST is not applied twice.",
+      "nws_event_page": {
+        "url": "https://www.weather.gov/oun/events-20130520",
+        "status": "mixed_source_labels_retained",
+        "observations": [
+          "The final table heading is Time (CST), with the Moore row listed as 1356-1435.",
+          "The narrative includes '1:56 PM CST (2:56 PM CDT)' and fast facts give 2:56 PM-3:35 PM CDT."
+        ]
+      },
+      "nws_assessment": {
+        "url": "https://www.weather.gov/media/publications/assessments/13oklahoma_tornadoes.pdf",
+        "page": 12,
+        "status": "separate_document_convention",
+        "statement": "All times referenced through the remainder of the document are in Central Daylight Time unless otherwise identified."
+      },
+      "nws_storm_data": {
+        "url": "https://www.weather.gov/media/oun/stormdata/oun201305.pdf",
+        "page": 14,
+        "status": "database_segment_labels",
+        "statement": "The McClain and Cleveland segments are printed with CST times 13:56-14:04 and 14:04-14:35."
+      },
+      "qc_note": "These source-specific labels are preserved. The fixed-offset UTC conversion is reproducible, but this project does not claim that every NWS webpage uses one consistent local-time label."
+    },
+    "important_distinctions": [
+      "SPC om is a tornado number, not a universal NCEI EVENT_ID crosswalk.",
+      "The SPC row is the whole track; NCEI has two county segments for this event.",
+      "EF ratings are damage-based ratings, not radar velocity or direct 10-m/3-s wind measurements.",
+      "NWS event-page rounded values (about 14 miles) and research-survey rounded values (about 23 km) are not substituted for the database values."
+    ],
+    "sources": [
+      "https://www.spc.noaa.gov/wcm/data/2013_torn.csv",
+      "https://www.spc.noaa.gov/wcm/data/SPC_severe_database_description.pdf",
+      "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_details-ftp_v1.0_d2013_c20260323.csv.gz",
+      "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2013_c20260707.csv.gz",
+      "https://www.weather.gov/oun/events-20130520",
+      "https://www.weather.gov/media/publications/assessments/13oklahoma_tornadoes.pdf",
+      "https://www.weather.gov/media/oun/stormdata/oun201305.pdf"
+    ]
+  },
+  "sounding_profile_rows": 228,
+  "sounding_indices": [
+    {
+      "station_id": "72357",
+      "station_name": "NORMAN/MAX WESTHEIMER A, OK., USA",
+      "station_latitude": 35.18,
+      "station_longitude": -97.44,
+      "station_elevation_m": 345.0,
+      "observation_utc": "2013-05-20T12:00:00Z",
+      "profile_level_count": 111,
+      "source_file": "data/raw/wyoming_oun_20130520_1200.html",
+      "source_url": "https://weather.uwyo.edu/wsgi/sounding?datetime=2013-05-20%2012%3A00%3A00&id=72357&type=TEXT%3ALIST",
+      "observation_type": "observed_radiosonde_indices",
+      "showalter_index_c": -2.4,
+      "virtual_lifted_index_c": -9.7,
+      "sweat_index": 318.6,
+      "k_index_c": 24.3,
+      "cross_totals_c": 18.7,
+      "vertical_totals_c": 36.7,
+      "total_totals_c": 55.4,
+      "downdraft_cape_j_kg": 1430.0,
+      "most_unstable_cape_j_kg": 4434.8,
+      "most_unstable_cin_j_kg": -42.0,
+      "lcl_pressure_hpa": 921.0,
+      "lcl_height_m": 754.0,
+      "precipitable_water_mm": 25.9,
+      "bulk_wind_difference_0_6km_agl_m_s": 25.926435605254927,
+      "bulk_shear_derivation": "linear interpolation of observed wind vectors; lowest level is 0 m AGL; not SPC STP"
+    },
+    {
+      "station_id": "72357",
+      "station_name": "NORMAN/MAX WESTHEIMER A, OK., USA",
+      "station_latitude": 35.18,
+      "station_longitude": -97.44,
+      "station_elevation_m": 345.0,
+      "observation_utc": "2013-05-20T18:00:00Z",
+      "profile_level_count": 117,
+      "source_file": "data/raw/wyoming_oun_20130520_1800.html",
+      "source_url": "https://weather.uwyo.edu/wsgi/sounding?datetime=2013-05-20%2018%3A00%3A00&id=72357&type=TEXT%3ALIST",
+      "observation_type": "observed_radiosonde_indices",
+      "showalter_index_c": -5.2,
+      "virtual_lifted_index_c": -9.7,
+      "sweat_index": 422.7,
+      "k_index_c": 26.9,
+      "cross_totals_c": 26.3,
+      "vertical_totals_c": 28.3,
+      "total_totals_c": 54.6,
+      "downdraft_cape_j_kg": 1284.8,
+      "most_unstable_cape_j_kg": 3316.2,
+      "most_unstable_cin_j_kg": 0.0,
+      "lcl_pressure_hpa": 880.0,
+      "lcl_height_m": 1167.0,
+      "precipitable_water_mm": 32.6,
+      "bulk_wind_difference_0_6km_agl_m_s": 26.493589533541854,
+      "bulk_shear_derivation": "linear interpolation of observed wind vectors; lowest level is 0 m AGL; not SPC STP"
+    }
+  ],
+  "radar": {
+    "source_url": "https://unidata-nexrad-level2.s3.amazonaws.com/2013/05/20/KTLX/KTLX20130520_201643_V06.gz",
+    "source_file": "data/raw/KTLX20130520_201643_V06.ar2v",
+    "source_sha256": "772e01b154a5c966982a6d0aa2fc78bc64f08a9b77165b74dc02d7aa5aa69275",
+    "raw_archive_sha256": "6c1437c3fe80c6e34675f7812eef486ea84408aebf79bfaf70a39b4f1e44434e",
+    "volume_start_utc": "2013-05-20T20:16:43Z",
+    "volume_end_utc": "2013-05-20T20:20:50Z",
+    "radar": {
+      "id": "KTLX",
+      "latitude": 35.33305740356445,
+      "longitude": -97.27748107910156,
+      "altitude_m": 388.0
+    },
+    "sample_range_m": [
+      5125.0,
+      99875.0
+    ],
+    "sweeps": [
+      {
+        "sweep_index": 0,
+        "target_fixed_angle_deg": 0.4833984375,
+        "mean_elevation_deg": 0.5122528076171875,
+        "ray_count": 720,
+        "nyquist_velocity_m_s": {
+          "valid_gates": 720,
+          "min": 8.300000190734863,
+          "max": 8.300000190734863,
+          "mean": 8.300000190734863,
+          "p99": 8.300000190734863
+        },
+        "field_statistics_scope": "selected range gates; see sample_range_m",
+        "fields": {
+          "reflectivity": {
+            "valid_gates": 158692,
+            "min": -23.0,
+            "max": 69.5,
+            "mean": 14.062381846595922,
+            "p99": 53.0,
+            "units": "dBZ",
+            "long_name": "Reflectivity"
+          },
+          "velocity": {
+            "valid_gates": 0,
+            "min": null,
+            "max": null,
+            "mean": null,
+            "p99": null,
+            "units": "meters_per_second",
+            "long_name": "Mean doppler Velocity"
+          },
+          "spectrum_width": {
+            "valid_gates": 0,
+            "min": null,
+            "max": null,
+            "mean": null,
+            "p99": null,
+            "units": "meters_per_second",
+            "long_name": "Spectrum Width"
+          },
+          "differential_reflectivity": {
+            "valid_gates": 155355,
+            "min": -7.875,
+            "max": 7.9375,
+            "mean": 1.0939493418300021,
+            "p99": 7.9375,
+            "units": "dB",
+            "long_name": "log_differential_reflectivity_hv"
+          },
+          "cross_correlation_ratio": {
+            "valid_gates": 155355,
+            "min": 0.2083333283662796,
+            "max": 1.0516666173934937,
+            "mean": 0.9162886558811265,
+            "p99": 1.0516666173934937,
+            "units": "ratio",
+            "long_name": "Cross correlation_ratio (RHOHV)"
+          },
+          "differential_phase": {
+            "valid_gates": 155355,
+            "min": 0.0,
+            "max": 359.6488037109375,
+            "mean": 65.15297344089541,
+            "p99": 349.7760925292969,
+            "units": "degrees",
+            "long_name": "differential_phase_hv"
+          }
+        },
+        "screening_counts_in_sample_range": {
+          "reflectivity_ge_40_dbz": 17806,
+          "absolute_radial_velocity_ge_15_m_s": 0,
+          "rho_hv_lt_0_8_and_reflectivity_ge_20_dbz": 2143
+        }
+      },
+      {
+        "sweep_index": 1,
+        "target_fixed_angle_deg": 0.4833984375,
+        "mean_elevation_deg": 0.5187225341796875,
+        "ray_count": 720,
+        "nyquist_velocity_m_s": {
+          "valid_gates": 720,
+          "min": 26.1200008392334,
+          "max": 26.1200008392334,
+          "mean": 26.1200008392334,
+          "p99": 26.1200008392334
+        },
+        "field_statistics_scope": "selected range gates; see sample_range_m",
+        "fields": {
+          "reflectivity": {
+            "valid_gates": 136021,
+            "min": -21.5,
+            "max": 69.5,
+            "mean": 15.263871019916042,
+            "p99": 53.5,
+            "units": "dBZ",
+            "long_name": "Reflectivity"
+          },
+          "velocity": {
+            "valid_gates": 136012,
+            "min": -26.0,
+            "max": 26.0,
+            "mean": -1.196023145016616,
+            "p99": 14.0,
+            "units": "meters_per_second",
+            "long_name": "Mean doppler Velocity"
+          },
+          "spectrum_width": {
+            "valid_gates": 136017,
+            "min": 0.0,
+            "max": 15.0,
+            "mean": 2.550611320643743,
+            "p99": 11.5,
+            "units": "meters_per_second",
+            "long_name": "Spectrum Width"
+          },
+          "differential_reflectivity": {
+            "valid_gates": 0,
+            "min": null,
+            "max": null,
+            "mean": null,
+            "p99": null,
+            "units": "dB",
+            "long_name": "log_differential_reflectivity_hv"
+          },
+          "cross_correlation_ratio": {
+            "valid_gates": 0,
+            "min": null,
+            "max": null,
+            "mean": null,
+            "p99": null,
+            "units": "ratio",
+            "long_name": "Cross correlation_ratio (RHOHV)"
+          },
+          "differential_phase": {
+            "valid_gates": 0,
+            "min": null,
+            "max": null,
+            "mean": null,
+            "p99": null,
+            "units": "degrees",
+            "long_name": "differential_phase_hv"
+          }
+        },
+        "screening_counts_in_sample_range": {
+          "reflectivity_ge_40_dbz": 13936,
+          "absolute_radial_velocity_ge_15_m_s": 9844,
+          "rho_hv_lt_0_8_and_reflectivity_ge_20_dbz": 0
+        }
+      }
+    ],
+    "units": {
+      "reflectivity": "dBZ",
+      "velocity": "m/s radial velocity (not tangential wind)",
+      "spectrum_width": "m/s",
+      "differential_reflectivity": "dB",
+      "cross_correlation_ratio": "dimensionless",
+      "differential_phase": "degrees"
+    },
+    "limitations": [
+      "Level II radial velocity is measured along the radar beam at finite range, pulse volume, and beam height.",
+      "No dealiasing, storm-motion removal, or conversion to tangential/10-m/3-second wind is performed.",
+      "In this split-cut volume, low sweeps can contain different moments in adjacent sweeps; do not collocate them as simultaneous measurements.",
+      "Low rho_hv/high reflectivity gates are screening candidates only, not a confirmed tornado debris signature."
+    ],
+    "curated_npz": "data/curated/ktlx_20130520_201643_low_sweeps.npz",
+    "curated_npz_sha256": "697cb28d8308164839ca81a84c20cbda3024743ab8c779b79827432f43a1538c",
+    "gate_sample_rows": 18563,
+    "screening_candidate_rows_written": 600
+  }
+}

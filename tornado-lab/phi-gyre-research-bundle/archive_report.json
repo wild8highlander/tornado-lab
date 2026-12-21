@@ -1,0 +1,12 @@
+{
+  "zip": "/home/user/phi-gyre-research-bundle/phi-gyre-research-bundle.zip",
+  "zip_bytes": 1213332,
+  "zip_sha256": "d434b168a02819518c111280f32b8f8e6519336749429622abff4f7ff3921607",
+  "payload_file_count": 34,
+  "payload_uncompressed_bytes": 3207862,
+  "zip_crc_verified": true,
+  "payload_hashes_verified": true,
+  "forbidden_scope_verified": true,
+  "upstream_staging_included": false,
+  "scope": "local independent research + tornado-lab + curated validation artifacts only; no upstream staging, no monograph directories, no phi DOCX/PDF/LaTeX"
+}
