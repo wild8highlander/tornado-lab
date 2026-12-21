@@ -242,6 +242,15 @@ def make_comparison(model: dict) -> list[dict]:
             "comparison": "data/curated/descriptive_comparison.csv",
         },
     }
+    # Preserve the Stage-6 coupled-pair block written by the R3 driver
+    # (unified/run_stage6_r2_r3.py owns that section; the legacy descriptive
+    # rows above are independent of it).
+    try:
+        existing = read_json(CURATED / "comparison_manifest.json")
+        if "stage6_coupled_pairs" in existing:
+            manifest["stage6_coupled_pairs"] = existing["stage6_coupled_pairs"]
+    except FileNotFoundError:
+        pass
     write_json(CURATED / "comparison_manifest.json", manifest)
     mapping_template = {
         "status": "template_only_not_a_mapping",

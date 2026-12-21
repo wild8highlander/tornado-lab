@@ -1,6 +1,11 @@
 # Stage 6 roadmap — from a verified core to a physically anchored tornado model
 
-**Status: R1 implemented; observational halves of R2/R3 implemented; R4–R6 open.**
+**Status: R1 implemented; R2 (model side) and R3 (forward operator + the
+P1/P2/P5 flips) implemented 2026-12-21; R4 harness committed (runs pending);
+R5–R6 open.** See `lab/STAGE6_REPORT.md` for the coupled Moore configuration,
+the moisture lane and the earned flips, with the committed protocols
+`lab/data/stage6_r2_seed.json` and
+`empirical/data/curated/stage6_r3_comparison.json`.
 The R1 sounding coupling, the track-anchored radar analysis and the pair
 protocol are live in `lab/unified/` with committed protocols and the report
 `lab/unified/STAGE6_UNIFIED_REPORT.md`.
@@ -95,13 +100,15 @@ specification, kept for provenance.
 
 ### R2 — Observation-anchored vortex seed
 
-**Status: observational half implemented.** The track-anchored couplet
-(strong gates within 3 km of the SPC segment, coherent pair with separation
-<= 2.5 km) is derived in
-`lab/unified/radar_reference.py::observed_tornado_couplets` and committed in
-`lab/data/stage6_unified_radar_pairs.json` (shear 0.4331 s^-1 over 107.4 m,
-1.7 km from the track line). The model-side moving frame and seed placement
-are still open.
+**Status: implemented 2026-12-21 (model side and observational half).** The
+storm-relative moving frame, the radar-bounded seed and the time-alignment
+protocol live in `lab/unified/moving_frame.py`; the committed protocol is
+`lab/data/stage6_r2_seed.json` (frame velocity 9.108/2.789 m s⁻¹ east/north
+from the SPC timing, offset 1243 s to the KTLX volume, seed scale bounded by
+the radar folded peak). The footprint-overlap acceptance metric is measured
+by the R3 forward operator into `stage6_r3_comparison.json` (P5 = 355 m
+after the 1.2 s protocol run, tolerance 1000 m). The items below are the
+original specification, kept for provenance.
 
 - **Inputs:** `ktlx_20130520_201643_low_sweeps.npz`,
   `radar_indicators.csv`, `moore_spc_whole_track.csv`, and the
@@ -130,11 +137,14 @@ are still open.
 
 ### R3 — Comparability protocol (the `comparable=false` flip)
 
-**Status: protocol scaffolding implemented.** Pairs are formalized in
-`lab/unified/radar_reference.py::comparability_pairs` and committed as
-`lab/data/stage6_unified_radar_pairs.json` (P1–P5, every pair
-`comparable=false` with a written rationale). The flips themselves remain
-open, by design, until the forward operators exist.
+**Status: implemented 2026-12-21.** The forward operator
+(`lab/unified/forward_operator.py`: beam geometry, radial projection, per-ray
+Nyquist folding, common-grid azimuthal shear, the verbatim
+`_pair_search` on both sides) flips P1/P2/P5 to `comparable=true` in
+`empirical/data/curated/stage6_r3_comparison.json` with written rationales;
+P3/P4 stay false for the stated reasons. The CI assertion lives in
+`empirical/tests/test_stage6_comparability.py`. The items below are the
+original specification, kept for provenance.
 
 - **Inputs:** `empirical/scripts/compare_model.py`,
   `comparison_manifest.json`, `radar_indicators.csv`
@@ -159,6 +169,12 @@ open, by design, until the forward operators exist.
 - **Effort:** M.
 
 ### R4 — Convergence and sensitivity policy for the coupled case
+
+**Status: harness committed 2026-12-21** (`lab/run_stage6_studies.py`:
+grid ladder, dt refinement with a fixed horizon, ±10 % seed ensemble,
+Coriolis control, GCI-style table). The full 48→64→96 ladder runs via
+`--full` and stays with the operator; the committed protocol is produced by
+the machine that runs it (`lab/data/stage6_r4_sensitivity.json`).
 
 - **Work items:** grid ladder 48³ → 64³ → 96³ on the Moore configuration
   (following the Stage-4 finding that enstrophy differed by 6.85% between

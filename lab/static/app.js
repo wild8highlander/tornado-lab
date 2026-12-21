@@ -10,12 +10,21 @@
   let timer = null;
   let busy = false;
   let lastFrame = performance.now();
+  let mooreFrame = null;          // storm-frame velocity from the Moore preset (R2)
+  let currentSliceKey = 'wz';
   const view = { yaw: 0.72, pitch: 0.34, zoom: 1.0, dragging: false, lastX: 0, lastY: 0 };
 
   const modeHelp = {
     gyre: 'Поворот скорости вокруг локальной оси завихренности.',
     control: 'Базовый DNS-прогон без фазового управления.',
     pulsed: 'Гиря включается в окне t ∈ [0.75, 2.15].'
+  };
+
+  const branchHelp = {
+    ns: 'Все ветки растут из одного φ-seed; метрики нормированы на общий набор инвариантов.',
+    boussinesq: 'Плавучесть b и фоновая стратификация N² — безразмерные.',
+    compressible: 'Консервативный сжимаемый идеальный газ, периодический бокс, безразмерный.',
+    atmospheric_fv: 'SI-ветка: конечные объёмы, зондирование OUN 72357, влага из точки росы, скрытая теплота, шторм-относительный фрейм Moore-2013.'
   };
 
   function fmt(value, digits = 4) {
@@ -59,10 +68,11 @@
     if (!data) return;
     const m = data.metrics || {};
     const branchLabel = (data.branch || 'ns').toUpperCase();
-    $('modelTime').textContent = `t = ${fmt(m.time || 0, 3)}`;
+    const isAtm = data.branch === 'atmospheric_fv';
+    $('modelTime').textContent = `t = ${fmt(m.time || 0, 3)}${isAtm ? ' с' : ''}`;
     $('engineStatus').textContent = `${branchLabel} ${data.scheme.grid} · шаг ${m.step || 0}`;
     $('gridBadge').textContent = data.scheme.grid;
-    $('schemeBadge').textContent = (data.scheme.units === 'SI' ? 'SI · ' : '') + data.scheme.time_integrator.replace('Heun ', '');
+    $('schemeBadge').textContent = (data.scheme.units === 'SI' ? 'SI · ' : '') + String(data.scheme.time_integrator || '').replace('Heun ', '');
     $('particleCount').textContent = `${(data.particles || []).length} трассеров`;
     $('energyMetric').textContent = fmt(m.energy, 5);
     $('enstrophyMetric').textContent = fmt(m.enstrophy, 5);
@@ -70,11 +80,44 @@
     $('bkmMetric').textContent = fmt(m.bkm_integral, 4);
     $('dissipationMetric').textContent = fmt(m.dissipation, 5);
     $('divergenceMetric').textContent = fmt(m.divergence_max, 2);
-    $('gyreEnergyMetric').textContent = signed(m.gyre_cumulative_energy_delta, 5);
-    $('gyreAngleMetric').textContent = `${fmt((m.gyre_average_angle || 0) * 180 / Math.PI, 3)}°`;
+    $('gyreEnergyMetric').textContent = isAtm ? '—' : signed(m.gyre_cumulative_energy_delta, 5);
+    $('gyreAngleMetric').textContent = isAtm ? '—' : `${fmt((m.gyre_average_angle || 0) * 180 / Math.PI, 3)}°`;
+    // Stage-6 SI readouts.
+    $('siBlock').hidden = !isAtm;
+    if (isAtm) {
+      $('speedMaxMetric').textContent = fmt(m.speed_max_ms, 2);
+      $('qvSurfaceMetric').textContent = fmt(m.surface_mixing_ratio_g_kg, 2);
+      $('columnWvMetric').textContent = fmt(m.column_water_vapour_mm, 2);
+      $('condensateMetric').textContent = fmt(m.condensate_max_g_kg, 3);
+    }
   }
 
   function controlsConfig() {
+    const branch = $('branch').value;
+    if (branch === 'atmospheric_fv') {
+      const soundingUtc = $('soundingUtc').value;
+      const cfg = {
+        grid: Number($('grid').value),
+        velocity_scale_ms: Number($('velocityScale').value),
+        rotation: $('atmRotation').checked,
+        les_enabled: $('atmLes').checked,
+        moisture: $('atmMoisture').checked,
+        condensation: $('atmCondensation').checked,
+        ambient_wind: $('atmAmbientWind').checked,
+        seed: Number($('seed').value) || 424242
+      };
+      if (soundingUtc) {
+        cfg.sounding_csv = 'empirical/data/curated/moore_soundings.csv';
+        cfg.sounding_utc = soundingUtc;
+      }
+      if (mooreFrame) {
+        cfg.frame_velocity_east_ms = mooreFrame.east_ms;
+        cfg.frame_velocity_north_ms = mooreFrame.north_ms;
+        cfg.frame_bearing_deg = mooreFrame.bearing_deg;
+        cfg.seed_cyclonic = true;
+      }
+      return cfg;
+    }
     return {
       grid: Number($('grid').value),
       re: Number($('re').value),
@@ -91,6 +134,19 @@
       circulation_scale: 0.035,
       seed: Number($('seed').value) || 424242
     };
+  }
+
+  function applyBranchVisibility() {
+    const isAtm = $('branch').value === 'atmospheric_fv';
+    $('nsControls').hidden = isAtm;
+    $('atmControls').hidden = !isAtm;
+    $('sliceQuantity').hidden = !isAtm;
+    $('branchHelp').textContent = branchHelp[$('branch').value];
+    if (isAtm) {
+      if (Number($('grid').value) > 48) $('grid').value = '48';
+    } else if (Number($('grid').value) > 32) {
+      $('grid').value = '32';  // spectral branches cap at 32^3
+    }
   }
 
   async function resetLab() {
@@ -155,6 +211,13 @@
       input.addEventListener('input', update); update();
     });
     $('mode').addEventListener('change', () => { $('modeHelp').textContent = modeHelp[$('mode').value]; });
+    $('branch').addEventListener('change', () => { applyBranchVisibility(); });
+    $('sliceQuantity').addEventListener('change', () => {
+      currentSliceKey = $('sliceQuantity').value;
+      const opt = $('sliceQuantity').selectedOptions[0];
+      $('sliceLabel').textContent = opt ? opt.textContent : 'ωz';
+    });
+    $('moorePresetButton').addEventListener('click', applyMoorePreset);
     $('applyButton').addEventListener('click', resetLab);
     $('resetButton').addEventListener('click', resetLab);
     $('playButton').addEventListener('click', togglePlay);
@@ -192,6 +255,36 @@
     const perspective = 1 / (1 + 0.30 * depth);
     const scale = Math.min(w, h) * 0.52 * view.zoom * perspective;
     return { x: w / 2 + x1 * scale, y: h / 2 - vertical * scale, depth, scale };
+  }
+
+  async function applyMoorePreset() {
+    if (busy) return;
+    busy = true;
+    try {
+      const preset = await api(`/api/preset/moore?grid=${Number($('grid').value)}`);
+      mooreFrame = {
+        east_ms: preset.frame_velocity.east_ms,
+        north_ms: preset.frame_velocity.north_ms,
+        bearing_deg: preset.frame_velocity.bearing_deg
+      };
+      $('branch').value = 'atmospheric_fv';
+      applyBranchVisibility();
+      $('soundingUtc').value = preset.config.sounding_utc || '';
+      $('velocityScale').value = preset.config.velocity_scale_ms;
+      $('velocityScaleValue').textContent = Number(preset.config.velocity_scale_ms).toFixed(1);
+      $('atmRotation').checked = true;
+      $('atmLes').checked = Boolean(preset.config.les_enabled);
+      $('atmMoisture').checked = Boolean(preset.config.moisture);
+      $('atmCondensation').checked = Boolean(preset.config.condensation);
+      $('atmAmbientWind').checked = Boolean(preset.config.ambient_wind);
+      const next = await api('/api/reset', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ branch: 'atmospheric_fv', config: preset.config })
+      });
+      setData(next);
+      pause();
+    } catch (error) { showError(error.message); }
+    finally { busy = false; }
   }
 
   function drawVortex() {
@@ -292,7 +385,12 @@
     const canvas = $('sliceCanvas');
     const { ctx, w, h } = fitCanvas(canvas);
     if (!data || !data.fields || !data.fields.slice) return;
-    const values = data.fields.slice;
+    // Stage-6: the SI branch offers several quantities on the common grid.
+    let values = data.fields.slice;
+    if (data.branch === 'atmospheric_fv' && data.fields.slices && data.fields.slices[currentSliceKey]) {
+      values = data.fields.slices[currentSliceKey].data;
+    }
+    if (!values || !values.length) return;
     const rows = values.length, cols = values[0] ? values[0].length : 0;
     if (!rows || !cols) return;
     let maxAbs = 1e-8;

@@ -71,5 +71,79 @@
     "model_baseline": "data/curated/model_baseline.json",
     "model_diagnostics": "data/curated/model_diagnostics.csv",
     "comparison": "data/curated/descriptive_comparison.csv"
+  },
+  "stage6_coupled_pairs": {
+    "status": "comparability earned per pair through the R3 forward operator",
+    "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+    "pairs": [
+      {
+        "pair_id": "P1_azimuthal_shear",
+        "quantity": "track-anchored couplet gate-to-gate shear + common-grid peak shear",
+        "units": "s^-1",
+        "empirical_value": {
+          "committed_couplet_shear_s1": 0.43307248367349316,
+          "common_grid_peak_shear_s1": 0.22987059725554715
+        },
+        "model_value": {
+          "forward_couplet_shear_s1": 0.4752356686365628,
+          "common_grid_peak_shear_s1": 0.24517746513320027
+        },
+        "comparable": true,
+        "forward_operator": "radar_reference._pair_search + polar_azimuthal_shear applied identically to both sides (see forward_operate_fields.operator)",
+        "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+        "rationale": "both sides are now folded radial velocities on the same polar grid sampled with the same beam geometry, Nyquist treatment and shear stencil; residual differences are physical, not definitional"
+      },
+      {
+        "pair_id": "P2_peak_gate_speed",
+        "quantity": "peak folded gate radial speed",
+        "units": "m s^-1",
+        "empirical_value": 26.0,
+        "model_value": 26.088706430017695,
+        "comparable": true,
+        "forward_operator": "beam geometry + radial projection + per-ray Nyquist folding",
+        "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+        "rationale": "the model value is now the same folded radial-velocity extremum the radar reports; folded speeds remain an underestimate of true wind"
+      },
+      {
+        "pair_id": "P3_translation_speed",
+        "quantity": "vortex translation speed",
+        "units": "m s^-1",
+        "empirical_value": null,
+        "model_value": null,
+        "comparable": false,
+        "rationale": "the moving frame (R2) imposes the SPC-timing frame velocity as a configuration parameter; comparing it with the SPC survey speed would be circular, so no model prediction of translation is claimed"
+      },
+      {
+        "pair_id": "P4_core_width",
+        "quantity": "peak-azimuthal-velocity radius vs survey core width",
+        "units": "m",
+        "empirical_value": null,
+        "model_value": null,
+        "comparable": false,
+        "rationale": "the SPC width is a damage-survey width, not a velocity core radius; no damage-to-wind forward model exists in this repository"
+      },
+      {
+        "pair_id": "P5_anchor_position",
+        "quantity": "forward-operated shear-footprint centroid vs the observed couplet anchor",
+        "units": "m (storm-frame offset from the observed anchor)",
+        "empirical_value": {
+          "frame_origin_offset_m": 0.0,
+          "note": "the frame origin is the observed couplet midpoint"
+        },
+        "model_value": {
+          "centroid_offset_m": 355.0152628446342,
+          "centroid_frame_m": {
+            "x_along": 102.61076598488906,
+            "y_cross": 339.86301292820764
+          }
+        },
+        "tolerance_m": 1000.0,
+        "within_tolerance": true,
+        "comparable": true,
+        "forward_operator": "gate positions mapped through the same storm-frame transform as the seed; |shear|-weighted centroid on the common grid",
+        "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+        "rationale": "the model vortex is seeded at the observed anchor and must hold it; the centroid offset after the run measures drift, not a seeded identity"
+      }
+    ]
   }
 }

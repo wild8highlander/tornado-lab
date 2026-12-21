@@ -201,3 +201,39 @@ are explicitly marked not acquired. Reduced-lab outputs remain descriptive-only
 and are not physically comparable to the catalog without the forward operators
 and full-scale mapping listed above; the protocol that supplies them is
 specified in `docs/ROADMAP.md` (Stage 6, milestones R1–R3).
+
+## Addendum 2026-12-21 — Stage-6 R3 comparability flips (written rationale per CONTRIBUTING.md rule 5)
+
+The Stage-6 forward operator (`lab/unified/forward_operator.py`) is now
+committed: standard 4/3-earth beam geometry, radial projection
+`v_r = u sin(az) cos(el) + v cos(az) cos(el) + w sin(el)`, per-ray Nyquist
+folding `((v+V_n) mod 2Vn) − Vn`, and one common azimuthal-shear stencil
+applied to both the observed sweep-1 velocity and the forward-operated model
+fields, on the same (720, 380) polar grid. The track-anchored couplet search
+(`radar_reference._pair_search`) runs verbatim on both sides.
+
+Consequences for the pairing status:
+
+- **P1 (azimuthal shear) and P2 (peak folded gate speed) flip to
+  `comparable=true`.** Both sides are now the same SI quantity sampled by the
+  same operator; the residual differences are physical, not definitional.
+  Protocol with the values:
+  `data/curated/stage6_r3_comparison.json` (model couplet shear 0.4752 s⁻¹ vs
+  observed 0.4331 s⁻¹; common-grid peak shear 0.2452 vs 0.2299 s⁻¹; peak
+  folded gate speed 26.089 vs 26.0 m s⁻¹).
+- **P5 (anchor position) flips to `comparable=true`** as a drift metric: the
+  frame origin is the observed couplet midpoint, so the |shear|-weighted
+  centroid offset of the forward-operated model field (355 m after the 1.2 s
+  protocol run; tolerance max(1000 m, 4·Δx)) measures the model's ability to
+  hold the observed anchor, not a seeded identity.
+- **P3 (translation speed) stays `comparable=false`:** the moving frame
+  (R2) *imposes* the SPC-timing frame velocity as a configuration parameter;
+  comparing it with the SPC survey speed would be circular.
+- **P4 (core width) stays `comparable=false`:** the SPC width is a
+  damage-survey width; no damage-to-wind forward model exists in this
+  repository.
+
+The legacy descriptive rows in `comparison_manifest.json` (dimensionless
+prototype vs observations) remain `comparable=false` and are guarded by the
+new CI test `tests/test_stage6_comparability.py`: every `comparable=true`
+Stage-6 row must reference the committed R3 protocol entry.

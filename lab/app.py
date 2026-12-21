@@ -25,13 +25,19 @@ from urllib.parse import urlparse
 
 import numpy as np
 
-from solver import FIBONACCI, PHI, THETA_B, TornadoSimulation
-from boussinesq import DEFAULT_BUOYANCY_CONFIG, BoussinesqTornadoSimulation
-from compressible import DEFAULT_COMPRESSIBLE_CONFIG, CompressibleTornadoSimulation
-from atmospheric_fv import DEFAULT_ATMOSPHERE, AtmosphericFiniteVolume
-
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
+
+from solver import FIBONACCI, PHI, THETA_B, TornadoSimulation  # noqa: E402
+from boussinesq import DEFAULT_BUOYANCY_CONFIG, BoussinesqTornadoSimulation  # noqa: E402
+from compressible import DEFAULT_COMPRESSIBLE_CONFIG, CompressibleTornadoSimulation  # noqa: E402
+from atmospheric_fv import DEFAULT_ATMOSPHERE, AtmosphericFiniteVolume  # noqa: E402
+
+# Stage-6 max-physics lane: the moist/storm-relative extension of the SI branch.
+_UNIFIED = ROOT / "unified"
+if str(_UNIFIED) not in __import__("sys").path:
+    __import__("sys").path.insert(0, str(_UNIFIED))
+from moisture import MoistAtmosphericFiniteVolume, MOIST_DEFAULTS  # noqa: E402
 
 BRANCHES = ("ns", "boussinesq", "compressible", "atmospheric_fv")
 # Server-side resource caps for the heavier branches (the API is interactive).
@@ -39,6 +45,11 @@ ATMOSPHERIC_MAX_CELLS = 48 ** 3
 ATMOSPHERIC_MAX_STEPS_PER_REQUEST = 5
 SPECTRAL_STEPS_PER_REQUEST = 30
 SPECTRAL_GRIDS = (8, 16, 24, 32)
+
+# Stage-6 keys accepted by the atmospheric branch on top of DEFAULT_ATMOSPHERE.
+MOIST_CONFIG_KEYS = set(MOIST_DEFAULTS)
+SOUNDING_CSV = ROOT.parent / "empirical" / "data" / "curated" / "moore_soundings.csv"
+SOUNDING_UTC = ("2013-05-20T12:00:00Z", "2013-05-20T18:00:00Z")
 
 FIBONACCI_BLOCK = {
     "values": list(FIBONACCI),
@@ -52,6 +63,55 @@ FIBONACCI_BLOCK = {
 
 def _rounded(array) -> list:
     return np.round(np.asarray(array, dtype=float), 6).tolist()
+
+
+_RADAR_CACHE = None
+
+
+def _radar_reference_dict() -> dict:
+    """Committed KTLX volume times for the R2 time alignment (cached)."""
+    global _RADAR_CACHE
+    if _RADAR_CACHE is None:
+        from radar_reference import load_radar_volume
+        volume = load_radar_volume()
+        _RADAR_CACHE = {"volume_start_utc": str(volume["volume_start_utc"]),
+                        "volume_end_utc": str(volume["volume_end_utc"])}
+    return _RADAR_CACHE
+
+
+def moore_preset(grid: int = 24) -> dict:
+    """The R2 coupled Moore configuration fragment for the browser preset.
+
+    Same code path as unified/run_stage6_r2_r3.py: SPC/NCEI timing, frame
+    velocity, radar-bounded seed scale, observed sounding, moisture and
+    storm-relative wind all come from the committed records.
+    """
+    from moving_frame import (
+        build_seed_config,
+        frame_velocity_vector,
+        load_committed_couplets,
+        load_track_timing,
+        radar_bound_velocity_scale,
+        time_alignment,
+    )
+    from run_unified_moore import moore_coriolis_f_s1
+    grid = min(max(int(grid), 8), 48)
+    timing = load_track_timing()
+    couplet = load_committed_couplets()["observed_reference"]["tornado_couplets_track_anchored"]
+    alignment = time_alignment(timing, _radar_reference_dict())
+    frame = frame_velocity_vector(timing)
+    bound = radar_bound_velocity_scale(couplet)
+    config = build_seed_config(timing, alignment, frame, couplet, bound,
+                               SOUNDING_CSV, SOUNDING_UTC[0], moore_coriolis_f_s1(),
+                               grid=grid)
+    return {
+        "config": config,
+        "frame_velocity": frame,
+        "velocity_bound": bound,
+        "time_alignment": alignment,
+        "track": {k: timing[k] for k in ("start_utc", "end_utc", "duration_s",
+                                         "survey_speed_spc_ms", "track_bearing_deg")},
+    }
 
 
 class UnifiedLab:
@@ -87,7 +147,8 @@ class UnifiedLab:
             cfg["steps"] = 0
             self.sim = CompressibleTornadoSimulation(cfg)
         else:
-            cfg = self._filter_config(config, set(DEFAULT_ATMOSPHERE) | {"grid"})
+            moist_keys = {k: config[k] for k in MOIST_CONFIG_KEYS if k in config}
+            cfg = self._filter_config(config, set(DEFAULT_ATMOSPHERE) | MOIST_CONFIG_KEYS | {"grid"})
             # The UI's single "grid" control maps onto the cubic atmospheric mesh.
             if "grid" in config and not any(k in config for k in ("nx", "ny", "nz")):
                 try:
@@ -100,7 +161,10 @@ class UnifiedLab:
                 cfg[key] = min(max(cfg[key], 8), 48)
             if cfg["nx"] * cfg["ny"] * cfg["nz"] > ATMOSPHERIC_MAX_CELLS:
                 raise ValueError("server atmospheric branch is limited to 48^3 cells")
-            self.sim = AtmosphericFiniteVolume(cfg)
+            if moist_keys:
+                self.sim = MoistAtmosphericFiniteVolume(cfg)
+            else:
+                self.sim = AtmosphericFiniteVolume(cfg)
         return self.state()
 
     @staticmethod
@@ -162,7 +226,13 @@ class UnifiedLab:
                 "dissipation": (record.get("viscous_dissipation_w_m3", 0.0)
                                 + record.get("sgs_dissipation_w_m3", 0.0)),
                 "divergence_max": record.get("divergence_rms_s1"),
+                # Stage-6 SI readouts (populated by the moist extension when enabled).
+                "speed_max_ms": record.get("speed_max_ms"),
+                "surface_mixing_ratio_g_kg": record.get("surface_mixing_ratio_g_kg"),
+                "column_water_vapour_mm": record.get("column_water_vapour_mm"),
+                "condensate_max_g_kg": record.get("condensate_max_g_kg"),
             }
+            return out
         return out
 
     def _fields(self) -> dict:
@@ -203,13 +273,26 @@ class UnifiedLab:
         wmag = np.sqrt(wx * wx + wy * wy + wz * wz)
         mid = nz // 2
         stride_x = max(1, nx // 12); stride_z = max(1, nz // 12)
-        return {
+        speed = np.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2])
+        fields = {
             "slice": _rounded(wz[:, :, mid]),
             "volume": _rounded(wmag[::stride_x, ::stride_x, ::stride_z]),
-            "speed_max": float(np.max(np.sqrt(np.sum(u * u, axis=0)))),
+            "speed_max": float(np.max(speed)),
             "vorticity_max": float(np.max(wmag)),
             "quantity": "vertical vorticity (s^-1), mid-height slice",
+            # Stage-6 extra SI slices for the browser selector (SI units).
+            "slices": {
+                "wz": {"data": _rounded(wz[:, :, mid]), "label": "omega_z, mid-height (s^-1)"},
+                "speed": {"data": _rounded(speed[:, :, mid]), "label": "wind speed, mid-height (m/s)"},
+                "w": {"data": _rounded(u[2][:, :, mid]), "label": "vertical velocity, mid-height (m/s)"},
+            },
         }
+        if getattr(sim, "moisture_enabled", False):
+            fields["slices"]["qv"] = {
+                "data": _rounded(sim.w_v[:, :, 0] / rho[:, :, 0] * 1000.0),
+                "label": "water vapour, first level (g/kg)",
+            }
+        return fields
 
     def _scheme(self) -> dict:
         if self.branch == "ns":
@@ -243,7 +326,10 @@ class UnifiedLab:
         sim = self.sim
         history = sim.history[-300:]
         record = sim.history[-1] if sim.history else {}
-        history = [dict(item, time=item.get("time", item.get("time_s"))) for item in history]
+        # Alias the branch's own metric names onto the shared invariant keys so
+        # the browser time series draws real curves for every physics branch.
+        # _aliases already carries the branch's own time key (time / time_s).
+        history = [dict(item, **self._aliases(item)) for item in history]
         return {
             "branch": self.branch,
             "config": dict(sim.config),
@@ -363,6 +449,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/health":
                 self._json({"ok": True, "solver": "numpy-unified",
                             "branch": LAB.branch, "branches": list(BRANCHES)})
+                return
+            if path == "/api/preset/moore":
+                query = urlparse(self.path).query
+                from urllib.parse import parse_qs
+                qs = parse_qs(query)
+                grid = int(qs.get("grid", ["24"])[0])
+                self._json(moore_preset(grid))
                 return
             if path == "/api/state":
                 with LAB_LOCK:

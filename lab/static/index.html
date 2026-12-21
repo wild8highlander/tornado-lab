@@ -39,6 +39,7 @@
         </select>
         <p class="field-help" id="branchHelp">Все ветки растут из одного φ-seed; метрики нормированы на общий набор инвариантов.</p>
 
+        <div id="nsControls">
         <label class="field-label" for="mode">Режим управления</label>
         <select id="mode" class="select">
           <option value="gyre">Фазовая гиря Bθ</option>
@@ -64,6 +65,40 @@
           <input id="gain" type="range" min="0" max="1" step="0.05" value="0.35">
         </div>
 
+        <div class="field">
+          <div class="field-label-row"><label for="tornadoSeed">Ядро торнадо</label><output id="tornadoSeedValue">1.00</output></div>
+          <input id="tornadoSeed" type="range" min="0" max="2" step="0.05" value="1">
+        </div>
+
+        <label class="check-row"><input id="rotation" type="checkbox" checked><span>Вращающаяся система (Кориолис)</span></label>
+        </div>
+
+        <div id="atmControls" hidden>
+          <div class="field">
+            <div class="field-label-row"><label for="velocityScale">Масштаб скорости вихря</label><output id="velocityScaleValue">25.0</output></div>
+            <input id="velocityScale" type="range" min="5" max="40" step="0.5" value="25">
+            <div class="range-ends"><span>5</span><span>40 м/с</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row"><label for="soundingUtc">Зондирование OUN 72357</label></div>
+            <select id="soundingUtc" class="select compact">
+              <option value="2013-05-20T12:00:00Z">12 UTC · утро</option>
+              <option value="2013-05-20T18:00:00Z">18 UTC · перед событием</option>
+              <option value="">изотермический фон (без зондирования)</option>
+            </select>
+          </div>
+
+          <label class="check-row"><input id="atmRotation" type="checkbox" checked><span>Кориолис f = 8.43e-5 с⁻¹ (широта трека SPC)</span></label>
+          <label class="check-row"><input id="atmLes" type="checkbox" checked><span>LES · замыкание Смагоринского</span></label>
+          <label class="check-row"><input id="atmMoisture" type="checkbox" checked><span>Влага из точки росы (Bolton/Tetens)</span></label>
+          <label class="check-row"><input id="atmCondensation" type="checkbox" checked><span>Конденсация и скрытая теплота</span></label>
+          <label class="check-row"><input id="atmAmbientWind" type="checkbox" checked><span>Шторм-относительный ветер среды (R2)</span></label>
+
+          <button id="moorePresetButton" class="button secondary full">Пресет Moore-2013 (R1+R2 · фрейм по треку SPC)</button>
+          <p class="field-help" id="atmHelp">SI-ветка: конечные объёмы, зондирование OUN 72357 как фон, влага и скрытая теплота, шторм-относительный фрейм.</p>
+        </div>
+
         <div class="field two-columns">
           <div>
             <label class="field-label" for="grid">Сетка</label>
@@ -71,6 +106,7 @@
               <option value="16">16³ · быстро</option>
               <option value="24">24³ · баланс</option>
               <option value="32">32³ · DNS</option>
+              <option value="48">48³ · SI максимум</option>
             </select>
           </div>
           <div>
@@ -79,12 +115,6 @@
           </div>
         </div>
 
-        <div class="field">
-          <div class="field-label-row"><label for="tornadoSeed">Ядро торнадо</label><output id="tornadoSeedValue">1.00</output></div>
-          <input id="tornadoSeed" type="range" min="0" max="2" step="0.05" value="1">
-        </div>
-
-        <label class="check-row"><input id="rotation" type="checkbox" checked><span>Вращающаяся система (Кориолис)</span></label>
         <button id="applyButton" class="button primary full">Применить и перезапустить <span>↻</span></button>
         <div class="source-note">
           <span class="source-dot"></span>
@@ -132,12 +162,18 @@
           <div><span>Суммарная энергия гири</span><b id="gyreEnergyMetric">—</b></div>
           <div><span>Средний угол кика</span><b id="gyreAngleMetric">—</b></div>
         </div>
+        <div class="diagnostic-list" id="siBlock" hidden>
+          <div><span>Макс. скорость ветра, м/с</span><b id="speedMaxMetric">—</b></div>
+          <div><span>Влага у земли, г/кг</span><b id="qvSurfaceMetric">—</b></div>
+          <div><span>Водозапас колонки, мм</span><b id="columnWvMetric">—</b></div>
+          <div><span>Конденсат макс, г/кг</span><b id="condensateMetric">—</b></div>
+        </div>
         <div class="phi-card">
           <div class="phi-card-top"><span>Φ-АТТРАКТОР</span><strong>φ = 1.618</strong></div>
           <div class="circulation-chips"><span>Γ₁ 13</span><span>Γ₂ 21</span><span>Γ₃ 34</span><span>Γ₄ 55</span></div>
           <p>Две соосные параболические ветви. Отношение характерных расстояний задано золотым сечением.</p>
         </div>
-        <div class="honesty-note"><span>!</span><p>Ветки ns/boussinesq/compressible — безразмерные; atmospheric_fv — SI (м, с, кг, К, Па) и принимает наблюдённое зондирование. Управление Bθ действует в ветке ns. Модель–наблюдение пары остаются comparable=false до протокола Stage 6.</p></div>
+        <div class="honesty-note"><span>!</span><p>Ветки ns/boussinesq/compressible — безразмерные; atmospheric_fv — SI (м, с, кг, К, Па): зондирование OUN 72357, влага из точки росы, скрытая теплота, шторм-относительный фрейм Moore-2013. Управление Bθ действует в ветке ns. Пары модель–наблюдение P1/P2/P5 сравнимы через forward-оператор R3; P3/P4 остаются comparable=false.</p></div>
       </aside>
     </main>
 
@@ -147,8 +183,15 @@
         <canvas id="metricsChart"></canvas>
       </div>
       <div class="panel slice-panel">
-        <div class="panel-heading compact-heading"><div><span class="eyebrow">MID-HEIGHT SLICE</span><h2>Вертикальная завихренность ωz</h2></div><span class="badge cyan">z = 0.5</span></div>
-        <div class="slice-wrap"><canvas id="sliceCanvas"></canvas><div class="slice-scale"><span>−</span><span>ωz</span><span>+</span></div></div>
+        <div class="panel-heading compact-heading"><div><span class="eyebrow">MID-HEIGHT SLICE</span><h2>Срез поля</h2></div>
+          <select id="sliceQuantity" class="select compact" hidden>
+            <option value="wz">ωz</option>
+            <option value="speed">|u|</option>
+            <option value="w">w</option>
+            <option value="qv">qv</option>
+          </select>
+        </div>
+        <div class="slice-wrap"><canvas id="sliceCanvas"></canvas><div class="slice-scale"><span>−</span><span id="sliceLabel">ωz</span><span>+</span></div></div>
       </div>
       <div class="panel fibonacci-panel">
         <div class="panel-heading compact-heading"><div><span class="eyebrow">ATTRACTOR GEOMETRY</span><h2>Сходимость к φ</h2></div><span class="badge violet">Fibonacci</span></div>

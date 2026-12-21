@@ -45,15 +45,19 @@ The remaining work is their **coupling**: sounding-driven initialization of
 the atmospheric solver, radar-anchored vortex seeding, and a per-pair
 model–observation comparability protocol. That program is specified as
 **Stage 6** in [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestones R1–R6 with
-concrete inputs, work items and acceptance criteria. Until a milestone
-lands, its pairings in `comparison_manifest.json` keep the
-`comparable=false` flag — a status marker, not a verdict.
+concrete inputs, work items and acceptance criteria. **R1 and the model side
+of R2/R3 landed 2026-12-21** (`lab/STAGE6_REPORT.md`): storm-relative moving
+frame, radar-anchored moist seed, the forward operator with the earned
+P1/P2/P5 flips, and the R4 convergence harness; R5–R6 and the full R4 ladder
+remain open. Until a milestone lands, its pairings in
+`comparison_manifest.json` keep the `comparable=false` flag — a status
+marker, not a verdict.
 
 ## 🗺️ Repository map
 
 | Component | Path | What it is |
 |---|---|---|
-| **PHI·GYRE laboratory** | [`lab/`](lab/) | Interactive pseudo-spectral Navier–Stokes laboratory with a golden-ratio four-vortex seed (φ-seed: quadruplet **13, 13, 21, 21**, R₁/R₂ = φ) and a Phase-Gyre Bθ control operator. Extensions: Boussinesq buoyancy + Smagorinsky LES, conservative compressible ideal-gas branch (Stage 3), SI atmospheric finite-volume prototype (Stage 4), controlled validation experiments (Stage 5), and the Stage-6 unification — one four-branch API (`ns | boussinesq | compressible | atmospheric_fv`), observed-sounding initialization (OUN 72357), planetary Coriolis, split molecular/turbulent conductivity, unified vortex diagnostics, and a committed model–radar pair protocol. Python core, zero-dependency web UI. |
+| **PHI·GYRE laboratory** | [`lab/`](lab/) | Interactive pseudo-spectral Navier–Stokes laboratory with a golden-ratio four-vortex seed (φ-seed: quadruplet **13, 13, 21, 21**, R₁/R₂ = φ) and a Phase-Gyre Bθ control operator. Extensions: Boussinesq buoyancy + Smagorinsky LES, conservative compressible ideal-gas branch (Stage 3), SI atmospheric finite-volume prototype (Stage 4), controlled validation experiments (Stage 5), the Stage-6 unification (one four-branch API, observed-sounding initialization, planetary Coriolis), and the Stage-6 max-physics lane — warm-cloud moisture from the observed dewpoint with latent heating, the storm-relative Moore-2013 moving frame, the radar forward operator with earned `comparable=true` flips (P1/P2/P5), and the R4 convergence harness. Python core, zero-dependency web UI. |
 | **φ point-vortex research** | [`research/`](research/) | Independent, reproducible point-vortex calculations and audit for the φ monograph: Kirchhoff-convention velocities, singular-integral identities, dt-convergence and trajectory frequency checks, with committed results. |
 | **Empirical sample & catalog** | [`empirical/`](empirical/) | Source-linked curation of the Newcastle–Moore tornado of **20 May 2013** (SPC whole track, NCEI segments, two observed Norman soundings, one KTLX NEXRAD Level II volume) plus a wide SPC catalog for **1950–2025** (73,458 tracks) and a bounded NCEI cross-check (12,783 segments). Fully scripted acquisition with SHA-256 manifests. |
 | **Legacy** | [`legacy/`](legacy/) | Preserved historical artifacts: the pre-Stage-3 laboratory snapshot (kept byte-for-byte because the committed empirical model diagnostics were produced against it) and the navier-stokes-b bundle downloader. |
@@ -161,6 +165,16 @@ latitude; the observed KTLX volume yields a track-anchored velocity couplet of 0
 (−21.5/+25.0 m s⁻¹), 1.7 km from the SPC track line. All model–observation pairs carry explicit
 `comparable=false` rationales until the forward operators land (ROADMAP R2–R3).
 
+**Stage 6 coupled case, R2–R3** (`lab/STAGE6_REPORT.md`, committed protocols in
+`lab/data/stage6_r2_seed.json` and `empirical/data/curated/stage6_r3_comparison.json`): the storm-relative
+moving frame runs at the SPC-timing translation speed (9.525 m s⁻¹, bearing 72.974°, offset 1243 s to the
+KTLX volume); the φ-seed is bounded by the radar folded peak and rotated into the track frame; the
+warm-cloud moisture lane (dewpoint → 15.1 g kg⁻¹ surface vapour, 21.8 mm column water, latent heating
+`L_v(T)`) keeps the resting observed atmosphere an exact discrete equilibrium (RHS 2.3e-20). The forward
+operator flips P1/P2/P5 to `comparable=true`: forward-operated couplet shear 0.4752 vs observed 0.4331 s⁻¹,
+peak folded gate speed 26.089 vs 26.0 m s⁻¹, anchor drift 355 m within the 1000 m tolerance; P3/P4 stay
+`comparable=false` with written rationales, enforced by the CI assertion.
+
 **φ point-vortex audit** (`research/results/headline.json`):
 
 | Quantity | Value |
@@ -189,6 +203,7 @@ latitude; the observed KTLX volume yields a track-anchored velocity couplet of 0
 | Document | Content |
 |---|---|
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Stage 6: sounding-driven initialization, radar-anchored seeding, comparability protocol, convergence policy, ML lane |
+| [`lab/STAGE6_REPORT.md`](lab/STAGE6_REPORT.md) | Stage-6 R2–R4: storm-relative moving frame, moisture lane, forward operator, earned comparability flips, R4 harness |
 | [`lab/README.md`](lab/README.md) | Laboratory: equations, Phase-Gyre operator, API, CLI, stages 3–5 |
 | [`lab/MODEL_SCOPE.md`](lab/MODEL_SCOPE.md) | Scope and development status of the physical model |
 | [`lab/STAGE3_REPORT.md`](lab/STAGE3_REPORT.md) / [`STAGE4`](lab/STAGE4_REPORT.md) / [`STAGE5`](lab/STAGE5_REPORT.md) | Per-stage assumptions, checks, results, limitations |

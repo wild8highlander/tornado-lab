@@ -391,3 +391,59 @@ See `STAGE5_VALIDATION2_REPORT.md` for
 methods, results, and limitations (JSON protocol is produced by
 `run_stage5_validation2.py` and is not committed). The validation test suite
 currently has 43 passing tests.
+
+---
+
+## Stage 6: влажная физика, шторм-относительный фрейм и forward-оператор (максимум физики)
+
+Вехи R2–R4 (`docs/ROADMAP.md`) реализованы поверх неизменного сухого ядра;
+отчёт — `STAGE6_REPORT.md`, протоколы коммитятся скриптами.
+
+**Влажная SI-ветка** (`unified/moisture.py`, класс
+`MoistAtmosphericFiniteVolume`): пар из наблюдённой точки росы
+(Bolton/Tetens `e_s = 611.2 exp(17.67(T−273.15)/(T−29.65))`),
+влажная плавучесть `β = (1+r_v+r_c)/(1+r_v/ε)` с пересчитанной well-balanced
+поправкой (покой — точное дискретное равновесие, RHS 2.3e-20), тёплая
+Kessler-подгонка насыщения со скрытой теплотой
+`L_v = (2500.8 − 2.36(T−273.15))·1e3` Дж/кг, консервативный перенос воды.
+Только тёпые облака: без льда, без седиментации; масса пара входит в
+плавучесть через β, а не в динамическую плотность.
+
+```json
+{ "branch": "atmospheric_fv", "config": { "grid": 24, "moisture": true,
+  "condensation": true, "ambient_wind": true,
+  "frame_velocity_east_ms": 9.108, "frame_velocity_north_ms": 2.789,
+  "frame_bearing_deg": 72.974, "seed_cyclonic": true,
+  "sounding_csv": "empirical/data/curated/moore_soundings.csv",
+  "sounding_utc": "2013-05-20T12:00:00Z" } }
+```
+
+**Шторм-относительный фрейм** (`unified/moving_frame.py`): длительность и
+скорость торнадо из тайминга SPC/NCEI (39 мин → 9.525 м/с), азимут трека
+72.974°, документированная привязка SPC↔KTLX (1243 с), ветер среды минус
+фрейм на входных границах, φ-seed повёрнут в систему трека и ограничен
+радарной оценкой скорости (25 м/с, сложенный пик куплета).
+
+**Forward-оператор и флипы** (`unified/forward_operator.py`,
+`unified/run_stage6_r2_r3.py`): геометрия луча 4/3-R⊕, радиальная проекция,
+фолдинг Найриста, общая полярная сетка (720×380) и одинаковый оператор сдвига
+для обеих сторон; P1/P2/P5 получают `comparable=true` в
+`empirical/data/curated/stage6_r3_comparison.json` (куплет 0.4752 против
+0.4331 с⁻¹; пик 26.089 против 26.0 м/с; дрейф якоря 355 м < 1000 м), P3/P4
+остаются false с обоснованием. CI-ассерция —
+`empirical/tests/test_stage6_comparability.py`.
+
+**R4-конвейер** (`run_stage6_studies.py`): лестница сеток (по умолчанию
+24→32; `--full` — 48→64→96, часы счёта), dt с фиксированным горизонтом,
+ансамбль ±10 % по `velocity_scale_ms`, контроль Кориолиса, GCI-таблица
+(p = 2, Fs = 1.25) без заявления о сходимости:
+
+```bash
+python run_stage6_studies.py --ladder 24,32 --steps 12   # быстрая лестница
+python run_stage6_studies.py --full                      # полная по ROADMAP
+```
+
+**UI**: ветка `atmospheric_fv` полностью управляема из браузера — пресет
+Moore-2013 (кнопка «Пресет Moore-2013» собирает конфигурацию R1+R2 из
+коммитов), SI-метрики (макс. скорость м/с, влага у земли г/кг, водозапад мм,
+конденсат г/кг), выбор слайса ωz / |u| / w / q_v.

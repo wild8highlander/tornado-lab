@@ -1,0 +1,201 @@
+{
+  "case_id": "stage6_r3_moore_forward",
+  "protocol": "docs/ROADMAP.md milestone R3; flips carry a documented forward operator and written rationale (CONTRIBUTING.md rule 5)",
+  "forward_operator_module": "lab/unified/forward_operator.py",
+  "model_grid_spacing_m": 250.0,
+  "centroid_tolerance_m": 1000.0,
+  "pairs": [
+    {
+      "pair_id": "P1_azimuthal_shear",
+      "quantity": "track-anchored couplet gate-to-gate shear + common-grid peak shear",
+      "units": "s^-1",
+      "empirical_value": {
+        "committed_couplet_shear_s1": 0.43307248367349316,
+        "common_grid_peak_shear_s1": 0.22987059725554715
+      },
+      "model_value": {
+        "forward_couplet_shear_s1": 0.4752356686365628,
+        "common_grid_peak_shear_s1": 0.24517746513320027
+      },
+      "comparable": true,
+      "forward_operator": "radar_reference._pair_search + polar_azimuthal_shear applied identically to both sides (see forward_operate_fields.operator)",
+      "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+      "rationale": "both sides are now folded radial velocities on the same polar grid sampled with the same beam geometry, Nyquist treatment and shear stencil; residual differences are physical, not definitional"
+    },
+    {
+      "pair_id": "P2_peak_gate_speed",
+      "quantity": "peak folded gate radial speed",
+      "units": "m s^-1",
+      "empirical_value": 26.0,
+      "model_value": 26.088706430017695,
+      "comparable": true,
+      "forward_operator": "beam geometry + radial projection + per-ray Nyquist folding",
+      "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+      "rationale": "the model value is now the same folded radial-velocity extremum the radar reports; folded speeds remain an underestimate of true wind"
+    },
+    {
+      "pair_id": "P3_translation_speed",
+      "quantity": "vortex translation speed",
+      "units": "m s^-1",
+      "empirical_value": null,
+      "model_value": null,
+      "comparable": false,
+      "rationale": "the moving frame (R2) imposes the SPC-timing frame velocity as a configuration parameter; comparing it with the SPC survey speed would be circular, so no model prediction of translation is claimed"
+    },
+    {
+      "pair_id": "P4_core_width",
+      "quantity": "peak-azimuthal-velocity radius vs survey core width",
+      "units": "m",
+      "empirical_value": null,
+      "model_value": null,
+      "comparable": false,
+      "rationale": "the SPC width is a damage-survey width, not a velocity core radius; no damage-to-wind forward model exists in this repository"
+    },
+    {
+      "pair_id": "P5_anchor_position",
+      "quantity": "forward-operated shear-footprint centroid vs the observed couplet anchor",
+      "units": "m (storm-frame offset from the observed anchor)",
+      "empirical_value": {
+        "frame_origin_offset_m": 0.0,
+        "note": "the frame origin is the observed couplet midpoint"
+      },
+      "model_value": {
+        "centroid_offset_m": 355.0152628446342,
+        "centroid_frame_m": {
+          "x_along": 102.61076598488906,
+          "y_cross": 339.86301292820764
+        }
+      },
+      "tolerance_m": 1000.0,
+      "within_tolerance": true,
+      "comparable": true,
+      "forward_operator": "gate positions mapped through the same storm-frame transform as the seed; |shear|-weighted centroid on the common grid",
+      "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+      "rationale": "the model vortex is seeded at the observed anchor and must hold it; the centroid offset after the run measures drift, not a seeded identity"
+    }
+  ],
+  "observed_reference": {
+    "tornado_couplets_track_anchored": {
+      "sweep": 1.0,
+      "volume_start_utc": "2013-05-20T20:16:43Z",
+      "anchor_method": "strong gates (|v| >= 15.0 m/s) within 3000.0 m of the SPC track segment; coherent pair with separation <= 2500.0 m",
+      "inbound_speed_ms": -21.5,
+      "outbound_speed_ms": 25.0,
+      "separation_m": 107.3723262340948,
+      "azimuthal_shear_s1": 0.43307248367349316,
+      "couplet_range_m": [
+        12375.0,
+        12375.0
+      ],
+      "couplet_azimuth_deg": [
+        263.74603271484375,
+        264.2431640625
+      ],
+      "gate_to_track_distance_m": [
+        1787.640041858202,
+        1682.2494122904598
+      ],
+      "couplet_midpoint": {
+        "latitude": 35.321427078225106,
+        "longitude": -97.41299755771762,
+        "distance_to_track_midpoint_m": 9221.728891938003
+      },
+      "nyquist_folded": false,
+      "nyquist_limit_ms": 26.1200008392334,
+      "min_speed_threshold_ms": 15.0,
+      "strong_gate_cap_applied": false,
+      "caveats": [
+        "radial velocity is beam-projected and Nyquist-folded; no dealiasing was applied",
+        "gate-to-gate separation at 0.48 deg is tens of metres - the shear value is a local gradient, not an azimuthal-shear product over a fixed kernel"
+      ]
+    },
+    "spc_track": {
+      "om": 451537.0,
+      "state": "OK",
+      "start_lat": 35.284,
+      "start_lon": -97.628,
+      "end_lat": 35.341,
+      "end_lon": -97.3999,
+      "spc_length_mi": 13.85,
+      "spc_length_m": 22289.4144,
+      "geometry_length_m": 21670.034148641516,
+      "track_bearing_deg": 72.97363511176708,
+      "spc_width_yd": 1900.0,
+      "spc_width_m": 1737.36,
+      "fatalities": 24.0,
+      "note": "SPC length/width are damage-survey values; the great-circle geometry is recomputed here only as a consistency check"
+    },
+    "common_grid_operators": true
+  },
+  "model_reference_case": "stage6_r2_moore_moist",
+  "model_fields": "/home/z/my-project/repo-tornado/lab/data/stage6_r2_moore_moist_fields.npz",
+  "run": {
+    "steps": 24.0,
+    "grid": 24.0,
+    "wall_seconds": 1.0944030284881592,
+    "final_time_s": 1.2106231323719343,
+    "final_diagnostics": {
+      "time_s": 1.2106231323719343,
+      "mass_kg": 105485415617.16388,
+      "mass_mean_density_kg_m3": 0.976716811270036,
+      "rho_min_kg_m3": 0.8458167321478828,
+      "rho_max_kg_m3": 1.1442533316700334,
+      "pressure_min_pa": 67843.62288639053,
+      "pressure_max_pa": 97021.04125437891,
+      "temperature_min_k": 279.431400878759,
+      "temperature_max_k": 298.2993559000722,
+      "speed_max_ms": 48.986285638190324,
+      "vorticity_max_s1": 0.17570640872790264,
+      "enstrophy_s2": 0.0005603846140591875,
+      "vertical_vorticity_rms_s1": 0.01722097316224792,
+      "vertical_vorticity_stretching_mean_s2": 3.208771368724448e-07,
+      "vortex_stretching_mean_s2": -8.920248825535965e-08,
+      "vortex_stretching_max_s2": 0.0003989597588356774,
+      "viscous_dissipation_w_m3": 2.0023635039136394e-08,
+      "sgs_dissipation_w_m3": 0.03617013166345048,
+      "eddy_viscosity_mean_pa_s": 15.284353444249453,
+      "eddy_viscosity_max_pa_s": 92.26578061734125,
+      "rotation_enabled": true,
+      "coriolis_f_s1": 8.4302050753521e-05,
+      "background_atmosphere": "observed_sounding:2013-05-20T12:00:00Z",
+      "radial_velocity_mean_ms": 0.29126503261826425,
+      "radial_velocity_min_ms": -24.681777521885717,
+      "vertical_velocity_temperature_covariance_k_ms": -0.018135371813623298,
+      "temperature_anomaly_rms_k": 0.37616725950612934,
+      "divergence_rms_s1": 0.0021385898468212787,
+      "kinetic_energy_density_j_m3": 98.6416703927837,
+      "total_energy_density_j_m3": 204012.836325025,
+      "les_enabled": true,
+      "moisture_enabled": true,
+      "condensation_enabled": true,
+      "surface_mixing_ratio_g_kg": 15.050453279006192,
+      "mixing_ratio_min_g_kg": 2.7442566488219127,
+      "mixing_ratio_max_g_kg": 16.961752285917665,
+      "condensate_max_g_kg": 2.647428203351943,
+      "column_water_vapour_mm": 21.760897849016008,
+      "column_condensate_mm": 0.0072147829318976175,
+      "condensation_total_kg_m2": 0.00712101464453029,
+      "latent_energy_total_j_m3": 6.0125955898932375,
+      "beta_min": 0.989965766449034,
+      "beta_max": 0.9983395958388753,
+      "wind_profile": {
+        "observation_utc": "2013-05-20T12:00:00Z",
+        "n_levels": 110.0,
+        "surface_wind_speed_ms": 3.6,
+        "surface_wind_direction_deg": 160.0,
+        "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "frame_velocity_east_ms": 9.107894022311257,
+        "frame_velocity_north_ms": 2.7891460673284247
+      },
+      "moisture_profile": {
+        "observation_utc": "2013-05-20T12:00:00Z",
+        "n_levels": 111.0,
+        "surface_mixing_ratio_g_kg": 15.129215355528341,
+        "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv"
+      },
+      "dt_s": 0.05080981758497587,
+      "cfl_estimate": 0.30011958967564745
+    },
+    "fields_npz": "/home/z/my-project/repo-tornado/lab/data/stage6_r2_moore_moist_fields.npz"
+  }
+}
