@@ -1,0 +1,59 @@
+[
+  {
+    "case": "vortex_only",
+    "grid": [
+      24,
+      24,
+      12
+    ],
+    "dt_s": 0.02,
+    "steps": 12,
+    "final_time_s": 0.23999999999999996,
+    "initial_radial_velocity_max_abs_ms": 8.881784197001252e-16,
+    "initial_annular_mean_radial_velocity_ms": 8.082591242018564e-34,
+    "final_annular_mean_radial_velocity_ms": 0.002362291476739695,
+    "initial_annular_horizontal_speed_rms_ms": 3.2355317551248866,
+    "final_annular_horizontal_speed_rms_ms": 3.21469927226685,
+    "initial_pressure_deficit_peak_pa": 0.0,
+    "initial_peak_azimuthal_speed_ms": 4.850680148649848,
+    "interpretation": "No initial radial velocity or imposed pressure deficit; centrifugal response is allowed."
+  },
+  {
+    "case": "pressure_only",
+    "grid": [
+      24,
+      24,
+      12
+    ],
+    "dt_s": 0.02,
+    "steps": 12,
+    "final_time_s": 0.23999999999999996,
+    "initial_radial_velocity_max_abs_ms": 0.0,
+    "initial_annular_mean_radial_velocity_ms": 0.0,
+    "final_annular_mean_radial_velocity_ms": -0.05676612712632945,
+    "initial_annular_horizontal_speed_rms_ms": 0.0,
+    "final_annular_horizontal_speed_rms_ms": 0.0614501147776601,
+    "initial_pressure_deficit_peak_pa": 600.0,
+    "initial_peak_azimuthal_speed_ms": 0.0,
+    "interpretation": "Pressure-gradient control with no initial swirl."
+  },
+  {
+    "case": "vortex_plus_pressure",
+    "grid": [
+      24,
+      24,
+      12
+    ],
+    "dt_s": 0.02,
+    "steps": 12,
+    "final_time_s": 0.23999999999999996,
+    "initial_radial_velocity_max_abs_ms": 8.881784197001252e-16,
+    "initial_annular_mean_radial_velocity_ms": -8.082591242018564e-34,
+    "final_annular_mean_radial_velocity_ms": -0.054399137099445084,
+    "initial_annular_horizontal_speed_rms_ms": 3.2355317551248866,
+    "final_annular_horizontal_speed_rms_ms": 3.215160560405829,
+    "initial_pressure_deficit_peak_pa": 600.0,
+    "initial_peak_azimuthal_speed_ms": 4.850680148649848,
+    "interpretation": "Combined swirl and pressure-deficit control."
+  }
+]

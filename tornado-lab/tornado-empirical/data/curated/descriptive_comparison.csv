@@ -1,7 +1,0 @@
-comparison,empirical_value,empirical_units,model_value,model_units,comparable,reason
-damage_rating_vs_vorticity,EF5,EF category,8.554604961592359,solver units,false,EF is inferred from damage; model vorticity is dimensionless and not an EF-scale wind.
-radar_radial_velocity_vs_model_speed,26.0,m/s radial,2.553969613127669,solver units,false,Radar measures beam-projected velocity at finite height/range; the model has no calibrated m/s or geographic mapping.
-damage_path_length_vs_periodic_geometry,22.289414400000002,km,not mapped,periodic solver domain,false,A geographic damage path cannot be compared directly with a periodic-box vortex seed.
-sounding_CAPE_vs_model_energy,3316.2,J/kg,0.4478546641600886,solver units,false,"A point sounding is environmental context, not a complete 3D initial/boundary condition or energy calibration."
-sounding_bulk_shear_vs_model_enstrophy,26.493589533541854,m/s,0.9099212076243182,solver units,false,Bulk shear is an environmental profile diagnostic; enstrophy is a dimensionless model diagnostic.
-model_divergence,no empirical target,not applicable,5.818253188834275e-17,solver units,false,Reported as a numerical diagnostic only; it is not evidence of real-tornado validation.

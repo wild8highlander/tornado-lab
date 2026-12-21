@@ -1,0 +1,29 @@
+{
+  "grid_nx": 48,
+  "boundary": "fixed_ambient_reservoir",
+  "amplitude_ms": 0.25,
+  "dt_s": 0.04,
+  "final_time_s": 21.99999999999971,
+  "steps": 550,
+  "probes": [
+    {
+      "probe_x_m": 437.5,
+      "incident_window_center_s": 4.224309675785016,
+      "reflected_window_center_s": 19.284891998148986,
+      "incident_characteristic_peak_ms": 0.3735345030159613,
+      "reflected_characteristic_peak_ms": 0.02300627826922109,
+      "reflection_ratio": 0.06159077162475141,
+      "window_half_width_s": 1.836656380776094
+    },
+    {
+      "probe_x_m": 1437.5,
+      "incident_window_center_s": 7.162959885026766,
+      "reflected_window_center_s": 16.346241788907236,
+      "incident_characteristic_peak_ms": 0.3106041479273979,
+      "reflected_characteristic_peak_ms": 0.024549585513292328,
+      "reflection_ratio": 0.07903817665381167,
+      "window_half_width_s": 1.836656380776094
+    }
+  ],
+  "caveat": "Single-pulse narrowband estimates; finite-volume dispersion, pulse broadening, stratification, and window overlap limit interpretation."
+}

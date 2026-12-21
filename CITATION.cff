@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: >-
+  If you use this work, please cite it using the
+  metadata from this file.
+title: >-
+  Tornado Lab: PHI·GYRE numerical laboratory, independent φ
+  point-vortex audit, and a source-linked SPC/NCEI/NEXRAD
+  empirical sample
+authors:
+  - family-names: Isaev
+    given-names: Iskhak Khamzatovich
+    orcid: "https://orcid.org/0009-0003-7299-0701"
+abstract: >-
+  A research prototype in three parts. (1) An interactive
+  pseudo-spectral Navier–Stokes laboratory (PHI·GYRE) with a
+  golden-ratio four-vortex seed and a Phase-Gyre control
+  operator, extended by Boussinesq/LES, compressible and SI
+  finite-volume atmospheric branches with controlled validation
+  experiments. (2) Independent, reproducible point-vortex
+  calculations auditing the arithmetic and conventions of the φ
+  monograph. (3) A source-linked empirical curation of the
+  Newcastle–Moore tornado of 20 May 2013 (SPC/NCEI records,
+  observed Norman soundings, one KTLX NEXRAD Level II volume)
+  and a wide SPC tornado catalog for 1950–2025 with a bounded
+  NCEI cross-check. All numerical checks validate numerical
+  schemes, not real-tornado physics; all model–observation
+  pairings are explicitly marked not physically comparable.
+keywords:
+  - fluid dynamics
+  - Navier-Stokes
+  - pseudo-spectral method
+  - tornado
+  - atmospheric vortex
+  - point-vortex model
+  - golden ratio
+  - NEXRAD
+  - storm prediction center
+  - data curation
+license: LicenseRef-AllRightsReserved-CustomResearchLicense
+repository-code: "https://github.com/wild8highlander/tornado-lab"
+version: "1.0.0"
+date-released: "2026-12-21"

@@ -1,5 +1,0 @@
-EVENT_ID,EPISODE_ID,LOCATION_INDEX,RANGE,AZIMUTH,LOCATION,LATITUDE,LONGITUDE,LAT2,LON2,source_url
-451537,74673,1,2.83,NW,NEWCASTLE,35.284,-97.628,3517040,9737680,https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2013_c20260707.csv.gz
-451537,74673,2,3.67,N,NEWCASTLE,35.303,-97.605,3518180,9736300,https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2013_c20260707.csv.gz
-451572,74673,1,6.97,WSW,MOORE,35.303,-97.605,3518180,9736300,https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2013_c20260707.csv.gz
-451572,74673,2,2.91,WNW,STANLEY DRAPER LAKE DAM,35.341,-97.3999,3520460,9723994,https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/StormEvents_locations-ftp_v1.0_d2013_c20260707.csv.gz
