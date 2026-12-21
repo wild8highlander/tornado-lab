@@ -14,6 +14,14 @@ measurement files were present in the supplied archive. No empirical fitting
 or calibration was performed. The atmospheric reference state below is a
 configurable modelling assumption, not an observation.
 
+> **Note (post-integration).** This report describes the state at Stage-4
+> time, when the archive contained no observations. The reorganized
+> repository now ships the observed Moore 2013 corpus under `empirical/`
+> (two OUN soundings for 12 and 18 UTC, one KTLX Level II volume, SPC/NCEI
+> tracks). Using it for initialization and verification is specified in
+> `docs/ROADMAP.md` (milestones R1–R3); the report text below is preserved
+> for provenance and is not retro-edited.
+
 ## Physical domain and units
 
 Default domain: 6000 m × 6000 m × 3000 m. The grid is Cartesian and cell
@@ -106,4 +114,6 @@ chosen Smagorinsky coefficient is calibrated to tornado turbulence.
    an observationally established tornado structure.
 
 This stage is a reproducible SI atmospheric-domain prototype, not a validated
-real-tornado simulation or forecast.
+real-tornado simulation or forecast. The staged path from this prototype to a
+sounding-initialized, radar-anchored simulation of the Moore 2013 vortex is
+specified in `docs/ROADMAP.md` (Stage 6).

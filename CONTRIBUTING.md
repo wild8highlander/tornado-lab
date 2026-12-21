@@ -1,16 +1,17 @@
 # Contributing to Tornado Lab
 
 Thank you for your interest in improving this research workspace. This
-project has one overriding convention: **honest boundaries first**. Every
-numerical result is labelled by what it does and does not validate, and this
-must stay true in every contribution.
+project has one overriding convention: **explicit status labels**. Every
+numerical result is labelled by what it does and does not validate, and every
+claim of new capability ships with the evidence that backs it.
 
 ## Ground rules
 
-1. **No overclaiming.** This repository is a research prototype. Contributions
-   must not present scheme-level checks as tornado validation, or descriptive
-   statistics as physics. If your change adds a numerical claim, it must state
-   its own scope and limitations (see `lab/MODEL_SCOPE.md` for the tone).
+1. **No overclaiming.** Contributions must not present scheme-level checks
+   as tornado validation, or descriptive statistics as physics. If your
+   change adds a numerical claim, it must state its own scope, and new
+   model–data capabilities enter through the Stage-6 roadmap
+   (`docs/ROADMAP.md`; see `lab/MODEL_SCOPE.md` for the tone).
 2. **Reproducibility or it did not happen.** Any new result table, figure or
    JSON protocol must be produced by a committed script with fixed seeds and
    defaults. Prefer deterministic outputs committed under `results/` or
@@ -26,10 +27,12 @@ must stay true in every contribution.
    edited by curation logic; derived tables go to `empirical/data/curated/`.
    New downloads must record URL, acquisition time and SHA-256 in the
    manifests.
-5. **Non-comparable stays non-comparable.** Model–observation pairings are
-   marked `comparable=false` in `comparison_manifest.json`. A pairing may only
-   change status together with a documented coordinate transform, forward
-   operator or calibration — and a written rationale in the relevant report.
+5. **Comparability is earned per pair.** Model–observation pairings are
+   marked `comparable=false` in `comparison_manifest.json` by default. A
+   pairing may only change status together with a documented coordinate
+   transform, forward operator or calibration — implemented through the
+   Stage-6 protocol (`docs/ROADMAP.md`, R3) — and a written rationale in
+   the relevant report.
 
 ## Development setup
 

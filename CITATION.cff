@@ -11,7 +11,7 @@ authors:
     given-names: Iskhak Khamzatovich
     orcid: "https://orcid.org/0009-0003-7299-0701"
 abstract: >-
-  A research prototype in three parts. (1) An interactive
+  A research laboratory in three parts. (1) An interactive
   pseudo-spectral Navier–Stokes laboratory (PHI·GYRE) with a
   golden-ratio four-vortex seed and a Phase-Gyre control
   operator, extended by Boussinesq/LES, compressible and SI
@@ -22,9 +22,12 @@ abstract: >-
   Newcastle–Moore tornado of 20 May 2013 (SPC/NCEI records,
   observed Norman soundings, one KTLX NEXRAD Level II volume)
   and a wide SPC tornado catalog for 1950–2025 with a bounded
-  NCEI cross-check. All numerical checks validate numerical
-  schemes, not real-tornado physics; all model–observation
-  pairings are explicitly marked not physically comparable.
+  NCEI cross-check. Scheme verification is analytical
+  (Taylor–Green, ABC, Lamb–Oseen, Couette); the staged coupling
+  of the observed corpus to the SI atmospheric solver -
+  sounding-driven initialization, radar-anchored seeding and a
+  per-pair comparability protocol - is specified in the
+  repository roadmap (docs/ROADMAP.md).
 keywords:
   - fluid dynamics
   - Navier-Stokes

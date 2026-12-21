@@ -30,15 +30,24 @@
 
 ---
 
-## ⚠️ Honest scope statement
+## 🎯 Project status and roadmap
 
-This repository is a **research prototype and data-curation workspace**. It is
-**not** a validated tornado model, a tornado forecast tool, a proof of
-Navier–Stokes regularity, or an empirical validation of the φ/gyre hypothesis.
-Every component states its own boundaries in its README and reports; the
-numerical checks below validate **numerical schemes**, not real-tornado
-physics. The empirical part performs descriptive curation of public data and
-explicitly marks all model–observation pairings as *not physically comparable*.
+Tornado Lab keeps the three building blocks a tornado model is made **from**
+in one reproducible repository:
+
+| Building block | Where | What is already in place |
+|---|---|---|
+| **Verified fluid core** | [`lab/`](lab/) | Pseudo-spectral incompressible Navier–Stokes verified against analytical solutions (Taylor–Green, ABC, Lamb–Oseen) to 3.34e-8; Boussinesq + Smagorinsky LES, conservative compressible and SI atmospheric finite-volume branches; controlled Stage-5 validation experiments. |
+| **Observational corpus** | [`empirical/`](empirical/) | The Newcastle–Moore tornado of 20 May 2013 anchored by SPC/NCEI records, two observed Norman soundings and one KTLX NEXRAD Level II volume — plus the 73,458-track SPC catalog (1950–2025) with a bounded NCEI cross-check and SHA-256 provenance. |
+| **Independent audit & pipelines** | [`research/`](research/), manifests | Reproducible φ point-vortex calculations with committed results; scripted acquisition and curation for every raw source. |
+
+The remaining work is their **coupling**: sounding-driven initialization of
+the atmospheric solver, radar-anchored vortex seeding, and a per-pair
+model–observation comparability protocol. That program is specified as
+**Stage 6** in [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestones R1–R6 with
+concrete inputs, work items and acceptance criteria. Until a milestone
+lands, its pairings in `comparison_manifest.json` keep the
+`comparable=false` flag — a status marker, not a verdict.
 
 ## 🗺️ Repository map
 
@@ -60,6 +69,7 @@ tornado-lab/
 ├── CONTRIBUTING.md
 ├── .github/                   CI workflow, issue/PR templates
 ├── docs/
+│   ├── ROADMAP.md             Stage-6 coupling program (data → model)
 │   ├── MACHINE_LEARNING.md    how to train models on the curated data
 │   └── REORGANIZATION.md      what was moved where, and why
 ├── lab/                       PHI·GYRE laboratory (stages 1–5)
@@ -117,8 +127,9 @@ python -m unittest discover -s tests -v      # regression checks
 ## 📊 Key numerical results
 
 All values below are committed in the repository and reproducible by the
-referenced scripts. They are **scheme-level checks and descriptive statistics**,
-not physical claims about any real tornado.
+referenced scripts. They certify the **numerical schemes analytically**;
+physical validation against the curated observations is the Stage-6 goal
+(`docs/ROADMAP.md`).
 
 **Analytical validation of the spectral core** (`legacy/lab-snapshot/VALIDATION_REPORT.md`,
 grid 16³, Re = 20, dt = 0.02, 25 steps):
@@ -170,12 +181,13 @@ as an open issue.
 
 | Document | Content |
 |---|---|
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Stage 6: sounding-driven initialization, radar-anchored seeding, comparability protocol, convergence policy, ML lane |
 | [`lab/README.md`](lab/README.md) | Laboratory: equations, Phase-Gyre operator, API, CLI, stages 3–5 |
-| [`lab/MODEL_SCOPE.md`](lab/MODEL_SCOPE.md) | Honest status of the physical model |
+| [`lab/MODEL_SCOPE.md`](lab/MODEL_SCOPE.md) | Scope and development status of the physical model |
 | [`lab/STAGE3_REPORT.md`](lab/STAGE3_REPORT.md) / [`STAGE4`](lab/STAGE4_REPORT.md) / [`STAGE5`](lab/STAGE5_REPORT.md) | Per-stage assumptions, checks, results, limitations |
 | [`lab/STAGE5_VALIDATION_REPORT.md`](lab/STAGE5_VALIDATION_REPORT.md) / [`STAGE5_VALIDATION2_REPORT.md`](lab/STAGE5_VALIDATION2_REPORT.md) | Controlled validation experiments |
 | [`research/archive/RESEARCH_REPORT.md`](research/archive/RESEARCH_REPORT.md) | Independent point-vortex audit (archived bundle snapshot) |
-| [`empirical/README.md`](empirical/README.md) | Empirical scope, reproduce pipeline, non-claims |
+| [`empirical/README.md`](empirical/README.md) | Empirical scope, reproduce pipeline, measurement boundaries |
 | [`empirical/REPORT.md`](empirical/REPORT.md) | Event, sounding, radar, QC and model-boundary report |
 | [`empirical/CATALOG_REPORT.md`](empirical/CATALOG_REPORT.md) · [`NCEI_RECONCILIATION.md`](empirical/NCEI_RECONCILIATION.md) · [`INDICATORS.md`](empirical/INDICATORS.md) | Wide catalog, NCEI cross-check, indicator tables |
 | [`docs/MACHINE_LEARNING.md`](docs/MACHINE_LEARNING.md) | Preparing the curated data for NN training |
@@ -205,8 +217,10 @@ missing-data markers, QC flags, stable schemas). [`docs/MACHINE_LEARNING.md`](do
 maps every usable dataset — catalog, segments, indicators, radar sweeps,
 soundings, model diagnostics — onto typical feature/target setups (e.g.
 learning environment-to-motion mappings) and includes loading snippets.
-If you plan to train models on this corpus, note the license terms below and
-contact the author for a research-data agreement.
+In the Stage-6 program these models double as fast surrogates and priors for
+the physics solver (`docs/ROADMAP.md`, milestone R5). If you plan to train
+models on this corpus, note the license terms below and contact the author
+for a research-data agreement.
 
 ## 📖 Citing this work
 
@@ -220,16 +234,17 @@ DOI on first deposit). BibTeX:
                   audit, and a source-linked SPC/NCEI/NEXRAD empirical sample},
   year         = {2026},
   howpublished = {\url{https://github.com/wild8highlander/tornado-lab}},
-  note         = {Research prototype; see honest scope statement in README}
+  note         = {Stage-6 model–data coupling roadmap in docs/ROADMAP.md}
 }
 ```
 
 ## 🤝 Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: reproducibility and honest
-boundary statements are the review criteria; every new numerical claim must
-come with a test or a committed protocol, and every non-comparable pairing
-must stay marked `comparable=false`.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: reproducibility and
+explicit status labels are the review criteria; every new numerical claim must
+come with a test or a committed protocol, and every pairing flips
+`comparable=false → true` only through the Stage-6 protocol in
+[`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## 📜 License
 

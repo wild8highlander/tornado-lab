@@ -230,7 +230,7 @@ lab/
 ├── run_stage5_studies.py      # Stage 5 atmospheric dynamics studies
 ├── run_stage5_validation.py   # Stage 5 controlled validation experiments
 ├── run_stage5_validation2.py  # Stage 5 validation round 2
-├── MODEL_SCOPE.md             # honest status of the physical model
+├── MODEL_SCOPE.md             # scope and development status of the physical model
 ├── STAGE*.md                  # per-stage reports
 ├── static/                    # index.html, styles.css, app.js (no CDN)
 ├── tests/                     # solver/boussinesq/compressible/atmospheric tests

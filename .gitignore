@@ -1,0 +1,55 @@
+# --- Python bytecode / caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+
+# --- Test / coverage artifacts ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --- Editor / OS noise ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Local scratch outputs (large field exports; regenerate with the
+#     run_* scripts instead of committing) ---
+lab/data/*.csv
+!lab/data/README.md
+lab/data/*.npz
+!lab/data/boussinesq_reference_fields.npz
+!lab/data/compressible_stage3_fields.npz
+!lab/data/les_fields.npz
+!lab/data/stage4_atmospheric_64_fields.npz
+!lab/data/stage5_atmospheric_48_fields.npz
+research/results_repro/
+legacy/nsb/nsb-bundle-work/
+/empirical.zip
+
+# NOTE 1: raw and curated scientific data (empirical/data/**, committed lab
+#         reference NPZ fields and Stage-5 protocol JSONs, committed run logs
+#         under research/results/ and empirical/data/curated/) are
+#         intentionally NOT ignored — they are part of the reproducible
+#         research corpus; tests validate several of these protocol files.
+# NOTE 2: lab/data/*.csv|npz ignore NEW scratch outputs of the run_* scripts;
+#         the committed reference NPZ files are whitelisted above. JSON
+#         protocols under lab/data/ are always committed (tests validate them).

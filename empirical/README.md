@@ -1,9 +1,14 @@
 # Moore 2013 empirical sample + wide SPC/NCEI catalog
 
 This workspace curates a deliberately small, source-linked sample for the
-Newcastle–Moore tornado of **20 May 2013**. It is a data-curation and numerical
-diagnostic project, **not** a validated tornado-wind inversion or a validated
-forecast of the real tornado.
+Newcastle–Moore tornado of **20 May 2013**. It is the observational anchor
+of Tornado Lab: the curated event (SPC/NCEI records, two observed OUN
+soundings, one KTLX Level II volume) feeds the Stage-6 model–data coupling
+specified in [`../docs/ROADMAP.md`](../docs/ROADMAP.md) — sounding-driven
+initialization, radar-anchored seeding and a per-pair comparability
+protocol. Until that coupling is implemented, model diagnostics from the
+preserved spectral snapshot are descriptive and every pairing keeps the
+`comparable=false` flag, which R3 turns into an audited per-pair protocol.
 
 ## What is included
 
@@ -15,8 +20,9 @@ forecast of the real tornado.
   and `1`, a gate sample, screening candidates, and a diagnostic figure.
 - A reproducible source inventory/checksum manifest and an acquisition script.
 - Descriptive diagnostics from the preserved pre-Stage-3 spectral lab
-  snapshot in `../legacy/lab-snapshot/`. The comparison is explicitly not a
-  physical validation score.
+  snapshot in `../legacy/lab-snapshot/`. They serve as the model-side
+  reference until the Stage-6 coupling supplies physically matched
+  quantities (see `../docs/ROADMAP.md`, R2–R3).
 
 ## Wide catalog phase
 
@@ -30,7 +36,10 @@ The original Moore sample is preserved and expanded with:
 
 See `CATALOG_REPORT.md`, `CASE_OVERVIEWS.md`, `NCEI_RECONCILIATION.md`, `INDICATORS.md`, and `INDICATOR_REVIEWS.md`.
 
-## Non-claims and important boundaries
+## Measurement and curation boundaries
+
+These items describe how to read the data correctly; they are fact sheets,
+not disclaimers.
 
 1. **EF ratings are damage-based ratings.** They are not direct radar radial
    velocities, tangential winds, or universal 10-m/3-s wind measurements.
@@ -46,9 +55,12 @@ See `CATALOG_REPORT.md`, `CASE_OVERVIEWS.md`, `NCEI_RECONCILIATION.md`, `INDICAT
 5. **Time labels are source-specific.** The database conversion uses the stated
    fixed UTC−6 offset and shows America/Chicago CDT separately. The NWS page
    mixes CST-labelled tables with CDT narrative; see the report and QC JSON.
-6. **No empirical/model error metric is claimed.** `comparison_manifest.json`
+6. **No empirical/model error metric is claimed yet.** `comparison_manifest.json`
    marks every physical pairing `comparable=false` because the reduced solver
-   has no calibrated geographic or physical-unit mapping.
+   has no calibrated geographic or physical-unit mapping. Stage 6
+   (`../docs/ROADMAP.md`, milestone R3) defines the forward operator and
+   common-grid protocol under which individual pairs flip to
+   `comparable=true` with a written rationale.
 
 ## Reproduce
 
@@ -128,7 +140,7 @@ outputs do not depend on it.
 | `data/curated/empirical_indicators.csv` | Empirical indicators separated from model outputs |
 | `data/curated/model_baseline.json` | Reduced-lab control/gyre diagnostics and histories |
 | `data/curated/model_diagnostics.csv` | Model-only diagnostics; no physical units assigned |
-| `data/curated/descriptive_comparison.csv` | Side-by-side diagnostics, all marked not physically comparable |
+| `data/curated/descriptive_comparison.csv` | Side-by-side diagnostics; comparability pending the Stage-6 protocol (ROADMAP R3) |
 | `data/curated/comparison_manifest.json` | Validation status and requirements for a future physical metric |
 | `data/curated/physical_mapping_template.json` | Blank template; not a mapping or calibration |
 | `data/curated/tornado_catalog.csv.gz` | Wide SPC actual-track catalog with derived indicators and QC |

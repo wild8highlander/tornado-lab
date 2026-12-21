@@ -199,4 +199,5 @@ whole-track rows. Candidate links are diagnostic only. Environmental and radar
 indicators remain limited to the curated Moore observations; other event fields
 are explicitly marked not acquired. Reduced-lab outputs remain descriptive-only
 and are not physically comparable to the catalog without the forward operators
-and full-scale mapping listed above.
+and full-scale mapping listed above; the protocol that supplies them is
+specified in `docs/ROADMAP.md` (Stage 6, milestones R1–R3).

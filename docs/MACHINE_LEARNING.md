@@ -6,12 +6,15 @@ feature/target formulations, with verified column names and loading snippets.
 It is written for the planned direction of the project: **training a neural
 network that, guided by the laboratory's formulas, predicts tornado motion**.
 
-> **Honest framing.** The curated corpus supports *statistical* learning and
-> physics-informed experimentation. It does **not** constitute physical
-> validation: radar velocity is beam-projected radial velocity, EF ratings are
-> damage-based, and the reduced solver has no calibrated physical-unit mapping
-> (see `empirical/README.md`, section "Non-claims"). Any trained model is a
-> research prototype, not a forecasting tool.
+> **Framing and role in the program.** The curated corpus supports *statistical*
+> learning and physics-informed experimentation, and in the Stage-6 roadmap
+> (`ROADMAP.md`, milestone R5) trained models act as fast surrogates and
+> priors for the physics solver. Keep in mind while engineering features:
+> radar velocity is beam-projected radial velocity, EF ratings are
+> damage-based, and the reduced solver has no calibrated physical-unit
+> mapping yet (see `empirical/README.md`, "Measurement and curation
+> boundaries"). Any trained model is a research instrument, not a
+> forecasting tool.
 
 ## 1. Dataset inventory
 
