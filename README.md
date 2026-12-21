@@ -53,7 +53,7 @@ lands, its pairings in `comparison_manifest.json` keep the
 
 | Component | Path | What it is |
 |---|---|---|
-| **PHI·GYRE laboratory** | [`lab/`](lab/) | Interactive pseudo-spectral Navier–Stokes laboratory with a golden-ratio four-vortex seed (φ-seed: quadruplet **13, 13, 21, 21**, R₁/R₂ = φ) and a Phase-Gyre Bθ control operator. Extensions: Boussinesq buoyancy + Smagorinsky LES, conservative compressible ideal-gas branch (Stage 3), SI atmospheric finite-volume prototype (Stage 4), controlled validation experiments (Stage 5). Python core, zero-dependency web UI. |
+| **PHI·GYRE laboratory** | [`lab/`](lab/) | Interactive pseudo-spectral Navier–Stokes laboratory with a golden-ratio four-vortex seed (φ-seed: quadruplet **13, 13, 21, 21**, R₁/R₂ = φ) and a Phase-Gyre Bθ control operator. Extensions: Boussinesq buoyancy + Smagorinsky LES, conservative compressible ideal-gas branch (Stage 3), SI atmospheric finite-volume prototype (Stage 4), controlled validation experiments (Stage 5), and the Stage-6 unification — one four-branch API (`ns | boussinesq | compressible | atmospheric_fv`), observed-sounding initialization (OUN 72357), planetary Coriolis, split molecular/turbulent conductivity, unified vortex diagnostics, and a committed model–radar pair protocol. Python core, zero-dependency web UI. |
 | **φ point-vortex research** | [`research/`](research/) | Independent, reproducible point-vortex calculations and audit for the φ monograph: Kirchhoff-convention velocities, singular-integral identities, dt-convergence and trajectory frequency checks, with committed results. |
 | **Empirical sample & catalog** | [`empirical/`](empirical/) | Source-linked curation of the Newcastle–Moore tornado of **20 May 2013** (SPC whole track, NCEI segments, two observed Norman soundings, one KTLX NEXRAD Level II volume) plus a wide SPC catalog for **1950–2025** (73,458 tracks) and a bounded NCEI cross-check (12,783 segments). Fully scripted acquisition with SHA-256 manifests. |
 | **Legacy** | [`legacy/`](legacy/) | Preserved historical artifacts: the pre-Stage-3 laboratory snapshot (kept byte-for-byte because the committed empirical model diagnostics were produced against it) and the navier-stokes-b bundle downloader. |
@@ -154,6 +154,13 @@ linearized characteristic boundary showed **no measurable reflection advantage**
 over fixed-reservoir ghosts in the acoustic test — reported honestly and kept
 as an open issue.
 
+**Stage 6 unified Moore case** (`lab/unified/STAGE6_UNIFIED_REPORT.md`, committed protocols in
+`lab/data/stage6_unified_*.json`): the observed OUN 72357 sounding initializes the SI solver as an exact
+discrete equilibrium (resting RHS norm 1.6e-20); planetary Coriolis f = 8.4302e-5 s⁻¹ at the SPC track
+latitude; the observed KTLX volume yields a track-anchored velocity couplet of 0.4331 s⁻¹ over 107.4 m
+(−21.5/+25.0 m s⁻¹), 1.7 km from the SPC track line. All model–observation pairs carry explicit
+`comparable=false` rationales until the forward operators land (ROADMAP R2–R3).
+
 **φ point-vortex audit** (`research/results/headline.json`):
 
 | Quantity | Value |
@@ -186,6 +193,7 @@ as an open issue.
 | [`lab/MODEL_SCOPE.md`](lab/MODEL_SCOPE.md) | Scope and development status of the physical model |
 | [`lab/STAGE3_REPORT.md`](lab/STAGE3_REPORT.md) / [`STAGE4`](lab/STAGE4_REPORT.md) / [`STAGE5`](lab/STAGE5_REPORT.md) | Per-stage assumptions, checks, results, limitations |
 | [`lab/STAGE5_VALIDATION_REPORT.md`](lab/STAGE5_VALIDATION_REPORT.md) / [`STAGE5_VALIDATION2_REPORT.md`](lab/STAGE5_VALIDATION2_REPORT.md) | Controlled validation experiments |
+| [`lab/unified/STAGE6_UNIFIED_REPORT.md`](lab/unified/STAGE6_UNIFIED_REPORT.md) | Stage-6 unification: four-branch core, observed sounding coupling, radar pair protocol |
 | [`research/archive/RESEARCH_REPORT.md`](research/archive/RESEARCH_REPORT.md) | Independent point-vortex audit (archived bundle snapshot) |
 | [`empirical/README.md`](empirical/README.md) | Empirical scope, reproduce pipeline, measurement boundaries |
 | [`empirical/REPORT.md`](empirical/REPORT.md) | Event, sounding, radar, QC and model-boundary report |

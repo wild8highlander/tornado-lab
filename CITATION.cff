@@ -16,7 +16,11 @@ abstract: >-
   golden-ratio four-vortex seed and a Phase-Gyre control
   operator, extended by Boussinesq/LES, compressible and SI
   finite-volume atmospheric branches with controlled validation
-  experiments. (2) Independent, reproducible point-vortex
+  experiments, and unified into one four-branch API with
+  observed-sounding initialization (Norman 72357, 20 May 2013),
+  planetary Coriolis, split molecular/turbulent conductivity,
+  unified vortex diagnostics and a model-radar comparability
+  protocol. (2) Independent, reproducible point-vortex
   calculations auditing the arithmetic and conventions of the φ
   monograph. (3) A source-linked empirical curation of the
   Newcastle–Moore tornado of 20 May 2013 (SPC/NCEI records,
@@ -24,10 +28,7 @@ abstract: >-
   and a wide SPC tornado catalog for 1950–2025 with a bounded
   NCEI cross-check. Scheme verification is analytical
   (Taylor–Green, ABC, Lamb–Oseen, Couette); the staged coupling
-  of the observed corpus to the SI atmospheric solver -
-  sounding-driven initialization, radar-anchored seeding and a
-  per-pair comparability protocol - is specified in the
-  repository roadmap (docs/ROADMAP.md).
+  roadmap is specified in the repository (docs/ROADMAP.md).
 keywords:
   - fluid dynamics
   - Navier-Stokes

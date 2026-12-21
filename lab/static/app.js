@@ -58,11 +58,12 @@
   function updateReadouts() {
     if (!data) return;
     const m = data.metrics || {};
+    const branchLabel = (data.branch || 'ns').toUpperCase();
     $('modelTime').textContent = `t = ${fmt(m.time || 0, 3)}`;
-    $('engineStatus').textContent = `DNS ${data.scheme.grid} · шаг ${m.step || 0}`;
+    $('engineStatus').textContent = `${branchLabel} ${data.scheme.grid} · шаг ${m.step || 0}`;
     $('gridBadge').textContent = data.scheme.grid;
-    $('schemeBadge').textContent = data.scheme.time_integrator.replace('Heun ', '');
-    $('particleCount').textContent = `${data.particles.length} трассеров`;
+    $('schemeBadge').textContent = (data.scheme.units === 'SI' ? 'SI · ' : '') + data.scheme.time_integrator.replace('Heun ', '');
+    $('particleCount').textContent = `${(data.particles || []).length} трассеров`;
     $('energyMetric').textContent = fmt(m.energy, 5);
     $('enstrophyMetric').textContent = fmt(m.enstrophy, 5);
     $('vorticityMetric').textContent = fmt(m.vorticity_max, 4);
@@ -98,7 +99,7 @@
     try {
       const next = await api('/api/reset', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ config: controlsConfig() })
+        body: JSON.stringify({ branch: $('branch').value, config: controlsConfig() })
       });
       setData(next);
     } catch (error) { showError(error.message); }

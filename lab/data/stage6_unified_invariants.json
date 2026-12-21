@@ -1,0 +1,102 @@
+{
+  "study": "cross-branch invariant tabulation; branches keep their own nondimensionalization (ns/boussinesq/compressible dimensionless, atmospheric_fv SI) - this table documents the same invariant family across the unified core, not a rescaled comparison",
+  "spectral_steps": 60,
+  "atmospheric_steps": 60,
+  "runs": [
+    {
+      "branch": "ns_control",
+      "units": "dimensionless",
+      "grid": "16^3",
+      "time": 1.4999999999999987,
+      "kinetic_energy": 0.4901793556110146,
+      "enstrophy": 1.6560441525985303,
+      "vorticity_max": 13.039080305508813,
+      "viscous_dissipation": 0.008280220762992651,
+      "sgs_dissipation": 0.0,
+      "vortex_stretching_mean": null,
+      "divergence_max": 9.874377643403551e-17
+    },
+    {
+      "branch": "ns_gyre",
+      "units": "dimensionless",
+      "grid": "16^3",
+      "time": 1.4999999999999987,
+      "kinetic_energy": 0.4895131971791013,
+      "enstrophy": 1.5476725407173153,
+      "vorticity_max": 13.089559992716165,
+      "viscous_dissipation": 0.0077383627035865765,
+      "sgs_dissipation": 0.0,
+      "vortex_stretching_mean": null,
+      "divergence_max": 9.34817714760222e-17
+    },
+    {
+      "branch": "boussinesq",
+      "units": "dimensionless",
+      "grid": "16^3",
+      "time": 0.30000000000000016,
+      "kinetic_energy": 0.49911273233493036,
+      "enstrophy": 1.1734408893645483,
+      "vorticity_max": 11.811430663363275,
+      "viscous_dissipation": 0.005867204446822741,
+      "sgs_dissipation": 0.0,
+      "vortex_stretching_mean": 0.014246518936490763,
+      "divergence_max": 4.362916442927427e-17
+    },
+    {
+      "branch": "compressible",
+      "units": "dimensionless",
+      "grid": "16^3",
+      "time": 0.012000000000000005,
+      "kinetic_energy": 0.5158769888306954,
+      "enstrophy": 1.1861142561600522,
+      "vorticity_max": 12.215014021593941,
+      "viscous_dissipation": 0.00594184462042674,
+      "sgs_dissipation": 0.0,
+      "vortex_stretching_mean": null,
+      "divergence_max": 0.05815498162619896
+    },
+    {
+      "branch": "atmospheric_fv",
+      "units": "SI",
+      "grid": "24^3",
+      "time": 3.0929664209968486,
+      "kinetic_energy": 64.51180211231724,
+      "enstrophy": 0.0003555651333204111,
+      "vorticity_max": 0.15924348214991843,
+      "viscous_dissipation": 1.2824145884366829e-08,
+      "sgs_dissipation": 0.020833163168766402,
+      "vortex_stretching_mean": 6.204426328654746e-07,
+      "divergence_max": 0.0017423980939611486
+    }
+  ],
+  "sounding_ensemble": {
+    "grid_range_m": [
+      0.0,
+      3000.0
+    ],
+    "profiles": {
+      "2013-05-20T12:00:00Z": {
+        "n_levels": 111,
+        "height_max_m": 28122.0,
+        "surface_pressure_pa": 96600.0,
+        "surface_temperature_k": 294.75,
+        "temperature_at_1000m_k": 296.5681818181818,
+        "temperature_at_2000m_k": 289.1389705882353,
+        "temperature_at_3000m_k": 279.64247311827955,
+        "density_surface_kg_m3": 1.1417361747317296
+      },
+      "2013-05-20T18:00:00Z": {
+        "n_levels": 117,
+        "height_max_m": 30712.0,
+        "surface_pressure_pa": 96600.0,
+        "surface_temperature_k": 300.54999999999995,
+        "temperature_at_1000m_k": 290.4690082644628,
+        "temperature_at_2000m_k": 289.14921875,
+        "temperature_at_3000m_k": 280.48261261261257,
+        "density_surface_kg_m3": 1.119703002835393
+      }
+    },
+    "temperature_rms_difference_0_3km_k": 3.4652154559992914,
+    "note": "both profiles initialize the same solver as alternative reference states (R1 ensemble)"
+  }
+}

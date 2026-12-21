@@ -18,8 +18,9 @@ claim of new capability ships with the evidence that backs it.
    `data/`.
 3. **Tests travel with code.** Every solver feature, bug fix or curation step
    comes with unit tests. Current suites:
-   - `lab/tests/` (43 tests: solver, Boussinesq, compressible, finite volume;
-     run with **pytest** — part of the suite is pytest-style);
+   - `lab/tests/` (63 tests: solver, Boussinesq, compressible, finite volume,
+     unified Stage-6 suite; run with **pytest** — part of the suite is
+     pytest-style);
    - `legacy/lab-snapshot/tests/` (historical snapshot, kept green);
    - `research/test_phi_model.py` (8 tests);
    - `empirical/tests/` (catalog + Moore sample regression checks).

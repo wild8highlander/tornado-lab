@@ -1,11 +1,17 @@
 # Stage 6 roadmap — from a verified core to a physically anchored tornado model
 
-**Status: specified program.** Stage 6 turns the co-location of a verified
+**Status: R1 implemented; observational halves of R2/R3 implemented; R4–R6 open.**
+The R1 sounding coupling, the track-anchored radar analysis and the pair
+protocol are live in `lab/unified/` with committed protocols and the report
+`lab/unified/STAGE6_UNIFIED_REPORT.md`.
+
+Stage 6 turns the co-location of a verified
 SI atmospheric solver and an observed tornado corpus (both already in this
 repository) into a concrete, milestone-by-milestone coupling program. Every
 milestone consumes committed files only, produces a committed JSON protocol
-and a test, and has explicit acceptance criteria. Nothing in this document
-is claimed as done; the reports under `lab/` remain the record of what is.
+and a test, and has explicit acceptance criteria. Nothing beyond the
+statuses above is claimed as done; the reports under `lab/` remain the
+record of what is.
 
 ## Why the repository is already most of the way there
 
@@ -54,6 +60,14 @@ response (+0.0024 m/s) — the separation is documented in
 
 ### R1 — Sounding-driven atmospheric reference state
 
+**Status: implemented.** `load_sounding_profile` in `lab/atmospheric_fv.py`
+realizes the observed background; conduction acts on the anomaly `T - T_bg`
+so the resting observed atmosphere is an exact discrete equilibrium (RHS norm
+1.6e-20; protocols `lab/data/stage6_unified_invariants.json`,
+`stage6_unified_moore.json`; report
+`lab/unified/STAGE6_UNIFIED_REPORT.md`). The items below are the original
+specification, kept for provenance.
+
 - **Inputs:** `empirical/data/curated/moore_soundings.csv`,
   `empirical/data/curated/moore_sounding_indices.csv`
   (OUN 72357, 2013-05-20, 12 & 18 UTC).
@@ -81,6 +95,14 @@ response (+0.0024 m/s) — the separation is documented in
 
 ### R2 — Observation-anchored vortex seed
 
+**Status: observational half implemented.** The track-anchored couplet
+(strong gates within 3 km of the SPC segment, coherent pair with separation
+<= 2.5 km) is derived in
+`lab/unified/radar_reference.py::observed_tornado_couplets` and committed in
+`lab/data/stage6_unified_radar_pairs.json` (shear 0.4331 s^-1 over 107.4 m,
+1.7 km from the track line). The model-side moving frame and seed placement
+are still open.
+
 - **Inputs:** `ktlx_20130520_201643_low_sweeps.npz`,
   `radar_indicators.csv`, `moore_spc_whole_track.csv`, and the
   pressure-deficit protocol from `lab/run_stage5_validation2.py`.
@@ -107,6 +129,12 @@ response (+0.0024 m/s) — the separation is documented in
 - **Effort:** M.
 
 ### R3 — Comparability protocol (the `comparable=false` flip)
+
+**Status: protocol scaffolding implemented.** Pairs are formalized in
+`lab/unified/radar_reference.py::comparability_pairs` and committed as
+`lab/data/stage6_unified_radar_pairs.json` (P1–P5, every pair
+`comparable=false` with a written rationale). The flips themselves remain
+open, by design, until the forward operators exist.
 
 - **Inputs:** `empirical/scripts/compare_model.py`,
   `comparison_manifest.json`, `radar_indicators.csv`

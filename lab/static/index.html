@@ -30,6 +30,15 @@
           <span class="panel-index">01</span>
         </div>
 
+        <label class="field-label" for="branch">Физическая ветка</label>
+        <select id="branch" class="select">
+          <option value="ns">ns · спектральный NS + фазовая гиря Bθ</option>
+          <option value="boussinesq">boussinesq · плавучесть и N²</option>
+          <option value="compressible">compressible · сжимаемый идеальный газ</option>
+          <option value="atmospheric_fv">atmospheric_fv · SI конечные объёмы</option>
+        </select>
+        <p class="field-help" id="branchHelp">Все ветки растут из одного φ-seed; метрики нормированы на общий набор инвариантов.</p>
+
         <label class="field-label" for="mode">Режим управления</label>
         <select id="mode" class="select">
           <option value="gyre">Фазовая гиря Bθ</option>
@@ -79,7 +88,7 @@
         <button id="applyButton" class="button primary full">Применить и перезапустить <span>↻</span></button>
         <div class="source-note">
           <span class="source-dot"></span>
-          <p>Reduced 3D seed: 4 вихря · циркуляции 13 / 13 / 21 / 21 · R₁/R₂ = φ (не валидированная физика торнадо)</p>
+          <p>Единое ядро: 4 ветки физики · циркуляции 13 / 13 / 21 / 21 · R₁/R₂ = φ · атмосферная ветка принимает зондирование OUN 72357</p>
         </div>
       </aside>
 
@@ -128,7 +137,7 @@
           <div class="circulation-chips"><span>Γ₁ 13</span><span>Γ₂ 21</span><span>Γ₃ 34</span><span>Γ₄ 55</span></div>
           <p>Две соосные параболические ветви. Отношение характерных расстояний задано золотым сечением.</p>
         </div>
-        <div class="honesty-note"><span>!</span><p>Исследовательский прототип: периодический бокс, низкое разрешение, без рельефа и плавучести. Не прогноз реального торнадо.</p></div>
+        <div class="honesty-note"><span>!</span><p>Ветки ns/boussinesq/compressible — безразмерные; atmospheric_fv — SI (м, с, кг, К, Па) и принимает наблюдённое зондирование. Управление Bθ действует в ветке ns. Модель–наблюдение пары остаются comparable=false до протокола Stage 6.</p></div>
       </aside>
     </main>
 

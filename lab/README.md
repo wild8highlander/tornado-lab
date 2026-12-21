@@ -172,6 +172,18 @@ python run_les_studies.py
 
 ## HTTP API
 
+`/api/reset` принимает выбор физической ветки:
+
+```json
+{ "branch": "atmospheric_fv", "config": { "grid": 24, "rotation": true,
+  "coriolis_f_s1": 8.43e-5, "sounding_csv": "empirical/data/curated/moore_soundings.csv",
+  "sounding_utc": "2013-05-20T12:00:00Z" } }
+```
+
+Ветки: `ns` (спектральный NS + фазовая гиря), `boussinesq`, `compressible`,
+`atmospheric_fv` (SI; опции зондирования, Кориолиса и LES). Остальные маршруты
+следуют выбранной ветке.
+
 | Метод | Путь | Назначение |
 |---|---|---|
 | GET | `/api/health` | проверка работоспособности |
@@ -217,11 +229,12 @@ python -m unittest discover -s tests -v
 
 ```text
 lab/
-├── app.py                     # standard-library HTTP server + API
+├── app.py                     # unified HTTP server: 4 physics branches via /api/reset
 ├── solver.py                  # NumPy pseudo-spectral core, phi seed, Bθ, diagnostics
 ├── boussinesq.py              # dimensionless coupled velocity/buoyancy extension
 ├── compressible.py            # Stage 3: conservative compressible ideal-gas branch
-├── atmospheric_fv.py          # Stage 4/5: SI finite-volume atmospheric prototype
+├── atmospheric_fv.py          # Stage 4/5 + Stage 6: SI finite-volume prototype with sounding/Coriolis/split-kappa
+├── unified/                   # Stage 6: sounding/radar access layer, unified experiment driver, STAGE6_UNIFIED_REPORT.md
 ├── run_experiment.py          # CLI и control/gyre comparison
 ├── run_boussinesq_studies.py  # Boussinesq grid/dt sensitivity studies
 ├── run_les_studies.py         # LES on/off studies
@@ -242,9 +255,12 @@ lab/
 
 ```bash
 python -m unittest discover -s tests -v
+PYTHONPATH=. python -m pytest tests -q          # полный набор (63 теста)
 python run_boussinesq_studies.py
 python boussinesq.py --grid 16 --steps 40 --dt 0.001 \
   --output data/my_run.json --field-output data/my_fields.npz
+PYTHONPATH=. python unified/run_unified_moore.py --grid 32 --steps 500 \
+  --spectral-steps 60 --atmospheric-steps 60    # Stage-6 протоколы в lab/data/
 ```
 
 `boussinesq.py` экспортирует полный массив `u,v,w`, компоненты завихренности,

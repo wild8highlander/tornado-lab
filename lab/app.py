@@ -1,29 +1,297 @@
 #!/usr/bin/env python3
-"""Zero-framework HTTP server for the Phi-Gyre Tornado Lab.
+"""Zero-framework HTTP server for the unified Phi-Gyre Tornado Lab.
 
 Only NumPy is required.  The browser talks to same-origin relative URLs, so the
 app works both locally and behind the Arena live-preview proxy.
+
+Stage-6 unification: one API, four physics branches.  ``/api/reset`` accepts a
+``branch`` selector with the values ``ns`` (pseudo-spectral incompressible
+Navier-Stokes with the Phase-Gyre control), ``boussinesq`` (buoyancy
+extension), ``compressible`` (periodic conservative ideal gas) and
+``atmospheric_fv`` (SI finite-volume prototype with the observed-sounding
+option).  The branch choice is stateful: subsequent ``/api/step``,
+``/api/state`` and export routes operate on the selected branch.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import mimetypes
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from solver import TornadoSimulation
+import numpy as np
+
+from solver import FIBONACCI, PHI, THETA_B, TornadoSimulation
+from boussinesq import DEFAULT_BUOYANCY_CONFIG, BoussinesqTornadoSimulation
+from compressible import DEFAULT_COMPRESSIBLE_CONFIG, CompressibleTornadoSimulation
+from atmospheric_fv import DEFAULT_ATMOSPHERE, AtmosphericFiniteVolume
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
-LAB = TornadoSimulation()
+
+BRANCHES = ("ns", "boussinesq", "compressible", "atmospheric_fv")
+# Server-side resource caps for the heavier branches (the API is interactive).
+ATMOSPHERIC_MAX_CELLS = 48 ** 3
+ATMOSPHERIC_MAX_STEPS_PER_REQUEST = 5
+SPECTRAL_STEPS_PER_REQUEST = 30
+SPECTRAL_GRIDS = (8, 16, 24, 32)
+
+FIBONACCI_BLOCK = {
+    "values": list(FIBONACCI),
+    "ratios": [FIBONACCI[i + 1] / FIBONACCI[i] for i in range(len(FIBONACCI) - 1)],
+    "layer_ratio_G2_over_G1": FIBONACCI[2] / FIBONACCI[0],
+    "monograph_rho_R1_over_R2": PHI,
+    "phi": PHI,
+    "theta_b_deg": math.degrees(THETA_B),
+}
+
+
+def _rounded(array) -> list:
+    return np.round(np.asarray(array, dtype=float), 6).tolist()
+
+
+class UnifiedLab:
+    """Branch-selectable simulation state shared by the HTTP API and tests."""
+
+    def __init__(self):
+        self.branch = "ns"
+        self.ns = TornadoSimulation()
+        self.sim = None
+
+    # ------------------------------------------------------------------ reset
+    def reset(self, config: dict | None = None, branch: str | None = None) -> dict:
+        config = dict(config or {})
+        branch = str(branch or config.pop("branch", self.branch))
+        if branch not in BRANCHES:
+            raise ValueError(f"unknown branch {branch!r}; choose one of {list(BRANCHES)}")
+        self.branch = branch
+        if branch == "ns":
+            self.ns.reset(config)
+            self.sim = None
+        elif branch == "boussinesq":
+            cfg = self._filter_config(config, set(DEFAULT_BUOYANCY_CONFIG))
+            cfg["grid"] = int(cfg.get("grid", DEFAULT_BUOYANCY_CONFIG["grid"]))
+            if cfg["grid"] not in SPECTRAL_GRIDS:
+                raise ValueError(f"boussinesq grid must be one of {list(SPECTRAL_GRIDS)}")
+            cfg["steps"] = 0
+            self.sim = BoussinesqTornadoSimulation(cfg)
+        elif branch == "compressible":
+            cfg = self._filter_config(config, set(DEFAULT_COMPRESSIBLE_CONFIG))
+            cfg["grid"] = int(cfg.get("grid", DEFAULT_COMPRESSIBLE_CONFIG["grid"]))
+            if cfg["grid"] not in SPECTRAL_GRIDS:
+                raise ValueError(f"compressible grid must be one of {list(SPECTRAL_GRIDS)}")
+            cfg["steps"] = 0
+            self.sim = CompressibleTornadoSimulation(cfg)
+        else:
+            cfg = self._filter_config(config, set(DEFAULT_ATMOSPHERE) | {"grid"})
+            # The UI's single "grid" control maps onto the cubic atmospheric mesh.
+            if "grid" in config and not any(k in config for k in ("nx", "ny", "nz")):
+                try:
+                    g = min(max(int(config["grid"]), 8), 48)
+                except (TypeError, ValueError):
+                    g = 16
+                cfg.setdefault("nx", g); cfg.setdefault("ny", g); cfg.setdefault("nz", g)
+            for key in ("nx", "ny", "nz"):
+                cfg[key] = int(cfg.get(key, DEFAULT_ATMOSPHERE[key]))
+                cfg[key] = min(max(cfg[key], 8), 48)
+            if cfg["nx"] * cfg["ny"] * cfg["nz"] > ATMOSPHERIC_MAX_CELLS:
+                raise ValueError("server atmospheric branch is limited to 48^3 cells")
+            self.sim = AtmosphericFiniteVolume(cfg)
+        return self.state()
+
+    @staticmethod
+    def _filter_config(config: dict, allowed: set) -> dict:
+        unknown = sorted(set(config) - allowed - {"branch"})
+        if unknown:
+            raise ValueError(f"unknown configuration keys for this branch: {unknown}")
+        return {k: v for k, v in config.items() if k in allowed}
+
+    # ------------------------------------------------------------------- step
+    def step(self, steps: int = 1) -> dict:
+        steps = max(int(steps), 1)
+        if self.branch == "ns":
+            self.ns.step(steps)
+        elif self.branch == "boussinesq":
+            self.sim.step(min(steps, SPECTRAL_STEPS_PER_REQUEST))
+        elif self.branch == "compressible":
+            self.sim.step(min(steps, SPECTRAL_STEPS_PER_REQUEST))
+        else:
+            for _ in range(min(steps, ATMOSPHERIC_MAX_STEPS_PER_REQUEST)):
+                self.sim.step_once()
+        return self.state()
+
+    # ------------------------------------------------------------------ state
+    def _aliases(self, record: dict) -> dict:
+        """Branch-agnostic aliases for the shared UI readouts and charts.
+
+        The alias maps each branch's own quantity names onto the same
+        physical invariants (kinetic energy, enstrophy, peak vorticity,
+        dissipation, divergence); the original branch-specific record is
+        preserved alongside, so no information is lost or renamed away.
+        """
+        out: dict = {}
+        if self.branch == "boussinesq":
+            out = {
+                "time": record.get("time"),
+                "energy": record.get("kinetic_energy"),
+                "enstrophy": record.get("enstrophy"),
+                "vorticity_max": record.get("vorticity_max"),
+                "dissipation": (record.get("viscous_dissipation", 0.0)
+                                + record.get("sgs_kinetic_dissipation", 0.0)),
+                "divergence_max": record.get("divergence_max"),
+            }
+        elif self.branch == "compressible":
+            out = {
+                "time": record.get("time"),
+                "energy": record.get("kinetic_energy"),
+                "enstrophy": record.get("enstrophy"),
+                "vorticity_max": record.get("vorticity_max"),
+                "dissipation": record.get("viscous_dissipation"),
+                "divergence_max": record.get("divergence_rms"),
+            }
+        elif self.branch == "atmospheric_fv":
+            out = {
+                "time": record.get("time_s"),
+                "energy": record.get("kinetic_energy_density_j_m3"),
+                "enstrophy": record.get("enstrophy_s2"),
+                "vorticity_max": record.get("vorticity_max_s1"),
+                "dissipation": (record.get("viscous_dissipation_w_m3", 0.0)
+                                + record.get("sgs_dissipation_w_m3", 0.0)),
+                "divergence_max": record.get("divergence_rms_s1"),
+            }
+        return out
+
+    def _fields(self) -> dict:
+        if self.branch == "boussinesq":
+            sim = self.sim
+            u = sim.grid.velocity(sim.u_hat)
+            w = sim.grid.vorticity(sim.u_hat)
+            wmag = np.sqrt(np.sum(w * w, axis=0))
+            mid = sim.grid.n // 2
+            stride = max(1, sim.grid.n // 12)
+            return {
+                "slice": _rounded(w[2, :, :, mid]),
+                "volume": _rounded(wmag[::stride, ::stride, ::stride]),
+                "speed_max": float(np.max(np.sqrt(np.sum(u * u, axis=0)))),
+                "vorticity_max": float(np.max(wmag)),
+                "quantity": "vertical vorticity (dimensionless)",
+            }
+        if self.branch == "compressible":
+            sim = self.sim
+            rho, u, p, T = sim.primitive()
+            w = sim.grid.vorticity(sim.grid.fft(u))
+            wmag = np.sqrt(np.sum(w * w, axis=0))
+            mid = sim.grid.n // 2
+            stride = max(1, sim.grid.n // 12)
+            return {
+                "slice": _rounded(w[2, :, :, mid]),
+                "volume": _rounded(wmag[::stride, ::stride, ::stride]),
+                "speed_max": float(np.max(np.sqrt(np.sum(u * u, axis=0)))),
+                "vorticity_max": float(np.max(wmag)),
+                "quantity": "vertical vorticity (dimensionless)",
+            }
+        sim = self.sim
+        rho, u, p, T = sim.primitive()
+        nx, ny, nz = int(sim.config["nx"]), int(sim.config["ny"]), int(sim.config["nz"])
+        wx = np.gradient(u[2], sim.dy, axis=1, edge_order=2) - np.gradient(u[1], sim.dz, axis=2, edge_order=2)
+        wy = np.gradient(u[0], sim.dz, axis=2, edge_order=2) - np.gradient(u[2], sim.dx, axis=0, edge_order=2)
+        wz = np.gradient(u[1], sim.dx, axis=0, edge_order=2) - np.gradient(u[0], sim.dy, axis=1, edge_order=2)
+        wmag = np.sqrt(wx * wx + wy * wy + wz * wz)
+        mid = nz // 2
+        stride_x = max(1, nx // 12); stride_z = max(1, nz // 12)
+        return {
+            "slice": _rounded(wz[:, :, mid]),
+            "volume": _rounded(wmag[::stride_x, ::stride_x, ::stride_z]),
+            "speed_max": float(np.max(np.sqrt(np.sum(u * u, axis=0)))),
+            "vorticity_max": float(np.max(wmag)),
+            "quantity": "vertical vorticity (s^-1), mid-height slice",
+        }
+
+    def _scheme(self) -> dict:
+        if self.branch == "ns":
+            scheme = dict(self.ns.state()["scheme"])
+        elif self.branch == "boussinesq":
+            scheme = {"name": "pseudo-spectral Boussinesq (buoyancy + background N^2)",
+                      "grid": f"{self.sim.grid.n}^3", "time_integrator": "Heun RK2",
+                      "dealiasing": "2/3", "projection": "Leray",
+                      "gyre": "B_theta control lives in the ns branch"}
+        elif self.branch == "compressible":
+            scheme = {"name": "conservative compressible ideal gas (pseudo-spectral, periodic)",
+                      "grid": f"{self.sim.grid.n}^3", "time_integrator": "Heun RK2",
+                      "dealiasing": "2/3", "projection": "n/a (compressible)",
+                      "gyre": "phi-seed initial condition"}
+        else:
+            sim = self.sim
+            scheme = {"name": "SI finite-volume compressible ideal gas (shear-aware Rusanov)",
+                      "grid": f"{int(sim.config['nx'])}x{int(sim.config['ny'])}x{int(sim.config['nz'])}",
+                      "time_integrator": "Heun RK2",
+                      "dealiasing": "finite volume", "projection": "n/a",
+                      "gyre": "phi-seed interpolated from the Boussinesq field"}
+        scheme["units"] = "SI" if self.branch == "atmospheric_fv" else "dimensionless"
+        return scheme
+
+    def state(self) -> dict:
+        if self.branch == "ns":
+            state = self.ns.state()
+            state["branch"] = "ns"
+            state["scheme"].setdefault("units", "dimensionless")
+            return state
+        sim = self.sim
+        history = sim.history[-300:]
+        record = sim.history[-1] if sim.history else {}
+        history = [dict(item, time=item.get("time", item.get("time_s"))) for item in history]
+        return {
+            "branch": self.branch,
+            "config": dict(sim.config),
+            "metrics": {**record, **self._aliases(record), "step": max(len(sim.history) - 1, 0)},
+            "history": history,
+            "particles": [],
+            "fields": self._fields(),
+            "geometry": {},
+            "fibonacci": FIBONACCI_BLOCK,
+            "scheme": self._scheme(),
+        }
+
+    def history_csv(self) -> str:
+        import csv as _csv
+        import io as _io
+        if self.branch == "ns":
+            return self.ns.history_csv()
+        history = self.sim.history
+        if not history:
+            return ""
+        # Later records can carry extra keys (e.g. dt_s, cfl_estimate); use the
+        # union of all field names across the retained history.
+        fieldnames: list = []
+        for item in history:
+            for key in item.keys():
+                if key not in fieldnames:
+                    fieldnames.append(key)
+        output = _io.StringIO()
+        writer = _csv.DictWriter(output, fieldnames=fieldnames, restval="")
+        writer.writeheader()
+        writer.writerows(history)
+        return output.getvalue()
+
+    def export_dict(self) -> dict:
+        if self.branch == "ns":
+            payload = self.ns.export_dict()
+        else:
+            payload = self.sim.export_dict()
+        payload["branch"] = self.branch
+        return payload
+
+
+LAB = UnifiedLab()
 LAB_LOCK = threading.RLock()
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "PhiGyreTornadoLab/1.0"
+    server_version = "PhiGyreTornadoLab/2.0"
 
     def log_message(self, fmt: str, *args) -> None:
         # Keep the preview log useful without logging every animation request.
@@ -93,7 +361,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             if path == "/api/health":
-                self._json({"ok": True, "solver": "numpy-pseudo-spectral"})
+                self._json({"ok": True, "solver": "numpy-unified",
+                            "branch": LAB.branch, "branches": list(BRANCHES)})
                 return
             if path == "/api/state":
                 with LAB_LOCK:
@@ -126,16 +395,18 @@ class Handler(BaseHTTPRequestHandler):
             body = self._body()
             with LAB_LOCK:
                 if path == "/api/reset" or path == "/api/config":
-                    config = body.get("config", body)
-                    self._json(LAB.reset(config))
+                    config = dict(body.get("config", body))
+                    branch = body.get("branch") or config.get("branch")
+                    self._json(LAB.reset(config, branch=branch))
                     return
                 if path == "/api/step":
                     self._json(LAB.step(int(body.get("steps", 1))))
                     return
                 if path == "/api/run":
-                    config = body.get("config", {})
+                    config = dict(body.get("config", {}))
+                    branch = body.get("branch") or config.get("branch")
                     steps = int(body.get("steps", 100))
-                    LAB.reset(config)
+                    LAB.reset(config, branch=branch)
                     self._json(LAB.step(steps))
                     return
             self._error("unknown API route", 404)
@@ -144,14 +415,21 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Phi-Gyre Tornado Lab")
+    parser = argparse.ArgumentParser(description="Phi-Gyre unified Tornado Lab")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--grid", type=int, default=16, choices=(8, 16, 24, 32))
+    parser.add_argument("--branch", default="ns", choices=BRANCHES)
+    parser.add_argument("--grid", type=int, default=16, choices=SPECTRAL_GRIDS)
     args = parser.parse_args()
-    LAB.reset({"grid": args.grid})
+    if args.branch == "ns":
+        LAB.reset({"grid": args.grid}, branch="ns")
+    elif args.branch == "atmospheric_fv":
+        LAB.reset({"nx": 16, "ny": 16, "nz": 16}, branch="atmospheric_fv")
+    else:
+        LAB.reset({"grid": args.grid}, branch=args.branch)
     server = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f"Phi-Gyre Tornado Lab listening on http://{args.host}:{args.port}", flush=True)
+    print(f"Phi-Gyre unified Tornado Lab listening on http://{args.host}:{args.port} "
+          f"(branch={LAB.branch})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
