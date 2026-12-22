@@ -6,7 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
-from solver import DEFAULT_CONFIG, TornadoSimulation
+from core.solver import DEFAULT_CONFIG, TornadoSimulation
 
 
 def run_one(config: dict, steps: int) -> TornadoSimulation:

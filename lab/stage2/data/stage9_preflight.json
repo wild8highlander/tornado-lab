@@ -1,0 +1,29 @@
+{
+  "base_commit": "550ecd6d9690280fb42c11ebc6e96bcfd61cadf74bad1c2ace8a4561c930206b",
+  "base_commit_date": "2026-12-21T16:22:04Z",
+  "default_domain_m": [
+    6000.0,
+    6000.0,
+    3000.0
+  ],
+  "default_grid": [
+    48,
+    48,
+    48
+  ],
+  "grid_spacing_m": [
+    125.0,
+    125.0,
+    62.5
+  ],
+  "dimensionless_scale_m_per_unit": 477.46482927568604,
+  "nominal_needle_diameter_m": 1.25,
+  "nominal_needle_length_m": 50.0,
+  "nominal_length_to_diameter": 40.0,
+  "cells_across_diameter_min_spacing": 0.02,
+  "filter_sigma_m_at_48cubed": 31.25,
+  "status": "preflight_only; full atmospheric FV integration run not executed in this environment",
+  "unit_tests": "3 passed",
+  "compile_check": "passed",
+  "warning": "Nominal diameter is sub-grid; the Stage-9 field is filtered and cannot resolve physical needle geometry."
+}

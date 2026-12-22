@@ -1,7 +1,7 @@
 """Reproducible stage-3 DNS/LES and resolution/time-step studies."""
 import csv, json
 from pathlib import Path
-from compressible import run_dns_les_pair, run_resolution_study, run_timestep_study
+from core.compressible import run_dns_les_pair, run_resolution_study, run_timestep_study
 
 ROOT=Path(__file__).resolve().parent
 DATA=ROOT/"data"; DATA.mkdir(exist_ok=True)

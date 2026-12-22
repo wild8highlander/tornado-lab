@@ -59,13 +59,13 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from radar_reference import (  # noqa: E402  (bootstrap above)
+from unified.radar_reference import (  # noqa: E402  (bootstrap above)
     M_PER_DEG_LAT,
     _pair_search,
     load_radar_volume,
     spc_track,
 )
-from moving_frame import frame_transform  # noqa: E402
+from unified.moving_frame import frame_transform  # noqa: E402
 
 KE_FACTOR = 4.0 / 3.0               # standard NEXRAD effective earth-radius factor
 EARTH_RADIUS_M = 6371000.0

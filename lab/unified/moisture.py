@@ -1,72 +1,66 @@
-"""Moist thermodynamic extension of the SI finite-volume branch (Stage 6, max-physics lane).
+"""Observed-moisture extension of the SI finite-volume branch (repository formulas only).
 
-The dry dynamical core of ``lab/atmospheric_fv.py`` is verified and is left
-untouched.  This module adds the physical effects the Stage-6 roadmap lists as
-out of scope but the repository's own observed data can support, using only
-formulas already referenced by the repository's documentation:
+Scope rule for this module: every relation is either
 
-1. **Water vapour from the observed dewpoint** (``moisture=True``).  The
-   curated OUN 72357 sounding carries ``dewpoint_c``; the vapour mixing ratio
-   follows from the standard Clausius–Clapeyron saturation formula
-   (Bolton 1980, Tetens form):
+(a) already present in the repository at commit ``96790cf``
+    (``lab/atmospheric_fv.py``: ``p = rho R T``, ``dp/dz = -rho g``, the
+    Rusanov face flux, the viscous/Fourier closures; ``lab/boussinesq.py``:
+    the buoyancy variable ``b``; ``empirical/scripts/prepare_moore_sample.py``:
+    the radar beam geometry), or
 
-       e_s(T) = 611.2 * exp(17.67 (T - 273.15) / (T - 29.65))   [Pa]
-       r_v    = eps * e / (p - e),          eps = R_d / R_v = 0.622
+(b) an algebraic identity applied to columns that are committed in
+    ``empirical/data/curated/moore_soundings.csv`` (pressure, height,
+    temperature, dewpoint, relative humidity, mixing ratio, wind, theta,
+    theta-e, theta-v).
 
-2. **Moist-air buoyancy (virtual-temperature formulation)**.  The dry core
-   keeps ``p = rho R_d T``; vapour and condensate mass enter through the
-   density factor applied to the gravity source:
+Nothing is imported from the microphysics or thermodynamics literature: the
+repository contains no saturation-vapour-pressure formula, no latent-heat
+coefficient and no rain-drop constants, so phase changes are not computed.
+What the committed data does support is a genuine moist background and a
+transported vapour tracer:
 
-       rho_moist = rho_d (1 + r_v + r_c)
-       p         = rho_d R_d T (1 + r_v / eps)
-       =>  rho_moist = rho_eos * beta,   beta = (1 + r_v + r_c) / (1 + r_v / eps)
+1. **Observed water vapour.**  ``r_v(z)`` is the committed
+   ``mixing_ratio_g_kg`` column (kg/kg).  It is carried as the conservative
+   tracer ``rho r_v`` with the same first-order upwind face fluxes the
+   momentum equation uses (``_tracer_rhs``).
 
-   ``beta < 1`` for unsaturated vapour (buoyant) and ``beta > 1`` when the
-   condensate load dominates (precipitation loading).  The gravity source is
-   ``-beta rho g`` and the well-balanced correction is recomputed with the
-   same ``beta`` background profile, so the resting moist observed atmosphere
-   stays an *exact* discrete equilibrium (tested).
+2. **Saturation diagnostic.**  Relative humidity is the committed
+   ``rh_percent`` column.  Since ``RH = r_v / r_vs`` by definition, the
+   saturation mixing ratio of the observed profile is the data identity
 
-3. **Warm-cloud saturation adjustment with latent heat** (``condensation``).
-   Classic Kessler-style bulk adjustment, operator-split once per RK2 step:
-   supersaturated vapour condenses ``dc = r_v - r_vs(T, p)`` and releases
+       r_vs(z) = r_v(z) / (RH(z) / 100).
 
-       L_v(T) = (2500.8 - 2.36 (T - 273.15)) * 1e3   [J kg^-1]
+   The saturation ratio ``r_v / r_vs`` is reported; no phase change is
+   implied by it.
 
-   into the total-energy equation; subsaturated condensate evaporates with
-   the same latent coefficient (cooling).  Total water ``r_v + r_c`` is
-   conserved exactly.  No hydrometeor sedimentation, no ice phase: the model
-   domain top is 3 km and the observed 12 UTC profile is warmer than 0 degC
-   throughout, so a warm-rain-only closure is internally consistent for the
-   coupled Moore configuration.
+3. **Virtual-temperature buoyancy.**  The committed ``theta_k`` and
+   ``theta_v_k`` columns share the same Exner factor at a given pressure, so
+   their ratio is the virtual-temperature ratio:
 
-4. **Observed environment wind and the storm-relative moving frame**
-   (``ambient_wind=True``).  The curated sounding carries
-   ``wind_direction_deg`` (meteorological convention: direction the wind
-   blows *from*) and ``wind_speed_m_s``.  The horizontally uniform profile
+       T_v(z) = T(z) * theta_v(z) / theta(z).
 
-       u_obs = -speed * sin(dir),   v_obs = -speed * cos(dir)
+   The moist background density then follows from the repository's own
+   ideal-gas law ``p = rho R_d T``:
 
-   fills ``q_ambient`` (so the linearized characteristic lateral boundaries
-   feed the observed base-state wind — the ROADMAP R2 "inflow from the R1
-   base state" mechanism) and is added to the phi-seed initial field.  A
-   storm-following frame subtracts the constant frame velocity
-   (``frame_velocity_east_ms`` / ``frame_velocity_north_ms``), giving the
-   storm-relative inflow used by the R2 seed protocol.  An optional
-   ``frame_bearing_deg`` rotates the phi-seed pattern into the track frame
-   (exact periodic resampling), and ``seed_cyclonic`` flips the seed's
-   dominant central circulation to the positive (cyclonic) vertical-vorticity
-   sense expected for a Northern-Hemisphere tornado.
+       rho_v(z) = p(z) / (R_d T_v(z)).
 
-Water budgets are transported as conservative tracers ``rho * r_v`` and
-``rho * r_c`` with the same first-order upwind finite-volume machinery and
-face velocities the momentum transport uses.
+   This is the only moist modification of the dynamical core: the gravity
+   source and the well-balanced correction are recomputed on ``rho_v``, so
+   the resting observed moist atmosphere is an exact discrete equilibrium
+   (tested) while the dry default remains bit-for-bit identical to the
+   parent solver.
 
-Known, documented approximations: vapour mass is not carried inside the
-dynamic density (it enters through ``beta``); the latent-heating mass basis
-is the dry-core density (relative error O(q), a few percent); first-order
-operator splitting of the adjustment; first-order upwind tracer transport;
-first-order splitting keeps the latent source frozen across both RK2 stages.
+4. **Storm-relative moving frame.**  The observed environment wind
+   (committed ``wind_speed_m_s`` / ``wind_direction_deg`` columns) fills the
+   ambient state and the lateral boundaries; subtracting the frame velocity
+   derived from the committed SPC/NCEI track records gives the
+   storm-relative inflow.  The phi-seed is rotated into the track frame and
+   optionally flipped to the cyclonic vorticity sense.
+
+Documented consequences of the scope rule: no condensation, no latent
+heating, no precipitation and no ice.  Those processes require formulas the
+repository does not contain; importing them would make the result someone
+else's calculation rather than this repository's own.
 """
 from __future__ import annotations
 
@@ -78,18 +72,10 @@ from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 
-from atmospheric_fv import AtmosphericFiniteVolume, _resolve_data_path
-
-# Moisture constants (Bolton 1980 / standard warm-cloud bulk values).
-EPSILON = 287.05 / 461.495          # R_d / R_v, dimensionless
-R_VAPOR_J_KG_K = 461.495            # water vapour gas constant [J kg^-1 K^-1]
-LATENT_HEAT_REF_J_KG = 2_500_800.0  # L_v at 0 degC [J kg^-1]
-LATENT_HEAT_SLOPE_J_KG_K = 2370.0   # |dL_v/dT| [J kg^-1 K^-1]
-WATER_DENSITY_KG_M3 = 1000.0        # for the column-water diagnostics
+from core.atmospheric_fv import AtmosphericFiniteVolume, _resolve_data_path
 
 MOIST_DEFAULTS: Dict[str, Any] = {
     "moisture": False,
-    "condensation": True,
     "ambient_wind": False,
     "frame_velocity_east_ms": 0.0,
     "frame_velocity_north_ms": 0.0,
@@ -98,47 +84,26 @@ MOIST_DEFAULTS: Dict[str, Any] = {
 }
 
 
-def saturation_vapour_pressure_pa(temperature_k):
-    """Bolton (1980) Tetens-form saturation vapour pressure over liquid water [Pa]."""
-    tc = np.asarray(temperature_k, dtype=float) - 273.15
-    return 611.2 * np.exp(17.67 * tc / (tc + 243.5))
-
-
-def mixing_ratio_from_dewpoint(dewpoint_k, pressure_pa):
-    """Vapour mixing ratio r = eps e(Td) / (p - e(Td)) [kg/kg, per unit dry air]."""
-    e = saturation_vapour_pressure_pa(dewpoint_k)
-    return EPSILON * e / (np.asarray(pressure_pa, dtype=float) - e)
-
-
-def latent_heat_vaporization_j_kg(temperature_k):
-    """Temperature-dependent latent heat of vaporization of liquid water."""
-    return LATENT_HEAT_REF_J_KG - LATENT_HEAT_SLOPE_J_KG_K * (np.asarray(temperature_k, dtype=float) - 273.15)
-
-
-def moist_density_factor(r_v: np.ndarray, r_c: np.ndarray) -> np.ndarray:
-    """Virtual-density factor beta = (1 + r_v + r_c) / (1 + r_v / eps).
-
-    Converts the dry-core equation-of-state density ``rho_eos = p / (R_d T)``
-    into the moist-air density gravity acts on.  ``beta = 1`` exactly when the
-    air is dry, so the dry solver is recovered bit-for-bit.
-    """
-    return (1.0 + r_v + r_c) / (1.0 + r_v / EPSILON)
-
-
+# ------------------------------------------------------------------ profiles
 def load_moisture_profile(csv_path: str | Path, utc: Optional[str] = None) -> Dict[str, Any]:
-    """Load the observed dewpoint profile as a vapour mixing ratio r(z) [kg/kg].
+    """Load the committed moisture/thermodynamic columns as model profiles.
 
-    Mirrors ``atmospheric_fv.load_sounding_profile`` unit conventions: pressure
-    below 2000 means hPa; temperatures below 150 mean Celsius.  Only rows with
-    a usable dewpoint are kept; duplicated heights keep their first occurrence.
+    Returns ascending-height arrays of pressure [Pa], temperature [K],
+    vapour mixing ratio [kg/kg], relative humidity [%], theta [K] and
+    theta-v [K].  Unit conversion mirrors ``atmospheric_fv.load_sounding_profile``:
+    pressure below 2000 is hPa, temperature below 150 is Celsius.  Rows
+    without a usable mixing ratio or relative humidity are skipped;
+    duplicated heights keep their first occurrence.
     """
     path = Path(csv_path)
     if not path.is_file():
         raise FileNotFoundError(f"sounding CSV not found: {path}")
-    heights, ratios, utcs = [], [], []
+    heights, pressures, temps, ratios, rhs, thetas, theta_es, theta_vs = [], [], [], [], [], [], [], []
+    utcs = []
     with path.open("r", encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
-        required = ("height_agl_m", "pressure_hpa", "dewpoint_c", "observation_utc")
+        required = ("height_agl_m", "pressure_hpa", "temperature_c", "mixing_ratio_g_kg",
+                    "rh_percent", "theta_k", "theta_v_k", "observation_utc")
         missing = [k for k in required if k not in (reader.fieldnames or [])]
         if missing:
             raise ValueError(f"sounding CSV missing columns {missing}; found {reader.fieldnames}")
@@ -148,43 +113,71 @@ def load_moisture_profile(csv_path: str | Path, utc: Optional[str] = None) -> Di
             try:
                 z = float(row["height_agl_m"])
                 p = float(row["pressure_hpa"])
-                td = float(row["dewpoint_c"])
+                t = float(row["temperature_c"])
+                rv = float(row["mixing_ratio_g_kg"]) / 1000.0
+                rh = float(row["rh_percent"])
+                th = float(row["theta_k"])
+                te = float(row["theta_e_k"])
+                thv = float(row["theta_v_k"])
             except (TypeError, ValueError):
                 continue
             if p < 2000.0:
                 p *= 100.0
-            if td < 150.0:
-                td += 273.15
-            r = float(mixing_ratio_from_dewpoint(td, p))
-            if not math.isfinite(r) or r <= 0.0:
+            if t < 150.0:
+                t += 273.15
+            if not (math.isfinite(rv) and math.isfinite(rh) and math.isfinite(th)
+                    and math.isfinite(te) and math.isfinite(thv)):
                 continue
-            heights.append(z); ratios.append(r); utcs.append(row["observation_utc"])
+            if rv <= 0.0 or rh <= 0.0 or th <= 0.0 or te <= 0.0 or thv <= 0.0:
+                continue
+            heights.append(z); pressures.append(p); temps.append(t)
+            ratios.append(rv); rhs.append(rh); thetas.append(th)
+            theta_es.append(te); theta_vs.append(thv)
+            utcs.append(row["observation_utc"])
     if not heights:
-        raise ValueError(f"no usable dewpoint rows matched utc={utc!r} in {path}")
+        raise ValueError(f"no usable moisture rows matched utc={utc!r} in {path}")
     order = np.argsort(np.asarray(heights), kind="stable")
     z_arr = np.asarray(heights, dtype=float)[order]
+    p_arr = np.asarray(pressures, dtype=float)[order]
+    t_arr = np.asarray(temps, dtype=float)[order]
     r_arr = np.asarray(ratios, dtype=float)[order]
+    rh_arr = np.asarray(rhs, dtype=float)[order]
+    th_arr = np.asarray(thetas, dtype=float)[order]
+    te_arr = np.asarray(theta_es, dtype=float)[order]
+    thv_arr = np.asarray(theta_vs, dtype=float)[order]
+    utc_arr = np.asarray(utcs)[order]
     _, first = np.unique(z_arr, return_index=True)
     first.sort()
-    z_arr, r_arr = z_arr[first], r_arr[first]
+    z_arr, p_arr, t_arr, r_arr = z_arr[first], p_arr[first], t_arr[first], r_arr[first]
+    rh_arr, th_arr = rh_arr[first], th_arr[first]
+    te_arr, thv_arr = te_arr[first], thv_arr[first]
     if len(z_arr) < 2:
         raise ValueError("moisture profile needs at least two distinct levels")
     return {
         "height_agl_m": z_arr,
+        "pressure_pa": p_arr,
+        "temperature_k": t_arr,
         "mixing_ratio_kg_kg": r_arr,
-        "meta": {"observation_utc": str(utc) if utc else str(utcs[order[0]]),
-                 "n_levels": int(len(z_arr)),
-                 "surface_mixing_ratio_g_kg": float(r_arr[0] * 1000.0),
-                 "source": str(path)},
+        "relative_humidity_percent": rh_arr,
+        "theta_k": th_arr,
+        "theta_e_k": te_arr,
+        "theta_v_k": thv_arr,
+        "meta": {
+            "observation_utc": str(utc) if utc else str(utc_arr[0]),
+            "n_levels": int(len(z_arr)),
+            "surface_mixing_ratio_g_kg": float(r_arr[0] * 1000.0),
+            "surface_relative_humidity_percent": float(rh_arr[0]),
+            "source": str(path),
+        },
     }
 
 
 def load_wind_profile(csv_path: str | Path, utc: Optional[str] = None) -> Dict[str, Any]:
-    """Load the observed wind profile u(z), v(z) [m s^-1] in earth coordinates.
+    """Load the observed wind profile u(z), v(z)  s^-1] in earth coordinates.
 
     Meteorological convention: ``wind_direction_deg`` is the direction the wind
     blows FROM, so u = -speed sin(dir), v = -speed cos(dir) (u east, v north).
-    Rows without a wind entry (some surface records) are skipped.
+    Rows without a wind entry (some upper-level records) are skipped.
     """
     path = Path(csv_path)
     if not path.is_file():
@@ -230,6 +223,28 @@ def load_wind_profile(csv_path: str | Path, utc: Optional[str] = None) -> Dict[s
     }
 
 
+# --------------------------------------------------------------- identities
+def saturation_mixing_ratio_from_rh(mixing_ratio_kg_kg, relative_humidity_percent):
+    """Data identity ``r_vs = r_v / RH`` (RH in percent).
+
+    ``RH = r_v / r_vs`` is the definition of relative humidity in mixing-ratio
+    form; both quantities are committed columns, so no vapour-pressure
+    formula is needed.
+    """
+    rh = np.asarray(relative_humidity_percent, dtype=float) / 100.0
+    return np.asarray(mixing_ratio_kg_kg, dtype=float) / np.maximum(rh, 1e-12)
+
+
+def virtual_temperature_ratio(theta_k, theta_v_k):
+    """``theta_v / theta = T_v / T`` at a common pressure (Exner factor cancels)."""
+    return np.asarray(theta_v_k, dtype=float) / np.asarray(theta_k, dtype=float)
+
+
+def virtual_temperature_k(temperature_k, theta_k, theta_v_k):
+    """``T_v = T * theta_v / theta`` from three committed columns."""
+    return np.asarray(temperature_k, dtype=float) * virtual_temperature_ratio(theta_k, theta_v_k)
+
+
 def _bilinear_periodic(field: np.ndarray, tx: np.ndarray, ty: np.ndarray) -> np.ndarray:
     """Bilinear sampling of a square field on its periodic torus."""
     n = field.shape[0]
@@ -269,9 +284,10 @@ def _rotate_seed_about_z(u: np.ndarray, angle_deg: float) -> np.ndarray:
 
 
 class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
-    """SI finite-volume branch with observed moisture, latent heating, and
-    storm-relative environment wind.  The dry core is untouched; every added
-    term is documented in the module docstring and covered by tests."""
+    """SI finite-volume branch with the observed moist background, a vapour
+    tracer and the storm-relative environment wind.  The dry core is
+    untouched; every added term is documented in the module docstring and
+    covered by tests."""
 
     def __init__(self, config: Optional[Dict[str, Any]] = None):
         merged = dict(MOIST_DEFAULTS)
@@ -279,10 +295,9 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
         # Flags must exist before super().__init__(): the parent's __init__
         # ends with a diagnostics() call that dispatches to the override below.
         self.moisture_enabled = bool(merged["moisture"])
-        self.condensation_enabled = bool(merged["condensation"]) and self.moisture_enabled
         self.ambient_wind_enabled = bool(merged["ambient_wind"])
         self.w_v = None
-        self.w_c = None
+        self._w_v_rhs = None
         super().__init__(merged)
         c = self.config
         if self.moisture_enabled and not c["sounding_csv"]:
@@ -291,13 +306,21 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
         if self.ambient_wind_enabled and not c["sounding_csv"]:
             raise ValueError("ambient_wind=True requires an observed sounding (sounding_csv)")
 
-        # --- moisture background profile from the observed dewpoint ----------
+        # --- observed moisture and thermodynamic columns --------------------
         self.r_v_bg1: Optional[np.ndarray] = None
+        self.r_vs_bg1: Optional[np.ndarray] = None
+        self.rh_bg1: Optional[np.ndarray] = None
+        self.theta_bg1: Optional[np.ndarray] = None
+        self.theta_v_bg1: Optional[np.ndarray] = None
         self.moisture_meta: Optional[Dict[str, Any]] = None
         if self.moisture_enabled:
             prof = load_moisture_profile(_resolve_data_path(c["sounding_csv"]),
                                          utc=c["sounding_utc"] or None)
             self.r_v_bg1 = np.interp(self.z, prof["height_agl_m"], prof["mixing_ratio_kg_kg"])
+            self.rh_bg1 = np.interp(self.z, prof["height_agl_m"], prof["relative_humidity_percent"])
+            self.theta_bg1 = np.interp(self.z, prof["height_agl_m"], prof["theta_k"])
+            self.theta_v_bg1 = np.interp(self.z, prof["height_agl_m"], prof["theta_v_k"])
+            self.r_vs_bg1 = saturation_mixing_ratio_from_rh(self.r_v_bg1, self.rh_bg1)
             self.moisture_meta = prof["meta"]
 
         # --- observed environment wind, storm-relative if a frame is set ----
@@ -313,36 +336,33 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
             self.wind_meta["frame_velocity_east_ms"] = float(c["frame_velocity_east_ms"])
             self.wind_meta["frame_velocity_north_ms"] = float(c["frame_velocity_north_ms"])
 
-        # --- background virtual-density factor and well-balanced gravity ----
-        self.beta_bg3 = np.ones_like(self.rho_bg3)
+        # --- moist background: virtual temperature from committed columns ---
+        # T_v = T * theta_v / theta, then rho = p / (R_d T_v) (repository
+        # ideal-gas law).  The dry parent background is kept when moisture is
+        # off, so the default run is bit-for-bit the parent.
         if self.moisture_enabled:
-            beta1 = moist_density_factor(self.r_v_bg1, np.zeros_like(self.r_v_bg1))
-            self.beta_bg3 = np.broadcast_to(beta1[None, None, :], self.rho_bg3.shape)
-        g = c["gravity_m_s2"]
-        # Recompute the well-balanced correction with the moist gravity factor:
-        # force = -beta rho g + (bg_div + beta_bg rho_bg g) vanishes identically
-        # on the resting moist state, exactly like the dry parent identity.
-        self._moist_gravity_correction = self._background_pressure_divergence() + self.beta_bg3 * self.rho_bg3 * g
+            t_v = virtual_temperature_k(self.T_bg, self.theta_bg1, self.theta_v_bg1)
+            self.T_bg = t_v
+            self.rho_bg = self.p_bg / (self.R * self.T_bg)
+            self.T_bg3 = np.broadcast_to(self.T_bg[None, None, :], self.rho_bg3.shape)
+            self.p_bg3 = np.broadcast_to(self.p_bg[None, None, :], self.rho_bg3.shape)
+            self.rho_bg3 = np.broadcast_to(self.rho_bg[None, None, :], self.p_bg3.shape)
+            self.q_ambient = self._conservative(self.rho_bg3, self._ambient_wind_field(), self.p_bg3)
+            # Recompute the well-balanced correction on the moist background:
+            # force = -rho_v g + (bg_div + rho_v,bg g) vanishes identically on
+            # the resting observed moist state, exactly like the dry parent.
+            self._hydrostatic_correction = (self._background_pressure_divergence()
+                                            + self.rho_bg3 * c["gravity_m_s2"])
+            # Conduction acts on T - T_bg; the background is now T_v.
+            self._background_conduction = self._conduction_divergence(
+                self.T_bg3, c["dynamic_viscosity_pa_s"] * self.cp / c["prandtl"])
+            self.q = self._moist_initial_state()
+            self.history = [self.diagnostics()]
 
-        # --- water tracers ---------------------------------------------------
-        self.w_v = self.rho_bg3 * (self.r_v_bg1[None, None, :] if self.moisture_enabled else 0.0)
-        self.w_c = np.zeros_like(self.w_v)
-        # Frozen-per-step sources (operator splitting): tracer mass rates
-        # [kg m^-3 s^-1] and the latent energy rate [W m^-3].
-        self._src_v = np.zeros_like(self.w_v)
-        self._src_c = np.zeros_like(self.w_c)
-        self._latent_rate = np.zeros_like(self.w_v)
-        self._w_v_rhs = np.zeros_like(self.w_v)
-        self._w_c_rhs = np.zeros_like(self.w_c)
-        self._current_dt = 0.0
-        self.condensation_total_kg_m2 = 0.0   # cumulative net condensation, column mean
-        self.latent_energy_total_j_m3 = 0.0   # cumulative latent energy, volume mean
-
-        # --- ambient state carries the observed (storm-relative) wind --------
-        self.q_ambient = self._conservative(self.rho_bg3, self._ambient_wind_field(), self.p_bg3)
-
-        self.q = self._moist_initial_state()
-        self.history = [self.diagnostics()]
+        # --- water-vapour tracer --------------------------------------------
+        if self.moisture_enabled:
+            self.w_v = self.rho_bg3 * self.r_v_bg1[None, None, :]
+        self._w_v_rhs = np.zeros_like(self.w_v) if self.w_v is not None else None
 
     # ---------------------------------------------------------------- helpers
     def _ambient_wind_field(self) -> np.ndarray:
@@ -365,7 +385,7 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
                     "radial_inflow": c["radial_inflow"], "updraft": c["updraft"],
                     "circulation_scale": c["circulation_scale"], "tornado_seed": c["tornado_seed"],
                     "seed": c["seed"]}
-        from boussinesq import BoussinesqTornadoSimulation
+        from core.boussinesq import BoussinesqTornadoSimulation
         seed_sim = BoussinesqTornadoSimulation(seed_cfg)
         u0 = seed_sim.grid.velocity(seed_sim.u_hat) * c["velocity_scale_ms"]
 
@@ -384,7 +404,7 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
         tx = np.arange(c["nx"]) * seed_n / c["nx"]
         ty = np.arange(c["ny"]) * seed_n / c["ny"]
         tz = (np.arange(c["nz"]) + 0.5) * seed_n / c["nz"] + seed_n / 2.0
-        from atmospheric_fv import _interp_periodic_axis
+        from core.atmospheric_fv import _interp_periodic_axis
         u = _interp_periodic_axis(u0, tx, 1)
         u = _interp_periodic_axis(u, ty, 2)
         u = _interp_periodic_axis(u, tz, 3)
@@ -400,113 +420,66 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
         p = self.p_bg3.copy()
         return self._conservative(rho, u, p)
 
-    def _tracer_rhs(self, vel: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
-        """Conservative first-order upwind transport of (rho r_v, rho r_c).
+    def _tracer_rhs(self, vel: np.ndarray) -> np.ndarray:
+        """Conservative first-order upwind transport of ``rho r_v``.
 
         Uses the same pad / face-average / divergence pattern as the parent's
         viscous loop, so the scalar transport sees exactly the velocity field
         the momentum transport does.  Vertical wall faces are impermeable
-        (zero normal flux); lateral faces follow the parent's boundary mode —
+        (zero normal flux); lateral faces follow the parent's boundary mode --
         wrap padding on a periodic-horizontal domain, edge padding otherwise,
         so closed domains conserve total water exactly.
         """
+        tracer = self.w_v
         periodic = bool(self.config.get("periodic_horizontal", False))
         lateral_mode = "wrap" if periodic else "edge"
-        outs = []
-        for tracer in (self.w_v, self.w_c):
-            total = np.zeros_like(tracer)
-            for axis, h in enumerate(self.spacing):
-                mode = lateral_mode if axis < 2 else "edge"
-                t_pad = np.pad(tracer, [(1, 1) if j == axis else (0, 0) for j in range(3)], mode=mode)
-                u_pad = np.pad(vel[axis], [(1, 1) if j == axis else (0, 0) for j in range(3)], mode=mode)
-                t_lo = np.take(t_pad, range(t_pad.shape[axis] - 1), axis=axis)
-                t_hi = np.take(t_pad, range(1, t_pad.shape[axis]), axis=axis)
-                v_face = 0.5 * (np.take(u_pad, range(u_pad.shape[axis] - 1), axis=axis)
-                                + np.take(u_pad, range(1, u_pad.shape[axis]), axis=axis))
-                flux = np.where(v_face >= 0.0, t_lo * v_face, t_hi * v_face)
-                if axis == 2:  # impermeable walls
-                    flux = np.concatenate([flux[..., :1] * 0.0, flux[..., 1:-1], flux[..., -1:] * 0.0], axis=axis)
-                total -= (np.take(flux, range(1, flux.shape[axis]), axis=axis)
-                          - np.take(flux, range(flux.shape[axis] - 1), axis=axis)) / h
-            outs.append(total)
-        return outs[0], outs[1]
+        total = np.zeros_like(tracer)
+        for axis, h in enumerate(self.spacing):
+            mode = lateral_mode if axis < 2 else "edge"
+            t_pad = np.pad(tracer, [(1, 1) if j == axis else (0, 0) for j in range(3)], mode=mode)
+            u_pad = np.pad(vel[axis], [(1, 1) if j == axis else (0, 0) for j in range(3)], mode=mode)
+            t_lo = np.take(t_pad, range(t_pad.shape[axis] - 1), axis=axis)
+            t_hi = np.take(t_pad, range(1, t_pad.shape[axis]), axis=axis)
+            v_face = 0.5 * (np.take(u_pad, range(u_pad.shape[axis] - 1), axis=axis)
+                            + np.take(u_pad, range(1, u_pad.shape[axis]), axis=axis))
+            flux = np.where(v_face >= 0.0, t_lo * v_face, t_hi * v_face)
+            if axis == 2:  # impermeable walls
+                flux = np.concatenate([flux[..., :1] * 0.0, flux[..., 1:-1], flux[..., -1:] * 0.0], axis=axis)
+            total -= (np.take(flux, range(1, flux.shape[axis]), axis=axis)
+                      - np.take(flux, range(flux.shape[axis] - 1), axis=axis)) / h
+        return total
 
     # ------------------------------------------------------------------- rhs
     def rhs(self, q):
         base = super().rhs(q)
-        rho, u, p, T = self.primitive(q)
-        g = self.config["gravity_m_s2"]
-        if self.moisture_enabled:
-            # Moist gravity fixup: the parent added (-rho g + corr_p) with beta = 1;
-            # replace it with the virtual-density form (see moist_density_factor).
-            beta = moist_density_factor(self.w_v / rho, self.w_c / rho)
-            delta = (-(beta - 1.0) * rho + (self.beta_bg3 - 1.0) * self.rho_bg3) * g
-            base[3] += delta
-            base[4] += delta * u[2]
-            # Latent heating (frozen across the step) and water-budget transport.
-            if self.condensation_enabled:
-                base[4] += self._latent_rate
-            dv, dc = self._tracer_rhs(u)
-            self._w_v_rhs = dv + self._src_v
-            self._w_c_rhs = dc + self._src_c
+        if self.moisture_enabled and self.w_v is not None:
+            rho, u, p, T = self.primitive(q)
+            self._w_v_rhs = self._tracer_rhs(u)
         return base
-
-    def _compute_adjustment_sources(self, dt: float) -> None:
-        """Kessler-style warm saturation adjustment as frozen per-step sources.
-
-        Condensation ``dc = r_v - r_vs`` (>= 0) releases ``rho L_v dc / dt``
-        into the total-energy equation; evaporation of the available
-        condensate does the reverse.  Total water ``r_v + r_c`` is conserved
-        exactly.  Computed once per step on the current primitive state
-        (first-order splitting; the sources stay frozen across both RK2
-        stages).
-        """
-        self._src_v = np.zeros_like(self.w_v)
-        self._src_c = np.zeros_like(self.w_c)
-        self._latent_rate = np.zeros_like(self.w_v)
-        if not self.condensation_enabled or dt <= 0.0:
-            return
-        rho, u, p, T = self.primitive(self.q)
-        e_s = saturation_vapour_pressure_pa(T)
-        r_vs = EPSILON * e_s / np.maximum(p - e_s, 1e-6)
-        r_v = self.w_v / rho
-        r_c = self.w_c / rho
-        deficit = r_v - r_vs
-        net = np.where(deficit > 0.0, deficit, 0.0) - np.where(deficit < 0.0, np.minimum(r_c, -deficit), 0.0)
-        latent = latent_heat_vaporization_j_kg(T)
-        self._latent_rate = rho * latent * net / dt
-        self._src_v = -rho * net / dt
-        self._src_c = rho * net / dt
-        # Cumulative bookkeeping (column-mean condensation [kg m^-2] and
-        # volume-mean latent energy [J m^-3] accumulated per step).
-        self.condensation_total_kg_m2 += float(np.mean(np.sum(rho * net, axis=2)) * self.dz)
-        self.latent_energy_total_j_m3 += float(np.mean(rho * latent * net))
 
     # -------------------------------------------------------------- stepping
     def step_once(self, dt=None):
         dt = self.stable_dt() if dt is None else float(dt)
         if dt <= 0:
             raise ValueError("dt must be positive")
-        self._current_dt = dt
-        self._compute_adjustment_sources(dt)
+        if not (self.moisture_enabled and self.w_v is not None):
+            return super().step_once(dt)
         # RK2 (Heun) on the combined state: dynamics from the parent rhs,
-        # water budgets from the same-stage tracer transport.
+        # vapour from the same-stage tracer transport.
         q0 = self.q
-        wv0, wc0 = self.w_v, self.w_c
+        wv0 = self.w_v
         k1q = self.rhs(q0)
-        k1v, k1c = self._w_v_rhs, self._w_c_rhs
+        k1v = self._w_v_rhs
         q1 = q0 + dt * k1q
         self.primitive(q1)
-        self.w_v, self.w_c = wv0 + dt * k1v, wc0 + dt * k1c
+        self.w_v = wv0 + dt * k1v
         k2q = self.rhs(q1)
-        k2v, k2c = self._w_v_rhs, self._w_c_rhs
+        k2v = self._w_v_rhs
         qn = 0.5 * (q0 + q1 + dt * k2q)
         self.primitive(qn)
-        # Heun update for the tracers, same form as the parent's q update:
+        # Heun update for the tracer, same form as the parent's q update:
         # w_{n+1} = w_n + dt/2 (k1 + k2).
-        wvn = wv0 + 0.5 * dt * (k1v + k2v)
-        wcn = wc0 + 0.5 * dt * (k1c + k2c)
-        self.w_v, self.w_c = np.maximum(wvn, 0.0), np.maximum(wcn, 0.0)
+        self.w_v = np.maximum(wv0 + 0.5 * dt * (k1v + k2v), 0.0)
         self.q = qn
         self.time += dt
         d = self.diagnostics()
@@ -521,21 +494,19 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
             return {"moisture_enabled": False}
         rho, u, p, T = self.primitive(self.q)
         r_v = self.w_v / rho
-        r_c = self.w_c / rho
-        beta = moist_density_factor(r_v, r_c)
+        r_vs = saturation_mixing_ratio_from_rh(r_v, self.rh_bg1[None, None, :])
+        # Column vapour in kg m^-2 (no unit-conversion constant needed).
+        column_vapour = np.mean(np.sum(self.w_v, axis=2) * self.dz)
         return {
             "moisture_enabled": True,
-            "condensation_enabled": bool(self.condensation_enabled),
             "surface_mixing_ratio_g_kg": float(np.mean(r_v[:, :, 0]) * 1000.0),
             "mixing_ratio_min_g_kg": float(np.min(r_v) * 1000.0),
             "mixing_ratio_max_g_kg": float(np.max(r_v) * 1000.0),
-            "condensate_max_g_kg": float(np.max(r_c) * 1000.0),
-            "column_water_vapour_mm": float(np.mean(np.sum(rho * r_v, axis=2) * self.dz / WATER_DENSITY_KG_M3 * 1000.0)),
-            "column_condensate_mm": float(np.mean(np.sum(rho * r_c, axis=2) * self.dz / WATER_DENSITY_KG_M3 * 1000.0)),
-            "condensation_total_kg_m2": float(self.condensation_total_kg_m2),
-            "latent_energy_total_j_m3": float(self.latent_energy_total_j_m3),
-            "beta_min": float(np.min(beta)),
-            "beta_max": float(np.max(beta)),
+            "column_water_vapour_kg_m2": float(column_vapour),
+            "relative_humidity_surface_percent": float(np.mean(
+                100.0 * r_v[:, :, 0] / self.r_vs_bg1[0])),
+            "saturation_ratio_max": float(np.max(r_v / r_vs)),
+            "virtual_temperature_surface_k": float(np.mean(self.T_bg[0])),
             "wind_profile": (dict(self.wind_meta) if self.wind_meta else None),
             "moisture_profile": (dict(self.moisture_meta) if self.moisture_meta else None),
         }
@@ -554,10 +525,9 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
                        pressure=p, temperature=T, time_s=np.asarray(self.time),
                        config_json=np.asarray(json.dumps(self.config, sort_keys=True)),
                        units=np.asarray("SI: m, s, kg, K, Pa"))
-        if self.moisture_enabled:
+        if self.moisture_enabled and self.w_v is not None:
             payload["mixing_ratio_vapour_kg_kg"] = self.w_v / rho
-            payload["mixing_ratio_condensate_kg_kg"] = self.w_c / rho
-            payload["virtual_density_factor"] = moist_density_factor(self.w_v / rho, self.w_c / rho)
+            payload["relative_humidity_percent"] = 100.0 * (self.w_v / rho) / self.r_vs_bg1[None, None, :]
         np.savez_compressed(path, **payload)
         return path
 
@@ -565,7 +535,8 @@ class MoistAtmosphericFiniteVolume(AtmosphericFiniteVolume):
         payload = super().export_dict()
         if self.moisture_enabled:
             payload.setdefault("limitations", []).append(
-                "moisture is a warm-cloud bulk saturation adjustment (no ice, no sedimentation); "
-                "vapour mass enters buoyancy through the virtual-density factor, not the dynamic density; "
-                "first-order operator splitting and first-order upwind tracer transport")
+                "moisture enters only through the observed vapour tracer and the virtual-temperature "
+                "background (T_v = T theta_v / theta from committed columns); the repository contains no "
+                "saturation-vapour-pressure, latent-heat or rain-drop formula, so condensation, latent "
+                "heating and precipitation are not computed")
         return payload

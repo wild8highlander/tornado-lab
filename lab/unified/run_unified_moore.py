@@ -37,12 +37,12 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from atmospheric_fv import AtmosphericFiniteVolume, load_sounding_profile  # noqa: E402
-from solver import TornadoSimulation  # noqa: E402
-from boussinesq import BoussinesqTornadoSimulation  # noqa: E402
-from compressible import CompressibleTornadoSimulation  # noqa: E402
-from sounding import SOUNDING_CSV, UTC_12, UTC_18, load_sounding  # noqa: E402
-from radar_reference import (  # noqa: E402
+from core.atmospheric_fv import AtmosphericFiniteVolume, load_sounding_profile  # noqa: E402
+from core.solver import TornadoSimulation  # noqa: E402
+from core.boussinesq import BoussinesqTornadoSimulation  # noqa: E402
+from core.compressible import CompressibleTornadoSimulation  # noqa: E402
+from unified.sounding import SOUNDING_CSV, UTC_12, UTC_18, load_sounding  # noqa: E402
+from unified.radar_reference import (  # noqa: E402
     comparability_pairs,
     load_radar_volume,
     model_vortex_reference,

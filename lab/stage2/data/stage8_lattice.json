@@ -1,0 +1,26 @@
+{
+  "stage": "8",
+  "status": "experimental",
+  "grid": [
+    8,
+    8,
+    8
+  ],
+  "matrix_shape": [
+    3072,
+    3072
+  ],
+  "nonzeros": 127604,
+  "assembly_seconds": 0.0408635139465332,
+  "directional_check": {
+    "relative_error": 0.3933874941472958,
+    "abs_error": 0.039012050959330864,
+    "rhs_norm": 0.09916952506050843
+  },
+  "scope": "closed-box lattice: periodic lateral, explicit wall fluxes top/bottom",
+  "limitations": [
+    "energy row of the inviscid block has a residual at the Rusanov speed kink",
+    "viscous block is frozen-coefficient for the LES part and not yet FD-validated",
+    "open characteristic boundary is not part of this matrix"
+  ]
+}

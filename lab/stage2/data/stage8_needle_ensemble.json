@@ -1,0 +1,409 @@
+{
+  "stage": 8,
+  "title": "Mixed vortex-needle ensemble",
+  "config": {
+    "box_length": 6.283185307179586,
+    "transverse_diameter": 0.002617993877991494,
+    "needle_length": 0.10471975511965977,
+    "core_radius": 0.001308996938995747,
+    "viscosity": 2e-06,
+    "axial_count_per_class": 6,
+    "points_per_loop": 64,
+    "kelvin_points": 768
+  },
+  "scenarios": [
+    {
+      "scenario": "balanced",
+      "mix": {
+        "filament": 1.0,
+        "subvortex": 1.0,
+        "kelvin": 1.0
+      },
+      "dt": 0.001,
+      "before": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121679666434,
+        "max_induced_speed": 0.005298518268712832,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.0006000000000000001,
+            "total_arclength": 1.305905849913553,
+            "mean_arclength": 0.21765097498559216,
+            "max_curvature": 763.9437268621995,
+            "max_induced_speed": 0.04648115003198395
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.00048000000000000007,
+            "total_arclength": 0.6280662313909506,
+            "mean_arclength": 0.10467770523182511,
+            "max_curvature": 60.000000000552404,
+            "max_induced_speed": 0.010022884112802298
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 0.0001,
+            "total_arclength": 6.302149598361931,
+            "mean_arclength": 6.302149598361931,
+            "max_curvature": 4.590767989495142,
+            "max_induced_speed": 0.0005651834702132396
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "after_one_rk2_step": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121711063566,
+        "max_induced_speed": 0.005298515305603429,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.0006000000000000001,
+            "total_arclength": 1.3059058813188573,
+            "mean_arclength": 0.21765098021980953,
+            "max_curvature": 763.9442500253122,
+            "max_induced_speed": 0.046481148583129794
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.00048000000000000007,
+            "total_arclength": 0.628066231382778,
+            "mean_arclength": 0.10467770523046299,
+            "max_curvature": 60.00000417989602,
+            "max_induced_speed": 0.010022883625997958
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 0.0001,
+            "total_arclength": 6.302149598361931,
+            "mean_arclength": 6.302149598361931,
+            "max_curvature": 4.590768036283748,
+            "max_induced_speed": 0.0005651834488109318
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
+    },
+    {
+      "scenario": "filament_dominant",
+      "mix": {
+        "filament": 1.8,
+        "subvortex": 0.8,
+        "kelvin": 0.7
+      },
+      "dt": 0.001,
+      "before": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121679666434,
+        "max_induced_speed": 0.009525717666420663,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.00108,
+            "total_arclength": 1.305905849913553,
+            "mean_arclength": 0.21765097498559216,
+            "max_curvature": 763.9437268621995,
+            "max_induced_speed": 0.08355258831912908
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.00038400000000000006,
+            "total_arclength": 0.6280662313909506,
+            "mean_arclength": 0.10467770523182511,
+            "max_curvature": 60.000000000552404,
+            "max_induced_speed": 0.008018255725138106
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 7e-05,
+            "total_arclength": 6.302149598361931,
+            "mean_arclength": 6.302149598361931,
+            "max_curvature": 4.590767989495142,
+            "max_induced_speed": 0.00039562795230703863
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "after_one_rk2_step": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121781412262,
+        "max_induced_speed": 0.009525700367127486,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.00108,
+            "total_arclength": 1.3059059516752378,
+            "mean_arclength": 0.21765099194587292,
+            "max_curvature": 763.945421857644,
+            "max_induced_speed": 0.08355257987711703
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.00038400000000000006,
+            "total_arclength": 0.6280662313750927,
+            "mean_arclength": 0.10467770522918211,
+            "max_curvature": 60.00000294850036,
+            "max_induced_speed": 0.008018255238292993
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 7e-05,
+            "total_arclength": 6.302149598361931,
+            "mean_arclength": 6.302149598361931,
+            "max_curvature": 4.590768073687488,
+            "max_induced_speed": 0.000395627935188111
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
+    },
+    {
+      "scenario": "subvortex_dominant",
+      "mix": {
+        "filament": 0.8,
+        "subvortex": 1.8,
+        "kelvin": 0.7
+      },
+      "dt": 0.001,
+      "before": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121679666434,
+        "max_induced_speed": 0.004237767535524862,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.00048000000000000007,
+            "total_arclength": 1.305905849913553,
+            "mean_arclength": 0.21765097498559216,
+            "max_curvature": 763.9437268621995,
+            "max_induced_speed": 0.037174650850619086
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.000864,
+            "total_arclength": 0.6280662313909506,
+            "mean_arclength": 0.10467770523182511,
+            "max_curvature": 60.000000000552404,
+            "max_induced_speed": 0.01804063407567428
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 7e-05,
+            "total_arclength": 6.302149598361931,
+            "mean_arclength": 6.302149598361931,
+            "max_curvature": 4.590767989495142,
+            "max_induced_speed": 0.0003956231740826119
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "after_one_rk2_step": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121699753461,
+        "max_induced_speed": 0.00423776602418331,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.00048000000000000007,
+            "total_arclength": 1.3059058700089563,
+            "mean_arclength": 0.21765097833482602,
+            "max_curvature": 763.9440617052924,
+            "max_induced_speed": 0.03717465011092438
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.000864,
+            "total_arclength": 0.6280662313825743,
+            "mean_arclength": 0.10467770523042903,
+            "max_curvature": 60.00000324593279,
+            "max_induced_speed": 0.018040633910146257
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 7e-05,
+            "total_arclength": 6.30214959836193,
+            "mean_arclength": 6.30214959836193,
+            "max_curvature": 4.5907680269319915,
+            "max_induced_speed": 0.0003956231355638786
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
+    },
+    {
+      "scenario": "wave_dominant",
+      "mix": {
+        "filament": 0.8,
+        "subvortex": 0.7,
+        "kelvin": 1.8
+      },
+      "dt": 0.001,
+      "before": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121679666434,
+        "max_induced_speed": 0.0042493657177201044,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.00048000000000000007,
+            "total_arclength": 1.305905849913553,
+            "mean_arclength": 0.21765097498559216,
+            "max_curvature": 763.9437268621995,
+            "max_induced_speed": 0.037288041999546155
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.000336,
+            "total_arclength": 0.6280662313909506,
+            "mean_arclength": 0.10467770523182511,
+            "max_curvature": 60.000000000552404,
+            "max_induced_speed": 0.007017414833790888
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 0.00018,
+            "total_arclength": 6.302149598361931,
+            "mean_arclength": 6.302149598361931,
+            "max_curvature": 4.590767989495142,
+            "max_induced_speed": 0.0010173355215617427
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "after_one_rk2_step": {
+        "model": "regularized_biot_savart_vortex_filament",
+        "units": "dimensionless",
+        "box_length": 6.283185307179586,
+        "transverse_diameter": 0.002617993877991494,
+        "needle_length": 0.10471975511965977,
+        "core_radius": 0.001308996938995747,
+        "length_to_diameter": 40.0,
+        "filament_count": 13,
+        "total_arclength": 8.236121699760831,
+        "max_induced_speed": 0.004249364199586714,
+        "classes": {
+          "filament": {
+            "count": 6,
+            "circulation_sum": 0.00048000000000000007,
+            "total_arclength": 1.3059058700127382,
+            "mean_arclength": 0.21765097833545635,
+            "max_curvature": 763.9440616910509,
+            "max_induced_speed": 0.03728804125583793
+          },
+          "subvortex": {
+            "count": 6,
+            "circulation_sum": 0.000336,
+            "total_arclength": 0.6280662313861631,
+            "mean_arclength": 0.1046777052310272,
+            "max_curvature": 60.000003943983856,
+            "max_induced_speed": 0.007017414251401113
+          },
+          "kelvin": {
+            "count": 1,
+            "circulation_sum": 0.00018,
+            "total_arclength": 6.30214959836193,
+            "mean_arclength": 6.30214959836193,
+            "max_curvature": 4.590768026910027,
+            "max_induced_speed": 0.0010173355065756773
+          }
+        },
+        "limitations": [
+          "not a 3-D Navier-Stokes or atmospheric-FV solution",
+          "regularized Biot-Savart law with nearest-image periodic geometry",
+          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
+          "stabilization is a hypothesis; this model does not assume or prove it"
+        ]
+      },
+      "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
+    }
+  ],
+  "interpretation": "All scenarios contain all three classes; mix changes relative circulation only."
+}

@@ -24,7 +24,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from solver import DEFAULT_CONFIG, SpectralGrid, _cross, initial_phi_field
+from core.solver import DEFAULT_CONFIG, SpectralGrid, _cross, initial_phi_field
 
 
 DEFAULT_BUOYANCY_CONFIG: Dict[str, Any] = {

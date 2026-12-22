@@ -18,7 +18,7 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from forward_operator import (  # noqa: E402
+from unified.forward_operator import (  # noqa: E402
     beam_height_m,
     comparability_pairs_v2,
     forward_operate_fields,
@@ -29,7 +29,7 @@ from forward_operator import (  # noqa: E402
     sample_trilinear,
     sweep_gate_geometry,
 )
-from radar_reference import load_radar_volume, spc_track  # noqa: E402
+from unified.radar_reference import load_radar_volume, spc_track  # noqa: E402
 from unified.sounding import SOUNDING_CSV  # noqa: E402
 
 

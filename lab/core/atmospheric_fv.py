@@ -23,7 +23,7 @@ import csv, json, math
 from pathlib import Path
 from typing import Any, Dict, Optional
 import numpy as np
-from boussinesq import BoussinesqTornadoSimulation
+from core.boussinesq import BoussinesqTornadoSimulation
 
 DEFAULT_ATMOSPHERE: Dict[str, Any] = {
     "nx": 48, "ny": 48, "nz": 48,
@@ -56,7 +56,7 @@ def _interp_periodic_axis(a: np.ndarray, target: np.ndarray, axis: int) -> np.nd
     return aa * (1.0 - w.reshape(shape)) + bb * w.reshape(shape)
 
 
-_REPO_ROOT = Path(__file__).resolve().parents[1]
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _resolve_data_path(path: str | Path) -> Path:

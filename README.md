@@ -32,8 +32,23 @@
 
 ## 🎯 Project status and roadmap
 
-Tornado Lab keeps the three building blocks a tornado model is made **from**
-in one reproducible repository:
+The laboratory is organized as a **two-stage system**:
+
+- **Stage 1 — verified core** (`lab/`, see [`lab/STAGE1_CORE.md`](lab/STAGE1_CORE.md)):
+  the former internal milestones 1–6 merged into one core — four physics
+  branches, controlled validation, and the observation-coupling layer
+  (sounding-driven initialization, storm-relative frame, radar forward
+  operator with the earned P1/P2/P5 `comparable=true` flips, R4 sensitivity
+  harness).
+- **Stage 2 — extensions** (`lab/stage2/`, see
+  [`lab/stage2/STAGE2_REPORT.md`](lab/stage2/STAGE2_REPORT.md)): the matrix
+  numerics layer, the lattice matrix of the repository's own scheme, the
+  needle models with their analytic derivation, the needle–atmosphere
+  coupling preflight, and the periodic-grid discretization laboratory —
+  landed 2026-12-22 as one tested extension package (72 tests).
+
+Tornado Lab also keeps the three building blocks a tornado model is made
+**from** in one reproducible repository:
 
 | Building block | Where | What is already in place |
 |---|---|---|
@@ -41,15 +56,10 @@ in one reproducible repository:
 | **Observational corpus** | [`empirical/`](empirical/) | The Newcastle–Moore tornado of 20 May 2013 anchored by SPC/NCEI records, two observed Norman soundings and one KTLX NEXRAD Level II volume — plus the 73,458-track SPC catalog (1950–2025) with a bounded NCEI cross-check and SHA-256 provenance. |
 | **Independent audit & pipelines** | [`research/`](research/), manifests | Reproducible φ point-vortex calculations with committed results; scripted acquisition and curation for every raw source. |
 
-The remaining work is their **coupling**: sounding-driven initialization of
-the atmospheric solver, radar-anchored vortex seeding, and a per-pair
-model–observation comparability protocol. That program is specified as
-**Stage 6** in [`docs/ROADMAP.md`](docs/ROADMAP.md) — milestones R1–R6 with
-concrete inputs, work items and acceptance criteria. **R1 and the model side
-of R2/R3 landed 2026-12-21** (`lab/STAGE6_REPORT.md`): storm-relative moving
-frame, radar-anchored moist seed, the forward operator with the earned
-P1/P2/P5 flips, and the R4 convergence harness; R5–R6 and the full R4 ladder
-remain open. Until a milestone lands, its pairings in
+The remaining coupling program (full R4 ladder, R5–R6) is specified in
+[`docs/ROADMAP.md`](docs/ROADMAP.md). R1 and the model side of R2/R3 landed
+2026-12-21 (`lab/unified/STAGE6_REPORT.md`); the Stage-2 numerics/extension
+layer landed 2026-12-22. Until a milestone lands, its pairings in
 `comparison_manifest.json` keep the `comparable=false` flag — a status
 marker, not a verdict.
 
@@ -57,7 +67,8 @@ marker, not a verdict.
 
 | Component | Path | What it is |
 |---|---|---|
-| **PHI·GYRE laboratory** | [`lab/`](lab/) | Interactive pseudo-spectral Navier–Stokes laboratory with a golden-ratio four-vortex seed (φ-seed: quadruplet **13, 13, 21, 21**, R₁/R₂ = φ) and a Phase-Gyre Bθ control operator. Extensions: Boussinesq buoyancy + Smagorinsky LES, conservative compressible ideal-gas branch (Stage 3), SI atmospheric finite-volume prototype (Stage 4), controlled validation experiments (Stage 5), the Stage-6 unification (one four-branch API, observed-sounding initialization, planetary Coriolis), and the Stage-6 max-physics lane — warm-cloud moisture from the observed dewpoint with latent heating, the storm-relative Moore-2013 moving frame, the radar forward operator with earned `comparable=true` flips (P1/P2/P5), and the R4 convergence harness. Python core, zero-dependency web UI. |
+| **Stage 1 — verified core** | [`lab/`](lab/) | Interactive pseudo-spectral Navier–Stokes laboratory with a golden-ratio four-vortex seed (φ-seed: quadruplet **13, 13, 21, 21**, R₁/R₂ = φ) and a Phase-Gyre Bθ control operator. Core layout: [`lab/core/`](lab/core/) (four solver branches + branch studies), [`lab/validation/`](lab/validation/) (controlled experiments), [`lab/unified/`](lab/unified/) (one four-branch API, observed-sounding initialization, moisture lane, storm-relative Moore-2013 moving frame, radar forward operator with earned `comparable=true` flips, R4 sensitivity harness). Python core, zero-dependency web UI. |
+| **Stage 2 — extensions** | [`lab/stage2/`](lab/stage2/) | One extension layer on the core: sparse matrix operators + full derived-function suite (2.1), the lattice matrix of the repository's own discrete scheme, experimental energy row documented (2.2), needle models — mixed-needle ensemble, antenna lattice with the 24→48→96 aperture ladder, and the closed-form derivation proving only two free design choices (2.3), needle–atmosphere divergence-free coupling preflight (2.4), and the periodic FD2/FD4/Fourier grid laboratory (2.5). Own tests (72), docs and committed protocols. |
 | **φ point-vortex research** | [`research/`](research/) | Independent, reproducible point-vortex calculations and audit for the φ monograph: Kirchhoff-convention velocities, singular-integral identities, dt-convergence and trajectory frequency checks, with committed results. |
 | **Empirical sample & catalog** | [`empirical/`](empirical/) | Source-linked curation of the Newcastle–Moore tornado of **20 May 2013** (SPC whole track, NCEI segments, two observed Norman soundings, one KTLX NEXRAD Level II volume) plus a wide SPC catalog for **1950–2025** (73,458 tracks) and a bounded NCEI cross-check (12,783 segments). Fully scripted acquisition with SHA-256 manifests. |
 | **Legacy** | [`legacy/`](legacy/) | Preserved historical artifacts: the pre-Stage-3 laboratory snapshot (kept byte-for-byte because the committed empirical model diagnostics were produced against it) and the navier-stokes-b bundle downloader. |
@@ -73,10 +84,21 @@ tornado-lab/
 ├── CONTRIBUTING.md
 ├── .github/                   CI workflow, issue/PR templates
 ├── docs/
-│   ├── ROADMAP.md             Stage-6 coupling program (data → model)
+│   ├── ROADMAP.md             coupling program (data → model)
 │   ├── MACHINE_LEARNING.md    how to train models on the curated data
 │   └── REORGANIZATION.md      what was moved where, and why
-├── lab/                       PHI·GYRE laboratory (stages 1–5)
+├── lab/                       PHI·GYRE laboratory, two-stage system
+│   ├── STAGE1_CORE.md         Stage 1 overview (verified core)
+│   ├── core/                  solver branches + branch studies (Stage 1)
+│   ├── validation/            controlled validation experiments (Stage 1)
+│   ├── unified/               observation coupling layer (Stage 1)
+│   ├── stage2/                extensions package (Stage 2)
+│   │   ├── STAGE2_REPORT.md   unified Stage-2 report (sections 2.1–2.5)
+│   │   ├── docs/              per-brick methodology documents
+│   │   ├── data/              committed Stage-2 protocols
+│   │   └── tests/             72-test Stage-2 suite
+│   ├── data/                  committed Stage-1 protocols
+│   └── static/                zero-dependency web UI
 ├── research/                  φ point-vortex audit + archive/
 ├── empirical/                 Moore 2013 sample + wide SPC/NCEI catalog
 └── legacy/                    pre-Stage-3 lab snapshot, NSB bundle downloader
@@ -101,6 +123,18 @@ cd lab
 python run_experiment.py --grid 16 --re 400 --steps 200 --mode gyre --compare --output data/comparison.json
 ```
 
+**Stage 2 extensions** (unified report: `lab/stage2/STAGE2_REPORT.md`):
+
+```bash
+cd lab
+PYTHONPATH=. python stage2/run_full_functions.py      # 2.1 numerics protocol
+PYTHONPATH=. python stage2/run_lattice.py             # 2.2 lattice matrix
+PYTHONPATH=. python stage2/run_needles.py             # 2.3 needle lattice + ladder
+PYTHONPATH=. python stage2/run_needle_derivation.py   # 2.3 derivation audit
+PYTHONPATH=. python stage2/run_needle_coupling.py     # 2.4 atmospheric coupling
+PYTHONPATH=. python -m stage2.vortex_grid_lab --resolutions 16 32 64 128  # 2.5 grid lab
+```
+
 **φ point-vortex audit** (tests + reproduce committed results):
 
 ```bash
@@ -122,7 +156,7 @@ python -m unittest discover -s tests -v      # regression checks
 **All tests at once** (also runs in CI):
 
 ```bash
-(cd lab &&                 PYTHONPATH=. python -m pytest tests -q)
+(cd lab &&                 PYTHONPATH=. python -m pytest tests stage2/tests -q)
 (cd legacy/lab-snapshot && python -m unittest discover -s tests -v)
 (cd research &&            python -m unittest test_phi_model -v)
 (cd empirical &&           python -m unittest discover -s tests -v)
@@ -132,10 +166,10 @@ python -m unittest discover -s tests -v      # regression checks
 
 All values below are committed in the repository and reproducible by the
 referenced scripts. They certify the **numerical schemes analytically**;
-physical validation against the curated observations is the Stage-6 goal
+physical validation against the curated observations is the coupling goal
 (`docs/ROADMAP.md`).
 
-**Analytical validation of the spectral core** (`legacy/lab-snapshot/VALIDATION_REPORT.md`,
+**Stage 1 core — analytical validation of the spectral core** (`legacy/lab-snapshot/VALIDATION_REPORT.md`,
 grid 16³, Re = 20, dt = 0.02, 25 steps):
 
 | Benchmark | Velocity L2 relative error | Energy relative error | max divergence |
@@ -144,7 +178,7 @@ grid 16³, Re = 20, dt = 0.02, 25 steps):
 | 3D ABC / Beltrami | 4.17e-9 | 8.34e-9 | 2.01e-32 |
 | Lamb–Oseen radial benchmark | 7.95e-5 (ω L2) | — | — |
 
-**Stage 5 moving-wall Couette benchmark vs unsteady Stokes solution** (`lab/STAGE5_VALIDATION2_REPORT.md`, t = 0.1 s):
+**Stage 1 core — moving-wall Couette benchmark vs unsteady Stokes solution** (`lab/validation/STAGE5_VALIDATION2_REPORT.md`, t = 0.1 s):
 
 | Nz | Profile L2 error | Bottom wall shear error | Top wall shear error |
 |---:|---:|---:|---:|
@@ -158,22 +192,67 @@ linearized characteristic boundary showed **no measurable reflection advantage**
 over fixed-reservoir ghosts in the acoustic test — reported honestly and kept
 as an open issue.
 
-**Stage 6 unified Moore case** (`lab/unified/STAGE6_UNIFIED_REPORT.md`, committed protocols in
+**Stage 1 core — unified Moore case** (`lab/unified/STAGE6_UNIFIED_REPORT.md`, committed protocols in
 `lab/data/stage6_unified_*.json`): the observed OUN 72357 sounding initializes the SI solver as an exact
 discrete equilibrium (resting RHS norm 1.6e-20); planetary Coriolis f = 8.4302e-5 s⁻¹ at the SPC track
 latitude; the observed KTLX volume yields a track-anchored velocity couplet of 0.4331 s⁻¹ over 107.4 m
 (−21.5/+25.0 m s⁻¹), 1.7 km from the SPC track line. All model–observation pairs carry explicit
 `comparable=false` rationales until the forward operators land (ROADMAP R2–R3).
 
-**Stage 6 coupled case, R2–R3** (`lab/STAGE6_REPORT.md`, committed protocols in
+**Stage 1 core — coupled case, R2–R3** (`lab/unified/STAGE6_REPORT.md`, committed protocols in
 `lab/data/stage6_r2_seed.json` and `empirical/data/curated/stage6_r3_comparison.json`): the storm-relative
 moving frame runs at the SPC-timing translation speed (9.525 m s⁻¹, bearing 72.974°, offset 1243 s to the
 KTLX volume); the φ-seed is bounded by the radar folded peak and rotated into the track frame; the
-warm-cloud moisture lane (dewpoint → 15.1 g kg⁻¹ surface vapour, 21.8 mm column water, latent heating
-`L_v(T)`) keeps the resting observed atmosphere an exact discrete equilibrium (RHS 2.3e-20). The forward
-operator flips P1/P2/P5 to `comparable=true`: forward-operated couplet shear 0.4752 vs observed 0.4331 s⁻¹,
-peak folded gate speed 26.089 vs 26.0 m s⁻¹, anchor drift 355 m within the 1000 m tolerance; P3/P4 stay
+observed moisture lane (committed mixing-ratio column → 15.1 g kg⁻¹ surface vapour, 21.6 kg m⁻² column
+water, virtual temperature `T_v = T·θ_v/θ` from the committed theta columns) keeps the resting observed
+atmosphere an exact discrete equilibrium (RHS < 1e-12). The forward
+operator flips P1/P2/P5 to `comparable=true`: forward-operated couplet shear 0.4754 vs observed 0.4331 s⁻¹,
+peak folded gate speed 26.091 vs 26.0 m s⁻¹, anchor drift 355 m within the 1000 m tolerance; P3/P4 stay
 `comparable=false` with written rationales, enforced by the CI assertion.
+
+**Stage 2 extensions** (unified report `lab/stage2/STAGE2_REPORT.md`):
+
+*2.1 numerics* (`lab/stage2/docs/STAGE2_NUMERICS.md`, committed outputs in
+`lab/stage2/data/stage7_full_functions.*`): a sparse matrix operator layer for the
+repository's own grid (adjoint gradient/divergence pair, Kronecker Neumann
+Laplacian with a verified discrete eigenmode, direct Poisson inversion,
+divergence-free streamfunction reconstruction) plus the complete
+derived-function suite — ωz budget (advection/stretching/tilting), pressure
+perturbation, helicity, storm-relative helicity, the committed reported
+convective indices and the theta-e lapse diagnostic. Already computed on the
+committed Stage-6 snapshot: p′ min −4856 Pa, column water 21.60 kg m⁻², SRH
+288.8 / 123.5 m² s⁻² (12/18 UTC), reported MUCAPE 4434.8 / 3316.2 J kg⁻¹
+and MUCIN −42.0 / 0.0 J kg⁻¹; ωz-budget residual RMS 2.0e-20 s⁻².
+
+*2.2 lattice matrix* (`lab/stage2/docs/STAGE2_LATTICE.md`, protocol
+`lab/stage2/data/stage8_lattice.json`): the repository's own discrete scheme
+assembled as one matrix object — 8³ grid, 3072×3072, 127,604 nonzeros,
+0.04 s assembly; verified blocks include the shear-aware Rusanov face
+Jacobian and the Neumann-wall rows; the energy row is **documented as
+experimental** (directional check rel. error 0.393) — an honest open item.
+
+*2.3 needle models* (`lab/stage2/docs/STAGE2_NEEDLES.md`,
+`STAGE2_NEEDLE_MODEL_RU.md`, protocols `stage9_needles.*`,
+`stage9_needle_ladder.*`, `stage9_needle_derivation.*`,
+`stage8_needle_ensemble.json`): the trilinear aperture weight matrix (exact
+tent-antiderivative z-weights; constants and linear fields read exactly),
+trunk reconstruction to 60 needles with core (tilt 0.970°, wander max 405.6
+m), the 24→48→96 aperture ladder, and the closed-form audit proving the two
+torus constants (π/30, π/1200) follow from exactly two independent design
+choices (N = 60, radius/length = 1/20) — every other number is a forced
+consequence, verified by tests.
+
+*2.4 needle–atmosphere coupling* (`lab/stage2/docs/STAGE2_ATMOSPHERIC_COUPLING_RU.md`,
+protocol `stage9_preflight.json`): divergence-free perturbation built from
+the three needle classes and injected into the SI branch; the committed
+preflight also records the honest sub-grid boundary (needle diameter ≈0.02
+cells at the committed 48³ spacing).
+
+*2.5 vortex grid lab* (`lab/stage2/docs/STAGE2_GRID_LAB_RU.md`, protocol
+`stage10_benchmark.json`, N = 16–128): FD2/FD4/Fourier derivatives, MAC
+flux projection (divergence RMS 6.17 → 1.2e-15 at N = 16) and the
+manufactured stretching identity; explicitly a discretization verification,
+not an atmospheric solver.
 
 **φ point-vortex audit** (`research/results/headline.json`):
 
@@ -202,12 +281,16 @@ peak folded gate speed 26.089 vs 26.0 m s⁻¹, anchor drift 355 m within the 10
 
 | Document | Content |
 |---|---|
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Stage 6: sounding-driven initialization, radar-anchored seeding, comparability protocol, convergence policy, ML lane |
-| [`lab/STAGE6_REPORT.md`](lab/STAGE6_REPORT.md) | Stage-6 R2–R4: storm-relative moving frame, moisture lane, forward operator, earned comparability flips, R4 harness |
-| [`lab/README.md`](lab/README.md) | Laboratory: equations, Phase-Gyre operator, API, CLI, stages 3–5 |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Coupling program: sounding-driven initialization, radar-anchored seeding, comparability protocol, convergence policy, ML lane |
+| [`lab/STAGE1_CORE.md`](lab/STAGE1_CORE.md) | Stage 1 overview: the verified core and where each former milestone lives now |
+| [`lab/stage2/STAGE2_REPORT.md`](lab/stage2/STAGE2_REPORT.md) | Unified Stage-2 report: numerics, lattice, needles, coupling, grid lab — commands, protocols, limitations |
+| [`lab/unified/STAGE6_REPORT.md`](lab/unified/STAGE6_REPORT.md) | Stage-6 R2–R4: storm-relative moving frame, moisture lane, forward operator, earned comparability flips, R4 harness |
+| [`lab/stage2/docs/STAGE2_LATTICE.md`](lab/stage2/docs/STAGE2_LATTICE.md) | Lattice matrix of the repository's own discrete scheme (per-brick Jacobians, verified blocks + documented experimental energy row) |
+| [`lab/stage2/docs/STAGE2_NEEDLES.md`](lab/stage2/docs/STAGE2_NEEDLES.md) | Needle antenna lattice: aperture weight matrix, trunk reconstruction, aperture ladder 24→48→96, analytic derivation |
+| [`lab/README.md`](lab/README.md) | Laboratory: equations, Phase-Gyre operator, API, CLI, two-stage layout |
 | [`lab/MODEL_SCOPE.md`](lab/MODEL_SCOPE.md) | Scope and development status of the physical model |
-| [`lab/STAGE3_REPORT.md`](lab/STAGE3_REPORT.md) / [`STAGE4`](lab/STAGE4_REPORT.md) / [`STAGE5`](lab/STAGE5_REPORT.md) | Per-stage assumptions, checks, results, limitations |
-| [`lab/STAGE5_VALIDATION_REPORT.md`](lab/STAGE5_VALIDATION_REPORT.md) / [`STAGE5_VALIDATION2_REPORT.md`](lab/STAGE5_VALIDATION2_REPORT.md) | Controlled validation experiments |
+| [`lab/core/STAGE3_REPORT.md`](lab/core/STAGE3_REPORT.md) / [`STAGE4`](lab/core/STAGE4_REPORT.md) / [`STAGE5`](lab/validation/STAGE5_REPORT.md) | Per-stage assumptions, checks, results, limitations |
+| [`lab/validation/STAGE5_VALIDATION_REPORT.md`](lab/validation/STAGE5_VALIDATION_REPORT.md) / [`STAGE5_VALIDATION2_REPORT.md`](lab/validation/STAGE5_VALIDATION2_REPORT.md) | Controlled validation experiments |
 | [`lab/unified/STAGE6_UNIFIED_REPORT.md`](lab/unified/STAGE6_UNIFIED_REPORT.md) | Stage-6 unification: four-branch core, observed sounding coupling, radar pair protocol |
 | [`research/archive/RESEARCH_REPORT.md`](research/archive/RESEARCH_REPORT.md) | Independent point-vortex audit (archived bundle snapshot) |
 | [`empirical/README.md`](empirical/README.md) | Empirical scope, reproduce pipeline, measurement boundaries |

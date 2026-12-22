@@ -19,9 +19,10 @@ interrupted sweeps resume):
 3. seed-variant ensemble: +-10 % on ``velocity_scale_ms``;
 4. Coriolis sensitivity: the R2 case with rotation off.
 
-A GCI-style table (Roache, formal order p = 2, safety factor Fs = 1.25) is
-computed between successive ladder pairs for enstrophy, peak vorticity and
-peak speed.  Like every Stage-5/6 sensitivity study, this is a
+A resolution-difference table is computed between successive ladder pairs
+for enstrophy, peak vorticity and peak speed.  No convergence index is
+imported: the table reports the raw relative differences of the repository's
+own diagnostics.  Like every Stage-5/6 sensitivity study, this is a
 sensitivity/resolution-difference report, NOT a convergence proof: the
 committed protocol states that explicitly.
 """
@@ -42,8 +43,8 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from moisture import MoistAtmosphericFiniteVolume  # noqa: E402
-from moving_frame import (  # noqa: E402
+from unified.moisture import MoistAtmosphericFiniteVolume  # noqa: E402
+from unified.moving_frame import (  # noqa: E402
     build_seed_config,
     frame_velocity_vector,
     load_committed_couplets,
@@ -51,16 +52,14 @@ from moving_frame import (  # noqa: E402
     radar_bound_velocity_scale,
     time_alignment,
 )
-from radar_reference import load_radar_volume  # noqa: E402
-from run_unified_moore import moore_coriolis_f_s1  # noqa: E402
+from unified.radar_reference import load_radar_volume  # noqa: E402
+from unified.run_unified_moore import moore_coriolis_f_s1  # noqa: E402
 
 DATA = _LAB / "data"
 CACHE = DATA / "stage6_r4_cache"
 SOUNDING_CSV = _REPO / "empirical" / "data" / "curated" / "moore_soundings.csv"
 UTC_12 = "2013-05-20T12:00:00Z"
 
-GCI_FS = 1.25
-GCI_P = 2.0  # formal order of the second-order finite-volume core
 
 
 def coupled_config(grid: int, velocity_scale_factor: float = 1.0,
@@ -120,7 +119,7 @@ def run_case(tag: str, config: Dict[str, Any], steps: int, dt_factor: float = 1.
             "viscous_dissipation_w_m3": final["viscous_dissipation_w_m3"],
             "sgs_dissipation_w_m3": final["sgs_dissipation_w_m3"],
             "surface_mixing_ratio_g_kg": final.get("surface_mixing_ratio_g_kg"),
-            "column_water_vapour_mm": final.get("column_water_vapour_mm"),
+            "column_water_vapour_kg_m2": final.get("column_water_vapour_kg_m2"),
         },
     }
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -128,39 +127,32 @@ def run_case(tag: str, config: Dict[str, Any], steps: int, dt_factor: float = 1.
     return summary
 
 
-def gci_pair(coarse: float, fine: float, ratio: float) -> Dict[str, Any]:
-    """Roache grid-convergence-index style difference between two grids.
+def resolution_pair(coarse: float, fine: float) -> Dict[str, Any]:
+    """Relative difference between two grids of the repository's own metric.
 
-    eps = (f_coarse - f_fine) / f_fine; GCI_fine = Fs |eps| / (r^p - 1).
-    This quantifies the resolution difference; it does NOT certify
-    convergence (three grids and monotonicity would be needed for that).
+    eps = (f_coarse - f_fine) / f_fine.  This quantifies the resolution
+    difference; it does NOT certify convergence (three grids and monotonicity
+    would be needed for that).
     """
     if not fine or not np.isfinite(fine) or abs(fine) < 1e-30:
-        return {"relative_difference_percent": None, "gci_fine_percent": None}
+        return {"relative_difference_percent": None}
     eps = (coarse - fine) / fine
-    return {
-        "relative_difference_percent": 100.0 * eps,
-        "gci_fine_percent": 100.0 * GCI_FS * abs(eps) / (ratio ** GCI_P - 1.0),
-    }
+    return {"relative_difference_percent": 100.0 * eps}
 
 
-def gci_table(runs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def resolution_table(runs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     rows = []
     for a, b in zip(runs[:-1], runs[1:]):
         # a is coarser (smaller grid) when the ladder is ascending.
-        h_a = a["config"]["lx_m"] / a["config"]["nx"]
-        h_b = b["config"]["lx_m"] / b["config"]["nx"]
-        ratio = h_a / h_b
         for metric, value in a["metrics"].items():
-            coarse_v = value
             fine_v = b["metrics"].get(metric)
-            if coarse_v is None or fine_v is None:
+            if fine_v is None:
                 continue
-            g = gci_pair(coarse_v, fine_v, ratio)
+            g = resolution_pair(value, fine_v)
             rows.append({
                 "pair": f"{a['config']['nx']}^3 -> {b['config']['nx']}^3",
                 "metric": metric,
-                "coarse": coarse_v, "fine": fine_v,
+                "coarse": value, "fine": fine_v,
                 **g,
             })
     return rows
@@ -196,7 +188,7 @@ def main(argv: list[str] | None = None) -> Dict[str, Any]:
             "seed_ensemble": [-0.10, +0.10],
             "coriolis_control": True,
         },
-        "interpretation": "sensitivity/resolution-difference report with a GCI-style table; "
+        "interpretation": "sensitivity/resolution-difference report with raw relative differences; "
                           "NOT a convergence proof (the ladder is too short to claim one)",
         "runs": {},
     }
@@ -207,7 +199,7 @@ def main(argv: list[str] | None = None) -> Dict[str, Any]:
         run = run_case(f"grid_{n}", coupled_config(n), steps, use_cache=not args.no_cache)
         ladder_runs.append(run)
         result["runs"][f"grid_{n}"] = run
-    result["gci_table"] = gci_table(ladder_runs)
+    result["resolution_table"] = resolution_table(ladder_runs)
 
     # 2. dt refinement at the finest grid (run_case keeps the horizon fixed).
     #    The x1.0 reference is the ladder run itself; skip it here.
@@ -268,8 +260,8 @@ def main(argv: list[str] | None = None) -> Dict[str, Any]:
 
     result["limitations"] = [
         "short-horizon sensitivity differences, not a convergence proof",
-        "GCI values assume formal order p = 2 and Fs = 1.25; monotonicity across the "
-        "full ROADMAP ladder (48, 64, 96) is required before any convergence claim",
+        "raw relative differences between ladder pairs; monotonicity across the full "
+        "ROADMAP ladder (48, 64, 96) is required before any convergence claim",
         "the coupled configuration is the R2 seed: results inherit its documented "
         "approximations (moisture operator splitting, upwind tracers, phi-seed choice)",
     ]
@@ -278,7 +270,7 @@ def main(argv: list[str] | None = None) -> Dict[str, Any]:
     out_path.write_text(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     print(json.dumps({"output": str(out_path),
                       "ladder": ladder,
-                      "gci_rows": len(result.get("gci_table", [])),
+                      "resolution_rows": len(result.get("resolution_table", [])),
                       "runs": list(result["runs"].keys())}, indent=2))
     return result
 

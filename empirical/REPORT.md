@@ -218,9 +218,9 @@ Consequences for the pairing status:
   `comparable=true`.** Both sides are now the same SI quantity sampled by the
   same operator; the residual differences are physical, not definitional.
   Protocol with the values:
-  `data/curated/stage6_r3_comparison.json` (model couplet shear 0.4752 s⁻¹ vs
+  `data/curated/stage6_r3_comparison.json` (model couplet shear 0.4754 s⁻¹ vs
   observed 0.4331 s⁻¹; common-grid peak shear 0.2452 vs 0.2299 s⁻¹; peak
-  folded gate speed 26.089 vs 26.0 m s⁻¹).
+  folded gate speed 26.091 vs 26.0 m s⁻¹).
 - **P5 (anchor position) flips to `comparable=true`** as a drift metric: the
   frame origin is the observed couplet midpoint, so the |shear|-weighted
   centroid offset of the forward-operated model field (355 m after the 1.2 s

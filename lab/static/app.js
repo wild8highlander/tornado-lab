@@ -87,8 +87,8 @@
     if (isAtm) {
       $('speedMaxMetric').textContent = fmt(m.speed_max_ms, 2);
       $('qvSurfaceMetric').textContent = fmt(m.surface_mixing_ratio_g_kg, 2);
-      $('columnWvMetric').textContent = fmt(m.column_water_vapour_mm, 2);
-      $('condensateMetric').textContent = fmt(m.condensate_max_g_kg, 3);
+      $('columnWvMetric').textContent = fmt(m.column_water_vapour_kg_m2, 2);
+      $('rhSurfaceMetric').textContent = fmt(m.relative_humidity_surface_percent, 1);
     }
   }
 
@@ -102,7 +102,6 @@
         rotation: $('atmRotation').checked,
         les_enabled: $('atmLes').checked,
         moisture: $('atmMoisture').checked,
-        condensation: $('atmCondensation').checked,
         ambient_wind: $('atmAmbientWind').checked,
         seed: Number($('seed').value) || 424242
       };
@@ -275,7 +274,6 @@
       $('atmRotation').checked = true;
       $('atmLes').checked = Boolean(preset.config.les_enabled);
       $('atmMoisture').checked = Boolean(preset.config.moisture);
-      $('atmCondensation').checked = Boolean(preset.config.condensation);
       $('atmAmbientWind').checked = Boolean(preset.config.ambient_wind);
       const next = await api('/api/reset', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },

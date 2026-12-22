@@ -91,8 +91,7 @@
 
           <label class="check-row"><input id="atmRotation" type="checkbox" checked><span>Кориолис f = 8.43e-5 с⁻¹ (широта трека SPC)</span></label>
           <label class="check-row"><input id="atmLes" type="checkbox" checked><span>LES · замыкание Смагоринского</span></label>
-          <label class="check-row"><input id="atmMoisture" type="checkbox" checked><span>Влага из точки росы (Bolton/Tetens)</span></label>
-          <label class="check-row"><input id="atmCondensation" type="checkbox" checked><span>Конденсация и скрытая теплота</span></label>
+          <label class="check-row"><input id="atmMoisture" type="checkbox" checked><span>Влага из наблюдённого профиля (mixing ratio, theta-v)</span></label>
           <label class="check-row"><input id="atmAmbientWind" type="checkbox" checked><span>Шторм-относительный ветер среды (R2)</span></label>
 
           <button id="moorePresetButton" class="button secondary full">Пресет Moore-2013 (R1+R2 · фрейм по треку SPC)</button>
@@ -165,15 +164,15 @@
         <div class="diagnostic-list" id="siBlock" hidden>
           <div><span>Макс. скорость ветра, м/с</span><b id="speedMaxMetric">—</b></div>
           <div><span>Влага у земли, г/кг</span><b id="qvSurfaceMetric">—</b></div>
-          <div><span>Водозапас колонки, мм</span><b id="columnWvMetric">—</b></div>
-          <div><span>Конденсат макс, г/кг</span><b id="condensateMetric">—</b></div>
+          <div><span>Водозапас колонки, кг/м²</span><b id="columnWvMetric">—</b></div>
+          <div><span>Влажность у поверхности, %</span><b id="rhSurfaceMetric">—</b></div>
         </div>
         <div class="phi-card">
           <div class="phi-card-top"><span>Φ-АТТРАКТОР</span><strong>φ = 1.618</strong></div>
           <div class="circulation-chips"><span>Γ₁ 13</span><span>Γ₂ 21</span><span>Γ₃ 34</span><span>Γ₄ 55</span></div>
           <p>Две соосные параболические ветви. Отношение характерных расстояний задано золотым сечением.</p>
         </div>
-        <div class="honesty-note"><span>!</span><p>Ветки ns/boussinesq/compressible — безразмерные; atmospheric_fv — SI (м, с, кг, К, Па): зондирование OUN 72357, влага из точки росы, скрытая теплота, шторм-относительный фрейм Moore-2013. Управление Bθ действует в ветке ns. Пары модель–наблюдение P1/P2/P5 сравнимы через forward-оператор R3; P3/P4 остаются comparable=false.</p></div>
+        <div class="honesty-note"><span>!</span><p>Ветки ns/boussinesq/compressible — безразмерные; atmospheric_fv — SI (м, с, кг, К, Па): зондирование OUN 72357, влага из наблюдённого профиля (mixing ratio, theta-v), шторм-относительный фрейм Moore-2013. Управление Bθ действует в ветке ns. Пары модель–наблюдение P1/P2/P5 сравнимы через forward-оператор R3; P3/P4 остаются comparable=false.</p></div>
       </aside>
     </main>
 
@@ -189,6 +188,7 @@
             <option value="speed">|u|</option>
             <option value="w">w</option>
             <option value="qv">qv</option>
+            <option value="rain">rain</option>
           </select>
         </div>
         <div class="slice-wrap"><canvas id="sliceCanvas"></canvas><div class="slice-scale"><span>−</span><span id="sliceLabel">ωz</span><span>+</span></div></div>

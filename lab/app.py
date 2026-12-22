@@ -28,16 +28,16 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 
-from solver import FIBONACCI, PHI, THETA_B, TornadoSimulation  # noqa: E402
-from boussinesq import DEFAULT_BUOYANCY_CONFIG, BoussinesqTornadoSimulation  # noqa: E402
-from compressible import DEFAULT_COMPRESSIBLE_CONFIG, CompressibleTornadoSimulation  # noqa: E402
-from atmospheric_fv import DEFAULT_ATMOSPHERE, AtmosphericFiniteVolume  # noqa: E402
+from core.solver import FIBONACCI, PHI, THETA_B, TornadoSimulation  # noqa: E402
+from core.boussinesq import DEFAULT_BUOYANCY_CONFIG, BoussinesqTornadoSimulation  # noqa: E402
+from core.compressible import DEFAULT_COMPRESSIBLE_CONFIG, CompressibleTornadoSimulation  # noqa: E402
+from core.atmospheric_fv import DEFAULT_ATMOSPHERE, AtmosphericFiniteVolume  # noqa: E402
 
 # Stage-6 max-physics lane: the moist/storm-relative extension of the SI branch.
 _UNIFIED = ROOT / "unified"
 if str(_UNIFIED) not in __import__("sys").path:
     __import__("sys").path.insert(0, str(_UNIFIED))
-from moisture import MoistAtmosphericFiniteVolume, MOIST_DEFAULTS  # noqa: E402
+from unified.moisture import MoistAtmosphericFiniteVolume, MOIST_DEFAULTS  # noqa: E402
 
 BRANCHES = ("ns", "boussinesq", "compressible", "atmospheric_fv")
 # Server-side resource caps for the heavier branches (the API is interactive).
@@ -72,7 +72,7 @@ def _radar_reference_dict() -> dict:
     """Committed KTLX volume times for the R2 time alignment (cached)."""
     global _RADAR_CACHE
     if _RADAR_CACHE is None:
-        from radar_reference import load_radar_volume
+        from unified.radar_reference import load_radar_volume
         volume = load_radar_volume()
         _RADAR_CACHE = {"volume_start_utc": str(volume["volume_start_utc"]),
                         "volume_end_utc": str(volume["volume_end_utc"])}
@@ -86,7 +86,7 @@ def moore_preset(grid: int = 24) -> dict:
     velocity, radar-bounded seed scale, observed sounding, moisture and
     storm-relative wind all come from the committed records.
     """
-    from moving_frame import (
+    from unified.moving_frame import (
         build_seed_config,
         frame_velocity_vector,
         load_committed_couplets,
@@ -94,7 +94,7 @@ def moore_preset(grid: int = 24) -> dict:
         radar_bound_velocity_scale,
         time_alignment,
     )
-    from run_unified_moore import moore_coriolis_f_s1
+    from unified.run_unified_moore import moore_coriolis_f_s1
     grid = min(max(int(grid), 8), 48)
     timing = load_track_timing()
     couplet = load_committed_couplets()["observed_reference"]["tornado_couplets_track_anchored"]
@@ -125,7 +125,11 @@ class UnifiedLab:
     # ------------------------------------------------------------------ reset
     def reset(self, config: dict | None = None, branch: str | None = None) -> dict:
         config = dict(config or {})
-        branch = str(branch or config.pop("branch", self.branch))
+        if branch is None:
+            branch = config.pop("branch", self.branch)
+        else:
+            config.pop("branch", None)  # flat payloads may repeat the selector
+        branch = str(branch)
         if branch not in BRANCHES:
             raise ValueError(f"unknown branch {branch!r}; choose one of {list(BRANCHES)}")
         self.branch = branch
@@ -229,8 +233,8 @@ class UnifiedLab:
                 # Stage-6 SI readouts (populated by the moist extension when enabled).
                 "speed_max_ms": record.get("speed_max_ms"),
                 "surface_mixing_ratio_g_kg": record.get("surface_mixing_ratio_g_kg"),
-                "column_water_vapour_mm": record.get("column_water_vapour_mm"),
-                "condensate_max_g_kg": record.get("condensate_max_g_kg"),
+                "column_water_vapour_kg_m2": record.get("column_water_vapour_kg_m2"),
+                "relative_humidity_surface_percent": record.get("relative_humidity_surface_percent"),
             }
             return out
         return out

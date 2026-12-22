@@ -38,8 +38,8 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from moisture import MoistAtmosphericFiniteVolume  # noqa: E402
-from moving_frame import (  # noqa: E402
+from unified.moisture import MoistAtmosphericFiniteVolume  # noqa: E402
+from unified.moving_frame import (  # noqa: E402
     build_seed_config,
     frame_velocity_vector,
     load_committed_couplets,
@@ -49,9 +49,9 @@ from moving_frame import (  # noqa: E402
     storm_relative_wind_profile,
     time_alignment,
 )
-from forward_operator import comparability_pairs_v2, forward_operate_fields, observed_common_grid  # noqa: E402
-from radar_reference import load_radar_volume, spc_track  # noqa: E402
-from run_unified_moore import moore_coriolis_f_s1  # noqa: E402  (committed R1 helper)
+from unified.forward_operator import comparability_pairs_v2, forward_operate_fields, observed_common_grid  # noqa: E402
+from unified.radar_reference import load_radar_volume, spc_track  # noqa: E402
+from unified.run_unified_moore import moore_coriolis_f_s1  # noqa: E402  (committed R1 helper)
 
 SOUNDING_CSV = _REPO / "empirical" / "data" / "curated" / "moore_soundings.csv"
 UTC_12 = "2013-05-20T12:00:00Z"
@@ -125,6 +125,7 @@ def main(argv: list[str] | None = None) -> Dict[str, Any]:
         "final_diagnostics": _clean(sim.history[-1]),
         "fields_npz": str(fields_path),
     }
+
     r2_path.write_text(json.dumps(_clean(r2), indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
 
     # ---- R3 forward operator + comparability flips -------------------------

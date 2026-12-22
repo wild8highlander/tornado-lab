@@ -14,7 +14,7 @@ for _p in (str(LAB), str(LAB / "unified")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from atmospheric_fv import AtmosphericFiniteVolume, load_sounding_profile, split_conductivity
+from core.atmospheric_fv import AtmosphericFiniteVolume, load_sounding_profile, split_conductivity
 from unified.sounding import SOUNDING_CSV, UTC_12, UTC_18, load_sounding, sounding_config
 from unified.radar_reference import (
     comparability_pairs,

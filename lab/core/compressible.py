@@ -15,8 +15,8 @@ import json, math
 from pathlib import Path
 from typing import Any, Dict, Optional
 import numpy as np
-from solver import SpectralGrid
-from boussinesq import BoussinesqTornadoSimulation
+from core.solver import SpectralGrid
+from core.boussinesq import BoussinesqTornadoSimulation
 
 DEFAULT_COMPRESSIBLE_CONFIG: Dict[str, Any] = {
     "grid": 16, "dt": 2.0e-4, "steps": 50,

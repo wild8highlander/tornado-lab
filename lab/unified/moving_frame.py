@@ -212,7 +212,7 @@ def radar_bound_velocity_scale(couplet: Dict[str, Any], default_scale_ms: float 
 def storm_relative_wind_profile(sounding_csv: Path, utc: str, frame: Dict[str, float],
                                 z_grid_m: np.ndarray) -> Dict[str, Any]:
     """Observed wind minus frame velocity, interpolated onto the model z-grid."""
-    from moisture import load_wind_profile  # bootstrap above makes this importable
+    from unified.moisture import load_wind_profile  # bootstrap above makes this importable
     wind = load_wind_profile(sounding_csv, utc=utc)
     u = np.interp(z_grid_m, wind["height_agl_m"], wind["u_ms"]) - frame["east_ms"]
     v = np.interp(z_grid_m, wind["height_agl_m"], wind["v_ms"]) - frame["north_ms"]
@@ -240,7 +240,7 @@ def build_seed_config(timing: Dict[str, Any], alignment: Dict[str, Any], frame: 
     """Assemble the MoistAtmosphericFiniteVolume config for the R2 coupled case.
 
     Combines every R1/R2 element the roadmap names: observed sounding (R1),
-    planetary Coriolis, moisture from the observed dewpoint, storm-relative
+    planetary Coriolis, moisture from the observed mixing ratio / theta-v, storm-relative
     environment wind, the phi-seed rotated into the track frame, and the
     radar-bounded velocity scale.  The frame origin is the observed couplet
     midpoint, so the model vortex and the radar anchor coincide at t = 0 and
@@ -256,7 +256,6 @@ def build_seed_config(timing: Dict[str, Any], alignment: Dict[str, Any], frame: 
         "sounding_csv": str(sounding_csv),
         "sounding_utc": utc,
         "moisture": True,
-        "condensation": True,
         "ambient_wind": True,
         "frame_velocity_east_ms": float(frame["east_ms"]),
         "frame_velocity_north_ms": float(frame["north_ms"]),

@@ -1,5 +1,17 @@
 # PHI·GYRE — исследовательская лаборатория (прототип)
 
+> **Двухстадийная структура (2026-12-22).** Лаборатория организована как
+> единая система из двух стадий. **Stage 1 — верифицированное ядро**:
+> `core/` (ветки решателей), `validation/` (контролируемые эксперименты),
+> `unified/` (сопряжение с наблюдениями); обзор —
+> [`STAGE1_CORE.md`](STAGE1_CORE.md). **Stage 2 — расширения**:
+> `stage2/` (численные операторы, решёточная матрица, игольные модели,
+> атмосферная связь, grid lab); единый отчёт —
+> [`stage2/STAGE2_REPORT.md`](stage2/STAGE2_REPORT.md). Разделы ниже с
+> названиями «Stage 3…6» — исторические внутренние вехи Stage 1; разделы
+> «Stage 7…9» теперь являются блоками Stage 2 (пронумерованы 2.1–2.5 в
+> отчёте Stage 2, исходная нумерация сохранена для происхождения).
+
 Интерактивная лаборатория соединяет две идеи из репозитория
 [`wild8highlander/navier-stokes-b`](https://github.com/wild8highlander/navier-stokes-b):
 
@@ -204,11 +216,13 @@ curl -X POST http://localhost:8000/api/step \
 ## Тесты
 
 ```bash
-python -m unittest discover -s tests -v
+PYTHONPATH=. python -m pytest tests stage2/tests -q   # Stage 1 (91) + Stage 2 (72)
 ```
 
 Тесты проверяют золотое отношение, дивергентность начального поля и проекции,
-конечность RK2-шага, измерение гиревого кика и CSV-экспорт.
+конечность RK2-шага, измерение гиревого кика и CSV-экспорт, а также все
+блоки Stage 2 (операторы, полные функции, решётку, иглы, вывод, связь,
+grid lab).
 
 ## Ограничения
 
@@ -230,24 +244,38 @@ python -m unittest discover -s tests -v
 ```text
 lab/
 ├── app.py                     # unified HTTP server: 4 physics branches via /api/reset
-├── solver.py                  # NumPy pseudo-spectral core, phi seed, Bθ, diagnostics
-├── boussinesq.py              # dimensionless coupled velocity/buoyancy extension
-├── compressible.py            # Stage 3: conservative compressible ideal-gas branch
-├── atmospheric_fv.py          # Stage 4/5 + Stage 6: SI finite-volume prototype with sounding/Coriolis/split-kappa
-├── unified/                   # Stage 6: sounding/radar access layer, unified experiment driver, STAGE6_UNIFIED_REPORT.md
 ├── run_experiment.py          # CLI и control/gyre comparison
-├── run_boussinesq_studies.py  # Boussinesq grid/dt sensitivity studies
-├── run_les_studies.py         # LES on/off studies
-├── run_compressible_studies.py# Stage 3 DNS/LES comparisons
-├── run_stage4_studies.py      # Stage 4 finite-volume studies
-├── run_stage5_studies.py      # Stage 5 atmospheric dynamics studies
-├── run_stage5_validation.py   # Stage 5 controlled validation experiments
-├── run_stage5_validation2.py  # Stage 5 validation round 2
+├── STAGE1_CORE.md             # обзор Stage 1 (верифицированное ядро)
+├── core/                      # Stage 1: ветки решателей
+│   ├── solver.py              # NumPy pseudo-spectral core, phi seed, Bθ, diagnostics
+│   ├── boussinesq.py          # dimensionless coupled velocity/buoyancy extension
+│   ├── compressible.py        # веха 3: conservative compressible ideal-gas branch
+│   ├── atmospheric_fv.py      # вехи 4-6: SI finite-volume prototype with sounding/Coriolis
+│   ├── run_boussinesq_studies.py / run_les_studies.py
+│   ├── run_compressible_studies.py / run_stage4_studies.py
+│   └── STAGE3_REPORT.md / STAGE4_REPORT.md
+├── validation/                # Stage 1: контролируемые эксперименты (веха 5)
+│   ├── run_stage5_studies.py / run_stage5_validation.py / run_stage5_validation2.py
+│   └── STAGE5_REPORT.md / STAGE5_VALIDATION_REPORT.md / STAGE5_VALIDATION2_REPORT.md
+├── unified/                   # Stage 1: сопряжение с наблюдениями (веха 6)
+│   ├── sounding.py / moving_frame.py / moisture.py / radar_reference.py / forward_operator.py
+│   ├── run_stage6_studies.py / run_unified_moore.py / run_stage6_r2_r3.py
+│   └── STAGE6_REPORT.md / STAGE6_UNIFIED_REPORT.md
+├── stage2/                    # Stage 2: расширения (единый пакет)
+│   ├── STAGE2_REPORT.md       # единый отчёт 2.1–2.5
+│   ├── operators.py / full_functions.py / run_full_functions.py   # 2.1
+│   ├── lattice.py / run_lattice.py                                # 2.2
+│   ├── needle_model.py / needles.py / needle_derivation.py        # 2.3
+│   ├── run_needle_ensemble.py / run_needles.py / run_needle_derivation.py
+│   ├── needle_coupling.py / run_needle_coupling.py                # 2.4
+│   ├── vortex_grid_lab.py                                         # 2.5
+│   ├── docs/                  # методология каждого блока
+│   ├── data/                  # закоммиченные протоколы Stage 2
+│   └── tests/                 # 72 теста Stage 2
 ├── MODEL_SCOPE.md             # scope and development status of the physical model
-├── STAGE*.md                  # per-stage reports
 ├── static/                    # index.html, styles.css, app.js (no CDN)
-├── tests/                     # solver/boussinesq/compressible/atmospheric tests
-├── data/                      # committed reference NPZ fields
+├── tests/                     # 91 тест Stage 1 (решатели/валидация/сопряжение)
+├── data/                      # закоммиченные протоколы и эталонные поля Stage 1
 └── requirements.txt
 ```
 
@@ -255,9 +283,9 @@ lab/
 
 ```bash
 python -m unittest discover -s tests -v
-PYTHONPATH=. python -m pytest tests -q          # полный набор (63 теста)
-python run_boussinesq_studies.py
-python boussinesq.py --grid 16 --steps 40 --dt 0.001 \
+PYTHONPATH=. python -m pytest tests stage2/tests -q   # полный набор (163 теста)
+PYTHONPATH=. python core/run_boussinesq_studies.py
+PYTHONPATH=. python core/boussinesq.py --grid 16 --steps 40 --dt 0.001 \
   --output data/my_run.json --field-output data/my_fields.npz
 PYTHONPATH=. python unified/run_unified_moore.py --grid 32 --steps 500 \
   --spectral-steps 60 --atmospheric-steps 60    # Stage-6 протоколы в lab/data/
@@ -272,7 +300,7 @@ PYTHONPATH=. python unified/run_unified_moore.py --grid 32 --steps 500 \
 чувствительности воспроизводятся скриптами и в репозиторий не коммитятся:
 
 ```bash
-python run_boussinesq_studies.py   # writes data/boussinesq_sensitivity.json
+PYTHONPATH=. python core/run_boussinesq_studies.py   # writes data/boussinesq_sensitivity.json
 ```
 
 Два воспроизводимых исследования при конечном времени `t=0.02` охватывают
@@ -394,24 +422,35 @@ currently has 43 passing tests.
 
 ---
 
-## Stage 6: влажная физика, шторм-относительный фрейм и forward-оператор (максимум физики)
+## Stage 6: наблюдаемая влага, шторм-относительный фрейм и forward-оператор
 
 Вехи R2–R4 (`docs/ROADMAP.md`) реализованы поверх неизменного сухого ядра;
 отчёт — `STAGE6_REPORT.md`, протоколы коммитятся скриптами.
 
+**Правило области действия.** Используются только формулы, уже есть в
+репозитории на коммите `96790cf` (`p = ρRT`, гидростатика, поток Русанова,
+вязкие/Fourier-замыкания `atmospheric_fv.py`, плавучесть `boussinesq.py`,
+геометрия луча `prepare_moore_sample.py`), плюс тождества над столбцами,
+закоммиченными в `empirical/data/curated/moore_soundings.csv`. Формулы
+насыщения, скрытой теплоты и микрофизики в репозитории нет — поэтому фазовые
+переходы не считаются, а не импортируются извне.
+
 **Влажная SI-ветка** (`unified/moisture.py`, класс
-`MoistAtmosphericFiniteVolume`): пар из наблюдённой точки росы
-(Bolton/Tetens `e_s = 611.2 exp(17.67(T−273.15)/(T−29.65))`),
-влажная плавучесть `β = (1+r_v+r_c)/(1+r_v/ε)` с пересчитанной well-balanced
-поправкой (покой — точное дискретное равновесие, RHS 2.3e-20), тёплая
-Kessler-подгонка насыщения со скрытой теплотой
-`L_v = (2500.8 − 2.36(T−273.15))·1e3` Дж/кг, консервативный перенос воды.
-Только тёпые облака: без льда, без седиментации; масса пара входит в
-плавучесть через β, а не в динамическую плотность.
+`MoistAtmosphericFiniteVolume`):
+
+- пар `r_v(z)` — дословно закоммиченный столбец `mixing_ratio_g_kg`,
+  переносится как консервативный трассер `ρ r_v` теми же upwind-потоками,
+  что и импульс;
+- диагностическое насыщение — тождество данных `r_vs = r_v / RH` по
+  закоммиченному столбцу `rh_percent`;
+- влажный фон — `T_v = T · θ_v / θ` по закоммиченным `theta_k` и `theta_v_k`,
+  плотность `ρ = p / (R_d T_v)` по идеальному газу репозитория; well-balanced
+  поправка пересчитана на эту плотность, поэтому покой — точное дискретное
+  равновесие (RHS < 1e-12, тест).
 
 ```json
 { "branch": "atmospheric_fv", "config": { "grid": 24, "moisture": true,
-  "condensation": true, "ambient_wind": true,
+  "ambient_wind": true,
   "frame_velocity_east_ms": 9.108, "frame_velocity_north_ms": 2.789,
   "frame_bearing_deg": 72.974, "seed_cyclonic": true,
   "sounding_csv": "empirical/data/curated/moore_soundings.csv",
@@ -425,18 +464,20 @@ Kessler-подгонка насыщения со скрытой теплотой
 радарной оценкой скорости (25 м/с, сложенный пик куплета).
 
 **Forward-оператор и флипы** (`unified/forward_operator.py`,
-`unified/run_stage6_r2_r3.py`): геометрия луча 4/3-R⊕, радиальная проекция,
-фолдинг Найриста, общая полярная сетка (720×380) и одинаковый оператор сдвига
-для обеих сторон; P1/P2/P5 получают `comparable=true` в
-`empirical/data/curated/stage6_r3_comparison.json` (куплет 0.4752 против
-0.4331 с⁻¹; пик 26.089 против 26.0 м/с; дрейф якоря 355 м < 1000 м), P3/P4
+`unified/run_stage6_r2_r3.py`): геометрия луча 4/3-R⊕ (та же формула, что в
+`prepare_moore_sample.py`), радиальная проекция, фолдинг Найриста по
+закоммиченным per-ray пределам, общая полярная сетка (720×380) и одинаковый
+оператор сдвига для обеих сторон; P1/P2/P5 получают `comparable=true` в
+`empirical/data/curated/stage6_r3_comparison.json` (куплет 0.4754 против
+0.4331 с⁻¹; пик 26.091 против 26.0 м/с; дрейф якоря 355 м < 1000 м), P3/P4
 остаются false с обоснованием. CI-ассерция —
 `empirical/tests/test_stage6_comparability.py`.
 
 **R4-конвейер** (`run_stage6_studies.py`): лестница сеток (по умолчанию
 24→32; `--full` — 48→64→96, часы счёта), dt с фиксированным горизонтом,
-ансамбль ±10 % по `velocity_scale_ms`, контроль Кориолиса, GCI-таблица
-(p = 2, Fs = 1.25) без заявления о сходимости:
+ансамбль ±10 % по `velocity_scale_ms`, контроль Кориолиса, таблица
+разрешающих разностей (сырые относительные различия метрик репозитория, без
+индекса сходимости) с явной оговоркой «не доказательство сходимости»:
 
 ```bash
 python run_stage6_studies.py --ladder 24,32 --steps 12   # быстрая лестница
@@ -445,5 +486,98 @@ python run_stage6_studies.py --full                      # полная по ROA
 
 **UI**: ветка `atmospheric_fv` полностью управляема из браузера — пресет
 Moore-2013 (кнопка «Пресет Moore-2013» собирает конфигурацию R1+R2 из
-коммитов), SI-метрики (макс. скорость м/с, влага у земли г/кг, водозапад мм,
-конденсат г/кг), выбор слайса ωz / |u| / w / q_v.
+коммитов), SI-метрики (макс. скорость м/с, влага у земли г/кг, столбовая вода
+кг/м², относительная влажность %), выбор слайса ωz / |u| / w / q_v.
+
+## Stage 2 (блок 2.1): матричный операторный слой и «полные функции»
+
+Отчёт — [`stage2/docs/STAGE2_NUMERICS.md`](stage2/docs/STAGE2_NUMERICS.md). Мотивация: после Stage 6 физика опередила
+численную инфраструктуру — производные величины считались ручными
+`np.gradient`-срезами, эллиптические задачи не решались. Закрыто двумя
+модулями, собранными из собственных разностных коэффициентов репозитория:
+каждая запись матрицы — это коэффициент `np.gradient` или `1/h`-разность
+граней из `atmospheric_fv.rhs`, а не импортированный численный метод.
+
+**Операторы** (`stage2/operators.py`): разреженные CSR-матрицы градиента до
+граней и дивергенции (точное сопряжение `div = −Gᵀ`, консервативная форма
+`Gᵀ f` с нулевыми суммами столбцов), лапласиан `∇² = div∘grad` Кронекер-сборкой
+(сдвинутая косинус-мода — точный дискретный собственный вектор, 1.2e-19),
+прямое пуассоновское решение (LU с калибровкой константы), ячеечный градиент
+с совпадением с `np.gradient(edge_order=2)` до 5.5e-17, ротор
+(`curl(grad) = 0` точно), функция тока (реконструкция бездивергентна до
+1e-15).
+
+**Полные функции** (`stage2/full_functions.py`): компоненты завихренности и
+полный бюджет ωz (адвекция + растяжение + наклон + диффузия), возмущение
+давления `p′ = p_model − p_bg(z)` (минимум коллокализован с максимумом ωz —
+тест), спиральность и шторм-относительная спиральность 0–3 км по
+наблюдённому ветру с committed движением шторма, сообщённые индексы
+MUCAPE/MUCIN/LCL/PW из закоммиченного
+`moore_sounding_indices.csv` и диагностика `dθe/dz` по столбцу `theta_e_k`
+(отрицательный минимум — потенциально неустойчивый слой), столбовая вода.
+
+**Уже посчитано** на закоммиченном снимке Stage-6 (без новых прогонов
+солвера — `stage2/run_full_functions.py`, результаты в
+`stage2/data/stage7_full_functions.npz/.json`): p′ −4856/+4067 Па, столбовая вода
+21.60 кг/м² (сходится со Stage-6), SRH 288.8/123.5 м²/с² (12/18 UTC),
+сообщённые MUCAPE 4434.8/3316.2 Дж/кг и MUCIN −42.0/0.0 Дж/кг, минимум
+`dθe/dz` −103.6 К/км на 1484 м.
+
+```bash
+python stage2/run_full_functions.py          # пересчитать всё (секунды)
+PYTHONPATH=. python -m pytest stage2/tests/test_operators.py -q          # тесты операторов
+PYTHONPATH=. python -m pytest stage2/tests/test_full_functions.py -q     # тесты функций
+```
+
+## Stage 2 (блок 2.2): решёточная матрица собственной схемы
+
+Отчёт — [`stage2/docs/STAGE2_LATTICE.md`](stage2/docs/STAGE2_LATTICE.md). Матрица `A(q)` = `d rhs/d state` на
+собственной решётке репозитория (cell-centred, поток Русанова со сдвигом,
+well-balanced гравитация, Кориолис, upwind-трассер), собранная по кирпичикам
+из производных тех же отношений, что и в `atmospheric_fv.rhs`. Точная часть
+(топология, покомпонентный якобиан, масса/импульс, кососимметрия Кориолиса)
+проверена directional-проверкой и тестами; энергетическая строка —
+экспериментальная (остаток направленной производной ~39% от нормы строки,
+гипотеза — субградиент max скорости Русанова). Артефакт:
+`stage2/data/stage8_lattice.json`.
+
+## Stage 2 (блок 2.3): игольная антенная решётка ствола + апертура в матрице веса
+
+Отчёт — [`stage2/docs/STAGE2_NEEDLES.md`](stage2/docs/STAGE2_NEEDLES.md). 60 игл (толщина π/1200 → 2.5 м, длина
+π/30 → 50 м на 2π-торе репозитория) вдоль ствола вихря от земли до верха,
+ось — наблюдаемый якорь радара. Считывание — через апертурную матрицу веса
+`W_ap` (среднее трилинейного семплера репозитория по цилиндру иглы) и через
+точечную `H`; реконструкция ствола (центроид, наклон, блуждание), антенная
+матрица `G = H_state A H_stateᵀ` через матрицу Stage 8, опциональная
+недаврирующая обратная связь (выключена). Лестница 24→48→96 на один
+физический горизонт 1.206 с: блуждание 405.6 → 381.4 → 375.1 м (порядок
+~1.95), дисковая часть апертуры на чётных сетках точно невидима, весь
+апертурный сигнал — от 50-метрового тела иглы. Артефакты:
+`stage2/data/stage9_needles.json/.npz`, `stage2/data/stage9_needle_ladder.json/.npz`.
+
+```bash
+python stage2/run_needles.py --grid 24 --steps 24   # протокол v1
+python stage2/run_needles.py --ladder 48,96         # апертурная лестница
+python stage2/run_needle_derivation.py --ladder 24,48,96   # кирпич 3: вывод+аудит
+PYTHONPATH=. python -m pytest stage2/tests/test_lattice.py -q                   # тесты решётки
+PYTHONPATH=. python -m pytest stage2/tests/test_needles.py -q                   # тесты игл (13)
+PYTHONPATH=. python -m pytest stage2/tests/test_needle_derivation.py -q         # тесты вывода (17)
+```
+
+**Кирпич 3: аналитический вывод констант и аудит «не от балды ли»** —
+`needle_derivation.py`.  Апертурная матрица веса перестроена в замкнутой
+форме (точный интеграл кламп-палатки сэмплера; на committed-лестнице
+совпадение с квадратурой кирпича 2 до 1.7e-16 / 3.1e-03 / 1.6e-03).
+Доказано и проверено тестами: точная укладка `N·ℓ = 2π` (π/30 ⇔ N=60 —
+один выбор), тождество включения `n* = N = 60` (лестница 48→96 — единственная
+пара committed-ступеней, брактующая его), точная невидимость диска на чётных
+сетках (радиус выпадает из матрицы, запас 12.5× на rung 96), переход
+«точечный пробник → антенна» по доле `n/N` (измерено 0.414/0.4, 0.793/0.8,
+1.000/1.6), нулевая мода `m = N = 60` непрерывного sinc-фильтра (за Найквистом
+всех committed-ступеней), обусловленность грамм-матрицы κ(60) = 2.40 на
+rung 96, ошибка реконструкции ствола при N=60 ≈ 0.3%.  Аудит честно делит:
+**две степени свободы дизайна** (N=60 и радиус/длина 1/20) и всё остальное —
+аналитические следствия; кандидаты-постулаты (Найквист, порог невидимости)
+вычислены и отклонены с сообщением их ответов.  Артефакты:
+`stage2/data/stage9_needle_derivation.json/.npz`.  Отчёт — раздел 7
+[`stage2/docs/STAGE2_NEEDLES.md`](stage2/docs/STAGE2_NEEDLES.md).

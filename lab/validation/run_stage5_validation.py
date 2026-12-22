@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import numpy as np
-from atmospheric_fv import AtmosphericFiniteVolume
+from core.atmospheric_fv import AtmosphericFiniteVolume
 
 OUT = Path(__file__).resolve().parent / 'data'
 OUT.mkdir(exist_ok=True)

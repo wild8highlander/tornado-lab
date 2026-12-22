@@ -2,8 +2,16 @@
 
 **Status: R1 implemented; R2 (model side) and R3 (forward operator + the
 P1/P2/P5 flips) implemented 2026-12-21; R4 harness committed (runs pending);
-R5–R6 open.** See `lab/STAGE6_REPORT.md` for the coupled Moore configuration,
-the moisture lane and the earned flips, with the committed protocols
+the Stage-6 moisture lane was rebuilt 2026-12-22 on repository-native
+relations only (no imported saturation/microphysics formulas; addendum in
+`lab/unified/STAGE6_REPORT.md`); the matrix-operator and full-function
+numerics layer, the lattice matrix, the needle models with their analytic
+derivation, the needle–atmosphere coupling preflight and the periodic grid
+laboratory landed 2026-12-22 as **Stage 2** (`lab/stage2/`,
+`lab/stage2/STAGE2_REPORT.md`) — the R5–R6 milestones now sit on a tested
+operator/diagnostic foundation; R5–R6 open.** See `lab/unified/STAGE6_REPORT.md` for the
+coupled Moore configuration, the moisture lane and the earned flips, with
+the committed protocols
 `lab/data/stage6_r2_seed.json` and
 `empirical/data/curated/stage6_r3_comparison.json`.
 The R1 sounding coupling, the track-anchored radar analysis and the pair
@@ -23,14 +31,14 @@ record of what is.
 A physically anchored tornado simulation needs three things, and all three
 exist here:
 
-1. **A solver in SI units.** `lab/atmospheric_fv.py` evolves
+1. **A solver in SI units.** `lab/core/atmospheric_fv.py` evolves
    `(rho, rho*u, rho*E)` with an ideal-gas closure on a
    6000 m × 6000 m × 3000 m Cartesian domain, with gravity and a discretely
    balanced hydrostatic reference state (resting-state RHS norm
    **3.43e-20** in the 12³ well-balanced check), wall lower boundary and
    ambient-reservoir lateral/upper boundaries, and an optional
    Smagorinsky LES branch. Its scheme-level verification is recorded in
-   `lab/STAGE4_REPORT.md` and the Stage-5 validation reports. What it
+   `lab/core/STAGE4_REPORT.md` and the Stage-5 validation reports. What it
    lacks is not numerical credibility but **observed initialization and
    observed targets** — which are now in the same repository.
 2. **The observations.** `empirical/` ships the Newcastle–Moore tornado of
@@ -59,13 +67,13 @@ Stage 5 already demonstrated the mechanism the coupling will rely on: a
 pressure-deficit seed drives inward radial motion (−0.054 m/s in the
 combined configuration) while a vortex-only seed drives a weak outward
 response (+0.0024 m/s) — the separation is documented in
-`lab/STAGE5_VALIDATION2_REPORT.md`.
+`lab/validation/STAGE5_VALIDATION2_REPORT.md`.
 
 ## Milestones
 
 ### R1 — Sounding-driven atmospheric reference state
 
-**Status: implemented.** `load_sounding_profile` in `lab/atmospheric_fv.py`
+**Status: implemented.** `load_sounding_profile` in `lab/core/atmospheric_fv.py`
 realizes the observed background; conduction acts on the anomaly `T - T_bg`
 so the resting observed atmosphere is an exact discrete equilibrium (RHS norm
 1.6e-20; protocols `lab/data/stage6_unified_invariants.json`,
@@ -77,7 +85,7 @@ specification, kept for provenance.
   `empirical/data/curated/moore_sounding_indices.csv`
   (OUN 72357, 2013-05-20, 12 & 18 UTC).
 - **Work items:**
-  1. Add a reference-profile loader to `lab/atmospheric_fv.py` that
+  1. Add a reference-profile loader to `lab/core/atmospheric_fv.py` that
      integrates the observed temperature/dewpoint profiles into a
      hydrostatic `p(z)`, `rho(z)` base state (virtual-temperature
      correction), replacing the isothermal default
@@ -112,7 +120,7 @@ original specification, kept for provenance.
 
 - **Inputs:** `ktlx_20130520_201643_low_sweeps.npz`,
   `radar_indicators.csv`, `moore_spc_whole_track.csv`, and the
-  pressure-deficit protocol from `lab/run_stage5_validation2.py`.
+  pressure-deficit protocol from `lab/validation/run_stage5_validation2.py`.
 - **Work items:**
   1. Derive the observed vortex anchor from the radar volume: Doppler
      velocity couplet centroid and near-surface azimuthal-shear footprint
@@ -170,9 +178,9 @@ original specification, kept for provenance.
 
 ### R4 — Convergence and sensitivity policy for the coupled case
 
-**Status: harness committed 2026-12-21** (`lab/run_stage6_studies.py`:
+**Status: harness committed 2026-12-21** (`lab/unified/run_stage6_studies.py`:
 grid ladder, dt refinement with a fixed horizon, ±10 % seed ensemble,
-Coriolis control, GCI-style table). The full 48→64→96 ladder runs via
+Coriolis control, resolution-difference table). The full 48→64→96 ladder runs via
 `--full` and stays with the operator; the committed protocol is produced by
 the machine that runs it (`lab/data/stage6_r4_sensitivity.json`).
 
@@ -182,7 +190,7 @@ the machine that runs it (`lab/data/stage6_r4_sensitivity.json`).
   `velocity_scale_ms`); an optional Coriolis sensitivity run
   (f ≈ 8.4e-5 s⁻¹ at 35.3° N — small against tornado-scale vorticity but
   relevant for the moving-frame inflow).
-- **Acceptance:** a GCI-style table in `lab/STAGE6_REPORT.md`; committed
+- **Acceptance:** a resolution-difference table in `lab/unified/STAGE6_REPORT.md`; committed
   run protocols under `lab/data/`.
 - **Effort:** L.
 
@@ -195,13 +203,13 @@ the machine that runs it (`lab/data/stage6_r4_sensitivity.json`).
 - **Role in the program:** fast surrogates that pre-screen configurations
   for R2/R4, and priors/first guesses for the moving-frame initial state.
 - **Acceptance:** splits stratified by year/event to prevent leakage;
-  documented metrics; a pointer entry in `lab/STAGE6_REPORT.md`.
+  documented metrics; a pointer entry in `lab/unified/STAGE6_REPORT.md`.
 - **Effort:** M–L.
 
 ### R6 — Release protocol
 
 - **Work items:** freeze the R1–R4 configurations, finalise
-  `lab/STAGE6_REPORT.md`, tag the release, and update `CITATION.cff` /
+  `lab/unified/STAGE6_REPORT.md`, tag the release, and update `CITATION.cff` /
   the Zenodo deposit so the DOI covers the coupled stage.
 - **Effort:** S.
 
@@ -216,16 +224,16 @@ the machine that runs it (`lab/data/stage6_r4_sensitivity.json`).
 | `empirical/data/curated/moore_ncei_segments.csv` | R3 |
 | `empirical/data/curated/comparison_manifest.json` | R3 |
 | `empirical/scripts/compare_model.py` | R3 |
-| `lab/atmospheric_fv.py` | R1–R4 |
-| `lab/run_stage5_validation2.py` (pressure-deficit protocol) | R2 |
-| `lab/run_stage4_studies.py` (grid-ladder harness) | R4 |
+| `lab/core/atmospheric_fv.py` | R1–R4 |
+| `lab/validation/run_stage5_validation2.py` (pressure-deficit protocol) | R2 |
+| `lab/core/run_stage4_studies.py` (grid-ladder harness) | R4 |
 | `docs/MACHINE_LEARNING.md` (tasks A–D) | R5 |
 
 ## Out of scope for Stage 6
 
 The following are genuinely separate engineering efforts and are **not**
-part of, or a precondition for, the milestones above: full
-moisture/microphysics and latent heating, terrain and surface-roughness
+part of, or a precondition for, the milestones above: microphysics and
+latent heating (the repository contains no such formulas), terrain and surface-roughness
 models, characteristic non-reflecting boundaries (the Stage-5 acoustic
 test found no measurable reflection advantage over the current reservoir
 ghosts — revisit only if R4 sensitivity runs demand it), real-time
@@ -244,5 +252,5 @@ model–observation comparability.
    default state; the flip is an audited event, never a rewrite of
    history.
 4. **Reports keep their history.** Stage 3–5 reports are not retro-edited;
-   Stage-6 results go to `lab/STAGE6_REPORT.md` with dated addenda in the
+   Stage-6 results go to `lab/unified/STAGE6_REPORT.md` with dated addenda in the
    touched documents.

@@ -1,0 +1,115 @@
+{
+  "budget_residual_rms_s2": 2.0227965059726785e-20,
+  "circulation_reconstruction_div_rms_s1": 3.3721563969137e-18,
+  "column_water_vapour_kg_m2": 21.601213025943032,
+  "grid": {
+    "dx_m": 250.0,
+    "dy_m": 250.0,
+    "dz_m": 125.0,
+    "nx": 24,
+    "ny": 24,
+    "nz": 24
+  },
+  "helicity_mean_m2_s2": 0.12344201629460974,
+  "pressure_perturbation": {
+    "argmin_ijk": [
+      12,
+      11,
+      0
+    ],
+    "p_prime_max_pa": 4067.391250844448,
+    "p_prime_min_pa": -4856.26319260303,
+    "p_prime_rms_pa": 380.6155188577652
+  },
+  "provenance": {
+    "modules": [
+      "unified/operators.py",
+      "unified/full_functions.py"
+    ],
+    "note": "all quantities derived from the committed Stage-6 snapshot and the curated observations; no new solver runs were needed",
+    "nu_vorticity_m2_s": 0.0,
+    "sounding_csv": "empirical/data/curated/moore_soundings.csv",
+    "source_fields": "lab/data/stage6_r2_moore_moist_fields.npz",
+    "source_time_s": 1.2056217548314163,
+    "storm_bearing_deg": 72.97363511176708,
+    "storm_motion_east_ms": 9.107894022311257,
+    "storm_motion_north_ms": 2.7891460673284247,
+    "storm_speed_ms": 9.52539076923077
+  },
+  "relative_helicity_min_m2_s2": -1.164667332291812,
+  "reported_convective_indices": {
+    "bulk_wind_difference_0_6km_agl_m_s": 26.493589533541854,
+    "lcl_height_m": 1167.0,
+    "most_unstable_cape_j_kg": 3316.2,
+    "most_unstable_cin_j_kg": 0.0,
+    "observation_utc": "2013-05-20T18:00:00Z",
+    "precipitable_water_mm": 32.6,
+    "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_sounding_indices.csv",
+    "station_id": "72357"
+  },
+  "reported_indices_utc12": {
+    "bulk_wind_difference_0_6km_agl_m_s": 25.926435605254927,
+    "lcl_height_m": 754.0,
+    "most_unstable_cape_j_kg": 4434.8,
+    "most_unstable_cin_j_kg": -42.0,
+    "observation_utc": "2013-05-20T12:00:00Z",
+    "precipitable_water_mm": 25.9,
+    "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_sounding_indices.csv",
+    "station_id": "72357"
+  },
+  "reported_indices_utc18": {
+    "bulk_wind_difference_0_6km_agl_m_s": 26.493589533541854,
+    "lcl_height_m": 1167.0,
+    "most_unstable_cape_j_kg": 3316.2,
+    "most_unstable_cin_j_kg": 0.0,
+    "observation_utc": "2013-05-20T18:00:00Z",
+    "precipitable_water_mm": 32.6,
+    "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_sounding_indices.csv",
+    "station_id": "72357"
+  },
+  "srh_utc12": {
+    "srh_m2_s2": 288.8157365938014,
+    "storm_u_ms": 9.107894022311257,
+    "storm_v_ms": 2.7891460673284247,
+    "z_top_m": 3000.0
+  },
+  "srh_utc18": {
+    "srh_m2_s2": 123.48260291576577,
+    "storm_u_ms": 9.107894022311257,
+    "storm_v_ms": 2.7891460673284247,
+    "z_top_m": 3000.0
+  },
+  "storm_motion_east_ms": 9.107894022311257,
+  "storm_motion_north_ms": 2.7891460673284247,
+  "storm_relative_helicity_0_3km": {
+    "srh_m2_s2": 123.48260291576577,
+    "storm_u_ms": 9.107894022311257,
+    "storm_v_ms": 2.7891460673284247,
+    "z_top_m": 3000.0
+  },
+  "stretching_max_s2": 0.0028886146902445107,
+  "stretching_mean_s2": 1.9547492335583513e-06,
+  "theta_e_lapse": {
+    "theta_e_lapse_min_height_m": 1484.0,
+    "theta_e_lapse_min_k_km": -103.64560318161864,
+    "theta_e_lapse_surface_k_km": -57.67559024004798,
+    "unstable_layer_present": true
+  },
+  "theta_e_lapse_utc12": {
+    "theta_e_lapse_min_height_m": 815.0,
+    "theta_e_lapse_min_k_km": -70.86636067666952,
+    "theta_e_lapse_surface_k_km": -0.28577220960440686,
+    "unstable_layer_present": true
+  },
+  "theta_e_lapse_utc18": {
+    "theta_e_lapse_min_height_m": 1484.0,
+    "theta_e_lapse_min_k_km": -103.64560318161864,
+    "theta_e_lapse_surface_k_km": -57.67559024004798,
+    "unstable_layer_present": true
+  },
+  "tilting_absmax_s2": 0.000974373577597506,
+  "tilting_mean_s2": -1.725914741645577e-06,
+  "wz_max_s1": 0.17423307479607697,
+  "wz_min_s1": -0.02228084900450593,
+  "wz_rms_s1": 0.017223724343155885
+}

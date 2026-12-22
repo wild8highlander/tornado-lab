@@ -85,8 +85,8 @@
           "common_grid_peak_shear_s1": 0.22987059725554715
         },
         "model_value": {
-          "forward_couplet_shear_s1": 0.4752356686365628,
-          "common_grid_peak_shear_s1": 0.24517746513320027
+          "forward_couplet_shear_s1": 0.4753673205266483,
+          "common_grid_peak_shear_s1": 0.24517128181254733
         },
         "comparable": true,
         "forward_operator": "radar_reference._pair_search + polar_azimuthal_shear applied identically to both sides (see forward_operate_fields.operator)",
@@ -98,7 +98,7 @@
         "quantity": "peak folded gate radial speed",
         "units": "m s^-1",
         "empirical_value": 26.0,
-        "model_value": 26.088706430017695,
+        "model_value": 26.090988944416395,
         "comparable": true,
         "forward_operator": "beam geometry + radial projection + per-ray Nyquist folding",
         "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
@@ -131,10 +131,10 @@
           "note": "the frame origin is the observed couplet midpoint"
         },
         "model_value": {
-          "centroid_offset_m": 355.0152628446342,
+          "centroid_offset_m": 354.83923175685175,
           "centroid_frame_m": {
-            "x_along": 102.61076598488906,
-            "y_cross": 339.86301292820764
+            "x_along": 102.70052357133574,
+            "y_cross": 339.6520025731723
           }
         },
         "tolerance_m": 1000.0,

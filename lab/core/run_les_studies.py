@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-from boussinesq import BoussinesqTornadoSimulation, run_grid_convergence, run_timestep_convergence
+from core.boussinesq import BoussinesqTornadoSimulation, run_grid_convergence, run_timestep_convergence
 
 
 def main():

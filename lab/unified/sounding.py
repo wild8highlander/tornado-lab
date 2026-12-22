@@ -17,7 +17,7 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from atmospheric_fv import load_sounding_profile  # noqa: E402  (path bootstrap above)
+from core.atmospheric_fv import load_sounding_profile  # noqa: E402  (path bootstrap above)
 
 SOUNDING_CSV = _REPO / "empirical" / "data" / "curated" / "moore_soundings.csv"
 UTC_12 = "2013-05-20T12:00:00Z"

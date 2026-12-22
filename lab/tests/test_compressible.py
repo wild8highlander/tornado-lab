@@ -1,5 +1,5 @@
 import numpy as np
-from compressible import CompressibleTornadoSimulation, run_dns_les_pair
+from core.compressible import CompressibleTornadoSimulation, run_dns_les_pair
 
 
 def test_conservative_state_positive_and_variable_density():
