@@ -262,13 +262,14 @@ lab/
 │   ├── run_stage6_studies.py / run_unified_moore.py / run_stage6_r2_r3.py
 │   └── STAGE6_REPORT.md / STAGE6_UNIFIED_REPORT.md
 ├── stage2/                    # Stage 2: расширения (единый пакет)
-│   ├── STAGE2_REPORT.md       # единый отчёт 2.1–2.5
+│   ├── STAGE2_REPORT.md       # единый отчёт 2.1–2.6
 │   ├── operators.py / full_functions.py / run_full_functions.py   # 2.1
 │   ├── lattice.py / run_lattice.py                                # 2.2
 │   ├── needle_model.py / needles.py / needle_derivation.py        # 2.3
 │   ├── run_needle_ensemble.py / run_needles.py / run_needle_derivation.py
 │   ├── needle_coupling.py / run_needle_coupling.py                # 2.4
 │   ├── vortex_grid_lab.py                                         # 2.5
+│   ├── tornado_state.py / run_tornado_state.py                    # 2.6
 │   ├── docs/                  # методология каждого блока
 │   ├── data/                  # закоммиченные протоколы Stage 2
 │   └── tests/                 # 72 теста Stage 2

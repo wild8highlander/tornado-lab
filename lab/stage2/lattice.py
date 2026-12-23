@@ -25,18 +25,29 @@ differentiated exactly with respect to its two states:
 - the Rusanov speed subgradient (the speed is a max, so the derivative is
   the subgradient of the side that attains it);
 - the explicit wall-flux Jacobian (the repository overrides the wall face
-  flux with ``[0, 0, 0, w, 0]``);
+  flux with ``[0, 0, 0, p, 0]`` -- zero mass/tangential/energy transport
+  and the adjacent-cell pressure on the wall-normal momentum row);
 - the viscous lattice bricks ``D_a A_a G_b`` built from the same
-  ``np.gradient`` coefficients and face averages the solver uses, with the
-  wall shear rows;
+  ``np.gradient`` coefficients and face averages the solver uses (edge
+  padding on the lateral boundary faces, explicit wall shear rows on z);
 - the frozen-LES viscosity weighting (the eddy viscosity is frozen at the
   state, so the viscous block is exact for the molecular operator and a
   frozen-coefficient linearisation for the LES part);
-- the gravity, Coriolis and vapour-tracer blocks.
+- the gravity energy coupling ``force * w`` (with the ``w = m_z/rho``
+  chain rule), the Coriolis skew block, the Fourier-conduction block and
+  the vapour-tracer block with its upwind cross couplings.
+
+Boundary planes are routed single-sided: the solver's face divergence
+``(F[i+1] - F[i]) / h`` reads face plane ``i`` only as the left face of
+cell ``i`` and plane ``i+1`` only as the right face of cell ``i``, so on a
+periodic axis the two wrap planes each feed exactly one cell.
 
 The result is the full semi-discrete Jacobian ``A(q)`` of the repository's
 right-hand side, assembled as a block sparse matrix.  Its correctness is
-checked by directional finite differences against ``rhs`` itself.
+checked by directional finite differences against ``rhs`` itself; the
+measured residual (~1e-5 relative on the committed configuration) is the
+central-difference noise floor of the double-precision RHS, not a
+Jacobian error.
 
 Scope: the exact matrix is defined on the closed-box lattice (periodic
 lateral boundaries, explicit wall fluxes at the top and bottom).  The
@@ -53,7 +64,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import scipy.sparse as sp
 
-from core.atmospheric_fv import AtmosphericFiniteVolume
+from core.atmospheric_fv import AtmosphericFiniteVolume, split_conductivity
 
 
 # --------------------------------------------------------------------------
@@ -76,11 +87,30 @@ def _grad1d(n: int, h: float) -> sp.csr_matrix:
           np.concatenate([np.asarray(cols), ic]))), shape=(n, n))
 
 
-def _avg1d(n: int) -> sp.csr_matrix:
-    """(n+1) x n face average; boundary rows are zero (walls are separate bricks)."""
-    rows = np.concatenate([np.arange(1, n), np.arange(1, n)])
-    cols = np.concatenate([np.arange(0, n - 1), np.arange(1, n)])
-    vals = np.full(2 * (n - 1), 0.5)
+def _avg1d(n: int, boundary: str = "zero") -> sp.csr_matrix:
+    """(n+1) x n face average.
+
+    ``boundary="zero"`` leaves the two boundary rows empty (wall faces are
+    separate bricks).  ``boundary="edge"`` reproduces the solver's
+    ``np.pad(..., mode="edge")`` of the interior face averages: the low
+    boundary face carries ``0.5*(v[0] + v[1])`` and the high one
+    ``0.5*(v[n-2] + v[n-1])``, which is what the viscous and conduction
+    loops actually use on non-wall axes.
+    """
+    if boundary == "zero":
+        rows = np.concatenate([np.arange(1, n), np.arange(1, n)])
+        cols = np.concatenate([np.arange(0, n - 1), np.arange(1, n)])
+        vals = np.full(2 * (n - 1), 0.5)
+    elif boundary == "edge":
+        # edge pad duplicates the first/last INTERIOR face average:
+        # row 0 = 0.5*(v[0]+v[1]), row n = 0.5*(v[n-2]+v[n-1])
+        rows = np.concatenate([np.arange(1, n), np.arange(1, n),
+                               [0, 0, n, n]])
+        cols = np.concatenate([np.arange(0, n - 1), np.arange(1, n),
+                               [0, 1, n - 2, n - 1]])
+        vals = np.full(2 * (n - 1) + 4, 0.5)
+    else:
+        raise ValueError(f"unknown boundary mode {boundary!r}")
     return sp.csr_matrix((vals, (rows, cols)), shape=(n + 1, n))
 
 
@@ -256,7 +286,16 @@ class Lattice:
     - ``("ambient", index)``: the state is the constant ambient state at the
       adjacent boundary plane;
     - ``("wall", index)``: the face flux is the repository's explicit wall
-      flux ``[0, 0, 0, w, 0]`` at the adjacent cell.
+      flux ``[0, 0, 0, p, 0]`` (impermeable face carrying the adjacent-cell
+      pressure on the wall-normal momentum row).
+
+    Boundary face planes carry single-sided couplings: the solver's face
+    divergence ``(F[i+1] - F[i]) / h`` uses face plane ``i`` only as the
+    LEFT face of cell ``i`` and plane ``i+1`` only as the RIGHT face of
+    cell ``i``.  On a periodic axis the two wrap planes (0 and n) are the
+    SAME physical face, so each must route into exactly one cell, exactly
+    as the solver does; routing both planes into both cells would double
+    every wrap-face contribution.
 
     The lattice is built from the solver config, so it always matches the
     grid the solver actually uses.
@@ -302,22 +341,27 @@ class Lattice:
         hi = grids[axis] == n
         left_mode = np.full(shape_f, "cell", dtype=object)
         right_mode = np.full(shape_f, "cell", dtype=object)
+        # The solver overrides BOTH z boundary planes with the explicit wall
+        # flux [0,0,0,p,0] regardless of the top_boundary setting, so the
+        # high z plane is always a wall face for the flux (the ghost state
+        # behind it never reaches the flux).
         if self.periodic and axis < 2:
-            left_cell = np.where(
-                lo,
-                self._cell_index(np.full_like(grids[0], n - 1), grids[1], grids[2]),
-                left_cell)
-            right_cell = np.where(
-                hi,
-                self._cell_index(np.zeros_like(grids[0]), grids[1], grids[2]),
-                right_cell)
+            # Periodic wrap must substitute the neighbour index in the slot of
+            # THIS axis only; the other two slots keep their face-grid values.
+            wrap_lo = np.full(shape_f, n - 1, dtype=int)
+            wrap_hi = np.zeros(shape_f, dtype=int)
+            if axis == 0:
+                left_cell = np.where(lo, self._cell_index(wrap_lo, grids[1], grids[2]), left_cell)
+                right_cell = np.where(hi, self._cell_index(wrap_hi, grids[1], grids[2]), right_cell)
+            else:
+                left_cell = np.where(lo, self._cell_index(grids[0], wrap_lo, grids[2]), left_cell)
+                right_cell = np.where(hi, self._cell_index(grids[0], wrap_hi, grids[2]), right_cell)
         else:
             left_mode[lo] = "ambient"
             right_mode[hi] = "ambient"
             if axis == 2:
                 left_mode[lo] = "wall"
-                if self.top_wall:
-                    right_mode[hi] = "wall"
+                right_mode[hi] = "wall"
         return {
             "axis": axis,
             "n_faces": int(np.prod(shape_f)),
@@ -326,6 +370,8 @@ class Lattice:
             "right_cell": right_cell.ravel(),
             "left_mode": left_mode.ravel(),
             "right_mode": right_mode.ravel(),
+            "lo_face": lo.ravel(),
+            "hi_face": hi.ravel(),
         }
 
     def face_states(self, q: np.ndarray, q_ambient: np.ndarray, axis: int):
@@ -370,7 +416,7 @@ class LatticeMatrix:
     def assemble(self, terms: Optional[set] = None) -> sp.csr_matrix:
         sim = self.sim
         terms = set(terms) if terms is not None else {
-            "inviscid", "gravity", "coriolis", "viscous", "tracer"}
+            "inviscid", "gravity", "coriolis", "viscous", "conduction", "tracer"}
         q = np.asarray(sim.q, dtype=float)
         w_v = getattr(sim, "w_v", None)
         gamma = self.lattice.gamma
@@ -386,15 +432,22 @@ class LatticeMatrix:
             JL, JR = rusanov_face_jacobian(qL, qR, bgL, bgR, axis, gamma)
             lc, rc = top["left_cell"], top["right_cell"]
             lm, rm = top["left_mode"], top["right_mode"]
+            lo_f = np.asarray(top["lo_face"], dtype=bool)
+            hi_f = np.asarray(top["hi_face"], dtype=bool)
             # A face flux depends on both states, and the divergence at
-            # BOTH adjacent cells depends on both.  Add the four couplings.
+            # BOTH adjacent cells depends on both -- but ONLY for interior
+            # faces.  A boundary plane enters the divergence of exactly ONE
+            # cell (plane i is the left face of cell i, plane i+1 the right
+            # face of cell i); on a periodic axis planes 0 and n are the
+            # same physical wrap face, each used once by the solver.
             wall_face = (lm == "wall") | (rm == "wall")
-            lc_ok = (lm == "cell") & ~wall_face
-            rc_ok = (rm == "cell") & ~wall_face
+            interior = ~wall_face & ~lo_f & ~hi_f
+            lc_ok = (lm == "cell") & interior
+            rc_ok = (rm == "cell") & interior
             both = lc_ok & rc_ok
             for i in range(5):
                 for j in range(5):
-                    # left cell: -JL (w.r.t. qL) and -JR (w.r.t. qR)
+                    # interior faces: left cell -JL/-JR, right cell +JL/+JR
                     m = lc_ok
                     rows.append(i * self.N + lc[m])
                     cols.append(j * self.N + lc[m])
@@ -403,7 +456,6 @@ class LatticeMatrix:
                     rows.append(i * self.N + lc[m])
                     cols.append(j * self.N + rc[m])
                     vals.append(-JR[i, j][m] / h)
-                    # right cell: +JL (w.r.t. qL) and +JR (w.r.t. qR)
                     m = both
                     rows.append(i * self.N + rc[m])
                     cols.append(j * self.N + lc[m])
@@ -412,23 +464,58 @@ class LatticeMatrix:
                     rows.append(i * self.N + rc[m])
                     cols.append(j * self.N + rc[m])
                     vals.append(JR[i, j][m] / h)
-            # Explicit wall flux [0,0,0,w,0]: d(w)/dq = [-w/rho,0,0,1/rho,0].
-            for side, cell, mode, sign in ((0, lc, lm, -1.0), (1, rc, rm, 1.0)):
-                m = mode == "wall"
+                    # low boundary plane: enters only the RIGHT cell (+F/h)
+                    m = lo_f & ~wall_face & (rm == "cell") & (lm == "cell")
+                    rows.append(i * self.N + rc[m])
+                    cols.append(j * self.N + lc[m])
+                    vals.append(JL[i, j][m] / h)
+                    rows.append(i * self.N + rc[m])
+                    cols.append(j * self.N + rc[m])
+                    vals.append(JR[i, j][m] / h)
+                    m = lo_f & ~wall_face & (rm == "cell") & (lm != "cell")
+                    # ambient-side JL is a derivative w.r.t. the frozen state
+                    rows.append(i * self.N + rc[m])
+                    cols.append(j * self.N + rc[m])
+                    vals.append(JR[i, j][m] / h)
+                    # high boundary plane: enters only the LEFT cell (-F/h)
+                    m = hi_f & ~wall_face & (lm == "cell") & (rm == "cell")
+                    rows.append(i * self.N + lc[m])
+                    cols.append(j * self.N + lc[m])
+                    vals.append(-JL[i, j][m] / h)
+                    rows.append(i * self.N + lc[m])
+                    cols.append(j * self.N + rc[m])
+                    vals.append(-JR[i, j][m] / h)
+                    m = hi_f & ~wall_face & (lm == "cell") & (rm != "cell")
+                    rows.append(i * self.N + lc[m])
+                    cols.append(j * self.N + lc[m])
+                    vals.append(-JL[i, j][m] / h)
+            # Explicit wall flux [0,0,0,p,0]: p is the adjacent-cell pressure,
+            # d(p)/dq = the pressure derivative; the low plane enters the cell
+            # above it as +F/h and the high plane as -F/h.
+            qf = q.reshape(5, -1)
+            for side_cell, m, sign in ((rc, lm == "wall", 1.0),
+                                       (lc, rm == "wall", -1.0)):
                 if not np.any(m):
                     continue
-                ci = cell[m]
-                rho = q.reshape(5, -1)[0, ci]
-                w = q.reshape(5, -1)[3, ci] / rho
-                dw = np.zeros((5, int(m.sum())))
-                dw[0] = -w / rho
-                dw[3] = 1.0 / rho
+                ci = side_cell[m]
+                rho_c = qf[0, ci]
+                mom_c = qf[1:4, ci]
+                K_c = 0.5 * np.sum(mom_c ** 2, axis=0) / rho_c
+                dpdq = np.zeros((5, int(m.sum())))
+                dpdq[0] = (gamma - 1.0) * K_c / rho_c
+                dpdq[1:4] = -(gamma - 1.0) * mom_c / rho_c
+                dpdq[4] = gamma - 1.0
                 for j in range(5):
                     rows.append(3 * self.N + ci)
                     cols.append(j * self.N + ci)
-                    vals.append(sign * dw[j] / h)
+                    vals.append(sign * dpdq[j] / h)
 
         # ---- gravity ------------------------------------------------------
+        # rhs_3 += -rho*g + corr (frozen correction), rhs_4 += force * w with
+        # w = m_z/rho, so
+        #   d(rhs_3)/d(rho) = -g
+        #   d(rhs_4)/d(rho) = -g*w + force * dw/d(rho) = -g*w - force*w/rho
+        #   d(rhs_4)/d(m_z) = force * dw/d(m_z) = force/rho
         g = float(sim.config["gravity_m_s2"]) if "gravity" in terms else 0.0
         rho = q[0].ravel()
         u = q[1:4].reshape(3, -1) / rho[None, :]
@@ -443,10 +530,10 @@ class LatticeMatrix:
             vals.append(-g * np.ones(self.N))
             rows.append(4 * self.N + idx)
             cols.append(0 * self.N + idx)
-            vals.append(-g * u[2])
+            vals.append(-g * u[2] - force * u[2] / rho)
             rows.append(4 * self.N + idx)
             cols.append(3 * self.N + idx)
-            vals.append(force)
+            vals.append(force / rho)
 
         # ---- Coriolis -----------------------------------------------------
         f = float(getattr(sim, "coriolis_f_s1", 0.0))
@@ -461,6 +548,10 @@ class LatticeMatrix:
         # ---- viscous lattice ---------------------------------------------
         if "viscous" in terms:
             self._viscous_blocks(q, rows, cols, vals)
+
+        # ---- Fourier conduction (energy row) -----------------------------
+        if "conduction" in terms:
+            self._conduction_blocks(q, rows, cols, vals)
 
         # ---- vapour tracer ------------------------------------------------
         if self.nvars == 6 and w_v is not None and "tracer" in terms:
@@ -478,11 +569,16 @@ class LatticeMatrix:
         c = sim.config
         shape = self.lattice.shape
         N = self.N
+        rho = q[0].ravel()
         mu_mol = float(c["dynamic_viscosity_pa_s"])
         mu_t = self._frozen_eddy_viscosity(q) if self.les_frozen else None
         mu = mu_mol + (mu_t if mu_t is not None else 0.0)
         G = [_embed(_grad1d(shape[a], self.lattice.spacing[a]), a, shape) for a in range(3)]
-        Avg = [_embed(_avg1d(shape[a]), a, shape) for a in range(3)]
+        # The solver edge-pads the interior face averages on non-wall axes
+        # (np.pad mode="edge") and overrides the two z wall faces with its
+        # explicit shear bricks, so axis 2 keeps zero boundary rows here.
+        Avg = [_embed(_avg1d(shape[a], "edge" if a < 2 else "zero"), a, shape)
+               for a in range(3)]
         Div = [_embed(_div1d(shape[a], self.lattice.spacing[a]), a, shape) for a in range(3)]
         if np.isscalar(mu):
             Dmu = [mu * Div[a] for a in range(3)]
@@ -498,56 +594,164 @@ class LatticeMatrix:
             vals.append(coo.data)
 
         # momentum: mu D_a A_a (G_a u_i + G_i u_a) - 2/3 mu delta_ia D_i A_i div u
+        # with the PRIMITIVE velocity u = m/rho: every block gets diag(1/rho)
+        # on the m-columns plus an explicit rho column.  Momentum component i
+        # lives on row/col i+1 (var 0 is the mass row).
+        #   dtau_i^a/dm_k = [mu(delta_ik G_a + delta_ak G_i) - 2/3 mu delta_ia G_k] diag(1/rho)
+        #   dtau_i^a/drho = -mu(G_a diag(u_i/rho) + G_i diag(u_a/rho))
+        #                   + 2/3 mu delta_ia sum_j G_j diag(u_j/rho)
+        inv_rho = sp.diags(1.0 / rho)
+        u_cell = [q[1 + i].ravel() / rho for i in range(3)]
         for i in range(3):
             lap = sp.csr_matrix((N, N))
             for b in range(3):
                 lap = lap + Dmu[b] @ Avg[b] @ G[b]
-            add(i, i, lap)
+            add(i + 1, i + 1, lap @ inv_rho)
             for a in range(3):
                 if a != i:
-                    add(i, a, Dmu[a] @ Avg[a] @ G[i])
+                    add(i + 1, a + 1, Dmu[a] @ Avg[a] @ G[i] @ inv_rho)
             for b in range(3):
-                add(i, b, -(2.0 / 3.0) * Dmu[i] @ Avg[i] @ G[b])
+                add(i + 1, b + 1, -(2.0 / 3.0) * Dmu[i] @ Avg[i] @ G[b] @ inv_rho)
+            # rho column
+            col = sp.csr_matrix((N, N))
+            for b in range(3):
+                col = col + Dmu[b] @ Avg[b] @ (
+                    -G[b] @ sp.diags(u_cell[i] / rho)
+                    - (G[i] if b != i else sp.csr_matrix((N, N))) @ sp.diags(u_cell[b] / rho))
+                if b == i:
+                    col = col + (2.0 / 3.0) * Dmu[i] @ Avg[i] @ sum(
+                        G[j2] @ sp.diags(u_cell[j2] / rho) for j2 in range(3))
+            add(i + 1, 0, col)
 
-        # wall shear bricks (z faces)
+        # wall shear bricks (z faces): the solver's wall stress is
+        # 2 mu (u_i^wall - u_i)/dz on the PRIMITIVE velocity, entering cell 0
+        # as -stress/h and the top cell as +shear/h; both give the diagonal
+        # -2 mu/(dz^2 rho) w.r.t. m_i and +2 mu u_i/(dz^2 rho) w.r.t. rho.
         dz = self.lattice.spacing[2]
         z0 = self._cell_index_array(2, 0)
         z1 = self._cell_index_array(2, shape[2] - 1)
         mu0 = mu.ravel()[z0] if not np.isscalar(mu) else np.full(len(z0), mu)
         mu1 = mu.ravel()[z1] if not np.isscalar(mu) else np.full(len(z1), mu)
-        for i in (0, 1):
-            rows.append(i * N + z0)
-            cols.append(i * N + z0)
-            vals.append(-2.0 * mu0 / dz ** 2)
-            if self.lattice.top_wall:
-                rows.append(i * N + z1)
-                cols.append(i * N + z1)
-                vals.append(-2.0 * mu1 / dz ** 2)
+        rho0 = rho[z0]
+        rho1 = rho[z1]
+        wall_pairs = ((z0, mu0, rho0, q[1].ravel()[z0] / rho0, q[2].ravel()[z0] / rho0, False),
+                      (z1, mu1, rho1, q[1].ravel()[z1] / rho1, q[2].ravel()[z1] / rho1, True))
+        for zc, muc, rhoc, u_x, u_y, top_plane in wall_pairs:
+            if top_plane and not self.lattice.top_wall:
+                continue  # the top shear brick only exists for the moving wall
+            for i, u_i in ((0, u_x), (1, u_y)):
+                rows.append((i + 1) * N + zc)
+                cols.append((i + 1) * N + zc)
+                vals.append(-2.0 * muc / (dz ** 2 * rhoc))
+                rows.append((i + 1) * N + zc)
+                cols.append(0 * N + zc)
+                vals.append(2.0 * muc * u_i / (dz ** 2 * rhoc))
 
         # energy work: rhs_4 += D_a W_a, W_a = sum_i (A_a u_i)(A_a tau_i)
-        # dW_a/du_j = sum_i [ (A_a delta_ij)(A_a tau_i)
-        #                       + (A_a u_i) A_a (mu(G_a delta_ij + G_i delta_aj)
-        #                                          - 2/3 mu delta_ia G_j) ]
+        # with the PRIMITIVE velocity u = m/rho.  dW_a/dq has m-columns and a
+        # rho-column:
+        #   dW_a/dm_k = D_a [ diag(A_a tau_k) A_a diag(1/rho)
+        #       + sum_i diag(A_a u_i) A_a (dtau_i/du_k) diag(1/rho) ]
+        #   dW_a/drho = D_a [ sum_i diag(A_a tau_i) A_a diag(-u_i/rho)
+        #       + sum_i diag(A_a u_i) A_a (sum_j dtau_i/du_j) diag(-u_j/rho) ]
+        # dtau_i/du_k = mu(G_a delta_ik + G_i delta_ak) - 2/3 mu delta_ia G_k.
+        # mu and kappa are frozen at the state (exact for the molecular part).
         for a in range(3):
             Aa = Avg[a]
             Da = Div[a]
-            uface = [Aa @ q[1 + i].ravel() for i in range(3)]
-            divu = sum(G[b] @ q[1 + b].ravel() for b in range(3))
+            u_cell = [q[1 + i].ravel() / rho for i in range(3)]
+            uface = [Aa @ u_cell[i] for i in range(3)]
+            divu = sum(G[b] @ u_cell[b] for b in range(3))
             tau = []
             for i in range(3):
-                ta = mu * (G[a] @ q[1 + i].ravel() + G[i] @ q[1 + a].ravel())
+                ta = mu * (G[a] @ u_cell[i] + G[i] @ u_cell[a])
                 if i == a:
                     ta = ta - (2.0 / 3.0) * mu * divu
                 tau.append(ta)
             tauf = [Aa @ ta for ta in tau]
-            for j in range(3):
-                add(4, j, Da @ (sp.diags(tauf[j]) @ Aa))
+
+            def dtau_du(i, k):
+                block = mu * (G[a] * (1.0 if i == k else 0.0)
+                              + G[i] * (1.0 if a == k else 0.0))
+                if i == a:
+                    block = block - (2.0 / 3.0) * mu * G[k]
+                return sp.csr_matrix(block)
+
+            # m-columns: dW_a/dm_k, k = 0..2 (m_k lives on col k+1)
+            for k in range(3):
+                col = sp.diags(tauf[k]) @ Aa @ inv_rho
                 for i in range(3):
-                    block = mu * (G[a] * (1.0 if i == j else 0.0)
-                                  + G[i] * (1.0 if a == j else 0.0))
-                    if i == a:
-                        block = block - (2.0 / 3.0) * mu * G[j]
-                    add(4, j, Da @ (sp.diags(uface[i]) @ Aa @ block))
+                    col = col + sp.diags(uface[i]) @ Aa @ dtau_du(i, k) @ inv_rho
+                add(4, k + 1, Da @ col)
+            # rho-column: dW_a/drho (u_i = m_i/rho), face-row shaped like the
+            # m-columns above, then diverged
+            col = None
+            for i in range(3):
+                term = sp.diags(tauf[i]) @ Aa @ sp.diags(-u_cell[i] / rho)
+                for j2 in range(3):
+                    term = term + sp.diags(uface[i]) @ Aa @ dtau_du(i, j2) @ sp.diags(
+                        -u_cell[j2] / rho)
+                col = term if col is None else col + term
+            add(4, 0, Da @ col)
+
+    # -------------------------------------------------------- conduction
+    def _conduction_blocks(self, q, rows, cols, vals):
+        """Jacobian of the Fourier-conduction energy source.
+
+        The solver adds ``-D_a(pad(A_a(-kappa G_a T)))`` with edge padding on
+        the lateral axes and adiabatic (zero) wall faces on the z axis, minus
+        a frozen background term, so the net source is linear in T and
+
+            d(rhs_4)/dq = sum_a D_a A_a diag(kappa) G_a  dT/dq,
+
+        with kappa frozen at the state (molecular + frozen SGS part) and
+
+            T = p/(rho R),  dT/dE = (gamma-1)/(rho R),
+            dT/dm_j = -u_j dT/dE,  dT/drho = (gamma-1)(2K - E)/(rho^2 R).
+        """
+        sim = self.sim
+        c = sim.config
+        shape = self.lattice.shape
+        N = self.N
+        gamma = self.lattice.gamma
+        rho = q[0].ravel()
+        mom = q[1:4].reshape(3, -1)
+        E = q[4].ravel()
+        K = 0.5 * np.sum(mom ** 2, axis=0) / rho
+        u_cell = mom / rho[None, :]
+        dTdE = (gamma - 1.0) / (rho * sim.R)
+        dTdrho = (gamma - 1.0) * (2.0 * K - E) / (rho ** 2 * sim.R)
+        # dT/dq as a sparse (N x dim) operator on the cell basis
+        d_rows, d_cols, d_vals = [], [], []
+        idx = np.arange(N)
+        d_rows.append(idx); d_cols.append(0 * N + idx); d_vals.append(dTdrho)
+        for j in range(3):
+            d_rows.append(idx); d_cols.append((1 + j) * N + idx)
+            d_vals.append(-dTdE * u_cell[j])
+        d_rows.append(idx); d_cols.append(4 * N + idx); d_vals.append(dTdE)
+        dT = sp.csr_matrix((np.concatenate(d_vals),
+                            (np.concatenate(d_rows), np.concatenate(d_cols))),
+                           shape=(N, self.dim))
+        # frozen conductivity (molecular + frozen SGS), same closure as rhs()
+        mu_mol = float(c["dynamic_viscosity_pa_s"])
+        mu_t = self._frozen_eddy_viscosity(q)
+        mu_t = np.zeros(N) if mu_t is None else np.asarray(mu_t).ravel()
+        kappa = split_conductivity(np.full(N, mu_mol), mu_t,
+                                   sim.cp, c["prandtl"], c["turbulent_prandtl"])
+        G = [_embed(_grad1d(shape[a], self.lattice.spacing[a]), a, shape) for a in range(3)]
+        Avg = [_embed(_avg1d(shape[a], "edge" if a < 2 else "zero"), a, shape)
+               for a in range(3)]
+        Div = [_embed(_div1d(shape[a], self.lattice.spacing[a]), a, shape) for a in range(3)]
+        kdiag = sp.diags(kappa)
+        total = sp.csr_matrix((N, self.dim))
+        for a in range(3):
+            total = total + Div[a] @ Avg[a] @ kdiag @ G[a] @ dT
+        for j in range(self.nvars):
+            block = total[:, j * N:(j + 1) * N]
+            coo = sp.csr_matrix(block).tocoo()
+            rows.append(4 * N + coo.row)
+            cols.append(j * N + coo.col)
+            vals.append(coo.data)
 
     def _frozen_eddy_viscosity(self, q):
         """The solver's Smagorinsky eddy viscosity at the state (frozen)."""
@@ -582,6 +786,8 @@ class LatticeMatrix:
             h = self.lattice.spacing[axis]
             lc, rc = top["left_cell"], top["right_cell"]
             lm, rm = top["left_mode"], top["right_mode"]
+            lo_f = np.asarray(top["lo_face"], dtype=bool)
+            hi_f = np.asarray(top["hi_face"], dtype=bool)
             ua = (q[1 + axis] / q[0]).reshape(shape).ravel()
             va = 0.5 * (ua[lc] + ua[rc])
             wall = (lm == "wall") | (rm == "wall")
@@ -589,27 +795,84 @@ class LatticeMatrix:
             t = w_v.ravel()
             t_lo = t[lc]
             t_hi = t[rc]
-            # d(flux)/d(t_lo), d(flux)/d(t_hi)
+            # d(flux)/d(t_lo), d(flux)/d(t_hi); d(flux)/d(u_axis) = t_side/2
+            # with u = m/rho, so the momentum columns carry 1/rho and the rho
+            # column carries -u_axis/rho (v_face = 0.5*(u_lo + u_hi)).
             dlo = np.where(va >= 0.0, va, 0.0)
             dhi = np.where(va >= 0.0, 0.0, va)
-            m = (lm == "cell")
-            rows.append(base + lc[m]); cols.append(base + lc[m]); vals.append(-dlo[m] / h)
-            m = (rm == "cell")
-            rows.append(base + rc[m]); cols.append(base + rc[m]); vals.append(dhi[m] / h)
-            # d(flux)/d(u_axis) = t_side * 0.5
             tside = np.where(va >= 0.0, t_lo, t_hi)
             tside[wall] = 0.0
-            m = (lm == "cell")
+            rho = q[0].reshape(-1)
+            ua_flat = (q[1 + axis] / q[0]).reshape(-1)
+            dfu_lo = 0.5 * tside / rho[lc]           # d(flux)/d(m_axis at lc)
+            dfu_hi = 0.5 * tside / rho[rc]           # d(flux)/d(m_axis at rc)
+            dfr_lo = -0.5 * tside * ua_flat[lc] / rho[lc]   # d(flux)/d(rho at lc)
+            dfr_hi = -0.5 * tside * ua_flat[rc] / rho[rc]   # d(flux)/d(rho at rc)
+            live = ~wall
+            # interior faces: full couplings into both adjacent cells
+            interior = live & ~lo_f & ~hi_f
+            m = interior & (lm == "cell")
+            rows.append(base + lc[m]); cols.append(base + lc[m]); vals.append(-dlo[m] / h)
+            rows.append(base + lc[m]); cols.append(base + rc[m]); vals.append(-dhi[m] / h)
             rows.append(base + lc[m]); cols.append((1 + axis) * N + lc[m])
-            vals.append(-0.5 * tside[m] / h)
-            m = (rm == "cell")
+            vals.append(-dfu_lo[m] / h)
+            rows.append(base + lc[m]); cols.append((1 + axis) * N + rc[m])
+            vals.append(-dfu_hi[m] / h)
+            rows.append(base + lc[m]); cols.append(0 * N + lc[m])
+            vals.append(-dfr_lo[m] / h)
+            rows.append(base + lc[m]); cols.append(0 * N + rc[m])
+            vals.append(-dfr_hi[m] / h)
+            m = interior & (rm == "cell")
+            rows.append(base + rc[m]); cols.append(base + lc[m]); vals.append(dlo[m] / h)
+            rows.append(base + rc[m]); cols.append(base + rc[m]); vals.append(dhi[m] / h)
+            rows.append(base + rc[m]); cols.append((1 + axis) * N + lc[m])
+            vals.append(dfu_lo[m] / h)
             rows.append(base + rc[m]); cols.append((1 + axis) * N + rc[m])
-            vals.append(0.5 * tside[m] / h)
+            vals.append(dfu_hi[m] / h)
+            rows.append(base + rc[m]); cols.append(0 * N + lc[m])
+            vals.append(dfr_lo[m] / h)
+            rows.append(base + rc[m]); cols.append(0 * N + rc[m])
+            vals.append(dfr_hi[m] / h)
+            # low boundary plane: only the right cell receives +F/h
+            m = lo_f & live & (rm == "cell") & (lm == "cell")
+            rows.append(base + rc[m]); cols.append(base + lc[m]); vals.append(dlo[m] / h)
+            rows.append(base + rc[m]); cols.append(base + rc[m]); vals.append(dhi[m] / h)
+            rows.append(base + rc[m]); cols.append((1 + axis) * N + lc[m])
+            vals.append(dfu_lo[m] / h)
+            rows.append(base + rc[m]); cols.append((1 + axis) * N + rc[m])
+            vals.append(dfu_hi[m] / h)
+            rows.append(base + rc[m]); cols.append(0 * N + lc[m])
+            vals.append(dfr_lo[m] / h)
+            rows.append(base + rc[m]); cols.append(0 * N + rc[m])
+            vals.append(dfr_hi[m] / h)
+            # high boundary plane: only the left cell receives -F/h
+            m = hi_f & live & (lm == "cell") & (rm == "cell")
+            rows.append(base + lc[m]); cols.append(base + lc[m]); vals.append(-dlo[m] / h)
+            rows.append(base + lc[m]); cols.append(base + rc[m]); vals.append(-dhi[m] / h)
+            rows.append(base + lc[m]); cols.append((1 + axis) * N + lc[m])
+            vals.append(-dfu_lo[m] / h)
+            rows.append(base + lc[m]); cols.append((1 + axis) * N + rc[m])
+            vals.append(-dfu_hi[m] / h)
+            rows.append(base + lc[m]); cols.append(0 * N + lc[m])
+            vals.append(-dfr_lo[m] / h)
+            rows.append(base + lc[m]); cols.append(0 * N + rc[m])
+            vals.append(-dfr_hi[m] / h)
 
     # ------------------------------------------------------------ checks
     def directional_check(self, dq: np.ndarray, dw: Optional[np.ndarray] = None,
-                          eps: float = 1e-6) -> Dict[str, float]:
-        """Compare ``A @ dx`` with a central difference of the solver RHS."""
+                          eps: float = 1e-3) -> Dict[str, float]:
+        """Compare ``A @ dx`` with a central difference of the solver RHS.
+
+        The step ``eps`` multiplies a unit-scale random perturbation, so the
+        state excursion is ``eps`` times the perturbation amplitude.  It must
+        stay well above the ulp of the conserved energy (~1e5 in SI, ulp
+        ~3e-11) and of the ~1e6-scale fluxes, hence the 1e-3 default; the
+        residual is then at central-difference truncation level.  For the
+        moist branch the tracer state is perturbed antisymmetrically together
+        with ``q`` (a symmetric perturbation cancels in the central
+        difference) so that both the dynamics columns and the
+        ``d(tracer)/d(w_v)`` columns of the matrix are exercised.
+        """
         sim = self.sim
         A = self.assemble()
         q0 = np.array(sim.q, dtype=float)
@@ -619,16 +882,22 @@ class LatticeMatrix:
         x = np.concatenate([dx, dwv])
         q1 = q0 + eps * dq
         q2 = q0 - eps * dq
-        r1 = sim.rhs(q1)
-        r2 = sim.rhs(q2)
-        if self.nvars == 6:
+        if self.nvars == 6 and w0 is not None and dw is not None:
+            sim.w_v = w0 + eps * dw
+            r1 = sim.rhs(q1)
             rho1, u1, p1, T1 = sim.primitive(q1)
+            t1 = sim._tracer_rhs(u1)
+            sim.w_v = w0 - eps * dw
+            r2 = sim.rhs(q2)
             rho2, u2, p2, T2 = sim.primitive(q2)
-            r1 = np.concatenate([r1.ravel(), sim._tracer_rhs(u1).ravel()])
-            r2 = np.concatenate([r2.ravel(), sim._tracer_rhs(u2).ravel()])
+            t2 = sim._tracer_rhs(u2)
+            sim.w_v = w0
+            fd = np.concatenate([((r1 - r2) / (2.0 * eps)).ravel(),
+                                 ((t1 - t2) / (2.0 * eps)).ravel()])
         else:
-            r1 = r1.ravel(); r2 = r2.ravel()
-        fd = (r1 - r2) / (2.0 * eps)
+            r1 = sim.rhs(q1)
+            r2 = sim.rhs(q2)
+            fd = ((r1 - r2) / (2.0 * eps)).ravel()
         mat = A @ x
         num = float(np.linalg.norm(mat - fd))
         den = float(np.linalg.norm(fd)) + 1e-30

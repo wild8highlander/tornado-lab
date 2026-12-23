@@ -1,10 +1,12 @@
-"""Stage-8 lattice matrix tests (experimental).
+"""Stage-8 lattice matrix tests.
 
-The lattice matrix is a research object: the exact semi-discrete Jacobian of
-the repository's own RHS on the closed-box lattice.  These tests pin the
-parts that are exact today (topology, the per-face Rusanov Jacobian, the
-mass and momentum rows of the inviscid block, the Coriolis skew) and mark
-the energy row as experimental in the report.
+The lattice matrix is the exact semi-discrete Jacobian of the repository's
+own RHS on the closed-box lattice.  The 2.2 energy-row repair (wrap-face
+single-sided routing, wall-pressure brick, primitive-velocity viscous
+closures, gravity energy coupling, tracer cross couplings, conduction
+block) is pinned here by full-vector and per-row directional checks; the
+residual floor of those checks is the double-precision central-difference
+noise of the solver RHS itself (~1e-5 relative), not a Jacobian error.
 """
 import sys
 from pathlib import Path
@@ -18,7 +20,8 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from core.atmospheric_fv import AtmosphericFiniteVolume  # noqa: E402
+from core.atmospheric_fv import (  # noqa: E402
+    AtmosphericFiniteVolume, split_conductivity)
 from stage2.lattice import Lattice, LatticeMatrix, rusanov_face_jacobian  # noqa: E402
 
 SOUNDING_CSV = _REPO / "empirical" / "data" / "curated" / "moore_soundings.csv"
@@ -34,6 +37,19 @@ def lattice_sim(**extra):
            "dynamic_viscosity_pa_s": 1e-30}
     cfg.update(extra)
     return AtmosphericFiniteVolume(cfg)
+
+
+def moist_lattice_sim(**extra):
+    from unified.moisture import MoistAtmosphericFiniteVolume
+    cfg = {"nx": 8, "ny": 8, "nz": 8,
+           "sounding_csv": str(SOUNDING_CSV), "sounding_utc": UTC_12,
+           "moisture": True, "ambient_wind": True,
+           "frame_velocity_east_ms": 9.108, "frame_velocity_north_ms": 2.789,
+           "frame_bearing_deg": 72.974, "seed_cyclonic": True,
+           "periodic_horizontal": True, "top_boundary": "moving_wall",
+           "characteristic_boundaries": False, "les_enabled": False}
+    cfg.update(extra)
+    return MoistAtmosphericFiniteVolume(cfg)
 
 
 def rhs_inviscid(sim, q):
@@ -72,6 +88,20 @@ def test_lattice_topology_counts():
     assert set(lat.axes[0]["right_mode"]) == {"cell"}
     assert "wall" in set(lat.axes[2]["left_mode"])
     assert "wall" in set(lat.axes[2]["right_mode"])
+    # the periodic wrap pairs each boundary plane with the neighbour column
+    top = lat.axes[0]
+    lo_face = int(np.ravel_multi_index((0, 3, 4), top["shape_f"]))
+    hi_face = int(np.ravel_multi_index((8, 3, 4), top["shape_f"]))
+    cell_lo = (7 * 8 + 3) * 8 + 4
+    cell_hi = (0 * 8 + 3) * 8 + 4
+    assert top["left_cell"][lo_face] == cell_lo
+    assert top["right_cell"][lo_face] == cell_hi
+    assert top["left_cell"][hi_face] == cell_lo
+    assert top["right_cell"][hi_face] == cell_hi
+    # ...and the y-axis wrap substitutes j, not i
+    top_y = lat.axes[1]
+    fy = int(np.ravel_multi_index((3, 0, 4), top_y["shape_f"]))
+    assert top_y["left_cell"][fy] == (3 * 8 + 7) * 8 + 4
 
 
 def test_rusanov_face_jacobian_matches_finite_difference():
@@ -97,16 +127,97 @@ def test_rusanov_face_jacobian_matches_finite_difference():
         assert np.max(np.abs(pred - fd)) < 1e-2 * max(1.0, np.max(np.abs(fd)))
 
 
-def test_inviscid_mass_and_momentum_directional_derivative():
+def test_inviscid_block_matches_finite_difference_all_rows():
+    """Mass, momentum and ENERGY rows of the inviscid block, incl. wall flux."""
     sim = lattice_sim()
     rng = np.random.default_rng(0)
     dq = rng.standard_normal(sim.q.shape) * 1e-6
     A = LatticeMatrix(sim).assemble(terms={"inviscid"})
-    fd = (rhs_inviscid(sim, sim.q + 1e-6 * dq)
-          - rhs_inviscid(sim, sim.q - 1e-6 * dq)) / 2e-6
+    fd = (rhs_inviscid(sim, sim.q + 1e-3 * dq)
+          - rhs_inviscid(sim, sim.q - 1e-3 * dq)) / 2e-3
     mat = (A @ dq.ravel()).reshape(sim.q.shape)
-    for k in (0, 1, 2, 3):
-        assert np.max(np.abs(mat[k] - fd[k])) < 1e-3 * max(1.0, np.max(np.abs(fd[k])))
+    for k, name in enumerate(("rho", "rho_u", "rho_v", "rho_w", "E")):
+        rel = (np.linalg.norm(mat[k] - fd[k])
+               / max(np.linalg.norm(fd[k]), 1e-30))
+        assert rel < 1e-4, f"inviscid row {name} relative error {rel:.3e}"
+
+
+def test_full_directional_check_dry():
+    sim = lattice_sim()
+    rng = np.random.default_rng(1)
+    dq = rng.standard_normal(sim.q.shape) * 1e-3
+    check = LatticeMatrix(sim).directional_check(dq, eps=1e-4)
+    assert check["relative_error"] < 1e-5
+
+
+def test_full_directional_check_moist():
+    sim = moist_lattice_sim()
+    rng = np.random.default_rng(0)
+    dq = rng.standard_normal(sim.q.shape) * 1e-4
+    dw = rng.standard_normal(sim.w_v.shape) * 1e-4
+    check = LatticeMatrix(sim).directional_check(dq, dw, eps=1e-4)
+    assert check["relative_error"] < 1e-4
+
+
+def test_energy_row_exact_at_committed_configuration():
+    """The 2.2 energy row: per-row residual of the assembled Jacobian."""
+    sim = moist_lattice_sim()
+    mat = LatticeMatrix(sim)
+    A = mat.assemble()
+    rng = np.random.default_rng(2)
+    dq = rng.standard_normal(sim.q.shape) * 1e-4
+    dw = rng.standard_normal(sim.w_v.shape) * 1e-4
+    eps = 1e-4
+    q0 = np.array(sim.q, dtype=float)
+    w0 = np.array(sim.w_v, dtype=float)
+    sim.w_v = w0 + eps * dw
+    r1 = sim.rhs(q0 + eps * dq)
+    rho1, u1, p1, T1 = sim.primitive(q0 + eps * dq)
+    t1 = sim._tracer_rhs(u1)
+    sim.w_v = w0 - eps * dw
+    r2 = sim.rhs(q0 - eps * dq)
+    rho2, u2, p2, T2 = sim.primitive(q0 - eps * dq)
+    t2 = sim._tracer_rhs(u2)
+    sim.w_v = w0
+    fd = np.concatenate([((r1 - r2) / (2 * eps)).ravel(),
+                         ((t1 - t2) / (2 * eps)).ravel()])
+    mv = A @ np.concatenate([dq.ravel(), dw.ravel()])
+    N = dq[0].size
+    for k, name in enumerate(("rho", "rho_u", "rho_v", "rho_w", "E", "tracer")):
+        rel = (np.linalg.norm(mv[k * N:(k + 1) * N] - fd[k * N:(k + 1) * N])
+               / max(np.linalg.norm(fd[k * N:(k + 1) * N]), 1e-30))
+        assert rel < 1e-4, f"row {name} relative error {rel:.3e}"
+
+
+def test_viscous_blocks_at_elevated_viscosity():
+    """Primitive-velocity closures, wall shear and row shifts, FD-validated."""
+    sim = lattice_sim(dynamic_viscosity_pa_s=1e6)
+    rng = np.random.default_rng(1)
+    dq = rng.standard_normal(sim.q.shape) * 1e-3
+    check = LatticeMatrix(sim).directional_check(dq, eps=1e-4)
+    assert check["relative_error"] < 1e-4
+
+
+def test_conduction_block_matches_linear_fd():
+    """The conduction source is linear in q with frozen kappa: exact FD."""
+    sim = lattice_sim(dynamic_viscosity_pa_s=1.0)
+    A = LatticeMatrix(sim).assemble(terms={"conduction"})
+    rng = np.random.default_rng(5)
+    dq = rng.standard_normal(sim.q.shape) * 1e-3
+
+    def cond_source(q):
+        rho, u, p, T = sim.primitive(q)
+        kappa = split_conductivity(
+            np.full_like(rho, sim.config["dynamic_viscosity_pa_s"]),
+            np.zeros_like(rho), sim.cp,
+            sim.config["prandtl"], sim.config["turbulent_prandtl"])
+        return sim._conduction_divergence(T, kappa) - sim._background_conduction
+
+    h = 1e-6
+    fd = (cond_source(sim.q + h * dq) - cond_source(sim.q - h * dq)) / (2 * h)
+    mv = (A @ dq.ravel()).reshape(sim.q.shape)[4]
+    rel = np.linalg.norm(mv - fd) / max(np.linalg.norm(fd), 1e-30)
+    assert rel < 1e-6
 
 
 def test_coriolis_block_is_skew():

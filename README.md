@@ -45,7 +45,7 @@ The laboratory is organized as a **two-stage system**:
   numerics layer, the lattice matrix of the repository's own scheme, the
   needle models with their analytic derivation, the needle–atmosphere
   coupling preflight, and the periodic-grid discretization laboratory —
-  landed 2026-12-22 as one tested extension package (72 tests).
+  landed 2026-12-22 as one tested extension package (86 tests).
 
 Tornado Lab also keeps the three building blocks a tornado model is made
 **from** in one reproducible repository:
@@ -68,7 +68,8 @@ marker, not a verdict.
 | Component | Path | What it is |
 |---|---|---|
 | **Stage 1 — verified core** | [`lab/`](lab/) | Interactive pseudo-spectral Navier–Stokes laboratory with a golden-ratio four-vortex seed (φ-seed: quadruplet **13, 13, 21, 21**, R₁/R₂ = φ) and a Phase-Gyre Bθ control operator. Core layout: [`lab/core/`](lab/core/) (four solver branches + branch studies), [`lab/validation/`](lab/validation/) (controlled experiments), [`lab/unified/`](lab/unified/) (one four-branch API, observed-sounding initialization, moisture lane, storm-relative Moore-2013 moving frame, radar forward operator with earned `comparable=true` flips, R4 sensitivity harness). Python core, zero-dependency web UI. |
-| **Stage 2 — extensions** | [`lab/stage2/`](lab/stage2/) | One extension layer on the core: sparse matrix operators + full derived-function suite (2.1), the lattice matrix of the repository's own discrete scheme, experimental energy row documented (2.2), needle models — mixed-needle ensemble, antenna lattice with the 24→48→96 aperture ladder, and the closed-form derivation proving only two free design choices (2.3), needle–atmosphere divergence-free coupling preflight (2.4), and the periodic FD2/FD4/Fourier grid laboratory (2.5). Own tests (72), docs and committed protocols. |
+| **Stage 2 — extensions** | [`lab/stage2/`](lab/stage2/) | One extension layer on the core: sparse matrix operators + full derived-function suite (2.1), the **verified** lattice matrix of the repository's own discrete scheme — energy-row repair 2026-12-23, directional check 5.7e-8 (2.2), needle models — mixed-needle ensemble, antenna lattice with the 24→48→96 aperture ladder, and the closed-form derivation proving only two free design choices (2.3), needle–atmosphere divergence-free coupling preflight (2.4), the periodic FD2/FD4/Fourier grid laboratory (2.5), the tornado construction set — balanced states, exact hold, linear spectrum, surface heat flux (2.6), the Π-needle stabilizer antenna with its density-free γ-closure (2.7), the vortex-core stability laboratory (2.8). Own tests (106), docs and committed protocols. |
+| **Stage 2 — visualization console** | [`app/`](app/) | Standalone cinematic three.js console for the Stage-2 physics: procedural storm scene (funnel, wall cloud, dust/debris on the Rankine profile, rain, lightning, chase camera) plus certified browser twins of 2.7/2.8 whose selftests reproduce the committed Python protocols from their own formulas. |
 | **φ point-vortex research** | [`research/`](research/) | Independent, reproducible point-vortex calculations and audit for the φ monograph: Kirchhoff-convention velocities, singular-integral identities, dt-convergence and trajectory frequency checks, with committed results. |
 | **Empirical sample & catalog** | [`empirical/`](empirical/) | Source-linked curation of the Newcastle–Moore tornado of **20 May 2013** (SPC whole track, NCEI segments, two observed Norman soundings, one KTLX NEXRAD Level II volume) plus a wide SPC catalog for **1950–2025** (73,458 tracks) and a bounded NCEI cross-check (12,783 segments). Fully scripted acquisition with SHA-256 manifests. |
 | **Legacy** | [`legacy/`](legacy/) | Preserved historical artifacts: the pre-Stage-3 laboratory snapshot (kept byte-for-byte because the committed empirical model diagnostics were produced against it) and the navier-stokes-b bundle downloader. |
@@ -93,12 +94,13 @@ tornado-lab/
 │   ├── validation/            controlled validation experiments (Stage 1)
 │   ├── unified/               observation coupling layer (Stage 1)
 │   ├── stage2/                extensions package (Stage 2)
-│   │   ├── STAGE2_REPORT.md   unified Stage-2 report (sections 2.1–2.5)
+│   │   ├── STAGE2_REPORT.md   unified Stage-2 report (sections 2.1–2.9)
 │   │   ├── docs/              per-brick methodology documents
 │   │   ├── data/              committed Stage-2 protocols
-│   │   └── tests/             72-test Stage-2 suite
+│   │   └── tests/             106-test Stage-2 suite
 │   ├── data/                  committed Stage-1 protocols
 │   └── static/                zero-dependency web UI
+├── app/                       Stage-2 visualization console (Vite + React + three.js)
 ├── research/                  φ point-vortex audit + archive/
 ├── empirical/                 Moore 2013 sample + wide SPC/NCEI catalog
 └── legacy/                    pre-Stage-3 lab snapshot, NSB bundle downloader
@@ -133,6 +135,20 @@ PYTHONPATH=. python stage2/run_needles.py             # 2.3 needle lattice + lad
 PYTHONPATH=. python stage2/run_needle_derivation.py   # 2.3 derivation audit
 PYTHONPATH=. python stage2/run_needle_coupling.py     # 2.4 atmospheric coupling
 PYTHONPATH=. python -m stage2.vortex_grid_lab --resolutions 16 32 64 128  # 2.5 grid lab
+PYTHONPATH=. python stage2/run_tornado_state.py       # 2.6 tornado construction set
+PYTHONPATH=. python stage2/run_pi_needles.py          # 2.7 Pi-needle antenna
+PYTHONPATH=. python stage2/run_vortex_core.py         # 2.8 vortex-core stability
+PYTHONPATH=. python -m pytest stage2/tests -q         # 106 Stage-2 tests
+```
+
+**Stage 2 visualization console** (Node **18+** required; see `app/README.md`):
+
+```bash
+cd app
+npm install
+npm run selftest     # browser twins vs the committed Python protocols
+npm run dev          # http://localhost:5173 — cinematic storm + certified panels
+npm run build        # production bundle in app/dist
 ```
 
 **φ point-vortex audit** (tests + reproduce committed results):

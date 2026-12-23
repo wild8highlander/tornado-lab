@@ -1,0 +1,106 @@
+[
+  {
+    "common_damping": 0.0,
+    "max_growth": 0.148
+  },
+  {
+    "common_damping": 0.01,
+    "max_growth": 0.13799999999999998
+  },
+  {
+    "common_damping": 0.02,
+    "max_growth": 0.128
+  },
+  {
+    "common_damping": 0.03,
+    "max_growth": 0.118
+  },
+  {
+    "common_damping": 0.04,
+    "max_growth": 0.10799999999999998
+  },
+  {
+    "common_damping": 0.05,
+    "max_growth": 0.09799999999999999
+  },
+  {
+    "common_damping": 0.06,
+    "max_growth": 0.088
+  },
+  {
+    "common_damping": 0.07,
+    "max_growth": 0.07799999999999999
+  },
+  {
+    "common_damping": 0.08,
+    "max_growth": 0.06799999999999999
+  },
+  {
+    "common_damping": 0.09,
+    "max_growth": 0.057999999999999996
+  },
+  {
+    "common_damping": 0.1,
+    "max_growth": 0.04799999999999999
+  },
+  {
+    "common_damping": 0.11,
+    "max_growth": 0.03799999999999999
+  },
+  {
+    "common_damping": 0.12,
+    "max_growth": 0.027999999999999997
+  },
+  {
+    "common_damping": 0.13,
+    "max_growth": 0.017999999999999988
+  },
+  {
+    "common_damping": 0.14,
+    "max_growth": 0.00799999999999998
+  },
+  {
+    "common_damping": 0.15,
+    "max_growth": -0.0020000000000000018
+  },
+  {
+    "common_damping": 0.16,
+    "max_growth": -0.01200000000000001
+  },
+  {
+    "common_damping": 0.17,
+    "max_growth": -0.02200000000000002
+  },
+  {
+    "common_damping": 0.18,
+    "max_growth": -0.032
+  },
+  {
+    "common_damping": 0.19,
+    "max_growth": -0.04200000000000001
+  },
+  {
+    "common_damping": 0.2,
+    "max_growth": -0.05200000000000002
+  },
+  {
+    "common_damping": 0.21,
+    "max_growth": -0.062
+  },
+  {
+    "common_damping": 0.22,
+    "max_growth": -0.07200000000000001
+  },
+  {
+    "common_damping": 0.23,
+    "max_growth": -0.08200000000000002
+  },
+  {
+    "common_damping": 0.24,
+    "max_growth": -0.092
+  },
+  {
+    "common_damping": 0.25,
+    "max_growth": -0.10200000000000001
+  }
+]

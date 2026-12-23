@@ -1,0 +1,53 @@
+# Tornado Lab — visualization console (app/)
+
+Standalone cinematic console for the Stage-2 physics of the repository.
+Vite + React + three.js (TypeScript, strict).  **The storm scene is a
+visualization; every number in the panels is computed in the browser from the
+same formulas as the certified Python modules** — no magic constants.
+
+## Physics twins (verified against the committed protocols)
+
+| Browser twin | Python source | Selftest |
+| --- | --- | --- |
+| `src/physics/needles.ts` | `lab/stage2/pi_needles.py` (2.7) | reproduces the certificate γ = 1.3728838912813e-3 s⁻¹ to 1e-9 |
+| `src/physics/vortex_core.ts` | `lab/stage2/vortex_core_stability.py` (2.8) | re-parses `lab/stage2/data/stage11_vortex_core.json` and asserts every per-mode growth rate to 1e-12 |
+
+```bash
+npm run selftest      # both twins against the committed Python protocols
+npm run build         # tsc --noEmit && vite build
+npm run dev           # http://localhost:5173
+```
+
+## What is in the scene
+
+- **Funnel**: dark shell + emissive dust core + mist sheath — a GLSL port of
+  the official three.js *vfx tornado* example technique
+  (`examples/webgpu_tsl_vfx_tornado.html`, MIT), extended with trunk-wander
+  bending (2.3b language: wander max 405.6 m / mean 251.7 m).
+- **Environment**: storm sky dome, cloud deck, wall cloud, horizon banks,
+  procedural dirt ground with exponential fog.
+- **Vortex field**: dust sheath and instanced tumbling debris on the Rankine
+  rotation profile (solid body inside the core, Ω ∝ 1/r² outside) — the same
+  family the 2.6 constructed state and the 2.7 gauge use.
+- **Weather**: shear-tilted rain streaks; lightning scheduler (renewal process,
+  3–9 s) driving point-light pulses and bloom spikes.
+- **Certified overlays**: the needle antenna (30 stations × n_θ, golden collar
+  step 458/1200, length π/30·R_c), the Moore track ruler (true metres along
+  track), and the ghost trunk (Goldstone mode, linear drift) vs the live trunk
+  (decay e^{−γt}, offset (w₀/γ)(1 − e^{−γt})).  Radar mode hides the steel —
+  the antenna's first angular moment is zero, so it is invisible to the radar
+  comparison — and switches to a nadir view.
+- **Camera**: orbit + slow auto-rotate in the lab view, storm chase along the
+  track while the run plays, gentle shake; honours `prefers-reduced-motion`.
+
+## Honesty notes
+
+- The scene never feeds the physics: it only *draws* the certified laws.
+- Cₙ = 1 is a declared closure, not a measurement on Moore.
+- R_c is the couplet proxy (half the KTLX separation), not a damage width; P4
+  stays open.
+- The 2.8 modal closure σ_m = g₀ − ν(k²+m²) − d_m + cross_m is the declared
+  reduced-order harness of `lab/stage2/vortex_core_stability.py`; the scenario
+  ranking is not evidence about real tornadoes.
+- Bundled `public/perlin-rgb-256.png` comes from the MIT-licensed three.js
+  example repository (`examples/textures/noises/perlin`).

@@ -1,0 +1,27 @@
+{
+  "name": "tornado-lab-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tornado Lab visualization console: certified Stage-2 physics panels (2.7 Pi-needles, 2.8 vortex-core stability) over a cinematic procedural three.js tornado scene.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:only": "vite build",
+    "preview": "vite preview",
+    "selftest": "node --experimental-strip-types src/physics/needles.selftest.ts && node --experimental-strip-types src/physics/vortex_core.selftest.ts"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "^5.7.0",
+    "vite": "^7.3.0"
+  }
+}
