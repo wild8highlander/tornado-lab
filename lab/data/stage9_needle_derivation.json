@@ -1,6 +1,6 @@
 {
   "stage": "9-derivation",
-  "title": "Stage-9 brick 3: analytic derivation and inevitability audit",
+  "title": "Analytic derivation and inevitability audit",
   "status": "closed-form needle weight matrix; the audit computes what the machinery forces and what it leaves as design choice",
   "identities": {
     "tiling_count_from_pi_over_30": 60.0,
@@ -314,7 +314,7 @@
         "192": 0.0005207300313585765
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 1.285327672958374
+      "wall_seconds": 1.810758352279663
     },
     {
       "grid": 48,
@@ -501,7 +501,7 @@
         "192": 0.0006799859529477885
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 13.954927206039429
+      "wall_seconds": 21.104646921157837
     },
     {
       "grid": 96,
@@ -688,7 +688,7 @@
         "192": 0.0007664076643201953
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 262.9122734069824
+      "wall_seconds": 417.9514195919037
     }
   ],
   "verdict": {

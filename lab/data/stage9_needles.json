@@ -34,7 +34,7 @@
     "grid": 24,
     "steps": 24,
     "final_time_s": 1.2056217548314163,
-    "wall_seconds": 1.9816937446594238
+    "wall_seconds": 2.4631457328796387
   },
   "trunk_start": {
     "needles_with_core": 60,
@@ -692,23 +692,28 @@
       "wz": 0.0005613883740109293
     }
   },
-  "aperture_verdict": "aperture resolved at grid 24: bias 6.2e-03 of the signal rms (the antenna averages over its 50 m body)",
+  "aperture_bias_wz_interior": {
+    "note": "needles 6..53, clear of the clamped ground/top needles",
+    "start": 0.00022571370230833887,
+    "end": 0.00017960798559651936
+  },
+  "aperture_verdict": "aperture resolved at grid 24: interior-trunk bias 2.0e-03 of the signal rms (the antenna averages over its 50 m body)",
   "antenna_matrix": {
-    "computed": 1,
+    "computed": true,
     "shape": [
       180,
       180
     ],
-    "assembly_seconds": 0.5287337303161621,
-    "eigenvalue_min": -1.2376447231049446,
-    "eigenvalue_max": 0.03225166712505039,
-    "frobenius_norm": 4.915064498085761,
+    "assembly_seconds": 1.035085916519165,
+    "eigenvalue_min": -1.2377453519722625,
+    "eigenvalue_max": 0.03262610738934266,
+    "frobenius_norm": 4.915134755709438,
     "sampler": "aperture weight matrix"
   },
   "feedback_diagnostic": {
     "gain": 0.0,
     "force_max_n_m3": 0.0,
-    "applied": 0,
+    "applied": false,
     "note": "the recentring force is reported only; it is never applied inside the verified dynamics"
   },
   "inputs": {

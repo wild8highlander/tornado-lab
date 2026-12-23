@@ -153,7 +153,9 @@ The spectral laboratory provides analytic structure to embed as priors:
 Lamb–Oseen vortex profiles (validation benchmark), the φ-seed quadruplet
 geometry, the Phase-Gyre rotation operator, and dimensionless diagnostics
 (energy/enstrophy/`bkm_integral`). Practical route: train the NN on
-simulation outputs (`lab/run_experiment.py` batches over grids/Re/modes), then
+simulation outputs (the pipeline task `gyre_experiment` batches over
+grids/Re/modes via `--set gyre_experiment.grid=... --set gyre_experiment.steps=...`),
+then
 fine-tune or residual-correct against observed radial velocity — with the
 sim-to-real gap documented, never silently closed.
 

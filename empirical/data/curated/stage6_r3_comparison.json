@@ -1,7 +1,7 @@
 {
   "case_id": "stage6_r3_moore_forward",
   "protocol": "docs/ROADMAP.md milestone R3; flips carry a documented forward operator and written rationale (CONTRIBUTING.md rule 5)",
-  "forward_operator_module": "lab/unified/forward_operator.py",
+  "forward_operator_module": "lab/forward_operator.py",
   "model_grid_spacing_m": 250.0,
   "centroid_tolerance_m": 1000.0,
   "pairs": [
@@ -76,7 +76,7 @@
   ],
   "observed_reference": {
     "tornado_couplets_track_anchored": {
-      "sweep": 1.0,
+      "sweep": 1,
       "volume_start_utc": "2013-05-20T20:16:43Z",
       "anchor_method": "strong gates (|v| >= 15.0 m/s) within 3000.0 m of the SPC track segment; coherent pair with separation <= 2500.0 m",
       "inbound_speed_ms": -21.5,
@@ -110,7 +110,7 @@
       ]
     },
     "spc_track": {
-      "om": 451537.0,
+      "om": 451537,
       "state": "OK",
       "start_lat": 35.284,
       "start_lon": -97.628,
@@ -122,7 +122,7 @@
       "track_bearing_deg": 72.97363511176708,
       "spc_width_yd": 1900.0,
       "spc_width_m": 1737.36,
-      "fatalities": 24.0,
+      "fatalities": 24,
       "note": "SPC length/width are damage-survey values; the great-circle geometry is recomputed here only as a consistency check"
     },
     "common_grid_operators": true
@@ -130,9 +130,9 @@
   "model_reference_case": "stage6_r2_moore_moist",
   "model_fields": "/home/z/my-project/repo-tornado/lab/data/stage6_r2_moore_moist_fields.npz",
   "run": {
-    "steps": 24.0,
-    "grid": 24.0,
-    "wall_seconds": 1.1269326210021973,
+    "steps": 24,
+    "grid": 24,
+    "wall_seconds": 0.9954752922058105,
     "final_time_s": 1.2056217548314163,
     "final_diagnostics": {
       "time_s": 1.2056217548314163,
@@ -176,7 +176,7 @@
       "virtual_temperature_surface_k": 297.0655722467413,
       "wind_profile": {
         "observation_utc": "2013-05-20T12:00:00Z",
-        "n_levels": 110.0,
+        "n_levels": 110,
         "surface_wind_speed_ms": 3.6,
         "surface_wind_direction_deg": 160.0,
         "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
@@ -185,7 +185,7 @@
       },
       "moisture_profile": {
         "observation_utc": "2013-05-20T12:00:00Z",
-        "n_levels": 111.0,
+        "n_levels": 111,
         "surface_mixing_ratio_g_kg": 15.11,
         "surface_relative_humidity_percent": 89.0,
         "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv"

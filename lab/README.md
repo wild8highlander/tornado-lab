@@ -120,19 +120,19 @@ n = ω / sqrt(|ω|² + δ²)
 
 ## CLI-эксперименты
 
-Один прогон с сохранением JSON и CSV:
+Весь набор протоколов запускается единым конвейером `lab/pipeline.py`
+(см. «Воспроизводимые протоколы»). Один прогон спектральной ветки
+с сохранением JSON и CSV и сравнением с контролем — это задача
+`gyre_experiment` того же конвейера:
 
 ```bash
-python run_experiment.py --grid 16 --re 400 --steps 200 --mode gyre --output data/gyre.json
+python -m lab.pipeline --only gyre_experiment            # из корня репозитория
+python -m lab.pipeline --only gyre_experiment \
+    --set gyre_experiment.grid=16 --set gyre_experiment.steps=200
 ```
 
-Сравнение с контролем:
-
-```bash
-python run_experiment.py --grid 16 --steps 200 --mode gyre --compare --output data/comparison.json
-```
-
-Будут созданы `comparison.json`, `comparison.csv` и `comparison_baseline.csv`.
+Будут созданы `data/experiment.json`, `experiment.csv` и
+`experiment_baseline.csv` (baseline режима control).
 
 ## Дополнение: Boussinesq-модель (безразмерная)
 
@@ -176,7 +176,7 @@ python boussinesq.py --grid 16 --steps 40 --dt 0.0005 --les \
 Воспроизведение LES on/off и исследований сетки/шага:
 
 ```bash
-python run_les_studies.py
+python -m lab.pipeline --only les_studies      # из корня репозитория
 ```
 
 ## HTTP API
@@ -227,7 +227,7 @@ PYTHONPATH=. python -m pytest tests -q   # 203 теста: решатели, в�
 ```text
 lab/
 ├── app.py                     # единый HTTP-сервер: 4 физические ветки через /api/reset
-├── run_experiment.py          # CLI и сравнение control/gyre
+├── pipeline.py                # ЕДИНЫЙ КОНВЕЙЕР: все протоколы одной командой
 ├── solver.py                  # NumPy pseudo-spectral core, phi seed, Bθ, диагностика
 ├── boussinesq.py              # безразмерная связанная ветка скорость/плавучесть + LES
 ├── compressible.py            # консервативная сжимаемая ветка идеального газа
@@ -243,7 +243,6 @@ lab/
 ├── lattice_eigen.py                          # 2.10: задача на собственные значения решётки
 ├── sounding.py / moisture.py / moving_frame.py / radar_reference.py / forward_operator.py
 │                                             # сопряжение с наблюдениями
-├── run_*.py                   # воспроизводимые протоколы → lab/data/
 ├── docs/                      # методология каждого блока (без версионных префиксов)
 ├── data/                      # закоммиченные протоколы и эталонные поля
 ├── static/                    # index.html, styles.css, app.js (no CDN)
@@ -254,36 +253,53 @@ lab/
 ## Воспроизводимые протоколы
 
 Каждый протокол — закоммиченный JSON в `data/` (см.
-[`data/README.md`](data/README.md)), воспроизводимый скриптом:
+[`data/README.md`](data/README.md)). Единая точка запуска — конвейер
+`lab/pipeline.py`: 22 задачи, один непрерывный поток физики, один сводный
+артефакт `data/unified_results.json` (статус, время и headline-метрики
+каждой задачи):
 
 ```bash
-# сопряжение с наблюдениями и валидация
-PYTHONPATH=. python run_validation.py                 # контролируемая валидация I
-PYTHONPATH=. python run_validation2.py                # валидация II: акустика, Куэтт, радиальный форсинг
-PYTHONPATH=. python run_dynamics_studies.py           # диагностика атмосферной динамики
-PYTHONPATH=. python run_atmospheric_studies.py        # эталонные поля атмосферной ветки
-PYTHONPATH=. python run_unified_moore.py --grid 32 --steps 120   # унифицированный случай Мура
-PYTHONPATH=. python run_r2_r3.py --grid 24 --steps 24            # связанный случай R2+R3
-PYTHONPATH=. python run_r4_harness.py --ladder 24,32 --steps 12  # лестница чувствительности R4
+# из корня репозитория — ВСЕ задачи одним прогоном:
+python -m lab.pipeline
+python -m lab.pipeline --list            # таблица задач
+python -m lab.pipeline --only lattice,pi_needles,vortex_core   # подмножество
+python -m lab.pipeline --fast            # smoke-профиль (уменьшенные сетки,
+                                         # артефакты в data/_fast/, не трогает
+                                         # закоммиченные протоколы)
+python -m lab.pipeline --set unified_moore.steps=120           # переопределить
+```
 
-# расширения 2.1–2.11
-PYTHONPATH=. python run_full_functions.py             # 2.1 матричные операторы + полные функции
-PYTHONPATH=. python run_lattice.py                    # 2.2 решёточная матрица
-PYTHONPATH=. python run_needle_ensemble.py            # 2.3a смешанный игольный ансамбль
-PYTHONPATH=. python run_needles.py --grid 24 --steps 24          # 2.3b антенная решётка
-PYTHONPATH=. python run_needles.py --ladder 48,96                # 2.3b лестница апертур
-PYTHONPATH=. python run_needle_derivation.py --ladder 24,48,96   # 2.3c аналитический вывод
-PYTHONPATH=. python run_needle_coupling.py            # 2.4 атмосферная связь
-PYTHONPATH=. python -m vortex_grid_lab --resolutions 16 32 64 128  # 2.5 grid lab
-PYTHONPATH=. python run_tornado_state.py              # 2.6 конструктор торнадо
-PYTHONPATH=. python run_pi_needles.py                 # 2.7 Π-иглы-стабилизатор
-PYTHONPATH=. python run_vortex_core.py                # 2.8 устойчивость ядра
-PYTHONPATH=. python run_lattice_eigen.py              # 2.10 спектр решётки
+Соответствие задач конвейера разделам потока физики:
 
-# исследования веток
-PYTHONPATH=. python run_boussinesq_studies.py
-PYTHONPATH=. python run_compressible_studies.py
-PYTHONPATH=. python run_les_studies.py
+```text
+# валидация веток
+gyre_experiment        # спектральное ядро + фазовая гиря против контроля
+atmospheric_studies    # эталонные поля атмосферной ветки (stage4)
+validation1            # акустический импульс, Куэтт, радиальный сид (stage5)
+validation2            # акустический свип, подвижная крышка, радиальные контролы
+boussinesq_studies / compressible_studies / les_studies   # исследования веток
+
+# сопряжение с наблюдениями
+unified_moore          # инварианты веток + случай Мура + радарные пары (R1)
+r2_r3                  # шторм-относительный сид + forward operator (R2+R3)
+r4_harness             # лестница сеток, dt, ансамбль сидов, Кориолис (R4)
+full_functions         # полные производные функции на снимке случая (2.1)
+
+# решётка
+lattice                # решёточная матрица + directional check (2.2)
+grid_lab               # лаборатория дискретизации (2.5)
+lattice_eigen          # спектр линеаризованных Эйлера на решётке (2.10)
+
+# игольные модели
+needle_ensemble        # смешанный игольный ансамбль (2.3a)
+needles                # антенная решётка + лестница апертур (2.3b)
+needle_derivation      # аналитический вывод констант тора (2.3c)
+needle_coupling        # атмосферная связь игл (2.4)
+pi_needles             # Π-иглы-стабилизатор (2.7)
+
+# конструктор торнадо и устойчивость
+tornado_state          # конструктор торнадо: сборка, удержание, спектр (2.6)
+vortex_core            # сертификат устойчивости ядра + свип демпфирования (2.8)
 ```
 
 Аналитическое приложение 2.11 живёт в `../research/analytical_study/` как
@@ -291,10 +307,10 @@ PYTHONPATH=. python run_les_studies.py
 в `../research/analytical_study/README.md`.
 
 В `data/` сохранены эталонные поля расширений (NPZ). Полные JSON-протоколы
-чувствительности воспроизводятся скриптами и в репозиторий не коммитятся:
+чувствительности воспроизводятся конвейером и в репозиторий не коммитятся:
 
 ```bash
-PYTHONPATH=. python run_boussinesq_studies.py   # пишет data/boussinesq_sensitivity.json
+python -m lab.pipeline --only boussinesq_studies   # пишет data/boussinesq_sensitivity.json
 ```
 
 Два воспроизводимых исследования при конечном времени `t=0.02` охватывают

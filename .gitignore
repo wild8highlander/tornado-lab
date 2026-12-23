@@ -7,5 +7,12 @@ __pycache__/
 node_modules/
 dist/
 
+# Generated protocol report companions (written by run scripts, not tracked)
+lab/data/stage9_pi_antenna_report.md
+lab/data/stage11_vortex_core_report.md
+
 # Editor artifacts
 .DS_Store
+
+# Pipeline smoke-profile artifacts (never tracked)
+lab/data/_fast/

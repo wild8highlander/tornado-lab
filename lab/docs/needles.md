@@ -134,9 +134,8 @@ imported.
 ```bash
 cd lab
 python -m pytest tests/test_needles.py -q                     # 13 tests
-python run_needles.py --grid 24 --steps 24     # v1 protocol
-python run_needles.py --ladder 24,48,96        # aperture ladder
-python run_needles.py --ladder 48,96           # declared ladder
+python -m lab.pipeline --only needles                              # v1 + declared ladder
+python -m lab.pipeline --only needles --set needles.ladder=24,48,96  # aperture ladder
 ```
 
 Outputs: `lab/data/stage9_needles.json/.npz` (single grid),
@@ -144,8 +143,8 @@ Outputs: `lab/data/stage9_needles.json/.npz` (single grid),
 
 ## 7. Brick 3 — the analytic derivation and the inevitability audit
 
-**Status: implemented and tested 2026-12-22 (`needle_derivation.py`,
-`run_stage9_derivation.py`, `tests/test_needle_derivation.py`).**  The owner
+**Status: implemented and tested 2026-12-22 (`needle_derivation.py`, the pipeline task `needle_derivation`,
+`tests/test_needle_derivation.py`).**  The owner
 demanded proof that the two torus constants (`pi/1200`, `pi/30`) are not
 arbitrary but fall out of the matrix, the grids and the full functions.
 Brick 3 rebuilds the aperture weight matrix in **closed form** and audits
@@ -229,8 +228,8 @@ band), and the repository now verifies every consequence automatically.
 Reproduction:
 
 ```bash
-python -m pytest tests/test_needle_derivation.py -q          # 17 tests
-python run_needle_derivation.py --ladder 24,48,96    # the audit
+python -m pytest tests/test_needle_derivation.py -q                  # 17 tests
+python -m lab.pipeline --only needle_derivation                      # the audit
 ```
 
 Outputs: `lab/data/stage9_needle_derivation.json/.npz`.

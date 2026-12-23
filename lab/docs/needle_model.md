@@ -55,7 +55,7 @@ a(t)^2=a_0^2+4\nu t.
 
 ## 4. Сценарии
 
-`run_stage8_needles.py` формирует четыре конфигурации:
+Задача `needle_ensemble` единого конвейера (`lab/pipeline.py`) формирует четыре конфигурации:
 
 - `balanced` — все три класса с одинаковым весом;
 - `filament_dominant` — повышенная циркуляция филаментного класса;
@@ -94,8 +94,8 @@ JSON-протокол содержит для каждого класса:
 Из корня репозитория:
 
 ```bash
-python lab/run_needle_ensemble.py --output lab/data/stage8_needle_ensemble.json
-python -m unittest lab.tests.test_stage8_needles -v
+python -m lab.pipeline --only needle_ensemble   # из корня репозитория
+python -m pytest lab/tests/test_needle_model.py -v
 ```
 
 Зависимость — только NumPy, уже используемый лабораторией. Для запуска тестов из папки `lab` допустим также обычный `python -m unittest discover -s tests -p 'test_stage8_needles.py' -v`.

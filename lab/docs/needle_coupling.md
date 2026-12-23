@@ -99,21 +99,16 @@
 
 ```bash
 python -m pip install -r lab/requirements.txt
-python lab/run_needle_coupling.py --grid 24 --steps 12
+python -m lab.pipeline --only needle_coupling   # из корня репозитория
 ```
 
-С LES:
+С LES и наблюдаемым зондированием — через переопределения задачи:
 
 ```bash
-python lab/run_needle_coupling.py --grid 24 --steps 12 --les
-```
-
-С наблюдаемым зондированием (путь и UTC должны соответствовать файлу в checkout):
-
-```bash
-python lab/run_needle_coupling.py --grid 24 --steps 12 \
-  --sounding-csv empirical/data/curated/moore_soundings.csv \
-  --sounding-utc 2013-05-20T12:00:00Z
+python -m lab.pipeline --only needle_coupling \
+  --set needle_coupling.les=true \
+  --set needle_coupling.sounding_csv=empirical/data/curated/moore_soundings.csv \
+  --set needle_coupling.sounding_utc=2013-05-20T12:00:00Z
 ```
 
 JSON записывается в `lab/data/stage9_atmospheric_needle_comparison.json`.

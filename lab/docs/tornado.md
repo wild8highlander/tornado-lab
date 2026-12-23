@@ -123,6 +123,7 @@ parameter; nothing about real tornadoes is claimed beyond the identities.
 ```bash
 cd lab
 python -m pytest tests/test_tornado_state.py -q
-python run_tornado_state.py                    # 2.6 protocol
-python run_tornado_state.py --grid 16 --rc 1000 --no-spectrum
+python -m lab.pipeline --only tornado_state                   # из корня: 2.6 protocol
+python -m lab.pipeline --only tornado_state --set tornado_state.grid=16 \
+    --set tornado_state.rc=1000 --set tornado_state.no_spectrum=true
 ```

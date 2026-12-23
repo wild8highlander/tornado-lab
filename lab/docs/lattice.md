@@ -122,5 +122,5 @@ Superseded value kept for provenance: `relative_error = 0.393`
 ```bash
 cd lab
 python -m pytest tests/test_lattice.py -q
-python run_lattice.py
+python -m lab.pipeline --only lattice   # из корня репозитория
 ```

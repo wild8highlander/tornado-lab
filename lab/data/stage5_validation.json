@@ -17,9 +17,9 @@
         "peak_initial_pressure_perturbation_pa": 507.9258507574879
       },
       "probe_x_m": 1437.5,
-      "incident_right_going_characteristic_peak_ms": 1.86512142212211,
-      "reflected_left_going_characteristic_peak_ms": 0.15341203419818342,
-      "reflection_amplitude_ratio": 0.0822531082312235,
+      "incident_right_going_characteristic_peak_ms": 1.8651214221222245,
+      "reflected_left_going_characteristic_peak_ms": 0.15341203419817515,
+      "reflection_amplitude_ratio": 0.08225310823121403,
       "measurement_note": "Peak ratio at one probe with fixed time windows; finite-domain/stratification/numerical-dispersion effects remain. Treat as a comparative diagnostic, not a broadband validated reflection coefficient."
     },
     {
@@ -39,8 +39,8 @@
       },
       "probe_x_m": 1437.5,
       "incident_right_going_characteristic_peak_ms": 1.864984834054189,
-      "reflected_left_going_characteristic_peak_ms": 0.15394683291692546,
-      "reflection_amplitude_ratio": 0.08254588997502399,
+      "reflected_left_going_characteristic_peak_ms": 0.15394683291691114,
+      "reflection_amplitude_ratio": 0.08254588997501631,
       "measurement_note": "Peak ratio at one probe with fixed time windows; finite-domain/stratification/numerical-dispersion effects remain. Treat as a comparative diagnostic, not a broadband validated reflection coefficient."
     }
   ],

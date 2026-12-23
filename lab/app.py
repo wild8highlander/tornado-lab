@@ -82,7 +82,7 @@ def _radar_reference_dict() -> dict:
 def moore_preset(grid: int = 24) -> dict:
     """The R2 coupled Moore configuration fragment for the browser preset.
 
-    Same code path as unified/run_r2_r3.py: SPC/NCEI timing, frame
+    Same code path as the pipeline task `r2_r3`: SPC/NCEI timing, frame
     velocity, radar-bounded seed scale, observed sounding, moisture and
     storm-relative wind all come from the committed records.
     """

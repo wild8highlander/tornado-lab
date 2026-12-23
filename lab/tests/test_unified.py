@@ -24,8 +24,7 @@ from radar_reference import (
     observed_velocity_couplet,
     spc_track,
 )
-from run_unified_moore import main as run_unified_main
-from run_unified_moore import moore_coriolis_f_s1
+from pipeline import moore_coriolis_f_s1, task_unified_moore
 from app import UnifiedLab
 
 
@@ -345,15 +344,16 @@ def test_comparability_pairs_stay_false_with_rationale(tmp_path):
 
 # ---------------------------------------------------------------- integration
 def test_full_driver_produces_committed_protocols(tmp_path):
-    summary = run_unified_main(["--grid", "16", "--steps", "2", "--spectral-steps", "2",
-                                "--atmospheric-steps", "2", "--output-dir", str(tmp_path)])
+    summary = task_unified_moore({"out_dir": Path(tmp_path), "grid": 16, "steps": 2,
+                                  "spectral_steps": 2, "atmospheric_steps": 2})
+    paths = summary["paths"]
     for key in ("invariants", "moore", "radar_pairs"):
-        assert summary[key] is not None and Path(summary[key]).is_file()
-    invariants = json.loads(Path(summary["invariants"]).read_text())
+        assert paths[key] is not None and Path(paths[key]).is_file()
+    invariants = json.loads(Path(paths["invariants"]).read_text())
     assert {run["branch"] for run in invariants["runs"]} == {
         "ns_control", "ns_gyre", "boussinesq", "compressible", "atmospheric_fv"}
     assert len(invariants["sounding_ensemble"]["profiles"]) == 2
-    moore = json.loads(Path(summary["moore"]).read_text())
+    moore = json.loads(Path(paths["moore"]).read_text())
     cases = {case["case"]: case for case in moore["cases"]}
     assert set(cases) == {"moore_sounding_rotation", "isothermal_control"}
     rot = cases["moore_sounding_rotation"]["final"]
@@ -362,8 +362,8 @@ def test_full_driver_produces_committed_protocols(tmp_path):
     assert rot["background_atmosphere"].startswith("observed_sounding:")
     assert ctrl["background_atmosphere"] == "isothermal_hydrostatic"
     assert np.isclose(moore["coriolis_f_s1"], moore_coriolis_f_s1())
-    pairs = json.loads(Path(summary["radar_pairs"]).read_text())
+    pairs = json.loads(Path(paths["radar_pairs"]).read_text())
     assert all(pair["comparable"] is False for pair in pairs["pairs"])
-    for name, path in summary["fields"].items():
+    for name, path in paths["fields"].items():
         with np.load(path) as data:
             assert "rho" in data.files and data["rho"].shape[0] == 16

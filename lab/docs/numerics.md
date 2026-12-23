@@ -77,7 +77,7 @@ the same discrete world by construction.
 
 ## 4. Computed results on the committed Moore-2013 snapshot
 
-`python run_full_functions.py` (from `lab/`) computes the
+the pipeline task `full_functions` (`python -m lab.pipeline --only full_functions`) computes the
 whole suite on `lab/data/stage6_r2_moore_moist_fields.npz` (24³, t = 1.206 s)
 and commits `lab/data/stage7_full_functions.npz` + `.json`. Highlights:
 

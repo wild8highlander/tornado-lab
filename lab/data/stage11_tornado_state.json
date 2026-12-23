@@ -84,7 +84,7 @@
     "held_steps": 3,
     "held_drift_max": 0.0
   },
-  "build_seconds": 0.026030778884887695,
+  "build_seconds": 0.02404046058654785,
   "scope": "closed-box lattice: periodic lateral, wall top/bottom, barotropic design state over the observed moist sounding",
   "limitations": [
     "the tangential profile is a design parameter of the construct, not a literature import; its consequences are derived identities",
@@ -108,5 +108,5 @@
     ],
     "matrix_nnz": 145216
   },
-  "spectrum_seconds": 15.188401699066162
+  "spectrum_seconds": 15.25597620010376
 }

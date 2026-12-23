@@ -23,10 +23,10 @@
   },
   "provenance": {
     "modules": [
-      "unified/operators.py",
-      "unified/full_functions.py"
+      "operators.py",
+      "full_functions.py"
     ],
-    "note": "all quantities derived from the committed Stage-6 snapshot and the curated observations; no new solver runs were needed",
+    "note": "all quantities derived from the committed coupled-case snapshot and the curated observations; no new solver runs were needed",
     "nu_vorticity_m2_s": 0.0,
     "sounding_csv": "empirical/data/curated/moore_soundings.csv",
     "source_fields": "lab/data/stage6_r2_moore_moist_fields.npz",

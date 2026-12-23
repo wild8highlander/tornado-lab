@@ -42,7 +42,10 @@ PYTHONPATH=. python -m pytest -q
 PYTHONPATH=. python compressible.py --grid 16 --dt 2e-4 --steps 10 \
   --output data/compressible_stage3_run.json \
   --fields data/compressible_stage3_fields.npz
-PYTHONPATH=. python run_compressible_studies.py
+```
+
+```bash
+python -m lab.pipeline --only compressible_studies      # из корня репозитория
 ```
 
 The recorded suite result is **22 passed**. The experiment outputs are stored
@@ -198,7 +201,10 @@ Run from `tornado-lab/`:
 
 ```bash
 PYTHONPATH=. python -m pytest tests -q
-PYTHONPATH=. python run_atmospheric_studies.py
+```
+
+```bash
+python -m lab.pipeline --only atmospheric_studies       # из корня репозитория
 ```
 
 The test suite reports 29 passing tests, including the new Stage 4 tests.
@@ -309,7 +315,10 @@ From `tornado-lab/` run:
 
 ```bash
 PYTHONPATH=. python -m pytest tests -q
-PYTHONPATH=. python run_dynamics_studies.py
+```
+
+```bash
+python -m lab.pipeline --only dynamics_studies          # из корня репозитория
 ```
 
 Results are written to `data/stage5_studies.json`; the 48³ state is exported
@@ -360,7 +369,7 @@ A `24 x 24 x 12` case was initialized with exactly zero radial velocity (maximum
 From `tornado-lab/`:
 
 ```bash
-PYTHONPATH=. python run_validation.py
+python -m lab.pipeline --only validation1               # из корня репозитория
 PYTHONPATH=. python -m pytest tests -q
 ```
 
@@ -472,7 +481,7 @@ self-sustaining tornado or an observed atmospheric process.
 - `atmospheric_fv.py`: moving-wall ghost states, impermeable inviscid wall
   fluxes, shear-aware Rusanov dissipation, and periodic horizontal boundaries
   for canonical benchmarks.
-- `run_validation2.py`: reproducible benchmark definitions.
+- the pipeline task `validation2` (reproducible benchmark definitions).
 - `data/stage5_validation2.json`: combined numerical results.
 - `data/acoustic_*.json`, `data/couette_n*.json`, and
   `data/stage5_validation2_radial.json`: case-level records.
@@ -522,7 +531,7 @@ plus the four-branch HTTP API. Roadmap context: `docs/ROADMAP.md`.
 | Four-branch API | `lab/app.py::UnifiedLab` | `/api/reset` accepts `branch` = `ns | boussinesq | compressible | atmospheric_fv`; `/api/step`, `/api/state`, `/api/export.csv`, `/api/export.json` follow the branch. Shared readouts are aliased onto the same physical invariants; the browser UI got a branch selector. |
 
 New research package: `lab/` (`sounding.py`, `radar_reference.py`,
-`run_unified_moore.py`) with this report.
+pipeline task `unified_moore`) with this report.
 
 ### 2. Cross-branch invariants
 
@@ -654,11 +663,14 @@ work with known inputs — not missing data.
 ### 7. Reproduce
 
 ```bash
-cd lab
 PYTHONPATH=. python -m pytest tests -q                       # 63 tests
-PYTHONPATH=. python run_unified_moore.py --grid 32 --steps 500 \
-    --spectral-steps 60 --atmospheric-steps 60               # rewrites all protocols
-python app.py --branch atmospheric_fv --port 8000            # unified API + UI
+```
+
+```bash
+python -m lab.pipeline --only unified_moore \                     # from the repo root
+    --set unified_moore.spectral_steps=60 \
+    --set unified_moore.atmospheric_steps=60                      # rewrites all protocols
+python lab/app.py --branch atmospheric_fv --port 8000             # unified API + UI
 ```
 
 Protocols: `lab/data/stage6_unified_invariants.json`,
@@ -691,8 +703,8 @@ background and a transported vapour tracer, and that is what this stage
 implements.  Importing a Bolton/Kessler closure would make the result someone
 else's calculation rather than this repository's own.
 
-Every number below is produced by the committed scripts
-(`lab/run_r2_r3.py`, `lab/run_r4_harness.py`) and stored in
+Every number below is produced by the committed pipeline
+(tasks `r2_r3` and `r4_harness` of `lab/pipeline.py`) and stored in
 the committed protocols (`lab/data/stage6_r2_seed.json`,
 `empirical/data/curated/stage6_r3_comparison.json`); nothing is copied from a
 previous run.
@@ -709,7 +721,7 @@ observational halves of R2/R3). Roadmap context: `docs/ROADMAP.md`.
 | Moisture (native) | `lab/moisture.py` | `MoistAtmosphericFiniteVolume` extends the untouched dry core with three committed-data relations: (a) vapour `r_v(z)` is the committed `mixing_ratio_g_kg` column, transported as the conservative tracer `rho r_v` with the same first-order upwind face fluxes the momentum equation uses; (b) the saturation diagnostic is the data identity `r_vs = r_v / RH` from the committed `rh_percent` column; (c) the moist background uses the committed `theta_k` / `theta_v_k` columns through `T_v = T · theta_v / theta`, and the density follows from the repository's own ideal-gas law `rho = p / (R_d T_v)`. The well-balanced gravity correction is recomputed on `rho`, so the resting observed moist atmosphere is an exact discrete equilibrium (RHS norm < 1e-12, tested). No condensation, no latent heat, no rain. |
 | R3: forward operator | `lab/forward_operator.py` | Model SI fields → radar observables: 4/3-earth beam geometry (the same formula as `prepare_moore_sample.beam_height_m`), radial projection `v_r = u sin(az) cos(el) + v cos(az) cos(el) + w sin(el)`, per-ray Nyquist folding `((v+V_n) mod 2V_n) − V_n` with the committed per-ray `V_n`, and the identical central-difference azimuthal-shear stencil applied to both sides on the common (720, 380) polar grid. The track-anchored couplet search reuses `radar_reference._pair_search` verbatim on the forward-operated field. |
 | R3: comparability flips | `empirical/data/curated/stage6_r3_comparison.json`, `comparison_manifest.json` | P1/P2/P5 flip to `comparable=true` with a documented forward operator and written rationale; P3/P4 stay false (imposed frame velocity would make the comparison circular; no damage forward model exists). The CI assertion (`empirical/tests/test_stage6_comparability.py`) enforces that every `comparable=true` row references the committed protocol. `compare_model.py` preserves the Stage-6 block when it regenerates the manifest. |
-| R4: sensitivity harness | `lab/run_r4_harness.py` | Grid ladder (default 24→32, `--full` for the ROADMAP 48→64→96), dt refinement with a fixed physical horizon, ±10 % seed ensemble, Coriolis control; a resolution-difference table (raw relative differences of the repository's own diagnostics, no convergence index) with explicit "not a convergence proof" wording; per-run caching under `data/stage6_r4_cache/`. |
+| R4: sensitivity harness | pipeline task `r4_harness` (`lab/pipeline.py`) | Grid ladder (committed default 24→32; the ROADMAP 48→64→96 ladder is one `--set r4_harness.ladder=48,64,96` away), dt refinement with a fixed physical horizon, ±10 % seed ensemble, Coriolis control; a resolution-difference table (raw relative differences of the repository's own diagnostics, no convergence index) with explicit "not a convergence proof" wording; per-run caching under `data/stage6_r4_cache/`. |
 | Unified API + UI | `lab/app.py`, `lab/static/` | The atmospheric branch accepts the moisture/frame keys and serves the moist class; `/api/preset/moore` exposes the R2 coupled configuration from the committed records; the browser UI became branch-aware (per-branch controls, SI readout block, slice selector ωz/`|u|`/w/q_v, Moore-2013 preset button). The SI-branch charts now draw real curves (shared-invariant aliases are injected into the whole history, not just the last record). |
 
 ### 2. The coupled Moore configuration (committed protocol)
@@ -778,14 +790,14 @@ grid grow (R4); nothing here is claimed as tornado validation.
 
 ### 4. R4 harness (code committed, full ladder pending)
 
-`lab/run_r4_harness.py` is the deliverable; the heavy runs stay with the
+The pipeline task `r4_harness` is the deliverable; the heavy runs stay with the
 operator. Defaults produce the committed `stage6_r4_sensitivity.json` from
-the modest ladder; `--full` runs the ROADMAP ladder:
+the modest ladder; the ROADMAP ladder is one override away:
 
 ```bash
-cd lab
-python run_r4_harness.py --ladder 24,32 --steps 12   # committed default
-python run_r4_harness.py --full                      # 48, 64, 96 (hours)
+python -m lab.pipeline --only r4_harness                        # committed default
+python -m lab.pipeline --only r4_harness \
+    --set r4_harness.ladder=48,64,96 --set r4_harness.steps=24  # ROADMAP ladder (hours)
 ```
 
 The resolution table reports the raw relative difference
@@ -829,9 +841,7 @@ the repository's own formulas and committed data.
 
 ```bash
 cd /home/z/my-project/repo-tornado
-python lab/run_r2_r3.py --grid 24 --steps 24
-python lab/run_full_functions.py
-cd lab && python run_r4_harness.py --ladder 24,32 --steps 12
+python -m lab.pipeline --only r2_r3,full_functions,r4_harness    # R2+R3, 2.1, R4
 ```
 
 Tests: `cd lab && python -m pytest tests -q` (112 passed at the time of

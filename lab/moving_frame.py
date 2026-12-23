@@ -22,8 +22,8 @@ bounded by the radar-derived velocity estimate.  The time-alignment between
 the SPC labels and the radar volume window is computed, not assumed.
 
 No number below is hard-coded from a previous run; the JSON protocol
-``lab/data/stage6_r2_seed.json`` is produced by
-``unified/run_r2_r3.py`` from these functions.
+``lab/data/stage6_r2_seed.json`` is produced by the pipeline task
+``r2_r3`` (``lab/pipeline.py``) from these functions.
 """
 from __future__ import annotations
 
@@ -310,7 +310,7 @@ def seed_protocol(timing: Dict[str, Any], alignment: Dict[str, Any], frame: Dict
         "acceptance": acceptance or {
             "criterion": "model near-surface azimuthal-shear footprint overlaps the observed "
                          "footprint on the common forward-operator polar grid",
-            "status": "measured by run_r2_r3.py into stage6_r3_comparison.json",
+            "status": "measured by the pipeline task r2_r3 into stage6_r3_comparison.json",
         },
         "limitations": [
             "the SPC track is 22.3 km long and the box is 6 km wide: the moving frame makes "

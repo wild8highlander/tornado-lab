@@ -135,7 +135,7 @@ def test_seed_protocol_documentation_complete(timing, couplet):
     z = np.linspace(0.0, 3000.0, 10)
     profile = storm_relative_wind_profile(SOUNDING_CSV, UTC_12, frame, z)
     from moving_frame import build_seed_config
-    from run_unified_moore import moore_coriolis_f_s1
+    from pipeline import moore_coriolis_f_s1
     config = build_seed_config(timing, alignment, frame, couplet, bound,
                                SOUNDING_CSV, UTC_12, moore_coriolis_f_s1(), grid=16)
     protocol = seed_protocol(timing, alignment, frame, couplet, bound, profile, config)

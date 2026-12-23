@@ -103,14 +103,14 @@
     {
       "n": 64,
       "divergence_rms_before": 24.990789177606512,
-      "divergence_rms_after": 5.889008150866652e-15,
-      "reduction_factor": 4243632974752931.5
+      "divergence_rms_after": 5.8890081508666514e-15,
+      "reduction_factor": 4243632974752932.0
     },
     {
       "n": 128,
-      "divergence_rms_before": 49.91542410825667,
-      "divergence_rms_after": 1.2437242223735658e-14,
-      "reduction_factor": 4013383611118900.0
+      "divergence_rms_before": 49.91542410825668,
+      "divergence_rms_after": 1.2437242223735657e-14,
+      "reduction_factor": 4013383611118901.0
     }
   ],
   "operator_identities": [

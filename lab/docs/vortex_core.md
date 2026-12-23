@@ -61,9 +61,8 @@
 ## Воспроизведение
 
 ```bash
-cd lab
-python run_vortex_core.py
-python -m pytest tests/test_vortex_core_stability.py -q
+python -m lab.pipeline --only vortex_core        # из корня репозитория
+python -m pytest tests/test_vortex_core_stability.py -q   # из lab/
 ```
 
 Следующий научный шаг (роадмап T-track): заменить феноменологическое

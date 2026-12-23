@@ -24,7 +24,7 @@ Tornado Lab — единая исследовательская лаборато
 |---|---|---|
 | **1. Спектральное ядро** | `lab/solver.py` | псевдоспектральный несжимаемый Navier–Stokes, φ-seed (квадруплет **13, 13, 21, 21**, R₁/R₂ = φ), оператор управления Phase-Gyre/Bθ; верификация Taylor–Green / ABC / Lamb–Oseen |
 | **2. Атмосферные ветви** | `lab/boussinesq.py`, `lab/compressible.py`, `lab/atmospheric_fv.py` | Boussinesq + Smagorinsky LES, консервативная сжимаемая ветка идеального газа, SI-ветка конечного объёма с well-balanced гидростатикой |
-| **3. Валидация** | `lab/run_validation*.py`, `lab/run_dynamics_studies.py` | контролируемые проверки: акустические границы, подвижная крышка Куэтта, радиальные контролы |
+| **3. Валидация** | задачи `validation1`/`validation2`/`dynamics_studies` конвейера | контролируемые проверки: акустические границы, подвижная крышка Куэтта, радиальные контролы |
 | **4. Сопряжение с наблюдениями** | `lab/sounding.py`, `lab/moisture.py`, `lab/moving_frame.py`, `lab/radar_reference.py`, `lab/forward_operator.py` | зондирования OUN 72357, влажная ветка, шторм-относительный фрейм, радарный forward-оператор с заработанными флипами `comparable=true` |
 | **5. Матричные операторы** | `lab/operators.py`, `lab/full_functions.py` (2.1) | разреженные градиент/дивергенция/лапласиан собственной сетки, прямое решение Пуассона, полный набор производных функций (бюджет ωz, SRH, индексы) |
 | **6. Решёточная матрица** | `lab/lattice.py` (2.2) | полудискретный якобиан `A(q)` собственной схемы: 3072×3072, направленная проверка **5.7e-8** |
@@ -58,7 +58,7 @@ tornado-lab/
 │   ├── vortex_grid_lab.py / tornado_state.py / vortex_core_stability.py
 │   ├── sounding.py / moisture.py / moving_frame.py / radar_reference.py / forward_operator.py
 │   ├── app.py                 HTTP-консоль (4 ветки физики)
-│   ├── run_*.py               воспроизводимые протоколы → lab/data/
+│   ├── pipeline.py            ЕДИНЫЙ КОНВЕЙЕР: все протоколы одной командой → lab/data/
 │   ├── docs/                  методология блоков (2.1–2.11 и ядро)
 │   ├── data/                  закоммиченные протоколы (неизменяемые записи)
 │   ├── static/                zero-dependency веб-интерфейс
@@ -80,12 +80,17 @@ python -m pip install -r requirements.txt
 python app.py --host 0.0.0.0 --port 8000     # open http://localhost:8000
 ```
 
-**Headless-эксперимент** (JSON/CSV, сравнение контроль-против-гиря):
+**Headless-эксперимент и все протоколы** (единый конвейер):
 
 ```bash
-cd lab
-python run_experiment.py --grid 16 --re 400 --steps 200 --mode gyre --compare --output data/comparison.json
+# из корня репозитория
+python -m lab.pipeline                        # ВСЕ 22 задачи одним прогоном
+python -m lab.pipeline --only gyre_experiment # headless-эксперимент spectral-ветки
+python -m lab.pipeline --fast                 # smoke-профиль в lab/data/_fast/
 ```
+
+Конвейер пишет отдельные протоколы в `lab/data/` и один сводный артефакт
+`lab/data/unified_results.json` (статус, время и headline-метрики каждой задачи).
 
 **Весь тестовый поток лаборатории** (203 теста):
 
@@ -96,17 +101,15 @@ cd lab && PYTHONPATH=. python -m pytest tests -q
 **Воспроизводимые протоколы** (каждый пишет закоммиченный JSON в `lab/data/`):
 
 ```bash
-cd lab
-PYTHONPATH=. python run_full_functions.py      # 2.1
-PYTHONPATH=. python run_lattice.py             # 2.2
-PYTHONPATH=. python run_needles.py             # 2.3
-PYTHONPATH=. python run_needle_derivation.py   # 2.3 аудит вывода
-PYTHONPATH=. python run_needle_coupling.py     # 2.4
-PYTHONPATH=. python -m vortex_grid_lab --resolutions 16 32 64 128   # 2.5
-PYTHONPATH=. python run_tornado_state.py       # 2.6
-PYTHONPATH=. python run_pi_needles.py          # 2.7
-PYTHONPATH=. python run_vortex_core.py         # 2.8
-PYTHONPATH=. python run_lattice_eigen.py       # 2.10
+# из корня репозитория — одна команда для всего потока:
+python -m lab.pipeline
+
+# или точечно (22 задачи; полный список — python -m lab.pipeline --list):
+python -m lab.pipeline --only full_functions,needles,needle_derivation   # 2.1, 2.3
+python -m lab.pipeline --only lattice,needle_coupling                    # 2.2, 2.4
+python -m lab.pipeline --only grid_lab                                   # 2.5
+python -m lab.pipeline --only tornado_state,pi_needles,vortex_core       # 2.6, 2.7, 2.8
+python -m lab.pipeline --only lattice_eigen                              # 2.10
 ```
 
 **Аналитическое приложение 2.11:**

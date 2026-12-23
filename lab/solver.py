@@ -598,7 +598,7 @@ class TornadoSimulation:
 
 
 def run_cli(args: Dict[str, Any]) -> Dict[str, Any]:
-    """Small programmatic entry point used by run_experiment.py."""
+    """Small programmatic entry point used by the pipeline's gyre task."""
     config = {key: value for key, value in args.items() if key in DEFAULT_CONFIG}
     simulation = TornadoSimulation(config)
     simulation.step(int(args.get("steps", 100)))

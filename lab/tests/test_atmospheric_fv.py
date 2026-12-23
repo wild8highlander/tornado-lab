@@ -104,13 +104,13 @@ def test_stage5_dynamics_diagnostics_are_finite():
 
 
 def test_stage5_couette_wall_stress_matches_analytic_profile():
-    from run_validation import wall_couette_check
+    from pipeline import wall_couette_check
     result = wall_couette_check()
     assert result['relative_wall_shear_error'] < 1e-12
 
 
 def test_stage5_zero_initial_radial_velocity_can_evolve():
-    from run_validation import neutral_radial_seed_experiment
+    from pipeline import neutral_radial_seed_experiment
     result = neutral_radial_seed_experiment()
     assert result['initial_radial_velocity_max_abs_ms'] < 1e-12
     assert result['final_radial_velocity_annulus_mean_ms'] < 0.0

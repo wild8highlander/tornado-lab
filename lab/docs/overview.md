@@ -23,7 +23,7 @@ written down in its protocol — not hidden.
 ## 2.1 Numerics: matrix operators + full derived functions
 
 Code: `lab/operators.py`, `lab/full_functions.py`,
-`lab/run_full_functions.py` · Tests: `test_operators.py` (16),
+`lab/pipeline.py` (task `full_functions`) · Tests: `test_operators.py` (16),
 `test_full_functions.py` · Protocol: `lab/data/stage7_full_functions.{json,npz}`
 · Methodology: [`docs/numerics.md`](numerics.md)
 
@@ -41,7 +41,7 @@ J kg⁻¹**.
 
 ## 2.2 Lattice matrix (verified)
 
-Code: `lab/lattice.py`, `lab/run_lattice.py` · Tests:
+Code: `lab/lattice.py` (pipeline task `lattice`) · Tests:
 `test_lattice.py` · Protocol: `lab/data/stage8_lattice.json` ·
 Methodology: [`docs/lattice.md`](lattice.md)
 
@@ -63,7 +63,7 @@ viscosity-scale-independent (mu = 1e-30…1e8).
 
 ### 2.3a Mixed-needle ensemble (reduced-order)
 
-Code: `lab/needle_model.py`, `lab/run_needle_ensemble.py` ·
+Code: `lab/needle_model.py` (task `needle_ensemble`) ·
 Tests: `test_needle_model.py` · Protocol:
 `lab/data/stage8_needle_ensemble.json` · Methodology:
 [`docs/needle_model.md`](needle_model.md)
@@ -75,7 +75,7 @@ circulation mix changes.
 
 ### 2.3b Needle antenna lattice + aperture ladder
 
-Code: `lab/needles.py`, `lab/run_needles.py` · Tests:
+Code: `lab/needles.py` (pipeline task `needles`) · Tests:
 `test_needles.py` · Protocols: `lab/data/stage9_needles.{json,npz}`,
 `stage9_needle_ladder.{json,npz}` · Methodology:
 [`docs/needles.md`](needles.md)
@@ -88,7 +88,7 @@ per-rung verdicts.
 
 ### 2.3c Analytic derivation and inevitability audit
 
-Code: `lab/needle_derivation.py`, `lab/run_needle_derivation.py`
+Code: `lab/needle_derivation.py` (task `needle_derivation`)
 · Tests: `test_needle_derivation.py` · Protocol:
 `lab/data/stage9_needle_derivation.{json,npz}` · Methodology:
 [`docs/needles.md`](needles.md) (section 7)
@@ -103,7 +103,7 @@ closed form and tests.
 
 ## 2.4 Atmospheric coupling of the needle field
 
-Code: `lab/needle_coupling.py`, `lab/run_needle_coupling.py` ·
+Code: `lab/needle_coupling.py` (task `needle_coupling`) ·
 Tests: `test_needle_coupling.py` · Protocol:
 `lab/data/stage9_preflight.json` · Methodology:
 [`docs/needle_coupling.md`](needle_coupling.md)
@@ -118,7 +118,7 @@ constructed perturbation field, not as a resolved geometry.
 
 ## 2.5 Vortex grid laboratory (discretization verification)
 
-Code: `lab/vortex_grid_lab.py` (CLI: `python -m vortex_grid_lab`)
+Code: `lab/vortex_grid_lab.py` (pipeline task `grid_lab`)
 · Tests: `test_vortex_grid_lab.py` · Protocol:
 `lab/data/stage10_benchmark.json` (N = 16, 32, 64, 128) · Methodology:
 [`docs/grid_lab.md`](grid_lab.md)
@@ -135,7 +135,7 @@ atmospheric solver and does not test real-tornado stability.
 
 ### 2.6a Balanced tornado states on the lattice
 
-Code: `lab/tornado_state.py`, `lab/run_tornado_state.py` ·
+Code: `lab/tornado_state.py` (task `tornado_state`) ·
 Tests: `test_tornado_state.py` · Protocol:
 `lab/data/stage11_tornado_state.json`
 
@@ -169,7 +169,7 @@ prescribed.
 
 ## 2.7 The Π-needle stabilizer antenna
 
-Code: `lab/pi_needles.py`, `lab/run_pi_needles.py` ·
+Code: `lab/pi_needles.py` (task `pi_needles`) ·
 Tests: `test_pi_needles.py` (13) · Protocol:
 `lab/data/stage9_pi_antenna.json` · Methodology:
 [`docs/pi_needles.md`](pi_needles.md)
@@ -195,7 +195,7 @@ closure, R_c a couplet proxy, P4 stays open.
 
 ## 2.8 Vortex-core stability laboratory
 
-Code: `lab/vortex_core_stability.py`, `lab/run_vortex_core.py` ·
+Code: `lab/vortex_core_stability.py` (task `vortex_core`) ·
 Tests: `test_vortex_core_stability.py` (7) · Protocols:
 `lab/data/stage11_vortex_core.json`,
 `stage11_vortex_core_sweep.json` · Methodology:
@@ -242,7 +242,7 @@ magic constants.
 
 ## 2.10 The linearized-Euler eigenproblem on the repaired lattice (2.10)
 
-Code: `lab/lattice_eigen.py`, `lab/run_lattice_eigen.py` ·
+Code: `lab/lattice_eigen.py` (task `lattice_eigen`) ·
 Tests: `test_lattice_eigen.py` (6) · Protocol:
 `lab/data/stage2_lattice_eigen.json`
 
@@ -341,27 +341,24 @@ The committed protocol files keep their original names
 (`stage7_full_functions.*`, `stage8_lattice.json`, `stage9_needles.*`,
 `stage9_needle_derivation.*`, `stage9_preflight.json`,
 `stage10_benchmark.json`, `stage8_needle_ensemble.json`) because those files
-are immutable experimental records produced by the committed scripts. The
-run scripts live directly in `lab/` (`run_full_functions.py`,
-`run_lattice.py`, `run_needles.py`, `run_needle_derivation.py`,
-`run_needle_ensemble.py`, `run_needle_coupling.py`).
+are immutable experimental records produced by the committed pipeline
+(`lab/pipeline.py`, one task per protocol; see `--list`).
 
-Reproduce:
+Reproduce (from the repository root; full list — `python -m lab.pipeline --list`):
 
 ```bash
-cd lab
-PYTHONPATH=. python run_full_functions.py        # 2.1 protocol
-PYTHONPATH=. python run_lattice.py               # 2.2 protocol
-PYTHONPATH=. python run_needle_ensemble.py       # 2.3a protocol
-PYTHONPATH=. python run_needles.py               # 2.3b protocols
-PYTHONPATH=. python run_needle_derivation.py     # 2.3c protocol
-PYTHONPATH=. python run_needle_coupling.py       # 2.4 protocol
-PYTHONPATH=. python -m vortex_grid_lab --resolutions 16 32 64 128   # 2.5 protocol
-PYTHONPATH=. python run_tornado_state.py         # 2.6 protocol
-PYTHONPATH=. python run_pi_needles.py            # 2.7 protocol
-PYTHONPATH=. python run_vortex_core.py           # 2.8 protocols
-PYTHONPATH=. python run_lattice_eigen.py         # 2.10 protocol
-PYTHONPATH=. python -m pytest tests -q                  # full lab suite
+python -m lab.pipeline                       # every protocol in one continuous flow
+python -m lab.pipeline --only full_functions,needle_ensemble   # 2.1, 2.3a
+python -m lab.pipeline --only lattice        # 2.2 protocol
+python -m lab.pipeline --only needles        # 2.3b protocols
+python -m lab.pipeline --only needle_derivation               # 2.3c protocol
+python -m lab.pipeline --only needle_coupling                 # 2.4 protocol
+python -m lab.pipeline --only grid_lab                        # 2.5 protocol
+python -m lab.pipeline --only tornado_state                   # 2.6 protocol
+python -m lab.pipeline --only pi_needles                      # 2.7 protocol
+python -m lab.pipeline --only vortex_core                     # 2.8 protocols
+python -m lab.pipeline --only lattice_eigen                   # 2.10 protocol
+cd lab && PYTHONPATH=. python -m pytest tests -q              # full lab suite
 ```
 
 The 2.11 analytical addendum lives outside `lab/` by design (it is an

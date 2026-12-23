@@ -81,9 +81,9 @@
     "note": "0-6 km bulk shear of the storm-relative profile on the sounding's own levels"
   },
   "seed_config": {
-    "nx": 24.0,
-    "ny": 24.0,
-    "nz": 24.0,
+    "nx": 24,
+    "ny": 24,
+    "nz": 24,
     "les_enabled": true,
     "rotation": true,
     "coriolis_f_s1": 8.4302050753521e-05,
@@ -96,11 +96,11 @@
     "frame_bearing_deg": 72.97363511176708,
     "seed_cyclonic": true,
     "velocity_scale_ms": 25.0,
-    "seed": 424242.0
+    "seed": 424242
   },
   "acceptance": {
     "criterion": "model near-surface azimuthal-shear footprint overlaps the observed footprint on the common forward-operator polar grid",
-    "status": "measured by run_stage6_r2_r3.py into stage6_r3_comparison.json"
+    "status": "measured by run_r2_r3.py into stage6_r3_comparison.json"
   },
   "limitations": [
     "the SPC track is 22.3 km long and the box is 6 km wide: the moving frame makes the box follow the tornado, it does not widen the domain",
@@ -109,9 +109,9 @@
     "storm-relative inflow uses the Norman sounding wind at 20:16 UTC distance in space from the tornado track; no mesoscale analysis is blended in"
   ],
   "run": {
-    "steps": 24.0,
-    "grid": 24.0,
-    "wall_seconds": 1.1269326210021973,
+    "steps": 24,
+    "grid": 24,
+    "wall_seconds": 0.9954752922058105,
     "final_time_s": 1.2056217548314163,
     "final_diagnostics": {
       "time_s": 1.2056217548314163,
@@ -155,7 +155,7 @@
       "virtual_temperature_surface_k": 297.0655722467413,
       "wind_profile": {
         "observation_utc": "2013-05-20T12:00:00Z",
-        "n_levels": 110.0,
+        "n_levels": 110,
         "surface_wind_speed_ms": 3.6,
         "surface_wind_direction_deg": 160.0,
         "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
@@ -164,7 +164,7 @@
       },
       "moisture_profile": {
         "observation_utc": "2013-05-20T12:00:00Z",
-        "n_levels": 111.0,
+        "n_levels": 111,
         "surface_mixing_ratio_g_kg": 15.11,
         "surface_relative_humidity_percent": 89.0,
         "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv"

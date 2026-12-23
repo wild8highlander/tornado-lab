@@ -248,7 +248,7 @@ def make_comparison(model: dict) -> list[dict]:
         },
     }
     # Preserve the Stage-6 coupled-pair block written by the R3 driver
-    # (run_r2_r3.py owns that section; the descriptive-era
+    # (the pipeline task `r2_r3` owns that section; the descriptive-era
     # rows above are independent of it).
     try:
         existing = read_json(CURATED / "comparison_manifest.json")
