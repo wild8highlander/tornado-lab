@@ -8,5 +8,9 @@ export default defineConfig({
     target: "es2022",
     chunkSizeWarningLimit: 1600,
   },
-  server: { host: true, port: 5173 },
+  server: {
+    host: true,
+    port: 5173,
+    fs: { allow: [".", "..", "../.."] },
+  },
 });

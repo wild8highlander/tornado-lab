@@ -22,24 +22,12 @@ import {
   type ModalParameters,
   type ProfileName,
 } from "../physics/vortex_core";
+import { eigen, declaredFamilies, maxResidual } from "../physics/lattice_eigen";
+import { localeNum, localeSci, translate, useLang, type Lang } from "../i18n";
 
 const PRESETS = [4, 8, 12, 1200] as const;
 
-function num(value: number, digits = 2): string {
-  return value.toLocaleString("ru-RU", { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-
-function sci(value: number): string {
-  if (!Number.isFinite(value)) return "—";
-  const [head, exp] = value.toExponential(3).split("e");
-  const power = Number(exp);
-  return `${head.replace(".", ",")}·10${power < 0 ? "⁻" : ""}${String(Math.abs(power))
-    .split("")
-    .map((d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)])
-    .join("")}`;
-}
-
-function StationMark({ n }: { n: number }) {
+function StationMark({ n, aria }: { n: number; aria: string }) {
   const drawn = Math.min(n, 16);
   const ticks = [];
   for (let arm = 0; arm < drawn; arm += 1) {
@@ -57,7 +45,7 @@ function StationMark({ n }: { n: number }) {
     );
   }
   return (
-    <svg viewBox="0 0 100 100" className="mark" role="img" aria-label="Схема одного яруса игл">
+    <svg viewBox="0 0 100 100" className="mark" role="img" aria-label={aria}>
       <circle cx="50" cy="50" r="26" fill="none" stroke="var(--line)" strokeWidth="1.5" />
       <circle cx="50" cy="50" r="8" fill="none" stroke="var(--fg)" strokeWidth="1" />
       {ticks}
@@ -65,7 +53,29 @@ function StationMark({ n }: { n: number }) {
   );
 }
 
+function LangSwitch({ lang, set }: { lang: Lang; set: (l: Lang) => void }) {
+  return (
+    <div className="lang-switch" role="group" aria-label={translate(lang, "ariaLangSwitch")}>
+      {(["ru", "en"] as const).map((l) => (
+        <button
+          key={l}
+          className={`btn ${lang === l ? "active" : ""}`}
+          onClick={() => set(l)}
+          aria-pressed={lang === l}
+        >
+          {l === "ru" ? "RU" : "EN"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) {
+  const [lang, setLang] = useLang();
+  const t = (key: string, params?: Record<string, string | number>) => translate(lang, key, params);
+  const num = (v: number, d = 2) => localeNum(lang, v, d);
+  const sci = (v: number) => localeSci(lang, v);
+
   const [nTheta, setNTheta] = useState(4);
   const [cN, setCN] = useState(1);
   const [w0, setW0] = useState(3);
@@ -105,6 +115,11 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
   const modalRates = useMemo(() => modalGrowthRates(SCENARIO_MODES, modal), [modal]);
   const modalClass = useMemo(() => classifyModes(modalRates), [modalRates]);
   const modalMax = Math.max(...modalRates.values());
+
+  // ---- section 2.10 (committed lattice-eigen protocol) ----
+  const fams = useMemo(() => declaredFamilies(), []);
+  const torn = eigen.tornado_spectrum;
+  const resid = maxResidual(torn);
 
   // scene model sync
   useEffect(() => {
@@ -164,18 +179,16 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
     <div className="app">
       <header>
         <div>
-          <p className="kicker">TORNADO LAB · СТАДИЯ 2 · 2.7 + 2.8</p>
-          <h1>Иглы ствола и устойчивость ядра</h1>
-          <p className="lede">
-            Кинематографичная сцена — визуализация. Все числа справа считаются браузерными
-            близнецами сертифицированных модулей репозитория: <code>lab/stage2/pi_needles.py</code>{" "}
-            (2.7) и <code>lab/stage2/vortex_core_stability.py</code> (2.8). Самотесты сверяют их
-            с закоммиченными протоколами Python.
-          </p>
+          <p className="kicker">{t("kicker")}</p>
+          <h1>{t("title")}</h1>
+          <p className="lede">{t("lede")}</p>
         </div>
-        <a className="btn primary" href="../../lab/stage2/STAGE2_REPORT.md" target="_blank" rel="noreferrer">
-          Отчёт Stage 2
-        </a>
+        <div className="header-actions">
+          <LangSwitch lang={lang} set={setLang} />
+          <a className="btn primary" href="../../lab/docs/overview.md" target="_blank" rel="noreferrer">
+            {t("report")}
+          </a>
+        </div>
       </header>
 
       <main>
@@ -183,16 +196,16 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
           <div className="canvas-wrap">
             <SceneCanvas modelRef={modelRef} />
             <div className="hud">
-              <span className="chip">трек Мура, азимут {num(TRACK_BEARING_DEG, 1)}°</span>
-              <span className="chip">метры справа — истинные, поперечный сдвиг сжат</span>
-              {radar && <span className="chip warn">вид радара: иглы невидимы (первый момент = 0)</span>}
+              <span className="chip">{t("hudTrack", { deg: num(TRACK_BEARING_DEG, 1) })}</span>
+              <span className="chip">{t("hudMeters")}</span>
+              {radar && <span className="chip warn">{t("hudRadar")}</span>}
             </div>
             <div className="timeline">
               <button className="btn" onClick={() => setPlaying((v) => !v)}>
-                {playing ? "Пауза" : "Прогон"}
+                {playing ? t("pause") : t("play")}
               </button>
-              <button className="btn" onClick={() => { setPlaying(false); scrub(0); }}>Сброс</button>
-              <button className="btn" onClick={() => { setPlaying(false); scrub(DURATION_S); }}>Конец события</button>
+              <button className="btn" onClick={() => { setPlaying(false); scrub(0); }}>{t("reset")}</button>
+              <button className="btn" onClick={() => { setPlaying(false); scrub(DURATION_S); }}>{t("endOfEvent")}</button>
               {[30, 60, 180].map((s) => (
                 <button key={s} className={`btn ${timeScale === s ? "active" : ""}`} onClick={() => setTimeScale(s)}>
                   ×{s}
@@ -205,10 +218,10 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
                 step={1}
                 value={ruler}
                 onChange={(e) => { setPlaying(false); scrub(Number(e.target.value)); }}
-                aria-label="Время"
+                aria-label={t("timeLabel")}
               />
               <span className="time-label">
-                {num(time / 60, 1)} / {num(DURATION_S / 60, 0)} мин
+                {num(time / 60, 1)} / {num(DURATION_S / 60, 0)} {t("minutes")}
               </span>
             </div>
           </div>
@@ -217,26 +230,26 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
             <div className="row">
               {PRESETS.map((p) => (
                 <button key={p} className={`btn ${nTheta === p ? "active" : ""}`} onClick={() => setNTheta(p)}>
-                  {p === 1200 ? "сталь 1200" : `${p} на ярус`}
+                  {p === 1200 ? t("steel1200") : t("perTier", { n: p })}
                 </button>
               ))}
               <button className={`btn ${showSteel ? "active" : ""}`} onClick={() => setShowSteel((v) => !v)}>
-                {showSteel ? "сталь видна" : "сталь скрыта"}
+                {showSteel ? t("steelShown") : t("steelHidden")}
               </button>
               <button className={`btn ${radar ? "active" : ""}`} onClick={() => setRadar((v) => !v)}>
-                {radar ? "вид лаборатории" : "вид радара"}
+                {radar ? t("labView") : t("radarView")}
               </button>
               <button className={`btn ${rain ? "active" : ""}`} onClick={() => setRain((v) => !v)}>
-                {rain ? "дождь" : "без дождя"}
+                {rain ? t("rainOn") : t("rainOff")}
               </button>
             </div>
             <label className="slider">
-              <span>Коэффициент сопротивления Cₙ · {num(cN, 1)}</span>
+              <span>{t("dragCoeff", { v: num(cN, 1) })}</span>
               <input type="range" min={0.2} max={2} step={0.1} value={cN}
                 onChange={(e) => setCN(Number(e.target.value))} />
             </label>
             <label className="slider">
-              <span>Начальный боковой снос · {num(w0, 1)} м/с</span>
+              <span>{t("drift0", { v: num(w0, 1) })}</span>
               <input type="range" min={0.5} max={8} step={0.5} value={w0}
                 onChange={(e) => setW0(Number(e.target.value))} />
             </label>
@@ -245,51 +258,45 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
 
         <aside className="panels">
           <article className="panel">
-            <p className="panel-kicker">СТАБИЛИЗАТОР · 2.7</p>
+            <p className="panel-kicker">{t("stabilizerKicker")}</p>
             <div className="panel-head">
               <p className="big">{factorLabel}</p>
-              <StationMark n={nTheta} />
+              <StationMark n={nTheta} aria={t("ariaNeedleScheme")} />
             </div>
-            <p className="note">
-              Во столько раз падает боковая скорость за 39 минут Мура. Дожитие {survivalLabel}%.
-            </p>
+            <p className="note">{t("stabilizerNote", { pct: survivalLabel })}</p>
             <dl className="grid2">
-              <div><dt>γ игл</dt><dd>{sci(scales.gamma)} с⁻¹</dd></div>
-              <div><dt>τ = 1/γ</dt><dd>{num(1 / scales.gamma / 60, 1)} мин</dd></div>
-              <div><dt>игл</dt><dd>{scales.nNeedles.toLocaleString("ru-RU")}</dd></div>
-              <div><dt>удлинение</dt><dd>{ASPECT}</dd></div>
-              <div><dt>уход с иглами</dt><dd>{num(liveM, 0)} м</dd></div>
-              <div><dt>уход голого</dt><dd>{num(ghostM, 0)} м</dd></div>
-              <div><dt>скорость меди</dt><dd>{num(speedNow, 2)} м/с</dd></div>
-              <div><dt>скорость голого</dt><dd>{num(w0, 2)} м/с</dd></div>
+              <div><dt>{t("gammaNeedles")}</dt><dd>{sci(scales.gamma)} с⁻¹</dd></div>
+              <div><dt>{t("tau")}</dt><dd>{num(1 / scales.gamma / 60, 1)} {t("minutes")}</dd></div>
+              <div><dt>{t("needles")}</dt><dd>{scales.nNeedles.toLocaleString(lang === "ru" ? "ru-RU" : "en-US")}</dd></div>
+              <div><dt>{t("aspect")}</dt><dd>{ASPECT}</dd></div>
+              <div><dt>{t("driftLive")}</dt><dd>{num(liveM, 0)} м</dd></div>
+              <div><dt>{t("driftGhost")}</dt><dd>{num(ghostM, 0)} м</dd></div>
+              <div><dt>{t("speedLive")}</dt><dd>{num(speedNow, 2)} м/с</dd></div>
+              <div><dt>{t("speedGhost")}</dt><dd>{num(w0, 2)} м/с</dd></div>
             </dl>
-            <p className={certified ? "badge ok" : "badge"}>
-              {certified
-                ? "Совпадает с сертификатом Python: γ = 1,373·10⁻³ с⁻¹."
-                : "Пересчитано той же формулой; сертификат снят при 4 иглах и Cₙ = 1."}
-            </p>
+            <p className={certified ? "badge ok" : "badge"}>{certified ? t("certOk") : t("certOther")}</p>
           </article>
 
           <article className="panel">
-            <p className="panel-kicker">УСТОЙЧИВОСТЬ ЯДРА · 2.8</p>
+            <p className="panel-kicker">{t("coreKicker")}</p>
             <div className="row">
               {(["rankine", "lamb_oseen"] as const).map((p) => (
                 <button key={p} className={`btn ${profileName === p ? "active" : ""}`} onClick={() => setProfileName(p)}>
-                  {p === "rankine" ? "Рэнкин" : "Лэмб–Озеен"}
+                  {p === "rankine" ? t("rankine") : t("lambOseen")}
                 </button>
               ))}
             </div>
             <ChartLine series={rayleighSeries} height={110} />
             <p className="note">
-              Φ(r) = 2Ωζ. min Φ = {rayleighReport.minRayleighDiscriminant.toExponential(2)};{" "}
-              {rayleighReport.axisymmetricSignTest === "no-negative-region-detected"
-                ? "отрицательных областей нет (знак центробежной устойчивости)"
-                : "есть отрицательная область"}.
-              Локальный знак — не полное доказательство.
+              {t("rayleighNote", {
+                phi: rayleighReport.minRayleighDiscriminant.toExponential(2),
+                verdict: rayleighReport.axisymmetricSignTest === "no-negative-region-detected"
+                  ? t("rayleighOk") : t("rayleighBad"),
+              })}
             </p>
             <table className="modal-table">
               <thead>
-                <tr><th>m</th><th>σ_m</th><th>класс</th></tr>
+                <tr><th>{t("colM")}</th><th>{t("colSigma")}</th><th>{t("colClass")}</th></tr>
               </thead>
               <tbody>
                 {SCENARIO_MODES.map((m) => (
@@ -297,7 +304,8 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
                     <td>{m}</td>
                     <td className="tabular">{modalRates.get(m)!.toFixed(3)}</td>
                     <td>
-                      {modalClass.get(m) === "growing" ? "рост" : modalClass.get(m) === "decaying" ? "затухание" : "нейтр."}
+                      {modalClass.get(m) === "growing" ? t("growing")
+                        : modalClass.get(m) === "decaying" ? t("decaying") : t("neutral")}
                     </td>
                   </tr>
                 ))}
@@ -305,49 +313,96 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
             </table>
             <div className="sliders-mini">
               <label>
-                g₀ · <b>{modal.baseGrowth.toFixed(2)}</b>
+                {t("g0")} · <b>{modal.baseGrowth.toFixed(2)}</b>
                 <input type="range" min={-0.2} max={0.4} step={0.01} value={modal.baseGrowth}
                   onChange={(e) => setModal({ ...modal, baseGrowth: Number(e.target.value) })} />
               </label>
               <label>
-                ν · <b>{modal.viscosity.toFixed(3)}</b>
+                {t("nu")} · <b>{modal.viscosity.toFixed(3)}</b>
                 <input type="range" min={0} max={0.05} step={0.001} value={modal.viscosity}
                   onChange={(e) => setModal({ ...modal, viscosity: Number(e.target.value) })} />
               </label>
               <label>
-                демпфирование игл · <b>{modal.needleDamping.toFixed(2)}</b>
+                {t("needleDamping")} · <b>{modal.needleDamping.toFixed(2)}</b>
                 <input type="range" min={0} max={0.3} step={0.01} value={modal.needleDamping}
                   onChange={(e) => setModal({ ...modal, needleDamping: Number(e.target.value) })} />
               </label>
             </div>
             <p className={modalMax <= 0 ? "badge ok" : "badge warn"}>
-              σ_m = g₀ − ν(k²+m²) − d_m + cross_m — декларированное замыкание,
-              не задача на собственные значения НС. max σ = {modalMax.toFixed(3)}:{" "}
-              {modalMax <= 0 ? "все моды затухают" : "есть растущая мода"}.
+              {t("modalBadge", {
+                max: modalMax.toFixed(3),
+                verdict: modalMax <= 0 ? t("modalBadgeAllDecay") : t("modalBadgeGrowing"),
+              })}
             </p>
           </article>
 
           <article className="panel">
-            <p className="panel-kicker">ЧАСТОТЫ КЕЛЬВИНА</p>
+            <p className="panel-kicker">{t("eigenKicker")}</p>
+            <p className="panel-sub">{t("eigenTitle")}</p>
+            <p className="note">
+              {t("eigenNote", {
+                abscissa: localeSci(lang, torn.growth_rate_max_s1),
+                grid: eigen.grid.join("×"),
+                control: localeSci(lang, eigen.control_resting.growth_rate_max_s1),
+              })}
+            </p>
+            <table className="modal-table">
+              <thead>
+                <tr>
+                  <th>{t("eigenColFamily")}</th>
+                  <th>{t("eigenColLattice")}</th>
+                  <th>{t("eigenColClosure")}</th>
+                  <th>{t("eigenColVerdict")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fams.map((f) => (
+                  <tr key={f.m}>
+                    <td>{f.m}</td>
+                    <td className="tabular">{f.lattice === null ? "—" : f.lattice.toExponential(2)}</td>
+                    <td className="tabular">{f.closure === null ? "—" : f.closure.toFixed(3)}</td>
+                    <td>
+                      {f.verdict === "both-growing" ? t("verdictBothGrowing")
+                        : f.verdict === "both-decaying" ? t("verdictBothDecaying")
+                        : f.verdict === "mismatch" ? t("verdictMismatch") : t("verdictUndecided")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="note">
+              {t("eigenConfront", {
+                agree: eigen.closure_confrontation.sign_agreements,
+                decided: eigen.closure_confrontation.decided,
+              })}
+            </p>
+            <p className={eigen.closure_confrontation.sign_agreements === eigen.closure_confrontation.decided ? "badge ok" : "badge"}>
+              {t("eigenBadge", {
+                nnz: torn.matrix_nnz.toLocaleString(lang === "ru" ? "ru-RU" : "en-US"),
+                resid: resid > 0 ? resid.toExponential(1) : "—",
+              })}
+            </p>
+          </article>
+
+          <article className="panel">
+            <p className="panel-kicker">{t("kelvinKicker")}</p>
             <ChartLine
               series={[{ points: band.map((b) => [b.k, b.omega]) as [number, number][], color: "#c98a4b" }]}
               height={100}
             />
             <p className="note">
-              Вещественная часть всех 60 собственных чисел равна −γ; на графике только частоты
-              изгиба ωₖ = β|μₖ|. Первая: {num(scales.omegaBend, 2)} рад/с. Иглы сдвигают спектр
-              влево на γ, не перестраивая частоты.
+              {t("kelvinNote", { omega: num(scales.omegaBend, 2) })}
             </p>
           </article>
 
           <article className="panel scope">
-            <p className="panel-kicker">ЧТО ЭТО НЕ ДОКАЗЫВАЕТ</p>
+            <p className="panel-kicker">{t("scopeKicker")}</p>
             <ul>
-              <li>Cₙ = 1 не измерен на Муре; γ пропорционален Cₙ.</li>
-              <li>R_c — прокси куплета (половина разделения), не ширина по разрушениям; P4 открыт.</li>
-              <li>Сцена — визуализация, не физический расчёт; физика живёт в сертификатах Stage 2.</li>
-              <li>Модальное замыкание 2.8 — феноменологическое; структурные коэффициенты — гипотезы.</li>
-              <li>Шторм идёт {num(STORM_SPEED_MS, 2)} м/с; призрак — мода Голдстоуна.</li>
+              <li>{t("scope1")}</li>
+              <li>{t("scope2")}</li>
+              <li>{t("scope3")}</li>
+              <li>{t("scope4")}</li>
+              <li>{t("scope5", { speed: num(STORM_SPEED_MS, 2) })}</li>
             </ul>
           </article>
         </aside>

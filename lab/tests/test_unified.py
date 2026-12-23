@@ -1,4 +1,4 @@
-"""Stage-6 unified laboratory tests: split conductivity, Coriolis, unified
+"""Unified laboratory tests: split conductivity, Coriolis, unified
 diagnostics, observed-sounding background, branch API, radar/track reference
 and the end-to-end driver protocol."""
 import json
@@ -14,9 +14,9 @@ for _p in (str(LAB), str(LAB / "unified")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from core.atmospheric_fv import AtmosphericFiniteVolume, load_sounding_profile, split_conductivity
-from unified.sounding import SOUNDING_CSV, UTC_12, UTC_18, load_sounding, sounding_config
-from unified.radar_reference import (
+from atmospheric_fv import AtmosphericFiniteVolume, load_sounding_profile, split_conductivity
+from sounding import SOUNDING_CSV, UTC_12, UTC_18, load_sounding, sounding_config
+from radar_reference import (
     comparability_pairs,
     load_radar_volume,
     model_vortex_reference,
@@ -24,8 +24,8 @@ from unified.radar_reference import (
     observed_velocity_couplet,
     spc_track,
 )
-from unified.run_unified_moore import main as run_unified_main
-from unified.run_unified_moore import moore_coriolis_f_s1
+from run_unified_moore import main as run_unified_main
+from run_unified_moore import moore_coriolis_f_s1
 from app import UnifiedLab
 
 
@@ -33,7 +33,7 @@ from app import UnifiedLab
 def test_split_conductivity_matches_compressible_closure():
     cp = 1004.5
     mu_mol, prandtl, prandtl_t = 1.81e-5, 0.71, 0.70
-    # Zero turbulent viscosity recovers the pre-Stage-6 molecular form.
+    # Zero turbulent viscosity recovers the pre-coupling molecular form.
     assert np.isclose(split_conductivity(mu_mol, 0.0, cp, prandtl, prandtl_t),
                       mu_mol * cp / prandtl, rtol=1e-14)
     # With turbulence the turbulent Prandtl number must actually matter.

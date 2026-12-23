@@ -1,6 +1,6 @@
 /**
  * Node selftest: the browser twin of section 2.8 must reproduce the
- * committed Python protocol lab/stage2/data/stage11_vortex_core.json.
+ * committed Python protocol lab/data/stage11_vortex_core.json.
  * Run from app/: npm run selftest
  */
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { runExperiment, modalGrowthRates, VortexProfile } from "./vortex_core.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const protocolPath = join(here, "..", "..", "..", "lab", "stage2", "data", "stage11_vortex_core.json");
+const protocolPath = join(here, "..", "..", "..", "lab", "data", "stage11_vortex_core.json");
 const protocol = JSON.parse(readFileSync(protocolPath, "utf8"));
 
 // 1. profile reports (Rayleigh diagnostics) must match the Python run

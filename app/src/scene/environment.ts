@@ -4,12 +4,14 @@
  * noise comes from the bundled perlin tile plus canvas-baked textures.
  */
 import * as THREE from "three";
-import { makeGroundTexture, makeSoftSprite } from "./textures";
+import { loadBakuSprite, makeGroundTexture, makeSoftSprite } from "./textures";
 
 export interface EnvironmentHandle {
   group: THREE.Group;
   /** flash strength 0..1 from the lightning module, brightens sky/clouds */
   update(elapsed: number, flash: number): void;
+  /** hide the procedural sky dome once the Baku panorama is active */
+  setPanoramaActive(active: boolean): void;
   dispose(): void;
 }
 
@@ -126,7 +128,8 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   disposables.push(wall.geometry, wallMat);
 
   // --- distant cloud banks (billboards around the horizon) ---
-  const bankTex = makeSoftSprite(256, 0.05, 1.9);
+  // Baku-baked volumetric puff; procedural canvas sprite as fallback
+  const bankTex = loadBakuSprite("./baku/cloud_puff.png", makeSoftSprite(256, 0.05, 1.9));
   disposables.push(bankTex);
   const bankMat = new THREE.SpriteMaterial({
     map: bankTex,
@@ -170,6 +173,10 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
         mat.uniforms.uFlash.value = flash;
       }
       skyMat.uniforms.uFlash.value = flash;
+    },
+    setPanoramaActive(active) {
+      // the panorama replaces the gradient dome (clouds/ground stay 3-D)
+      sky.visible = !active;
     },
     dispose() {
       for (const d of disposables) d.dispose();

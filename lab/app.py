@@ -4,7 +4,7 @@
 Only NumPy is required.  The browser talks to same-origin relative URLs, so the
 app works both locally and behind the Arena live-preview proxy.
 
-Stage-6 unification: one API, four physics branches.  ``/api/reset`` accepts a
+One API, four physics branches.  ``/api/reset`` accepts a
 ``branch`` selector with the values ``ns`` (pseudo-spectral incompressible
 Navier-Stokes with the Phase-Gyre control), ``boussinesq`` (buoyancy
 extension), ``compressible`` (periodic conservative ideal gas) and
@@ -28,16 +28,16 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
 
-from core.solver import FIBONACCI, PHI, THETA_B, TornadoSimulation  # noqa: E402
-from core.boussinesq import DEFAULT_BUOYANCY_CONFIG, BoussinesqTornadoSimulation  # noqa: E402
-from core.compressible import DEFAULT_COMPRESSIBLE_CONFIG, CompressibleTornadoSimulation  # noqa: E402
-from core.atmospheric_fv import DEFAULT_ATMOSPHERE, AtmosphericFiniteVolume  # noqa: E402
+from solver import FIBONACCI, PHI, THETA_B, TornadoSimulation  # noqa: E402
+from boussinesq import DEFAULT_BUOYANCY_CONFIG, BoussinesqTornadoSimulation  # noqa: E402
+from compressible import DEFAULT_COMPRESSIBLE_CONFIG, CompressibleTornadoSimulation  # noqa: E402
+from atmospheric_fv import DEFAULT_ATMOSPHERE, AtmosphericFiniteVolume  # noqa: E402
 
-# Stage-6 max-physics lane: the moist/storm-relative extension of the SI branch.
+# Max-physics lane: the moist/storm-relative extension of the SI branch.
 _UNIFIED = ROOT / "unified"
 if str(_UNIFIED) not in __import__("sys").path:
     __import__("sys").path.insert(0, str(_UNIFIED))
-from unified.moisture import MoistAtmosphericFiniteVolume, MOIST_DEFAULTS  # noqa: E402
+from moisture import MoistAtmosphericFiniteVolume, MOIST_DEFAULTS  # noqa: E402
 
 BRANCHES = ("ns", "boussinesq", "compressible", "atmospheric_fv")
 # Server-side resource caps for the heavier branches (the API is interactive).
@@ -46,7 +46,7 @@ ATMOSPHERIC_MAX_STEPS_PER_REQUEST = 5
 SPECTRAL_STEPS_PER_REQUEST = 30
 SPECTRAL_GRIDS = (8, 16, 24, 32)
 
-# Stage-6 keys accepted by the atmospheric branch on top of DEFAULT_ATMOSPHERE.
+# Extra keys accepted by the atmospheric branch on top of DEFAULT_ATMOSPHERE.
 MOIST_CONFIG_KEYS = set(MOIST_DEFAULTS)
 SOUNDING_CSV = ROOT.parent / "empirical" / "data" / "curated" / "moore_soundings.csv"
 SOUNDING_UTC = ("2013-05-20T12:00:00Z", "2013-05-20T18:00:00Z")
@@ -72,7 +72,7 @@ def _radar_reference_dict() -> dict:
     """Committed KTLX volume times for the R2 time alignment (cached)."""
     global _RADAR_CACHE
     if _RADAR_CACHE is None:
-        from unified.radar_reference import load_radar_volume
+        from radar_reference import load_radar_volume
         volume = load_radar_volume()
         _RADAR_CACHE = {"volume_start_utc": str(volume["volume_start_utc"]),
                         "volume_end_utc": str(volume["volume_end_utc"])}
@@ -82,11 +82,11 @@ def _radar_reference_dict() -> dict:
 def moore_preset(grid: int = 24) -> dict:
     """The R2 coupled Moore configuration fragment for the browser preset.
 
-    Same code path as unified/run_stage6_r2_r3.py: SPC/NCEI timing, frame
+    Same code path as unified/run_r2_r3.py: SPC/NCEI timing, frame
     velocity, radar-bounded seed scale, observed sounding, moisture and
     storm-relative wind all come from the committed records.
     """
-    from unified.moving_frame import (
+    from moving_frame import (
         build_seed_config,
         frame_velocity_vector,
         load_committed_couplets,
@@ -94,7 +94,7 @@ def moore_preset(grid: int = 24) -> dict:
         radar_bound_velocity_scale,
         time_alignment,
     )
-    from unified.run_unified_moore import moore_coriolis_f_s1
+    from run_unified_moore import moore_coriolis_f_s1
     grid = min(max(int(grid), 8), 48)
     timing = load_track_timing()
     couplet = load_committed_couplets()["observed_reference"]["tornado_couplets_track_anchored"]
@@ -230,7 +230,7 @@ class UnifiedLab:
                 "dissipation": (record.get("viscous_dissipation_w_m3", 0.0)
                                 + record.get("sgs_dissipation_w_m3", 0.0)),
                 "divergence_max": record.get("divergence_rms_s1"),
-                # Stage-6 SI readouts (populated by the moist extension when enabled).
+                # SI readouts (populated by the moist extension when enabled).
                 "speed_max_ms": record.get("speed_max_ms"),
                 "surface_mixing_ratio_g_kg": record.get("surface_mixing_ratio_g_kg"),
                 "column_water_vapour_kg_m2": record.get("column_water_vapour_kg_m2"),
@@ -284,7 +284,7 @@ class UnifiedLab:
             "speed_max": float(np.max(speed)),
             "vorticity_max": float(np.max(wmag)),
             "quantity": "vertical vorticity (s^-1), mid-height slice",
-            # Stage-6 extra SI slices for the browser selector (SI units).
+            # Extra SI slices for the browser selector (SI units).
             "slices": {
                 "wz": {"data": _rounded(wz[:, :, mid]), "label": "omega_z, mid-height (s^-1)"},
                 "speed": {"data": _rounded(speed[:, :, mid]), "label": "wind speed, mid-height (m/s)"},

@@ -1,5 +1,5 @@
 import numpy as np
-from core.atmospheric_fv import AtmosphericFiniteVolume
+from atmospheric_fv import AtmosphericFiniteVolume
 
 
 def small():
@@ -104,13 +104,13 @@ def test_stage5_dynamics_diagnostics_are_finite():
 
 
 def test_stage5_couette_wall_stress_matches_analytic_profile():
-    from validation.run_stage5_validation import wall_couette_check
+    from run_validation import wall_couette_check
     result = wall_couette_check()
     assert result['relative_wall_shear_error'] < 1e-12
 
 
 def test_stage5_zero_initial_radial_velocity_can_evolve():
-    from validation.run_stage5_validation import neutral_radial_seed_experiment
+    from run_validation import neutral_radial_seed_experiment
     result = neutral_radial_seed_experiment()
     assert result['initial_radial_velocity_max_abs_ms'] < 1e-12
     assert result['final_radial_velocity_annulus_mean_ms'] < 0.0

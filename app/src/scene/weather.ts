@@ -4,7 +4,7 @@
  * with 3-9 s intervals; flashes decay exponentially over ~0.35 s.
  */
 import * as THREE from "three";
-import { makeStreakSprite } from "./textures";
+import { loadBakuSprite, makeStreakSprite } from "./textures";
 
 export interface RainHandle {
   points: THREE.Points;
@@ -28,7 +28,8 @@ export function createRain(): RainHandle {
   };
   for (let i = 0; i < COUNT; i += 1) reset(i);
   geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  const tex = makeStreakSprite();
+  // Baku-baked streak texture; procedural canvas streak as fallback
+  const tex = loadBakuSprite("./baku/rain_streak.png", makeStreakSprite());
   const mat = new THREE.PointsMaterial({
     map: tex,
     color: new THREE.Color("#aeb6c2"),

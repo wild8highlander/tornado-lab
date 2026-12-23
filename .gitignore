@@ -3,5 +3,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# Node build artifacts
+node_modules/
+dist/
+
 # Editor artifacts
 .DS_Store

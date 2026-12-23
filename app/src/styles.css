@@ -110,3 +110,27 @@ input[type="range"] { accent-color: var(--copper); height: 28px; }
 .sliders-mini b { color: var(--fg); }
 
 .scope ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+
+/* bilingual switcher */
+.header-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+}
+.lang-switch {
+  display: flex;
+  gap: 6px;
+}
+.lang-switch .btn {
+  min-width: 52px;
+  padding: 7px 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.panel-sub {
+  margin: 2px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}

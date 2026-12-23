@@ -1,4 +1,4 @@
-"""Stage-6 repository-native moist branch tests.
+"""Repository-native moist branch tests.
 
 Covers: dry-parent parity, the exact discrete equilibrium of the observed
 moist background, the committed-column identities (mixing ratio, relative
@@ -20,8 +20,8 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from core.atmospheric_fv import AtmosphericFiniteVolume  # noqa: E402
-from unified.moisture import (  # noqa: E402
+from atmospheric_fv import AtmosphericFiniteVolume  # noqa: E402
+from moisture import (  # noqa: E402
     MoistAtmosphericFiniteVolume,
     load_moisture_profile,
     load_wind_profile,
@@ -29,7 +29,7 @@ from unified.moisture import (  # noqa: E402
     virtual_temperature_k,
     virtual_temperature_ratio,
 )
-from unified.moving_frame import frame_velocity_vector, load_track_timing  # noqa: E402
+from moving_frame import frame_velocity_vector, load_track_timing  # noqa: E402
 
 SOUNDING_CSV = _REPO / "empirical" / "data" / "curated" / "moore_soundings.csv"
 UTC_12 = "2013-05-20T12:00:00Z"

@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from core.solver import (
+from solver import (
     FIBONACCI,
     PHI,
     SpectralGrid,

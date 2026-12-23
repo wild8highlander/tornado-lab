@@ -3,10 +3,10 @@
  * orbiting the core. The rotation profile follows the Rankine family used
  * across the repository: solid body inside the core radius, V ~ 1/r
  * (Omega ~ 1/r^2) outside — the same profile the 2.6 constructed tornado
- * state and the Stage-9 needle gauge are built on.
+ * state and the needle gauge are built on.
  */
 import * as THREE from "three";
-import { makeSoftSprite } from "./textures";
+import { loadBakuSprite, makeSoftSprite } from "./textures";
 
 export interface VortexFieldHandle {
   group: THREE.Group;
@@ -34,7 +34,8 @@ export function createVortexField(): VortexFieldHandle {
     dustState[i * 4 + 3] = 0.25 + Math.random() * 0.8;
   }
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dustTex = makeSoftSprite(64, 0.08, 1.7);
+  // Baku-baked dust puff; procedural canvas sprite as fallback
+  const dustTex = loadBakuSprite("./baku/dust_puff.png", makeSoftSprite(64, 0.08, 1.7));
   const dustMat = new THREE.PointsMaterial({
     map: dustTex,
     color: new THREE.Color("#8d8371"),

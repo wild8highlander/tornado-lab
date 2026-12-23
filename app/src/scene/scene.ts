@@ -10,7 +10,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-import { loadPerlinTexture } from "./textures";
+import { loadPerlinTexture, loadBakuPanorama, loadBakuSprite, makeSoftSprite } from "./textures";
 import { createFunnel } from "./funnel";
 import { createEnvironment } from "./environment";
 import { createGroundSwirl } from "./groundSwirl";
@@ -52,7 +52,17 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
   renderer.domElement.style.display = "block";
   host.appendChild(renderer.domElement);
 
-  scene.fog = new THREE.FogExp2(new THREE.Color("#565e63"), 0.032);
+  scene.fog = new THREE.FogExp2(new THREE.Color("#5d646b"), 0.026);
+
+  // Baku-baked equirectangular storm panorama: scene background + environment
+  // lighting. The procedural sky dome stays as the fallback until it loads.
+  loadBakuPanorama((tex) => {
+    scene.background = tex;
+    scene.backgroundIntensity = 0.9;
+    scene.environment = tex;
+    scene.environmentIntensity = 0.45;
+    env.setPanoramaActive(true);
+  });
 
   // lights
   const hemi = new THREE.HemisphereLight(0xbfc7cf, 0x35322c, 1.0);
@@ -81,6 +91,27 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
   const overlay = createCertifiedOverlay();
   scene.add(overlay.trackRig);
   overlay.rebuildNeedles(modelRef.current.nTheta, modelRef.current.showSteel, modelRef.current.radar);
+
+  // Baku-baked funnel shell: crossed photographic slices of the Blender
+  // funnel, layered over the procedural GLSL funnel for volume
+  const shellTex = loadBakuSprite("./baku/funnel_sprite.png", makeSoftSprite(64, 0.4, 2.0));
+  const shellMat = new THREE.MeshBasicMaterial({
+    map: shellTex,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    color: new THREE.Color("#9aa0a8"),
+  });
+  const shellGroup = new THREE.Group();
+  const SHELL_H = TRUNK_HEIGHT * 1.9;
+  for (let i = 0; i < 3; i += 1) {
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(SHELL_H * 0.92, SHELL_H), shellMat);
+    plane.rotation.y = (i * Math.PI) / 3;
+    plane.renderOrder = 6;
+    shellGroup.add(plane);
+  }
+  scene.add(shellGroup);
 
   // certified point light inside the funnel base for grounding
   const baseGlow = new THREE.PointLight(0xd8b98a, 14, 12, 1.8);
@@ -169,6 +200,9 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
     funnelPos.x = damp(funnelPos.x, targetX, 8, dt);
     funnelPos.z = damp(funnelPos.z, targetZ, 8, dt);
     funnel.group.position.set(funnelPos.x + swayX * 0.8, 0, funnelPos.z + swayZ * 0.8);
+    shellGroup.position.set(funnel.group.position.x, 0, funnel.group.position.z);
+    shellGroup.rotation.y = elapsed * 0.05;
+    shellMat.opacity = model.radar ? 0.0 : 0.55;
     // chase camera: follow the storm along the track so the trunk stays in frame
     const dAlong = overlayState.along - chase.along;
     chase.along = overlayState.along;
@@ -204,6 +238,9 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
       observer.disconnect();
       controls.dispose();
       env.dispose();
+      shellTex.dispose();
+      shellMat.dispose();
+      shellGroup.children.forEach((c) => (c as THREE.Mesh).geometry.dispose());
       swirl.dispose();
       funnel.dispose();
       field.dispose();

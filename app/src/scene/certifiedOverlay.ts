@@ -1,6 +1,6 @@
 /**
  * Certified overlays — the physics objects drawn exactly from the browser
- * twin of section 2.7 (lab/stage2/pi_needles.py):
+ * twin of section 2.7 (lab/pi_needles.py):
  *   - the needle antenna: 30 stations x n_theta radial needles, golden
  *     collar step 458/1200, length pi/30 * R_c — the geometry whose
  *     antenna tensor equals (n_theta/2) I;

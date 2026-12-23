@@ -1,6 +1,6 @@
 # Tornado Lab — visualization console (app/)
 
-Standalone cinematic console for the Stage-2 physics of the repository.
+Standalone cinematic console for the physics of the repository.
 Vite + React + three.js (TypeScript, strict).  **The storm scene is a
 visualization; every number in the panels is computed in the browser from the
 same formulas as the certified Python modules** — no magic constants.
@@ -9,11 +9,13 @@ same formulas as the certified Python modules** — no magic constants.
 
 | Browser twin | Python source | Selftest |
 | --- | --- | --- |
-| `src/physics/needles.ts` | `lab/stage2/pi_needles.py` (2.7) | reproduces the certificate γ = 1.3728838912813e-3 s⁻¹ to 1e-9 |
-| `src/physics/vortex_core.ts` | `lab/stage2/vortex_core_stability.py` (2.8) | re-parses `lab/stage2/data/stage11_vortex_core.json` and asserts every per-mode growth rate to 1e-12 |
+| `src/physics/needles.ts` | `lab/pi_needles.py` (2.7) | reproduces the certificate γ = 1.3728838912813e-3 s⁻¹ to 1e-9 |
+| `src/physics/vortex_core.ts` | `lab/vortex_core_stability.py` (2.8) | re-parses `lab/data/stage11_vortex_core.json` and asserts every per-mode growth rate to 1e-12 |
+| `src/physics/lattice_eigen.ts` | `lab/lattice_eigen.py` (2.10) | re-parses `lab/data/stage2_lattice_eigen.json` |
+| `src/physics/analytical_invariants.selftest.ts` | `research/analytical_study/` (2.11 addendum) | asserts the exact analytical consequences of 2.7/2.8: scale invariance of γ/S_θ, Q₁ ≈ 936.9, golden-step multipole suppression, the screw trace invariant η_lat + η_heave = 2, and Q₁ invariance under a trunk flare |
 
 ```bash
-npm run selftest      # both twins against the committed Python protocols
+npm run selftest      # twins + analytical invariants against the committed Python protocols
 npm run build         # tsc --noEmit && vite build
 npm run dev           # http://localhost:5173
 ```
@@ -47,7 +49,7 @@ npm run dev           # http://localhost:5173
 - R_c is the couplet proxy (half the KTLX separation), not a damage width; P4
   stays open.
 - The 2.8 modal closure σ_m = g₀ − ν(k²+m²) − d_m + cross_m is the declared
-  reduced-order harness of `lab/stage2/vortex_core_stability.py`; the scenario
+  reduced-order harness of `lab/vortex_core_stability.py`; the scenario
   ranking is not evidence about real tornadoes.
 - Bundled `public/perlin-rgb-256.png` comes from the MIT-licensed three.js
   example repository (`examples/textures/noises/perlin`).

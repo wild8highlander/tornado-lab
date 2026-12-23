@@ -139,7 +139,7 @@ observables only. It does not show tangential tornado winds.
 ## 5. Reduced-model diagnostics and comparison boundary
 
 `scripts/compare_model.py` runs two short, reproducible configurations from the
-preserved pre-Stage-3 solver snapshot (`../legacy/lab-snapshot/`):
+pre-unification solver snapshot (periodic, dimensionless spectral prototype):
 
 - `phi_control`: 16³ grid, `Re=20`, `dt=0.02`, 25 steps, control/no rotation;
 - `phi_gyre`: the same base settings with gyre mode/rotation and gain 0.35.
@@ -200,11 +200,11 @@ indicators remain limited to the curated Moore observations; other event fields
 are explicitly marked not acquired. Reduced-lab outputs remain descriptive-only
 and are not physically comparable to the catalog without the forward operators
 and full-scale mapping listed above; the protocol that supplies them is
-specified in `docs/ROADMAP.md` (Stage 6, milestones R1–R3).
+specified in `docs/ROADMAP.md` (milestones R1–R3).
 
-## Addendum 2026-12-21 — Stage-6 R3 comparability flips (written rationale per CONTRIBUTING.md rule 5)
+## R3 comparability flips — written rationale per pair
 
-The Stage-6 forward operator (`lab/unified/forward_operator.py`) is now
+The forward operator (`lab/forward_operator.py`) is now
 committed: standard 4/3-earth beam geometry, radial projection
 `v_r = u sin(az) cos(el) + v cos(az) cos(el) + w sin(el)`, per-ray Nyquist
 folding `((v+V_n) mod 2Vn) − Vn`, and one common azimuthal-shear stencil
@@ -233,7 +233,7 @@ Consequences for the pairing status:
   damage-survey width; no damage-to-wind forward model exists in this
   repository.
 
-The legacy descriptive rows in `comparison_manifest.json` (dimensionless
+The descriptive-era rows in `comparison_manifest.json` (dimensionless
 prototype vs observations) remain `comparable=false` and are guarded by the
-new CI test `tests/test_stage6_comparability.py`: every `comparable=true`
-Stage-6 row must reference the committed R3 protocol entry.
+regression test `tests/test_comparability.py`: every `comparable=true`
+coupling row must reference the committed R3 protocol entry.

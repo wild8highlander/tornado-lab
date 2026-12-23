@@ -1,4 +1,4 @@
-"""Stage-6 R2 tests: storm-relative moving frame, track timing, radar-bounded seed.
+"""R2 tests: storm-relative moving frame, track timing, radar-bounded seed.
 
 Every expected value is recomputed from the committed CSV/NPZ records inside
 the test, so the tests fail if either the records or the derivation change
@@ -16,7 +16,7 @@ for _path in (str(_LAB), str(_LAB / "unified")):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from unified.moving_frame import (  # noqa: E402
+from moving_frame import (  # noqa: E402
     frame_transform,
     frame_velocity_vector,
     frame_position,
@@ -27,7 +27,7 @@ from unified.moving_frame import (  # noqa: E402
     storm_relative_wind_profile,
     time_alignment,
 )
-from unified.sounding import SOUNDING_CSV, UTC_12  # noqa: E402
+from sounding import SOUNDING_CSV, UTC_12  # noqa: E402
 
 
 def _radar_stub():
@@ -105,7 +105,7 @@ def test_storm_relative_wind_profile(timing):
     frame = frame_velocity_vector(timing)
     z = np.array([0.0, 250.0, 3000.0])
     profile = storm_relative_wind_profile(SOUNDING_CSV, UTC_12, frame, z)
-    from unified.moisture import load_wind_profile
+    from moisture import load_wind_profile
     wind = load_wind_profile(SOUNDING_CSV, utc=UTC_12)
     expected_u = np.interp(z, wind["height_agl_m"], wind["u_ms"]) - frame["east_ms"]
     assert np.allclose(profile["u_storm_relative_ms"], expected_u)
@@ -134,8 +134,8 @@ def test_seed_protocol_documentation_complete(timing, couplet):
     bound = radar_bound_velocity_scale(couplet)
     z = np.linspace(0.0, 3000.0, 10)
     profile = storm_relative_wind_profile(SOUNDING_CSV, UTC_12, frame, z)
-    from unified.moving_frame import build_seed_config
-    from unified.run_unified_moore import moore_coriolis_f_s1
+    from moving_frame import build_seed_config
+    from run_unified_moore import moore_coriolis_f_s1
     config = build_seed_config(timing, alignment, frame, couplet, bound,
                                SOUNDING_CSV, UTC_12, moore_coriolis_f_s1(), grid=16)
     protocol = seed_protocol(timing, alignment, frame, couplet, bound, profile, config)

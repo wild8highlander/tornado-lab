@@ -2,6 +2,12 @@
  * Procedural canvas textures — no external assets beyond the bundled perlin
  * tile (public/perlin-rgb-256.png, from the MIT-licensed three.js example
  * repository, examples/textures/noises/perlin).
+ *
+ * Cinematic assets baked in headless Blender via Baku (public/baku/*): an
+ * equirectangular storm-sky panorama, rendered cloud/dust puff sprites, a
+ * photographic funnel shell and a rain streak. Every loader here falls back
+ * to the procedural canvas texture when an asset is missing, so the scene
+ * degrades gracefully.
  */
 import * as THREE from "three";
 
@@ -10,6 +16,46 @@ export function loadPerlinTexture(): THREE.Texture {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
+/** Load a Baku-baked sprite; on error swap in the procedural fallback. */
+export function loadBakuSprite(url: string, fallback: THREE.Texture): THREE.Texture {
+  const loader = new THREE.TextureLoader();
+  let tex: THREE.Texture;
+  try {
+    tex = loader.load(url, undefined, undefined, () => {
+      // asset missing (e.g. bare dev checkout): use the procedural sprite
+      if (fallback.image) {
+        tex.image = fallback.image;
+        tex.needsUpdate = true;
+      }
+    });
+  } catch {
+    return fallback;
+  }
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** The Baku equirectangular storm panorama (scene.background / environment). */
+export function loadBakuPanorama(onLoaded?: (tex: THREE.Texture) => void): THREE.Texture | null {
+  const loader = new THREE.TextureLoader();
+  let tex: THREE.Texture | null = null;
+  try {
+    tex = loader.load(
+      "./baku/sky_panorama.jpg",
+      (t) => {
+        t.mapping = THREE.EquirectangularReflectionMapping;
+        t.colorSpace = THREE.SRGBColorSpace;
+        if (onLoaded) onLoaded(t);
+      },
+      undefined,
+      () => { /* keep the procedural sky */ },
+    );
+  } catch {
+    return null;
+  }
   return tex;
 }
 

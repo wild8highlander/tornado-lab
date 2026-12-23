@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from core.boussinesq import (
+from boussinesq import (
     BoussinesqTornadoSimulation,
     run_grid_convergence,
     run_timestep_convergence,

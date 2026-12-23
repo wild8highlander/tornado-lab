@@ -1,208 +1,213 @@
-# Roadmap — from the two-stage laboratory to full tornado construction
+# Дорожная карта — от единой лаборатории к полноценному строительству торнадо
 
-**Status, 2026-12-23.** The two-stage restructure is **merged on `main`**
-(cdd187a): Stage 1 is the verified core (`lab/core`, `lab/validation`,
-`lab/unified`), Stage 2 is the tested extension layer (`lab/stage2`,
-sections 2.1-2.6, 86 tests). The Stage-6 coupling milestones R1-R4 are
-**implemented and committed** with their protocols
-(`lab/data/stage6_r2_seed.json`,
-`empirical/data/curated/stage6_r3_comparison.json`,
-`lab/unified/STAGE6_UNIFIED_REPORT.md`); R5 (machine learning) and R6
-(release) remain open. Since the merge, two Stage-2 events changed the
-frontier:
+**Статус.** Лаборатория собрана в одну структуру и одну версию: ядро
+(четыре ветки решателей, контролируемая валидация, сопряжение с
+наблюдениями), слой расширений 2.1–2.11 и визуальная консоль с
+двуязычным интерфейсом. Тестовый поток: **203** тестов `lab`, **13**
+`empirical`, **8** `research` и четыре браузерных самотеста консоли
+(`npm run selftest`) — межъязыковой сертификат формул. Вехи сопряжения
+R1–R4 реализованы с закоммиченными протоколами; R5 (машинное обучение) и
+R6 (релиз) остаются открытыми. Уже выполнены и закоммичены:
 
-- **2.2 lattice matrix verified** (2026-12-23): the energy-row repair fixed
-  the wrap-face double counting, the wall-pressure brick, the viscous chain
-  rules and added the conduction block; the directional check improved from
-  the superseded 0.393 to **5.7e-8** — the double-precision
-  finite-difference noise floor of the RHS itself. The semi-discrete
-  Jacobian of the repository's own scheme is now an exact, tested object.
-- **2.6 tornado construction set added** (2026-12-23): balanced tornado
-  states on the lattice (closed-form gradient-wind deficit, discrete
-  pressure response, exact holding force), the linear spectrum through the
-  2.2 matrix, and the surface-heat-flux driving knob
-  (`lab/stage2/docs/STAGE2_TORNADO.md`, protocol
-  `lab/stage2/data/stage11_tornado_state.json`).
-- **2.7 + 2.8 integrated, 2.9 console added** (2026-12-23, later the same
-  day): the owner's Grok-workspace Stage-9 Π-needle stabilizer drop-in and
-  the Stage-11 vortex-core stability package are merged verbatim as Stage-2
-  sections 2.7 and 2.8 (13 + 7 tests; protocols
-  `stage9_pi_antenna.json`, `stage11_vortex_core{,_sweep}.json`), and the
-  repository gained a visualization console `app/` (Vite + React +
-  three.js) whose browser twins reproduce both Python protocols from their
-  own formulas — `npm run selftest` in `app/` is the cross-language
-  certificate.
+- **2.2 решёточная матрица верифицирована**: починка энергетической строки
+  устранила двойной учёт wrap-граней, кирпич пристеночного давления,
+  цепные правила вязкости и добавила блок теплопроводности; направленная
+  проверка улучшилась с устаревших 0.393 до **5.7e-8** — уровня шума
+  конечной разности двойной точности самой RHS. Полудискретный якобиан
+  `A(q)` собственной схемы — точный, проверенный объект.
+- **2.6 конструктор торнадо**: сбалансированные торнадо-состояния на
+  решётке (замкнутая форма градиентно-ветрового дефицита, дискретный
+  отклик давления, точное удержание), линейный спектр через матрицу 2.2 и
+  ручка поверхностного теплового потока (`lab/docs/tornado.md`, протокол
+  `lab/data/stage11_tornado_state.json`).
+- **2.7 + 2.8 + 2.9**: Π-игольный стабилизатор с замыканием γ без плотности
+  (сертификат γ = 1.3728838912813e-3 с⁻¹; протокол
+  `lab/data/stage9_pi_antenna.json`), лаборатория устойчивости ядра вихря
+  (протоколы `stage11_vortex_core{,_sweep}.json`) и визуальная консоль
+  `app/` (Vite + React + three.js), браузерные двойники которой
+  воспроизводят питонские протоколы из собственных формул —
+  `npm run selftest` в `app/` и есть межъязыковой сертификат.
+- **2.10 задача на собственные значения**: линеаризованная эйлерова задача
+  на верифицированной дискретизации 2.2 (`lattice_eigen.py`, протокол
+  `stage2_lattice_eigen.json`, 6 тестов): абсцисса вокруг сбалансированного
+  состояния 2.6a воспроизводит значение 2.6a, ведущие собственные векторы
+  промаркированы азимутальными семействами m = 0/1/2(+3 на сетке 12),
+  знаковая структура замыкания 2.8 сопоставлена с вычисленным спектром.
+  Консоль получила двуязычный интерфейс RU/EN и панель 2.10; сцена
+  использует кинематографичные ассеты (равнопромежуточная панорама грозы,
+  фотorealistic оболочка воронки, спрайты облаков/пыли).
+- **2.11 аналитическое приложение**: точные аналитические следствия
+  закоммиченных моделей 2.7/2.8 в `research/analytical_study/` —
+  инвариантность масштаба и сокращение R_c в γ, качество Кельвин-полосы
+  Q₁ ≈ 936.9 и его инвариантность при расширении ствола, точное обнуление
+  угловых моментов m = 1/m = 2 (радарная невидимость) и подавление
+  когерентной гармоники m = 4 золотым шагом 458/1200 в 50.9 раза (0.0197),
+  закон винтового следа η_lat + η_heave = 2 и тождество стальной длины
+  L_screw = L_needles = π·n_θ·R_c до 1.7e-16, порог заклёпок d₂ ≥ 0.130 для
+  квадрупольного семейства, статический порог расширения κ_crit ≈ 1.792,
+  тождество `lamb_oseen` с точным решением Бюргерса–Ротта (честная
+  поправка: истинный пик скорости на 1.1209·R₀), ненормальный (m=0, m=2)
+  транзиент. Пять воспроизводимых скриптов, четыре закоммиченных JSON
+  (0 различий на 1e-12), семь графиков и четвёртый браузерный самотест
+  `analytical_invariants.selftest.ts`.
 
-The roadmap below is therefore rebuilt around the question the owner set:
-**what is missing so that full tornadoes can be built, mathematically and
-then numerically, in this lattice.** Every milestone consumes committed
-files, produces a committed JSON protocol and a test, and has explicit
-acceptance criteria. Nothing beyond the statuses above is claimed as done.
+Дорожная карта построена вокруг вопроса: **чего не хватает, чтобы строить
+полноценные торнадо — математически, а затем численно — на этой решётке.**
+Каждая веха потребляет закоммиченные файлы, производит закоммиченный JSON-протокол
+и тест, имеет явные критерии приёмки. Всё, что не перечислено выше,
+не заявляется как сделанное.
 
-## Why the foundation is now sufficient
+## Почему фундамента достаточно
 
-A tornado in this lattice needs four things, and all four exist:
+Торнадо на этой решётке требует четырёх вещей — и все четыре есть:
 
-1. **A verified discrete scheme.** The SI finite-volume core with its
-   well-balanced hydrostatics, and — since the 2.2 repair — its exact
-   semi-discrete Jacobian `A(q)`, so any constructed state can be analysed
-   linearly, not only simulated.
-2. **A constructible tornado state.** 2.6 builds the barotropic
-   gradient-wind vortex with its closed-form deficit, holds it exactly
-   (`C = -rhs`), and measures its linear stability. The identities
-   (`dp/dr = rho u_theta^2/r`, Stokes circulation, core vorticity) are
-   tested to machine precision.
-3. **The observed anchors.** The Moore 2013 corpus (two Norman soundings,
-   the KTLX volume, the SPC track) already bounds the seed scale, fills the
-   moist background and feeds the comparability protocol.
-4. **The honest limits, measured.** The 2.6 protocol documents the scheme's
-   numerical viscosity (`nu ~ 0.5 a dx`) as the balance floor at vortex
-   cores, and 2.4 documents the sub-grid needle boundary. Both are now
-   first-class milestones (T2, T4) instead of silent gaps.
+1. **Верифицированная дискретная схема.** SI-ветка конечного объёма с
+   well-balanced гидростатикой и — после починки 2.2 — точным
+   полудискретным якобианом `A(q)`: любое сконструированное состояние можно
+   анализировать линейно, а не только симулировать.
+2. **Конструируемое торнадо-состояние.** 2.6 строит баротропный
+   градиентно-ветровой вихрь с замкнутой формой дефицита, держит его точно
+   (`C = -rhs`) и измеряет его линейную устойчивость. Тождества
+   (`dp/dr = rho u_theta^2/r`, циркуляция Стокса, завихренность ядра)
+   проверены до машинной точности.
+3. **Наблюдаемые якоря.** Корпус Мура-2013 (два зонда Нормана, объём KTLX,
+   трек SPC) ограничивает масштаб сида, заполняет влажный фон и питает
+   протокол сопоставимости.
+4. **Честные пределы — измеренные.** Протокол 2.6 документирует численную
+   вязкость схемы (`nu ~ 0.5 a dx`) как пол баланса в ядрах вихрей, а 2.4 —
+   подсеточную границу игл. Оба — вехи первого класса (T2, T4), а не тихие
+   пробелы.
 
-## Track T — the tornado track
+## Трек T — трек торнадо
 
-### T1 — Warm-core stratified equilibrium
+### T1 — тёпло-ядерное стратифицированное равновесие
 
-**Inputs:** `lab/stage2/tornado_state.py` (committed). **Effort:** S.
+**Входы:** `lab/tornado_state.py` (закоммичен). **Объём:** S.
 
-- **Work items:** extend the constructed state with the density
-  perturbation the vertical momentum of a stratified vortex requires,
-  `rho' = -(1/g) dz p'` (the repository's own ideal-gas closure converts it
-  to the energy row); keep the depth-uniform machinery as the control; the
-  radial balance error aloft (currently `O(Delta rho/rho)` ~ 15 % on the
-  Moore column) becomes the acceptance metric against the barotropic
-  control.
-- **Acceptance:** protocol `lab/stage2/data/stage12_warm_core.json` with the
-  radial-balance error profile of both variants; the z-momentum rows stay at
-  the well-balanced level (`< 1e-9`); a test in
-  `lab/stage2/tests/test_tornado_state.py`.
+- **Работы:** расширить сконструированное состояние возмущением плотности,
+  которого требует вертикальный импульс стратифицированного вихря,
+  `rho' = -(1/g) dz p'` (замыкание идеального газа репозитория переводит
+  его в энергетическую строку); глубинно-однородная машина остаётся
+  контролем; ошибка радиального баланса наверху (сейчас `O(Delta rho/rho)`
+  ~ 15 % на колонке Мура) — метрика приёмки против баротропного контроля.
+- **Приёмка:** протокол `lab/data/warm_core.json` с профилем ошибки
+  радиального баланса обоих вариантов; z-строки импульса остаются на
+  well-balanced уровне (`< 1e-9`); тест в
+  `lab/tests/test_tornado_state.py`.
 
-### T2 — Tornado-scale resolution ladder
+### T2 — лестница торнадо-масштабных разрешений
 
-**Inputs:** `lab/stage2/tornado_state.py` (the state construction and hold
-run at any grid; only the spectrum needs the 2.2 matrix and its memory
-budget). **Effort:** M-L.
+**Входы:** `lab/tornado_state.py` (конструкция состояния и удержание на
+любой сетке; спектру нужна матрица 2.2 и её бюджет памяти). **Объём:** M-L.
 
-- **Work items:** the construction set at tornado-scale cores — rc = 300 m
-  wants `dx <= 150 m`, i.e. the 40^3-96^3 ladder on the 6 km box; measure
-  the first-order residual convergence the 2.6 protocol already observed
-  (8^3 -> 16^3 halving), the discrete vorticity overshoot, and the hold
-  magnitude against grid refinement; the spectrum stays on grids the 2.2
-  matrix can assemble (<= 24^3 on the reference machine, recorded per run).
-- **Acceptance:** a resolution-difference table in
-  `lab/stage2/data/stage13_resolution.json` (state metrics and residual /
-  forcing per rung); no convergence claim beyond the measured first-order
-  trend.
+- **Работы:** набор конструкции при торнадо-масштабных ядрах — rc = 300 м
+  хочет `dx <= 150 м`, то есть лестница 40³–96³ на боксе 6 км; измерить
+  сходимость остатка первого порядка, которую протокол 2.6 уже наблюдал
+  (halving 8³ → 16³), выброс дискретной завихренности и величину удержания
+  против измельчения сетки; спектр — на сетках, которые матрица 2.2 может
+  собрать (<= 24³ на референсной машине, фиксируется в протоколе).
+- **Приёмка:** таблица разрешающих разностей в
+  `lab/data/resolution.json` (метрики состояния и остаток/форсинг по
+  ступеням); без заявлений о сходимости сверх измеренного тренда первого
+  порядка.
 
-### T3 — Genesis scenario: heated boundary layer, stretching amplification
+### T3 — сценарий генезиса: прогретый пограничный слой, усиление растяжением
 
-**Inputs:** 2.6b `SurfaceHeatedAtmosphere`, the 2.6 balanced mesocyclone,
-the 2.1 omega-z budget diagnostics. **Effort:** M.
+**Входы:** 2.6b `SurfaceHeatedAtmosphere`, сбалансированный мезоциклон 2.6,
+диагностика бюджета ωz из 2.1. **Объём:** M.
 
-- **Work items:** drive the observed moist background with a surface heat
-  flux, embed the balanced vortex, release the hold after the boundary
-  layer develops, and measure the near-surface vorticity amplification the
-  repo already diagnoses (the omega-z budget and the stretching invariants
-  of 2.1); audit the discrete energy budget against the verified 2.2
-  Jacobian.
-- **Acceptance:** protocol `lab/stage2/data/stage14_genesis.json` with the
-  amplification history and the energy-budget closure residual; the report
-  states explicitly that this is the stretching *mechanism* measured in the
-  lattice, not a claim that a real tornado forms at these resolutions.
+- **Работы:** возбудить наблюдённый влажный фон поверхностным тепловым
+  потоком, встроить сбалансированный вихрь, отпустить удержание после
+  развития пограничного слоя и измерить приземное усиление завихренности,
+  которое репозиторий уже диагностирует (бюджет ωz и инварианты
+  растяжения 2.1); сверить дискретный энергетический бюджет с
+  верифицированным якобианом 2.2.
+- **Приёмка:** протокол `lab/data/genesis.json` с историей усиления и
+  остатком замыкания энергетического бюджета; в отчёте явно сказано, что
+  это измеренный в решётке *механизм* растяжения, а не заявление, что
+  реальный торнадо формируется на этих разрешениях.
 
-### T4 — Two-way needle coupling
+### T4 — двусторонняя связь игл
 
-**Inputs:** 2.3 needle ensemble and 2.4 coupling preflight (currently
-one-way, constructed perturbation); the needle `feedback_force` already in
-`lab/stage2/needles.py`; the 2.7 Π-antenna drag closure and its γ-rate
-(the certified decay law of the translational mode). **Effort:** M.
+**Входы:** 2.3 игольный ансамбль и 2.4 preflight связи (сейчас одностороннее,
+сконструированное возмущение); `feedback_force` игл уже в
+`lab/needles.py`; γ-замыкание Π-антенны 2.7 (сертифицированный закон
+затухания трансляционной моды). **Объём:** M.
 
-- **Work items:** close the loop — the needle ensemble's tangential stress
-  enters the held dynamics as a documented sub-grid momentum source with a
-  stability boundary measured by the 2.2 matrix at the coupled state (the
-  antenna-gain spectrum of 2.3b is the tool).
-- **Acceptance:** protocol `lab/stage2/data/stage15_needle_feedback.json`
-  with the stability boundary and the feedback-force audit; the 2.4 honest
-  boundary note (a needle diameter spans ~0.02 cells at the committed
-  spacing) stays attached.
+- **Работы:** замкнуть контур — тангенциальное напряжение игольного
+  ансамбля входит в удерживаемую динамику как документированный
+  подсеточный источник импульса с границей устойчивости, измеренной
+  матрицей 2.2 в связанном состоянии (спектр антенного усиления 2.3b —
+  инструмент).
+- **Приёмка:** протокол `lab/data/needle_feedback.json` с границей
+  устойчивости и аудитом feedback-силы; честная заметка 2.4 (диаметр иглы
+  ~0.02 ячейки при закоммиченном шаге) остаётся при протоколе.
 
-### T5 — Observation-anchored design parameters
+### T5 — якорённые в наблюдениях параметры дизайна
 
-**Inputs:** `empirical/data/curated/radar_indicators.csv`, the R2
-radar-bounded seed protocol, 2.6. **Effort:** S.
+**Входы:** `empirical/data/curated/radar_indicators.csv`, протокол
+радарно-ограниченного сида R2, 2.6. **Объём:** S.
 
-- **Work items:** the 2.6 design parameters (`u_max`, `rc`) currently
-  default to construct values; anchor them to the observed circulation —
-  the radar-derived azimuthal shear and the SPC track width give the
-  bound, the moving-frame machinery gives the frame.
-- **Acceptance:** protocol `lab/stage2/data/stage16_anchored_state.json`
-  with the observed-vs-design parameter table and the comparability-manifest
-  extension per `CONTRIBUTING.md` rule 5.
+- **Работы:** параметры дизайна 2.6 (`u_max`, `rc`) сейчас — конструктивные
+  значения по умолчанию; якорить их к наблюдённой циркуляции —
+  радарный азимутальный сдвиг и ширина трека SPC дают границу, машина
+  подвижного фрейма даёт систему отсчёта.
+- **Приёмка:** протокол `lab/data/anchored_state.json` с таблицей
+  наблюдение-против-дизайна и расширением пер-парного манифеста
+  сопоставимости (флип `comparable` — только через явный протокол с
+  письменным обоснованием).
 
-## Track R — the remaining coupling milestones
+## Трек R — оставшиеся вехи сопряжения
 
-### R5 — Machine-learning lane (surrogates and priors)
+### R5 — машинно-обучательная линия (суррогаты и приоры)
 
-- **Inputs:** the wide SPC catalog (73,458 tracks) and curated indicator
-  tables; task formulations in [`MACHINE_LEARNING.md`](MACHINE_LEARNING.md)
-  (A environment->motion, B radar-field CNN, C physics-informed prior,
-  D climate time series).
-- **Role now:** fast surrogates that pre-screen T2/T3 configurations, and
-  priors for the T5 anchored states.
-- **Acceptance:** splits stratified by year/event to prevent leakage;
-  documented metrics; a pointer entry in `lab/unified/STAGE6_REPORT.md`.
-- **Effort:** M-L.
+- **Входы:** широкий каталог SPC (73 458 треков) и курируемые таблицы
+  индикаторов; постановки задач в [`MACHINE_LEARNING.md`](MACHINE_LEARNING.md)
+  (A environment->motion, B радарный CNN по полям, C physics-informed приор,
+  D климатические временные ряды).
+- **Роль сейчас:** быстрые суррогаты, предварительно отсеивающие
+  конфигурации T2/T3, и приоры для якорённых состояний T5.
+- **Приёмка:** разбиения стратифицированы по году/событию против утечки;
+  документированные метрики; указатель в `docs/VERIFICATION.md` (глава 7).
+- **Объём:** M-L.
 
-### R6 — Release protocol
+### R6 — протокол релиза
 
-- **Work items:** freeze the T1-T5 and R1-R4 configurations, finalise
-  `lab/unified/STAGE6_REPORT.md` and `lab/stage2/STAGE2_REPORT.md`, tag the
-  release, update `CITATION.cff` / the Zenodo deposit so the DOI covers the
-  two-stage laboratory with the tornado construction set.
-- **Effort:** S.
+- **Работы:** зафиксировать конфигурации T1–T5 и R1–R4, завершить
+  `docs/VERIFICATION.md` и `lab/docs/overview.md`, пометить релиз —
+  репозиторий живёт одной версией, поэтому «релиз» — это фиксация
+  конфигураций и протоколов, а не смена версии.
+- **Объём:** S.
 
-## Asset -> milestone map
+## Карта «актив → веха»
 
-| Asset (committed path) | Used by |
+| Актив (закоммиченный путь) | Кем используется |
 |---|---|
-| `lab/stage2/tornado_state.py` (+ protocol stage11) | T1-T5 |
-| `lab/stage2/lattice.py` (2.2, verified) | T1-T4 spectrum, T4 stability |
-| `lab/stage2/surface-flux mixin` (in tornado_state.py) | T3 |
-| `lab/stage2/needles.py` (ensemble, feedback force) | T4 |
-| `lab/stage2/pi_needles.py` (2.7 stabilizer, γ-closure) | T4 (the antenna gain enters the coupled-state spectrum) |
-| `lab/stage2/vortex_core_stability.py` (2.8 Rayleigh/modal harness) | T1/T2 diagnostics, benchmark lane for the linearized-NS eigenproblem |
-| `app/` (2.9 console, verified browser twins) | demonstration + cross-language certificate for 2.7/2.8 |
-| `lab/stage2/full_functions.py` (omega-z budget, stretching) | T3 |
+| `lab/tornado_state.py` (+ протокол stage11) | T1–T5 |
+| `lab/lattice.py` (2.2, верифицирована) | спектр T1–T4, устойчивость T4 |
+| surface-flux mixin (в `tornado_state.py`) | T3 |
+| `lab/needles.py` (ансамбль, feedback-сила) | T4 |
+| `lab/pi_needles.py` (2.7 стабилизатор, γ-замыкание) | T4 (антенное усиление входит в спектр связанного состояния) |
+| `lab/vortex_core_stability.py` (2.8 Рэлей/модальный стенд) | диагностика T1/T2, бенчмарк-линия для eigen-задачи линеаризованных НС |
+| `app/` (консоль, верифицированные браузерные двойники) | демонстрация + межъязыковой сертификат для 2.7/2.8 |
+| `lab/full_functions.py` (бюджет ωz, растяжение) | T3 |
 | `empirical/data/curated/radar_indicators.csv` | T5, R2 |
-| `empirical/data/curated/moore_soundings.csv` | T1-T3 backgrounds |
-| `lab/unified/moving_frame.py` (radar-bounded seed) | T5 |
-| `docs/MACHINE_LEARNING.md` (tasks A-D) | R5 |
-| `lab/data/stage6_r2_seed.json`, `stage6_r3_comparison.json` | T5 |
+| `empirical/data/curated/moore_soundings.csv` | фоны T1–T3 |
+| `lab/moving_frame.py` (радарно-ограниченный сид) | T5 |
+| `docs/MACHINE_LEARNING.md` (задачи A–D) | R5 |
+| `lab/data/stage6_r2_seed.json`, `empirical/data/curated/stage6_r3_comparison.json` | T5 |
 
-## What was retired from the previous roadmap
+## Принципы
 
-The old Stage-6 roadmap carried R1-R4 as open work; they are implemented
-with committed protocols and live in `lab/unified/` (their specification
-text is preserved in the git history of this file and in the reports). The
-"out of scope" list of that roadmap said microphysics and latent heating
-require formulas the repository does not contain — that scope rule still
-stands for **imported** closures; what changed is that the construction set
-now builds the vortex state mathematically from the repository's own
-relations, and the surface heat flux drives convection through the
-repository's own Fourier closure. No saturation-vapour-pressure, latent-heat
-or rain-drop formula has been imported, and none is planned.
-
-## Principles
-
-1. **Assets before ambition.** A milestone starts only when its input files
-   are already committed (all T1-T5 and R5 inputs are, today).
-2. **Protocols, not prose.** Every numeric statement ships as a committed
-   JSON protocol plus a test.
-3. **Design parameters are declared, not hidden.** The 2.6 profile is a
-   declared construct; its consequences are derived identities — the same
-   discipline the needle constants established.
-4. **Comparability is earned per pair.** `comparable=false` is the default;
-   the flip is an audited event.
-5. **Reports keep their history.** Stage reports are not retro-edited;
-   new results go to dated addenda and new sections.
+1. **Активы до амбиций.** Веха стартует только когда её входные файлы уже
+   закоммичены (все входы T1–T5 и R5 закоммичены сегодня).
+2. **Протоколы, а не проза.** Каждое численное утверждение выходит как
+   закоммиченный JSON-протокол плюс тест.
+3. **Параметры дизайна декларируются, а не прячутся.** Профиль 2.6 —
+   декларированная конструкция; его следствия — выведенные тождества —
+   та же дисциплина, что у констант игл.
+4. **Сопоставимость зарабатывается на пару.** `comparable=false` —
+   умолчание; флип — аудитируемое событие с письменным обоснованием.
+5. **Протоколы неизменяемы.** Закоммиченные записи не редактируются
+   задним числом; новые результаты выходят новыми протоколами и новыми
+   разделами документов.

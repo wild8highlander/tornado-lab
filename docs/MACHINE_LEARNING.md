@@ -7,7 +7,7 @@ It is written for the planned direction of the project: **training a neural
 network that, guided by the laboratory's formulas, predicts tornado motion**.
 
 > **Framing and role in the program.** The curated corpus supports *statistical*
-> learning and physics-informed experimentation, and in the Stage-6 roadmap
+> learning and physics-informed experimentation, and in the roadmap
 > (`ROADMAP.md`, milestone R5) trained models act as fast surrogates and
 > priors for the physics solver. Keep in mind while engineering features:
 > radar velocity is beam-projected radial velocity, EF ratings are
@@ -98,8 +98,8 @@ model-comparison rows **must** be kept as an exclusion mask.
 
 `model_baseline.json`, `model_phi_control_history.csv`,
 `model_phi_gyre_history.csv`, `model_diagnostics.csv` (34 rows) — produced by
-`scripts/compare_model.py` against the preserved pre-Stage-3 solver snapshot
-(`legacy/lab-snapshot/`). Dimensionless, no physical units; use as
+`scripts/compare_model.py` against the pre-unification spectral
+prototype). Dimensionless, no physical units; use as
 physics-model priors, never as observation targets.
 
 ## 2. Loading snippets

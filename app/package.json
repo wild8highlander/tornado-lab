@@ -3,13 +3,13 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Tornado Lab visualization console: certified Stage-2 physics panels (2.7 Pi-needles, 2.8 vortex-core stability) over a cinematic procedural three.js tornado scene.",
+  "description": "Tornado Lab visualization console: certified physics panels (2.7 Pi-needles, 2.8 vortex-core stability) over a cinematic procedural three.js tornado scene.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:only": "vite build",
     "preview": "vite preview",
-    "selftest": "node --experimental-strip-types src/physics/needles.selftest.ts && node --experimental-strip-types src/physics/vortex_core.selftest.ts"
+    "selftest": "node --experimental-strip-types src/physics/needles.selftest.ts && node --experimental-strip-types src/physics/vortex_core.selftest.ts && node --experimental-strip-types src/physics/lattice_eigen.selftest.ts && node --experimental-strip-types src/physics/analytical_invariants.selftest.ts"
   },
   "dependencies": {
     "react": "^19.2.0",

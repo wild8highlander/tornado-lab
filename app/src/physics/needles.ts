@@ -1,4 +1,4 @@
-/** Browser twin of lab/stage2/pi_needles.py (Stage-2 section 2.7). Same gauge, same anchors. */
+/** Browser twin of lab/pi_needles.py (section 2.7). Same gauge, same anchors. */
 
 export const PI_A = Math.PI / 1200;
 export const PI_L = Math.PI / 30;
