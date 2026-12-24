@@ -1,0 +1,250 @@
+{
+  "block": "scale_tornado",
+  "title": "Scaling the structural tornado by an observed radial multiplier",
+  "status": "reduced-order scaling: lambda from observed length/width; structural ratios preserved",
+  "base_scales": {
+    "BASE_LENGTH_M": 22289.4144,
+    "BASE_WIDTH_M": 173.7320732979074,
+    "BASE_RADIUS_M": 53.6861631170474,
+    "base_origin": "storm speed * duration (length) and funnel diameter (width)",
+    "velocity_exponent_default": 1.0
+  },
+  "formulas": {
+    "lambda_L": "L_observed / BASE_LENGTH_M",
+    "lambda_W": "W_observed / BASE_WIDTH_M",
+    "lambda_r": "exp((w_L ln(L/L0) + w_W ln(W/W0))/(w_L+w_W)); equal weights -> sqrt((L/L0)(W/W0))",
+    "scaled_length": "X' = lambda * X",
+    "scaled_velocity": "V' = lambda^a * V  (a = velocity exponent)",
+    "scaled_pressure": "p' = lambda^(2a) * p",
+    "scaled_mass_flux": "m' = lambda^(2+a) * m"
+  },
+  "declared_examples": {
+    "base_model_lambda_1": 1.0,
+    "moore_track": {
+      "length_m": 22289.4144,
+      "width_m": 1737.36,
+      "lambda_L": 1.0,
+      "lambda_W": 10.00022602056247,
+      "lambda_r": 3.1623133969552213
+    },
+    "ten_times_base": 10.000000000000002,
+    "fifteen_times_base": 15.0
+  },
+  "moore_anchor": {
+    "note": "Moore track length matches the base length by construction (duration anchor); width is the damage swath, ~10x the funnel diameter, so lambda_W >> lambda_L. lambda_r blends the two.",
+    "lambda_L": 1.0,
+    "lambda_W": 10.00022602056247,
+    "lambda_r": 3.1623133969552213
+  },
+  "catalog": {
+    "source": "empirical/data/curated/tornado_catalog.csv.gz",
+    "single_segment_tracks_used": 70687,
+    "rating_summary": {
+      "0": {
+        "rating": "EF0",
+        "count": 32792,
+        "lambda_L_mean": 0.08288717068440572,
+        "lambda_L_median": 0.021660649819494584,
+        "lambda_W_mean": 0.25333452224892755,
+        "lambda_W_median": 0.1578983055878285,
+        "lambda_r_mean": 0.11600402811161055,
+        "lambda_r_median": 0.05848230419904382,
+        "lambda_r_min": 0.0019494101399681273,
+        "lambda_r_max": 2.4658304544507685
+      },
+      "1": {
+        "rating": "EF1",
+        "count": 24890,
+        "lambda_L_mean": 0.2436203773136095,
+        "lambda_L_median": 0.10830324909747292,
+        "lambda_W_mean": 0.6348391564490415,
+        "lambda_W_median": 0.315796611175657,
+        "lambda_r_mean": 0.31663479749562107,
+        "lambda_r_median": 0.1949410139968127,
+        "lambda_r_min": 0.00616457613612692,
+        "lambda_r_max": 5.270189843248778
+      },
+      "2": {
+        "rating": "EF2",
+        "count": 9898,
+        "lambda_L_mean": 0.5030014450645683,
+        "lambda_L_median": 0.25992779783393505,
+        "lambda_W_mean": 1.0795939041649647,
+        "lambda_W_median": 0.5263276852927616,
+        "lambda_r_mean": 0.5842332744641826,
+        "lambda_r_median": 0.36742629806963556,
+        "lambda_r_min": 0.008718027177992221,
+        "lambda_r_max": 8.179721230603532
+      },
+      "3": {
+        "rating": "EF3",
+        "count": 2534,
+        "lambda_L_mean": 1.0287372599078526,
+        "lambda_L_median": 0.6801444043321299,
+        "lambda_W_mean": 2.049990253522714,
+        "lambda_W_median": 1.0526553705855233,
+        "lambda_r_mean": 1.1907530521065524,
+        "lambda_r_median": 0.8718027177992224,
+        "lambda_r_min": 0.019494101399681277,
+        "lambda_r_max": 8.662819829768127
+      },
+      "4": {
+        "rating": "EF4",
+        "count": 525,
+        "lambda_L_mean": 1.7792910434932092,
+        "lambda_L_median": 1.2490974729241877,
+        "lambda_W_mean": 3.2140375544964255,
+        "lambda_W_median": 2.1053107411710466,
+        "lambda_r_mean": 2.003301567945862,
+        "lambda_r_median": 1.5509759936188825,
+        "lambda_r_min": 0.019494101399681277,
+        "lambda_r_max": 10.07343047926076
+      },
+      "5": {
+        "rating": "EF5",
+        "count": 48,
+        "lambda_L_mean": 2.1616726835138387,
+        "lambda_L_median": 1.5747292418772563,
+        "lambda_W_mean": 4.578173649238205,
+        "lambda_W_median": 3.15796611175657,
+        "lambda_r_mean": 2.814101099580616,
+        "lambda_r_median": 2.662632810891688,
+        "lambda_r_min": 0.061645761361269216,
+        "lambda_r_max": 6.813014133477167
+      }
+    },
+    "decade_summary": {
+      "1950": {
+        "count": 4751,
+        "lambda_r_mean": 0.3126456360373343,
+        "lambda_r_median": 0.0974705069984064
+      },
+      "1960": {
+        "count": 6759,
+        "lambda_r_mean": 0.2404540166933662,
+        "lambda_r_median": 0.0640641544493908
+      },
+      "1970": {
+        "count": 8526,
+        "lambda_r_mean": 0.25457381284912667,
+        "lambda_r_median": 0.08037623914738695
+      },
+      "1980": {
+        "count": 8141,
+        "lambda_r_mean": 0.22711139973042363,
+        "lambda_r_median": 0.08674327518456343
+      },
+      "1990": {
+        "count": 11710,
+        "lambda_r_mean": 0.23324830613727845,
+        "lambda_r_median": 0.08718027177992224
+      },
+      "2000": {
+        "count": 12455,
+        "lambda_r_mean": 0.2880931176671558,
+        "lambda_r_median": 0.13077040766988338
+      },
+      "2010": {
+        "count": 11612,
+        "lambda_r_mean": 0.40540180949327936,
+        "lambda_r_median": 0.2067661693927919
+      },
+      "2020": {
+        "count": 6733,
+        "lambda_r_mean": 0.5220380148060424,
+        "lambda_r_median": 0.3030564815898407
+      }
+    },
+    "monotonic_lambda_r_by_rating": true,
+    "spearman_rating_vs_lambda_r": 0.4874077077723969,
+    "note": "Each tornado gets its own lambda.  Ratings are damage-based, so the monotonicity check is a consistency test, not a validation of wind speed."
+  },
+  "scaled_examples": {
+    "lambda_1_base": {
+      "lambda": 1.0,
+      "velocity_exponent": 1.0,
+      "R_core_m": 53.6861631170474,
+      "R_funnel_m": 86.8660366489537,
+      "R_funnel_over_R_core": 1.618033988749895,
+      "H_trunk_m": 168.66005564793943,
+      "V_max_ms": 23.25,
+      "U_in_ground_ms": 20.0,
+      "stream_width_m": 25.0,
+      "duration_s": 2340.0,
+      "storm_speed_ms": 9.52539076923077,
+      "pressure_deficit_center_pa": 621.6468749999999,
+      "pressure_deficit_core_edge_pa": 310.82343749999995,
+      "water_mass_flux_kg_s": 717.6144056358984,
+      "trunk_water_flux_kg_s": 560.6362544030457,
+      "debris_zmax_m": 202.50399568555983,
+      "b_const": 0.06238119412102824,
+      "note": "Linear (lambda) scaling of geometry; dynamics follow the chosen velocity exponent. Structural ratios (phi, b, trace invariant) are unchanged by scaling."
+    },
+    "lambda_10": {
+      "lambda": 10.0,
+      "velocity_exponent": 1.0,
+      "R_core_m": 536.861631170474,
+      "R_funnel_m": 868.660366489537,
+      "R_funnel_over_R_core": 1.618033988749895,
+      "H_trunk_m": 1686.6005564793943,
+      "V_max_ms": 232.5,
+      "U_in_ground_ms": 200.0,
+      "stream_width_m": 250.0,
+      "duration_s": 23400.0,
+      "storm_speed_ms": 95.25390769230769,
+      "pressure_deficit_center_pa": 62164.68749999999,
+      "pressure_deficit_core_edge_pa": 31082.343749999996,
+      "water_mass_flux_kg_s": 717614.4056358984,
+      "trunk_water_flux_kg_s": 560636.2544030456,
+      "debris_zmax_m": 2025.0399568555983,
+      "b_const": 0.06238119412102824,
+      "note": "Linear (lambda) scaling of geometry; dynamics follow the chosen velocity exponent. Structural ratios (phi, b, trace invariant) are unchanged by scaling."
+    },
+    "lambda_15": {
+      "lambda": 15.0,
+      "velocity_exponent": 1.0,
+      "R_core_m": 805.292446755711,
+      "R_funnel_m": 1302.9905497343054,
+      "R_funnel_over_R_core": 1.618033988749895,
+      "H_trunk_m": 2529.9008347190916,
+      "V_max_ms": 348.75,
+      "U_in_ground_ms": 300.0,
+      "stream_width_m": 375.0,
+      "duration_s": 35100.0,
+      "storm_speed_ms": 142.88086153846155,
+      "pressure_deficit_center_pa": 139870.54687499997,
+      "pressure_deficit_core_edge_pa": 69935.27343749999,
+      "water_mass_flux_kg_s": 2421948.619021157,
+      "trunk_water_flux_kg_s": 1892147.3586102792,
+      "debris_zmax_m": 3037.5599352833974,
+      "b_const": 0.06238119412102824,
+      "note": "Linear (lambda) scaling of geometry; dynamics follow the chosen velocity exponent. Structural ratios (phi, b, trace invariant) are unchanged by scaling."
+    },
+    "moore_lambda_r": {
+      "lambda": 3.1623133969552213,
+      "velocity_exponent": 1.0,
+      "R_core_m": 169.77247285616227,
+      "R_funnel_m": 274.6976314353895,
+      "R_funnel_over_R_core": 1.618033988749895,
+      "H_trunk_m": 533.355953506692,
+      "V_max_ms": 73.5237864792089,
+      "U_in_ground_ms": 63.24626793910443,
+      "stream_width_m": 79.05783492388053,
+      "duration_s": 7399.813348875218,
+      "storm_speed_ms": 30.122270840772064,
+      "pressure_deficit_center_pa": 6216.609254976344,
+      "pressure_deficit_core_edge_pa": 3108.304627488172,
+      "water_mass_flux_kg_s": 22693.729401260083,
+      "trunk_water_flux_kg_s": 17729.476094734444,
+      "debris_zmax_m": 640.3810984934082,
+      "b_const": 0.06238119412102824,
+      "note": "Linear (lambda) scaling of geometry; dynamics follow the chosen velocity exponent. Structural ratios (phi, b, trace invariant) are unchanged by scaling."
+    }
+  },
+  "model_notes": [
+    "lambda is derived from observed lengths only; no empirical value tunes the structural ratios.",
+    "Width is a damage swath / radar scale, not the funnel diameter; lambda_W is therefore an upper-ish scale.",
+    "Velocity exponent is a declared choice (1.0 linear, 0.5 Froude-like); results are reported for 1.0.",
+    "Structural ratios phi, b and the screw trace invariant are dimensionless and unchanged by scaling."
+  ]
+}

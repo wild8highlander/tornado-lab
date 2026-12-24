@@ -34,7 +34,7 @@ from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 
-_trapz = getattr(np, "trapezoid", np.trapz)
+_trapz = getattr(np, "trapezoid", None) or getattr(np, "trapz")
 
 _REPO = Path(__file__).resolve().parents[1]
 _LAB = _REPO / "lab"

@@ -1,30 +1,26 @@
-"""PHI·GYRE — единый конвейер всех вычислительных задач репозитория.
+"""PHI·GYRE — единая задача-ансамбль всех вычислений репозитория.
 
-Один большой код вместо отдельных run-скриптов: одна команда запускает весь
-непрерывный поток физики — от спектрального ядра и валидации веток через
-сопряжение с наблюдениями Мура-2013 и решёточную матрицу к игольным
-моделям, конструктору торнадо, Π-иглам и спектру решётки — и пишет один
-сводный артефакт ``lab/data/unified_results.json`` рядом с отдельными
-протоколами задач.
+Одна команда ``python -m lab.pipeline`` запускает ОДНУ задачу ``ensemble``:
+все блоки и все формулы репозитория считаются вместе в одном процессе и
+сводятся в один общий результат ``lab/data/unified_results.json``. Отдельных
+задач в конвейере нет: блоки — это части одной задачи-ансамбля.
 
 Запуск (из корня репозитория)::
 
-    python -m lab.pipeline                    # все задачи, полные параметры
-    python -m lab.pipeline --list             # таблица задач
-    python -m lab.pipeline --only lattice,pi_needles   # подмножество
+    python -m lab.pipeline                    # вся задача-ансамбль, полные параметры
+    python -m lab.pipeline --list             # одна задача и её блоки
+    python -m lab.pipeline --only lattice,pi_needles   # подмножество блоков
     python -m lab.pipeline --fast             # smoke-профиль в lab/data/_fast/
-    python -m lab.pipeline --set unified_moore.steps=120  # переопределить
+    python -m lab.pipeline --set unified_moore.steps=120  # переопределить блок
 
 или из ``lab/``::
 
     PYTHONPATH=. python -m pipeline
 
-Научное содержимое каждой задачи перенесено из её протокольного драйвера
-без изменений вычислительного ядра: те же параметры по умолчанию, те же
-артефакты в ``lab/data/``, те же схемы payload'ов. Задачи выполняются в
-порядке потока физики; каждая печатает только сводку, полные протоколы
-пишутся в файлы. Сводный результат содержит статус, время и headline-метрики
-каждой задачи.
+Научное содержимое блоков без изменений: те же параметры по умолчанию, те же
+артефакты в ``lab/data/``, те же схемы payload'ов. В одной задаче-ансамбле
+все блоки идут в порядке потока физики и передают результаты дальше; сводный
+результат содержит статус, время и headline-метрики всех блоков вместе.
 """
 from __future__ import annotations
 
@@ -80,10 +76,13 @@ from moisture import (  # noqa: E402
     load_wind_profile,
 )
 from moving_frame import (  # noqa: E402
+    MOORE_MEAN_LATITUDE_DEG,
+    OMEGA_EARTH_RAD_S,
     build_seed_config,
     frame_velocity_vector,
     load_committed_couplets,
     load_track_timing,
+    moore_coriolis_f_s1,
     radar_bound_velocity_scale,
     seed_protocol,
     storm_relative_wind_profile,
@@ -148,15 +147,6 @@ UTC_18 = "2013-05-20T18:00:00Z"
 # The committed needle-protocol end time (grid 24, 24 solver steps).
 COMMITTED_HORIZON_S = 1.2056217548314163
 OWNER_COUNT = 60
-OMEGA_EARTH_RAD_S = 7.292115e-5  # IERS planetary rotation rate
-MOORE_MEAN_LATITUDE_DEG = 35.3125  # midpoint of the SPC track start/end latitudes
-
-
-def moore_coriolis_f_s1(latitude_deg: float = MOORE_MEAN_LATITUDE_DEG) -> float:
-    """Planetary Coriolis parameter f = 2*Omega*sin(latitude) [s^-1]."""
-    return 2.0 * OMEGA_EARTH_RAD_S * math.sin(math.radians(latitude_deg))
-
-
 def _mem_available_gb() -> float:
     """Available memory from /proc/meminfo (fall back to total)."""
     try:
@@ -207,6 +197,16 @@ def write_csv_rows(path: Path, rows: list) -> Path:
         writer.writeheader()
         writer.writerows(rows)
     return path
+
+
+def _handoff(out_dir: Path, name: str) -> Path:
+    """Prefer the artifact produced by an earlier task in this run.
+
+    Falls back to the committed protocol for `--only` runs that start
+    from a task whose upstream step was not selected.
+    """
+    fresh = out_dir / name
+    return fresh if fresh.exists() else DATA / name
 
 
 def _finite(value: Any) -> float:
@@ -1136,7 +1136,8 @@ def task_r2_r3(cfg: dict) -> dict:
     les = not cfg.get("no_les", False)
 
     timing = load_track_timing()
-    pairs_json = load_committed_couplets()
+    pairs_path = _handoff(out_dir, "stage6_unified_radar_pairs.json")
+    pairs_json = load_committed_couplets(pairs_path)
     couplet = pairs_json["observed_reference"]["tornado_couplets_track_anchored"]
     radar = load_radar_volume()
     track = spc_track()
@@ -1152,6 +1153,7 @@ def task_r2_r3(cfg: dict) -> dict:
                                grid=grid, les=les)
 
     r2 = seed_protocol(timing, alignment, frame, couplet, bound, wind_profile, config)
+    r2["inputs"]["radar_pairs"] = str(pairs_path.relative_to(_REPO))
     r2_path = write_json(out_dir / "stage6_r2_seed.json", _clean(r2))
 
     started = time.time()
@@ -1211,6 +1213,110 @@ def task_r2_r3(cfg: dict) -> dict:
             "flipped_pairs": flipped}
 
 
+def task_radial_fit(cfg: dict) -> dict:
+    """Radial fit: Doppler snapshot -> generalized profile -> Delta p -> R_funnel -> EF catalog.
+
+    One task that closes the gap between the hard Rankine ansatz (alpha=beta=1)
+    and a profile fitted from the observed radial-velocity field, with the
+    cyclostrophic integral, a condensation closure for R_funnel and a
+    comparison against the SPC EF catalogue.
+    """
+    out_dir: Path = cfg["out_dir"]
+    sweep = int(cfg.get("sweep", 1))
+
+    radar = load_radar_volume()
+    track = spc_track()
+    sounding = load_sounding(UTC_12)
+
+    # 1. Full polar field V_r(r, phi) on the common grid.
+    observed_grid = observed_common_grid(radar, sweep=sweep)
+    V_r = observed_grid["fields"]["v_r"]
+    az = radar[f"sweep{sweep}_azimuth_deg"]
+    rng = radar["range_m"]
+
+    anchored = observed_tornado_couplets(radar, track, sweep=sweep)
+    cr = float(np.mean(anchored["couplet_range_m"]))
+    ca = float(np.mean(anchored["couplet_azimuth_deg"]))
+
+    # 2. Fit generalized profile.
+    from radial_fit import (  # noqa: E402
+        condensation_funnel_radius,
+        cyclostrophic_integral,
+        ef_catalog_comparison,
+        fit_profile_from_snapshot,
+        generalized_profile,
+        surface_dewpoint_k_from_csv,
+    )
+
+    fit = fit_profile_from_snapshot(V_r, rng, az, center_range_m=cr, center_azimuth_deg=ca)
+    alpha = float(fit["alpha"])
+    beta = float(fit["beta"])
+    V_m = float(fit["V_m_ms"])
+    R_m = float(fit["R_m_m"])
+
+    # 3. Cyclostrophic pressure from the fit (not from Rankine).
+    rho = float(sounding["meta"]["surface_pressure_pa"]) / (
+        287.05 * float(sounding["meta"]["surface_temperature_k"])
+    )
+    I0 = cyclostrophic_integral(0.0, alpha, beta)
+    I1 = cyclostrophic_integral(1.0, alpha, beta)
+    dp_center = rho * V_m * V_m * I0
+    dp_rm = rho * V_m * V_m * I1
+
+    # 4. Condensation closure -> R_funnel (metres), using the surface dewpoint.
+    dewpoint_k = surface_dewpoint_k_from_csv(SOUNDING_CSV, UTC_12)
+    r_funnel = condensation_funnel_radius(
+        dp_center, sounding, alpha=alpha, beta=beta, R_m_m=R_m, dewpoint_k=dewpoint_k,
+    )
+    phi_ratio_observed = float(r_funnel / max(R_m, 1e-12))
+
+    # 5. EF catalogue comparison.
+    ef_stats = ef_catalog_comparison()
+
+    # 6. Generalized profile samples for the artifact.
+    r_samples = np.linspace(0.0, max(5.0 * R_m, 1.0), 201)
+    profile_samples = generalized_profile(r_samples, V_m, R_m, alpha, beta)
+
+    result = {
+        "fit": fit,
+        "rho_surface_kg_m3": _finite(rho),
+        "I0_integral": _finite(I0),
+        "I1_integral": _finite(I1),
+        "dp_center_pa": _finite(dp_center),
+        "dp_at_rm_pa": _finite(dp_rm),
+        "dewpoint_surface_k": _finite(dewpoint_k),
+        "r_funnel_m": _finite(float(r_funnel)),
+        "phi_ratio_observed": _finite(phi_ratio_observed),
+        "phi_ratio_ansatz": 1.618033988749895,
+        "ef_stats": ef_stats,
+        "profile_samples": {
+            "r_m": [float(v) for v in r_samples[::10]],
+            "V_ms": [float(v) for v in np.asarray(profile_samples)[::10]],
+        },
+        "interpretation": "fit from the observed polar field; phi ratio is an output, not an ansatz",
+        "caveats": [
+            "V_r is beam-projected and Nyquist-folded; the envelope fit is a proxy",
+            "condensation closure uses the surface dewpoint only; for this fit the "
+            "pressure deficit is far below the moisture deficit, so R_funnel collapses "
+            "to the core (phi ratio 0) - a proper treatment needs cloud-base height",
+            "F/EF ratings are damage-based, not direct wind measurements",
+        ],
+    }
+    write_json(out_dir / "stage12_radial_fit.json", _clean(result))
+
+    return {
+        "artifacts": ["stage12_radial_fit.json"],
+        "V_m_ms": _finite(V_m),
+        "R_m_m": _finite(R_m),
+        "alpha": _finite(alpha),
+        "beta": _finite(beta),
+        "dp_center_pa": _finite(dp_center),
+        "dp_at_rm_pa": _finite(dp_rm),
+        "r_funnel_m": _finite(float(r_funnel)),
+        "phi_ratio_observed": _finite(phi_ratio_observed),
+        "ef_spearman_rho": ef_stats.get("spearman_rho_rating_vs_lambda_r"),
+    }
+
 def task_r4_harness(cfg: dict) -> dict:
     """R4: convergence and sensitivity policy for the coupled configuration."""
     out_dir: Path = cfg["out_dir"]
@@ -1219,11 +1325,12 @@ def task_r4_harness(cfg: dict) -> dict:
     steps = int(cfg.get("steps", 12))
     dt_factors = [float(x) for x in cfg.get("dt_factors", "1.0,0.5").split(",")]
     use_cache = not cfg.get("no_cache", False)
+    pairs_path = _handoff(out_dir, "stage6_unified_radar_pairs.json")
 
     def coupled_config(grid: int, velocity_scale_factor: float = 1.0,
                        rotation: bool = True) -> dict:
         timing = load_track_timing()
-        couplet = load_committed_couplets()["observed_reference"][
+        couplet = load_committed_couplets(pairs_path)["observed_reference"][
             "tornado_couplets_track_anchored"]
         volume = load_radar_volume()
         radar = {"volume_start_utc": str(volume["volume_start_utc"]),
@@ -1381,7 +1488,7 @@ def task_r4_harness(cfg: dict) -> dict:
 def task_full_functions(cfg: dict) -> dict:
     """Full derived-function suite on the committed coupled-case snapshot."""
     out_dir: Path = cfg["out_dir"]
-    fields_path = Path(cfg.get("fields", str(DATA / "stage6_r2_moore_moist_fields.npz")))
+    fields_path = Path(cfg.get("fields", str(_handoff(out_dir, "stage6_r2_moore_moist_fields.npz"))))
     nu = float(cfg.get("nu", 0.0))
     snap = np.load(fields_path, allow_pickle=False)
     config = json.loads(str(snap["config_json"]))
@@ -1554,7 +1661,8 @@ def _bias(sig_ap, sig_pt) -> dict:
 def _needles_run_grid(n: int, cfg: dict, horizon: float | None) -> dict:
     """One needle rung: coupled run + aperture/point needle readout."""
     timing = load_track_timing()
-    couplet = load_committed_couplets()["observed_reference"][
+    pairs_path = _handoff(Path(cfg["out_dir"]), "stage6_unified_radar_pairs.json")
+    couplet = load_committed_couplets(pairs_path)["observed_reference"][
         "tornado_couplets_track_anchored"]
     volume = load_radar_volume()
     alignment = time_alignment(timing, {"volume_start_utc": str(volume["volume_start_utc"]),
@@ -1701,9 +1809,10 @@ def _needles_run_grid(n: int, cfg: dict, horizon: float | None) -> dict:
 def task_needles(cfg: dict) -> dict:
     """Needle antenna: single-grid protocol + aperture ladder (brick 2)."""
     out_dir: Path = cfg["out_dir"]
+    pairs_path = _handoff(out_dir, "stage6_unified_radar_pairs.json")
     inputs = {
         "sounding": "empirical/data/curated/moore_soundings.csv",
-        "radar_pairs": "lab/data/stage6_unified_radar_pairs.json",
+        "radar_pairs": str(pairs_path.relative_to(_REPO)),
         "spc_track": "empirical/data/curated/moore_spc_whole_track.csv",
     }
     summary = {}
@@ -1945,7 +2054,8 @@ def _continuous_span_average(mid: float, ell: float, beta: float,
                              nodes: int = 4001) -> complex:
     """The continuous antenna readout of e^{i beta z} over one span."""
     ts = np.linspace(mid - 0.5 * ell, mid + 0.5 * ell, nodes)
-    return complex(np.trapezoid(np.exp(1j * beta * ts), ts) / ell)
+    trap = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+    return complex(trap(np.exp(1j * beta * ts), ts) / ell)
 
 
 def task_needle_derivation(cfg: dict) -> dict:
@@ -1955,9 +2065,11 @@ def task_needle_derivation(cfg: dict) -> dict:
     horizon = float(cfg.get("horizon", COMMITTED_HORIZON_S))
     nr, na, nz = int(cfg.get("nr", 3)), int(cfg.get("na", 6)), int(cfg.get("nz", 4))
 
+    pairs_path = _handoff(out_dir, "stage6_unified_radar_pairs.json")
+
     def run_rung(n: int) -> dict:
         timing = load_track_timing()
-        couplet = load_committed_couplets()["observed_reference"][
+        couplet = load_committed_couplets(pairs_path)["observed_reference"][
             "tornado_couplets_track_anchored"]
         volume = load_radar_volume()
         alignment = time_alignment(timing, {"volume_start_utc": str(volume["volume_start_utc"]),
@@ -2164,7 +2276,7 @@ def task_needle_derivation(cfg: dict) -> dict:
         "horizon_s": horizon,
         "inputs": {
             "sounding": "empirical/data/curated/moore_soundings.csv",
-            "radar_pairs": "lab/data/stage6_unified_radar_pairs.json",
+            "radar_pairs": str(pairs_path.relative_to(_REPO)),
             "spc_track": "empirical/data/curated/moore_spc_whole_track.csv",
         },
     }
@@ -2324,14 +2436,15 @@ def task_vortex_core(cfg: dict) -> dict:
                               "d025": sweep[-1]["max_growth"]}}
 
 
-def _closure_rates() -> dict:
+def _closure_rates(out_dir: Path) -> dict:
     """The modal closure's declared per-m rates for the control scenario.
 
-    Read from the committed vortex-core protocol (scenario ``control``), so
-    the confrontation below compares against exactly what that protocol
+    Read from the vortex-core protocol produced earlier in the same run
+    (falling back to the committed protocol for an isolated --only run),
+    so the confrontation compares against exactly what that protocol
     declares, not a re-derivation.
     """
-    path = DATA / "stage11_vortex_core.json"
+    path = _handoff(out_dir, "stage11_vortex_core.json")
     data = json.loads(path.read_text(encoding="utf-8"))
     scen = data["scenarios"]["control"]
     rates = scen["growth_rates"]
@@ -2347,7 +2460,7 @@ def task_lattice_eigen(cfg: dict) -> dict:
     m_max = int(cfg.get("m_max", 6))
     refine = not cfg.get("no_refine", False)
 
-    closure = _closure_rates()
+    closure = _closure_rates(out_dir)
     started = time.time()
     rc = float(cfg["rc"]) if cfg.get("rc") is not None else 2.5 * (6000.0 / n)
     cfg_sim = {"nx": n, "ny": n, "nz": n,
@@ -2399,9 +2512,11 @@ def task_grid_lab(cfg: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Task registry — the single continuous physics flow
+# One task: the unified ensemble of all blocks and formulas
 # ---------------------------------------------------------------------------
-class Task:
+class Block:
+    """One formula block inside the single ensemble task."""
+
     def __init__(self, name: str, section: str, weight: str, description: str,
                  func: Callable, fast: dict):
         self.name = name
@@ -2412,87 +2527,230 @@ class Task:
         self.fast = fast  # parameter overrides for the smoke profile
 
 
+# Internal blocks of the one ensemble task, in physics-flow order.
+BLOCKS: list[Block] = [
+    Block("gyre_experiment", "core", "S",
+          "Spectral NS + phase-gyre control vs baseline (2.x core branch)",
+          task_gyre_experiment,
+          {"grid": 8, "steps": 40}),
+    Block("atmospheric_studies", "validation", "M",
+          "SI finite-volume branch: grid study, DNS/LES pair, well-balanced rest",
+          task_atmospheric_studies,
+          {"grids": "12,16", "dns_grid": 16}),
+    Block("validation1", "validation", "M",
+          "Acoustic pulse, wall Couette, zero-radial-velocity seed",
+          task_validation1, {}),
+    Block("validation2", "validation", "L",
+          "Acoustic sweep, moving-lid Couette, radial controls (cached)",
+          task_validation2,
+          {"acoustic_grids": "24", "acoustic_amps": "0.25", "couette_nz": "16"}),
+    Block("dynamics_studies", "validation", "M",
+          "Boundary comparison, characteristic ghost check, large-grid smoke",
+          task_dynamics_studies,
+          {"matched_grid": 16, "matched_steps": 2, "ghost_grid": 12,
+           "large_grid": 24, "large_steps": 1}),
+    Block("boussinesq_studies", "branches", "S",
+          "Boussinesq grid/time-step sensitivity",
+          task_boussinesq_studies, {}),
+    Block("compressible_studies", "branches", "S",
+          "Compressible DNS/LES pair and resolution/time-step studies",
+          task_compressible_studies, {}),
+    Block("les_studies", "branches", "S",
+          "LES on/off and LES grid/time-step sensitivity",
+          task_les_studies, {}),
+    Block("unified_moore", "coupling", "L",
+          "Cross-branch invariants, Moore coupled cases, radar pair protocol (R1)",
+          task_unified_moore,
+          {"grid": 16, "steps": 8, "spectral_steps": 6, "atmospheric_steps": 4}),
+    Block("r2_r3", "coupling", "M",
+          "Storm-relative seed, coupled moist run, forward operator flips (R2+R3)",
+          task_r2_r3,
+          {"grid": 12, "steps": 4}),
+    Block("radial_fit", "coupling", "M",
+          "Generalized radial profile fit from Doppler snapshot (alpha, beta, modes, Delta p, R_funnel, EF catalog)",
+          task_radial_fit,
+          {"sweep": 1}),
+    Block("r4_harness", "coupling", "M",
+          "Grid ladder, dt refinement, seed ensemble, Coriolis control (R4)",
+          task_r4_harness,
+          {"ladder": "12,16", "steps": 3}),
+    Block("full_functions", "coupling", "S",
+          "Full derived-function suite on the coupled snapshot (2.1)",
+          task_full_functions, {}),
+    Block("lattice", "lattice", "M",
+          "Lattice matrix + directional finite-difference check (2.2)",
+          task_lattice,
+          {"grid": 8}),
+    Block("needle_ensemble", "needles", "S",
+          "Mixed vortex-needle ensemble scenarios (2.3a)",
+          task_needle_ensemble, {}),
+    Block("needles", "needles", "L",
+          "Needle antenna: single grid + aperture ladder (2.3b)",
+          task_needles,
+          {"grid": 12, "steps": 3, "ladder": "12,24", "antenna_max_grid": 24}),
+    Block("needle_derivation", "needles", "L",
+          "Analytic derivation and inevitability audit (2.3c)",
+          task_needle_derivation,
+          {"ladder": "12,24"}),
+    Block("needle_coupling", "needles", "M",
+          "Divergence-free needle perturbations in atmospheric FV (2.4)",
+          task_needle_coupling,
+          {"grid": 12, "steps": 3}),
+    Block("pi_needles", "needles", "S",
+          "Pi-needle antenna certificate (2.7)",
+          task_pi_needles, {}),
+    Block("grid_lab", "lattice", "M",
+          "Periodic-grid discretization laboratory (2.5)",
+          task_grid_lab,
+          {"resolutions": "16,32"}),
+    Block("tornado_state", "core", "M",
+          "Tornado state construct, hold and spectrum (2.6)",
+          task_tornado_state, {}),
+    Block("vortex_core", "core", "S",
+          "Vortex-core stability certificate + damping sweep (2.8)",
+          task_vortex_core, {}),
+    Block("lattice_eigen", "lattice", "L",
+          "Linearized-Euler eigenproblem on the lattice (2.10)",
+          task_lattice_eigen,
+          {"grid": 8, "grid2": 8, "k": 6, "no_refine": True}),
+]
+
+# Formula families that are active together inside the one ensemble task.
+FORMULA_FAMILIES: list[dict] = [
+    {"family": "spectral_ns_phase_gyre",
+     "modules": ["lab/solver.py", "lab/moving_frame.py"],
+     "formulas": "incompressible NS, Coriolis term, Phase-Gyre/Btheta"},
+    {"family": "boussinesq_les",
+     "modules": ["lab/boussinesq.py"],
+     "formulas": "Boussinesq buoyancy + constant-Cs Smagorinsky LES"},
+    {"family": "compressible_dns_les",
+     "modules": ["lab/compressible.py"],
+     "formulas": "conservative compressible ideal-gas equations"},
+    {"family": "atmospheric_fv_si",
+     "modules": ["lab/atmospheric_fv.py", "lab/moisture.py", "lab/sounding.py"],
+     "formulas": "SI finite-volume atmosphere, moisture, Coriolis, sounding profiles"},
+    {"family": "radar_forward_operator",
+     "modules": ["lab/radar_reference.py", "lab/forward_operator.py",
+                 "lab/moving_frame.py"],
+     "formulas": "radar couplets, storm-relative frame, forward comparability"},
+    {"family": "derived_functions",
+     "modules": ["lab/operators.py", "lab/full_functions.py"],
+     "formulas": "sparse operators and full derived-function suite"},
+    {"family": "lattice_jacobian",
+     "modules": ["lab/lattice.py"],
+     "formulas": "semi-discrete RHS Jacobian and directional check"},
+    {"family": "needle_models",
+     "modules": ["lab/needle_model.py", "lab/needles.py", "lab/needle_derivation.py"],
+     "formulas": "needle ensemble, aperture matrix, analytical derivation"},
+    {"family": "needle_coupling",
+     "modules": ["lab/needle_coupling.py"],
+     "formulas": "divergence-free filtered needle perturbation"},
+    {"family": "pi_needles",
+     "modules": ["lab/pi_needles.py"],
+     "formulas": "Pi-needle Goldstone-mode stabilizer certificate"},
+    {"family": "grid_lab",
+     "modules": ["lab/vortex_grid_lab.py"],
+     "formulas": "FD2/FD4/Fourier, MAC projection, stretch identity"},
+    {"family": "tornado_state",
+     "modules": ["lab/tornado_state.py"],
+     "formulas": "tornado construct, holding force, linear spectrum"},
+    {"family": "vortex_core",
+     "modules": ["lab/vortex_core_stability.py"],
+     "formulas": "Rayleigh discriminant and modal closure"},
+    {"family": "lattice_eigen",
+     "modules": ["lab/lattice_eigen.py"],
+     "formulas": "linearized-Euler lattice eigenproblem"},
+]
+
+
+def task_ensemble(cfg: dict) -> dict:
+    """Run every block and formula in one call: the single ensemble task.
+
+    All blocks run in the same process and the same invocation; their results
+    go into one combined summary. ``blocks``/``fast``/``sets`` only narrow the
+    subset or the parameter profile inside this same task.
+    """
+    out_dir: Path = cfg["out_dir"]
+    fast = bool(cfg.get("fast", False))
+    sets: dict[str, dict] = cfg.get("sets") or {}
+    wanted = cfg.get("blocks")
+    unknown = sorted(set(wanted or []) - {b.name for b in BLOCKS})
+    if unknown:
+        raise ValueError(f"unknown blocks: {', '.join(unknown)}")
+    selected = [b for b in BLOCKS if wanted is None or b.name in wanted]
+
+    print(f"      blocks: {len(selected)}/{len(BLOCKS)}, "
+          f"formula families: {len(FORMULA_FAMILIES)}, one task")
+    metrics: dict[str, dict] = {}
+    artifacts: list[str] = []
+    failed: list[str] = []
+    total_block_seconds = 0.0
+    for i, block in enumerate(selected, 1):
+        bcfg: dict[str, Any] = {"out_dir": out_dir}
+        if fast:
+            bcfg.update({k: v for k, v in block.fast.items()
+                         if not k.endswith("_note")})
+        if block.name in sets:
+            bcfg.update(sets[block.name])
+        label = f"      [{i:>2}/{len(selected)}] {block.name}"
+        print(f"{label:<48} ({block.section}, weight {block.weight}) ...",
+              flush=True)
+        t0 = time.time()
+        try:
+            summary = block.func(bcfg)
+            wall = time.time() - t0
+            block_artifacts = summary.pop("artifacts", [])
+            artifacts.extend(block_artifacts)
+            metrics[block.name] = {
+                "status": "ok", "wall_seconds": round(wall, 2),
+                "artifacts": block_artifacts, "metrics": summary,
+            }
+            total_block_seconds += wall
+            print(f"{'':<48}ok   {wall:7.1f}s  "
+                  f"{json.dumps(summary, default=str)[:150]}")
+        except Exception:
+            wall = time.time() - t0
+            err = traceback.format_exc(limit=6)
+            failed.append(block.name)
+            total_block_seconds += wall
+            metrics[block.name] = {
+                "status": "error", "wall_seconds": round(wall, 2),
+                "artifacts": [], "error": err.strip().splitlines()[-1],
+            }
+            print(f"{'':<48}FAIL {wall:7.1f}s  "
+                  f"{err.strip().splitlines()[-1]}")
+
+    return {
+        "title": "PHI-GYRE unified ensemble: all blocks and formulas in one task",
+        "task": "ensemble",
+        "profile": "fast" if fast else "full",
+        "blocks_total": len(selected),
+        "blocks_ok": len(selected) - len(failed),
+        "failed_blocks": failed,
+        "formula_families": FORMULA_FAMILIES,
+        "block_metrics": metrics,
+        "artifacts": artifacts,
+        "total_block_seconds": round(total_block_seconds, 2),
+    }
+
+
+class Task:
+    """The single public task of the pipeline: everything in one ensemble."""
+
+    def __init__(self, name: str, section: str, weight: str, description: str,
+                 func: Callable, fast: dict):
+        self.name = name
+        self.section = section
+        self.weight = weight
+        self.description = description
+        self.func = func
+        self.fast = fast
+
+
 TASKS: list[Task] = [
-    Task("gyre_experiment", "core", "S",
-         "Spectral NS + phase-gyre control vs baseline (2.x core branch)",
-         task_gyre_experiment,
-         {"grid": 8, "steps": 40}),
-    Task("atmospheric_studies", "validation", "M",
-         "SI finite-volume branch: grid study, DNS/LES pair, well-balanced rest",
-         task_atmospheric_studies,
-         {"grids": "12,16", "dns_grid": 16}),
-    Task("validation1", "validation", "M",
-         "Acoustic pulse, wall Couette, zero-radial-velocity seed",
-         task_validation1, {}),
-    Task("validation2", "validation", "L",
-         "Acoustic sweep, moving-lid Couette, radial controls (cached)",
-         task_validation2,
-         {"acoustic_grids": "24", "acoustic_amps": "0.25", "couette_nz": "16"}),
-    Task("dynamics_studies", "validation", "M",
-         "Boundary comparison, characteristic ghost check, large-grid smoke",
-         task_dynamics_studies,
-         {"matched_grid": 16, "matched_steps": 2, "ghost_grid": 12,
-          "large_grid": 24, "large_steps": 1}),
-    Task("boussinesq_studies", "branches", "S",
-         "Boussinesq grid/time-step sensitivity",
-         task_boussinesq_studies, {}),
-    Task("compressible_studies", "branches", "S",
-         "Compressible DNS/LES pair and resolution/time-step studies",
-         task_compressible_studies, {}),
-    Task("les_studies", "branches", "S",
-         "LES on/off and LES grid/time-step sensitivity",
-         task_les_studies, {}),
-    Task("unified_moore", "coupling", "L",
-         "Cross-branch invariants, Moore coupled cases, radar pair protocol (R1)",
-         task_unified_moore,
-         {"grid": 16, "steps": 8, "spectral_steps": 6, "atmospheric_steps": 4}),
-    Task("r2_r3", "coupling", "M",
-         "Storm-relative seed, coupled moist run, forward operator flips (R2+R3)",
-         task_r2_r3,
-         {"grid": 12, "steps": 4}),
-    Task("r4_harness", "coupling", "M",
-         "Grid ladder, dt refinement, seed ensemble, Coriolis control (R4)",
-         task_r4_harness,
-         {"ladder": "12,16", "steps": 3}),
-    Task("full_functions", "coupling", "S",
-         "Full derived-function suite on the coupled snapshot (2.1)",
-         task_full_functions, {}),
-    Task("lattice", "lattice", "M",
-         "Lattice matrix + directional finite-difference check (2.2)",
-         task_lattice,
-         {"grid": 8}),
-    Task("needle_ensemble", "needles", "S",
-         "Mixed vortex-needle ensemble scenarios (2.3a)",
-         task_needle_ensemble, {}),
-    Task("needles", "needles", "L",
-         "Needle antenna: single grid + aperture ladder (2.3b)",
-         task_needles,
-         {"grid": 12, "steps": 3, "ladder": "12,24", "antenna_max_grid": 24}),
-    Task("needle_coupling", "needles", "M",
-         "Divergence-free needle perturbations in atmospheric FV (2.4)",
-         task_needle_coupling,
-         {"grid": 12, "steps": 3}),
-    Task("needle_derivation", "needles", "L",
-         "Analytic derivation and inevitability audit (2.3c)",
-         task_needle_derivation,
-         {"ladder": "12,24"}),
-    Task("pi_needles", "needles", "S",
-         "Pi-needle antenna certificate (2.7)",
-         task_pi_needles, {}),
-    Task("grid_lab", "lattice", "M",
-         "Periodic-grid discretization laboratory (2.5)",
-         task_grid_lab,
-         {"resolutions": "16,32"}),
-    Task("tornado_state", "core", "M",
-         "Tornado state construct, hold and spectrum (2.6)",
-         task_tornado_state, {}),
-    Task("vortex_core", "core", "S",
-         "Vortex-core stability certificate + damping sweep (2.8)",
-         task_vortex_core, {}),
-    Task("lattice_eigen", "lattice", "L",
-         "Linearized-Euler eigenproblem on the lattice (2.10)",
-         task_lattice_eigen,
-         {"grid": 8, "grid2": 8, "k": 6, "no_refine": True}),
+    Task("ensemble", "ensemble", "L",
+         "ALL blocks and formulas of the repository in one unified ensemble task",
+         task_ensemble, {}),
 ]
 
 
@@ -2518,119 +2776,114 @@ def run_pipeline(only: list[str] | None = None, fast: bool = False,
     sets = sets or {}
     out_dir = FAST_DATA if fast else DATA
     out_dir.mkdir(parents=True, exist_ok=True)
-    selected = [t for t in TASKS if only is None or t.name in only]
-    unknown = sorted(set(only or []) - {t.name for t in TASKS})
+    selected = [b for b in BLOCKS if only is None or b.name in only]
+    unknown = sorted(set(only or []) - {b.name for b in BLOCKS})
     if unknown:
-        print(f"unknown tasks: {', '.join(unknown)}")
+        print(f"unknown blocks: {', '.join(unknown)}")
         return 2
 
+    started_all = time.time()
     profile = "fast (smoke parameters)" if fast else "full (committed protocols)"
-    print(f"PHI-GYRE unified pipeline — profile: {profile}")
+    print("PHI-GYRE unified ensemble — ONE task, all blocks and formulas together")
+    print(f"profile: {profile}")
     print(f"output: {out_dir}")
-    print(f"tasks: {len(selected)}")
+    print(f"blocks: {len(selected)} in 1 task, formula families: {len(FORMULA_FAMILIES)}")
     print("-" * 96)
 
-    records = []
-    failed = []
-    for i, task in enumerate(selected, 1):
-        cfg = {"out_dir": out_dir}
-        if fast:
-            cfg.update({k: v for k, v in task.fast.items()
-                        if not k.endswith("_note")})
-        if task.name in sets:
-            cfg.update(sets[task.name])
-        label = f"[{i:>2}/{len(selected)}] {task.name}"
-        print(f"{label:<40} ({task.section}, weight {task.weight}) ...",
-              flush=True)
-        t0 = time.time()
-        try:
-            summary = task.func(cfg)
-            wall = time.time() - t0
-            status = "ok"
-            records.append({"task": task.name, "section": task.section,
-                            "status": status, "wall_seconds": round(wall, 2),
-                            "artifacts": summary.pop("artifacts", []),
-                            "summary": summary})
-            print(f"{'':<44}ok   {wall:7.1f}s  {json.dumps(summary, default=str)[:150]}")
-        except Exception:
-            wall = time.time() - t0
-            err = traceback.format_exc(limit=6)
-            failed.append(task.name)
-            records.append({"task": task.name, "section": task.section,
-                            "status": "error", "wall_seconds": round(wall, 2),
-                            "artifacts": [], "error": err.strip().splitlines()[-1]})
-            print(f"{'':<44}FAIL {wall:7.1f}s  {err.strip().splitlines()[-1]}")
+    t0 = time.time()
+    cfg: dict[str, Any] = {"out_dir": out_dir, "fast": fast, "sets": sets}
+    if only is not None:
+        cfg["blocks"] = only
+    summary: dict | None = None
+    try:
+        summary = task_ensemble(cfg)
+        wall = time.time() - t0
+        failed_blocks = summary["failed_blocks"]
+        record: dict[str, Any] = {
+            "task": "ensemble", "section": "ensemble",
+            "status": "error" if failed_blocks else "ok",
+            "wall_seconds": round(wall, 2),
+            "artifacts": summary.get("artifacts", []),
+            "summary": {k: v for k, v in summary.items() if k != "artifacts"},
+        }
+        if failed_blocks:
+            record["error"] = "failed blocks: " + ", ".join(failed_blocks)
+        records = [record]
+        failed = ["ensemble"] if failed_blocks else []
+    except Exception:
+        wall = time.time() - t0
+        err = traceback.format_exc(limit=6)
+        records = [{
+            "task": "ensemble", "section": "ensemble", "status": "error",
+            "wall_seconds": round(wall, 2), "artifacts": [],
+            "error": err.strip().splitlines()[-1],
+        }]
+        failed = ["ensemble"]
+        print(f"FAIL {wall:7.1f}s  {err.strip().splitlines()[-1]}")
     print("-" * 96)
 
+    try:
+        out_label = str(out_dir.relative_to(_REPO))
+    except ValueError:
+        out_label = str(out_dir)
     unified = {
-        "title": "PHI-GYRE unified pipeline result",
+        "title": "PHI-GYRE unified ensemble result (one task)",
         "profile": "fast" if fast else "full",
-        "output_dir": str(out_dir),
-        "task_count": len(selected),
-        "ok": len(selected) - len(failed),
+        "output_dir": out_label,
+        "elapsed_seconds": round(time.time() - started_all, 2),
+        "task_count": 1,
+        "ok": 1 - len(failed),
         "failed": failed,
         "tasks": records,
     }
     result_path = out_dir / "unified_results.json"
-    if result_path.exists():
-        # Partial reruns (--only) upsert their records into the same summary,
-        # so the accumulated file always reflects the freshest state per task.
-        try:
-            prev = json.loads(result_path.read_text(encoding="utf-8"))
-            if prev.get("profile") == unified["profile"]:
-                prev_by_task = {r["task"]: r for r in prev.get("tasks", [])}
-                new_by_task = {r["task"]: r for r in records}
-                merged = [new_by_task.get(t.name, prev_by_task.get(t.name))
-                          for t in TASKS if t.name in new_by_task
-                          or t.name in prev_by_task]
-                merged = [r for r in merged if r is not None]
-                unified["tasks"] = merged
-                unified["task_count"] = len(merged)
-                unified["ok"] = sum(1 for r in merged if r["status"] == "ok")
-                unified["failed"] = sorted(r["task"] for r in merged
-                                           if r["status"] == "error")
-        except (json.JSONDecodeError, KeyError):
-            pass
     write_json(result_path, unified, allow_nan=True)
 
-    ok = [r for r in records if r["status"] == "ok"]
-    bad = [r for r in records if r["status"] == "error"]
-    total = sum(r["wall_seconds"] for r in records)
-    print(f"\nsummary: {len(ok)} ok, {len(bad)} failed, total {total:.1f}s")
+    if summary is not None:
+        print(f"\nsummary: ensemble task {records[0]['status']} — "
+              f"{summary['blocks_ok']}/{summary['blocks_total']} blocks, "
+              f"{len(summary['formula_families'])} formula families, "
+              f"total {records[0]['wall_seconds']:.1f}s")
+        if failed:
+            print("failed blocks: " + ", ".join(summary["failed_blocks"]))
+    else:
+        print(f"\nsummary: ensemble task error, total {records[0]['wall_seconds']:.1f}s")
     print(f"unified result: {result_path}")
-    if bad:
-        print("failed tasks: " + ", ".join(r["task"] for r in bad))
-        return 1
-    return 0
+    return 1 if failed else 0
 
 
 def main(argv: list[str] | None = None) -> int:
     import argparse
     parser = argparse.ArgumentParser(
-        description="PHI-GYRE unified pipeline: run all repository tasks in one go")
-    parser.add_argument("--list", action="store_true", help="list tasks and exit")
+        description="PHI-GYRE unified ensemble: ONE task with all blocks and formulas")
+    parser.add_argument("--list", action="store_true",
+                        help="show the one task and its blocks, then exit")
     parser.add_argument("--only", type=str, default=None,
-                        help="comma-separated task subset (see --list)")
+                        help="comma-separated block subset inside the single "
+                             "ensemble task (see --list)")
     parser.add_argument("--fast", action="store_true",
                         help="smoke profile: reduced parameters, artifacts to "
                              "lab/data/_fast/")
-    parser.add_argument("--set", action="append", default=[], metavar="TASK.KEY=VALUE",
-                        help="override a task parameter, e.g. --set lattice.grid=6")
+    parser.add_argument("--set", action="append", default=[], metavar="BLOCK.KEY=VALUE",
+                        help="override a block parameter, e.g. --set lattice.grid=6")
     args = parser.parse_args(argv)
 
     if args.list:
-        print(f"{'task':<20} {'section':<11} {'weight':<7} description")
+        print(f"{'task':<12} {'section':<9} {'weight':<7} description")
         for t in TASKS:
-            print(f"{t.name:<20} {t.section:<11} {t.weight:<7} {t.description}")
+            print(f"{t.name:<12} {t.section:<9} {t.weight:<7} {t.description}")
+        print("\nblocks of the ensemble task (all run together by default):")
+        for b in BLOCKS:
+            print(f"  {b.name:<20} {b.section:<11} {b.description}")
         return 0
 
     sets: dict[str, dict] = {}
     for raw in args.set:
         if "=" not in raw or "." not in raw.split("=", 1)[0]:
-            parser.error(f"--set expects TASK.KEY=VALUE, got {raw!r}")
-        task_key, value = raw.split("=", 1)
-        task_name, key = task_key.split(".", 1)
-        sets.setdefault(task_name, {})[key] = _parse_value(value)
+            parser.error(f"--set expects BLOCK.KEY=VALUE, got {raw!r}")
+        block_key, value = raw.split("=", 1)
+        block_name, key = block_key.split(".", 1)
+        sets.setdefault(block_name, {})[key] = _parse_value(value)
 
     only = [x.strip() for x in args.only.split(",")] if args.only else None
     return run_pipeline(only=only, fast=args.fast, sets=sets)

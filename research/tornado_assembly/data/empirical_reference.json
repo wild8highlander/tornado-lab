@@ -1,0 +1,122 @@
+{
+  "provenance": "committed repository data copied for a self-contained package; sources unchanged",
+  "copied_files": {
+    "moore_spc_whole_track.csv": {
+      "source_path": "empirical/data/curated/moore_spc_whole_track.csv",
+      "sha256": "dbcf55a572510a7f50e7ea2b57a978e98a7cc41879707d5f12c0c35e393334d4"
+    },
+    "moore_event_reconciliation.json": {
+      "source_path": "empirical/data/curated/moore_event_reconciliation.json",
+      "sha256": "91698e2b58f6af8737a24907a3afd1ac07eb74333189ebb347428af917307b95"
+    },
+    "empirical_indicators.csv": {
+      "source_path": "empirical/data/curated/empirical_indicators.csv",
+      "sha256": "948f8aa6019e1f3eea40aa591b8d94cc1c15b03b5e8d91614cea31b616eef98c"
+    },
+    "ktlx_20130520_201643_summary.json": {
+      "source_path": "empirical/data/curated/ktlx_20130520_201643_summary.json",
+      "sha256": "233d167d80632a2ec50f927b8e24c2a85bc557c7e5b24581c9fdbfce65ff2dc0"
+    },
+    "tornado_catalog_summary.json": {
+      "source_path": "empirical/data/curated/tornado_catalog_summary.json",
+      "sha256": "841459d756b7f7c69273c0f644163d9bb1089c85fbbfa7f7aaf08b97634ae412"
+    },
+    "moore_soundings.csv": {
+      "source_path": "empirical/data/curated/moore_soundings.csv",
+      "sha256": "570743703c0f1776a04be5e6a2ba860f1fec6c9f7cba9a7ad30312bae0bfe62c"
+    }
+  },
+  "moore_track": {
+    "om": "451537",
+    "mag": "5",
+    "length_km": 22.289414400000002,
+    "width_m": 1737.36,
+    "start_utc": "2013-05-20T19:56:00Z",
+    "end_utc": ""
+  },
+  "reconciliation": {
+    "spc_om": "451537",
+    "spc_record_scope": "whole track (ns=1, sn=1, sg=1)",
+    "spc_county_fips": [
+      "87",
+      "27"
+    ],
+    "ncei_event_ids": [
+      "451537",
+      "451572"
+    ],
+    "ncei_counties": [
+      "MCCLAIN",
+      "CLEVELAND"
+    ],
+    "ncei_ef_ratings": [
+      "EF4",
+      "EF5"
+    ],
+    "length_sum_miles": 13.85,
+    "spc_length_miles": 13.85,
+    "length_matches": true,
+    "injury_sum": 212,
+    "spc_injuries": 212,
+    "injuries_match": true,
+    "death_sum": 24,
+    "spc_fatalities": 24,
+    "fatalities_match": true,
+    "maximum_ef_rating": "EF5",
+    "spc_magnitude": "5",
+    "coordinate_continuity": true,
+    "spc_start_matches_first_segment": true,
+    "spc_end_matches_second_segment": true,
+    "spc_property_loss_million_usd": 2000.0,
+    "ncei_property_damage_usd": 2000000000.0,
+    "property_loss_matches": true,
+    "utc_start": "2013-05-20T19:56:00Z",
+    "utc_end": "2013-05-20T20:35:00Z",
+    "local_cdt_start": "2013-05-20T14:56:00-0500",
+    "local_cdt_end": "2013-05-20T15:35:00-0500",
+    "linked_fatality_rows": 24
+  },
+  "indicators": {
+    "spc_width_m": 1737.36,
+    "spc_width_yards": 1900.0,
+    "spc_length_km": 22.289414400000002,
+    "spc_length_miles": 13.85,
+    "spc_rating": "EF5",
+    "ktlx_reflectivity_max_dbz": 69.5,
+    "ktlx_radial_abs_max_ms": 26.0,
+    "ktlx_nyquist_velocity_ms": 26.1200008392334,
+    "cape_12z_j_kg": 4434.8,
+    "cape_18z_j_kg": 3316.2,
+    "bulk_shear_12z_ms": 25.926435605254927,
+    "bulk_shear_18z_ms": 26.493589533541854,
+    "pwat_12z_mm": 25.9,
+    "pwat_18z_mm": 32.6
+  },
+  "ktlx_volume": {
+    "start_utc": "2013-05-20T20:16:43Z",
+    "beam_height_note": "Level II radial velocity is beam-projected at finite range, pulse volume and beam height; not tangential wind.",
+    "limitations": [
+      "Level II radial velocity is measured along the radar beam at finite range, pulse volume, and beam height.",
+      "No dealiasing, storm-motion removal, or conversion to tangential/10-m/3-second wind is performed.",
+      "In this split-cut volume, low sweeps can contain different moments in adjacent sweeps; do not collocate them as simultaneous measurements.",
+      "Low rho_hv/high reflectivity gates are screening candidates only, not a confirmed tornado debris signature."
+    ]
+  },
+  "catalog": {
+    "actual_rows": 73458,
+    "violent_records": 656,
+    "mag5_records": 60,
+    "year_min": 1950,
+    "year_max": 2025,
+    "limitations": [
+      "F/EF ratings are damage-based, not direct wind measurements.",
+      "ns/sn/sg describe track/county/state segments; sg is not a significance flag.",
+      "om is source-specific and not a universal NCEI EVENT_ID crosswalk.",
+      "Loss units and pre-1996 categories require schema-aware interpretation; zero loss is not necessarily $0.",
+      "Environmental and radar observations are available only for the separately curated Moore sample.",
+      "Model diagnostics are not physically comparable to this catalog without a forward mapping.",
+      "NCEI reconciliation is bounded to nine cross-check years; other NCEI years are not claimed as reconciled."
+    ]
+  },
+  "soundings_rows": 228
+}

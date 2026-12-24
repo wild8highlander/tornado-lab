@@ -46,6 +46,13 @@ for _path in (str(_LAB), str(_LAB / "unified")):
 
 MILES_TO_M = 1609.344
 M_PER_DEG_LAT = 111320.0
+OMEGA_EARTH_RAD_S = 7.292115e-5  # IERS planetary rotation rate
+MOORE_MEAN_LATITUDE_DEG = 35.3125  # midpoint of the SPC track start/end latitudes
+
+
+def moore_coriolis_f_s1(latitude_deg: float = MOORE_MEAN_LATITUDE_DEG) -> float:
+    """Planetary Coriolis parameter f = 2*Omega*sin(latitude) [s^-1]."""
+    return 2.0 * OMEGA_EARTH_RAD_S * math.sin(math.radians(latitude_deg))
 
 
 def _parse_utc(value: str) -> datetime:

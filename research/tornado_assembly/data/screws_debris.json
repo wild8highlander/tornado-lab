@@ -1,0 +1,215 @@
+{
+  "block": "screws_debris",
+  "title": "Screws along the trunk: helical lifting corridors of soil and debris",
+  "status": "reduced-order Lagrangian particles in an analytic funnel wind; declared pickup layer",
+  "screw_geometry": {
+    "baseline": {
+      "sin_beta": 0.75,
+      "beta_deg": 48.590377890729144,
+      "n_turns": 0.4190187798365855,
+      "pitch_m": 402.5119249159088,
+      "mid_radius_m": 56.49716404451306,
+      "start_angle_deg": 119.99999999999999,
+      "chi": 0.49607837082461076,
+      "steel_length_total_m": 674.6402225917577
+    },
+    "additive_minus_b": {
+      "sin_beta": 0.6876188058789717,
+      "beta_deg": 43.44191104027137,
+      "n_turns": 0.5016924845566526,
+      "pitch_m": 336.182145118209,
+      "mid_radius_m": 56.49716404451306,
+      "start_angle_deg": 119.99999999999999,
+      "chi": 0.4992606804691949,
+      "steel_length_total_m": 735.8439917841284
+    },
+    "multiplicative_1_minus_b": {
+      "sin_beta": 0.7032141044092288,
+      "beta_deg": 44.68544424109183,
+      "n_turns": 0.4803683673976302,
+      "pitch_m": 351.1056661820723,
+      "mid_radius_m": 56.49716404451306,
+      "start_angle_deg": 119.99999999999999,
+      "chi": 0.49996985983307246,
+      "steel_length_total_m": 719.5250547042042
+    },
+    "active_lifting_screw": "additive_minus_b",
+    "active_pitch_m": 336.182145118209,
+    "n_starts": 3,
+    "r_mid_over_core": 1.05235987755983,
+    "helix_equation": "x = r_m cos(theta), y = r_m sin(theta), z = P * theta / (2 pi) * (1/STARTS)? three starts: theta_s = theta + 2 pi s / 3"
+  },
+  "particle_setup": {
+    "wind": "Rankine tangential + incompressible meridional inflow/updraft (block 1)",
+    "drag": "quadratic sphere drag, a_d = (3/4) (rho_air/rho_p) (C_d/d) |u-v| (u-v)",
+    "gravity_ms2": 9.80665,
+    "pickup_height_m": 50.0,
+    "launch_radius_m": 80.5292446755711,
+    "initial_velocity": "local wind velocity at launch; surface pickup not resolved",
+    "wall": "golden-step needle wall from block 2; clearance = r - R_wall(theta,z)"
+  },
+  "trajectory_summaries": [
+    {
+      "class": "dust",
+      "diameter_m": 0.0002,
+      "density_kg_m3": 2000.0,
+      "drag_coefficient": 0.6,
+      "radius_initial_m": 80.5292446755711,
+      "height_initial_m": 50.0,
+      "height_final_m": 202.4861452479148,
+      "height_max_m": 194.91046776182296,
+      "radius_min_m": 73.87375421024984,
+      "radius_max_m": 80.5292446755711,
+      "turns_around_trunk": 0.12592197355275997,
+      "duration_s": 3.760000000000003,
+      "outermost_speed_ms": 50.25895044959361,
+      "wall_min_clearance_m": 8.12760761485174,
+      "parabola_fit": {
+        "model": "z(s) = a s^2 + b s + c, s = horizontal path length",
+        "a_1_m": 0.009287457249006861,
+        "b": 1.8561470185922773,
+        "c_m": 49.60234815069905,
+        "r_squared": 0.999958184485116
+      },
+      "still_in_funnel_at_end": false,
+      "lifted": true
+    },
+    {
+      "class": "sand",
+      "diameter_m": 0.0005,
+      "density_kg_m3": 2650.0,
+      "drag_coefficient": 0.5,
+      "radius_initial_m": 80.5292446755711,
+      "height_initial_m": 50.0,
+      "height_final_m": 202.58685847399434,
+      "height_max_m": 201.64338621384337,
+      "radius_min_m": 74.15602961295323,
+      "radius_max_m": 80.5292446755711,
+      "turns_around_trunk": 0.13941331882557853,
+      "duration_s": 4.020000000000002,
+      "outermost_speed_ms": 50.01021936040409,
+      "wall_min_clearance_m": 11.894450389708496,
+      "parabola_fit": {
+        "model": "z(s) = a s^2 + b s + c, s = horizontal path length",
+        "a_1_m": 0.009597631752346883,
+        "b": 1.6159853687546495,
+        "c_m": 50.616559161472026,
+        "r_squared": 0.9999824706403184
+      },
+      "still_in_funnel_at_end": false,
+      "lifted": true
+    },
+    {
+      "class": "soil_clod",
+      "diameter_m": 0.002,
+      "density_kg_m3": 2200.0,
+      "drag_coefficient": 0.5,
+      "radius_initial_m": 80.5292446755711,
+      "height_initial_m": 50.0,
+      "height_final_m": 202.50399568555983,
+      "height_max_m": 202.50399568555983,
+      "radius_min_m": 74.53652341918632,
+      "radius_max_m": 80.5292446755711,
+      "turns_around_trunk": 0.15234829041506567,
+      "duration_s": 4.419999999999994,
+      "outermost_speed_ms": 49.7455534560878,
+      "wall_min_clearance_m": 8.908624378813514,
+      "parabola_fit": {
+        "model": "z(s) = a s^2 + b s + c, s = horizontal path length",
+        "a_1_m": 0.009481737381624278,
+        "b": 1.323923776394434,
+        "c_m": 52.511530260927934,
+        "r_squared": 0.9995446438022215
+      },
+      "still_in_funnel_at_end": false,
+      "lifted": true
+    },
+    {
+      "class": "leaf_debris",
+      "diameter_m": 0.01,
+      "density_kg_m3": 500.0,
+      "drag_coefficient": 0.8,
+      "radius_initial_m": 80.5292446755711,
+      "height_initial_m": 50.0,
+      "height_final_m": 203.28734293984627,
+      "height_max_m": 199.52915704659443,
+      "radius_min_m": 74.42116894814572,
+      "radius_max_m": 80.5292446755711,
+      "turns_around_trunk": 0.1461468398117991,
+      "duration_s": 4.299999999999996,
+      "outermost_speed_ms": 49.67252925805399,
+      "wall_min_clearance_m": 9.553896706334541,
+      "parabola_fit": {
+        "model": "z(s) = a s^2 + b s + c, s = horizontal path length",
+        "a_1_m": 0.009531353916564523,
+        "b": 1.4162687370897182,
+        "c_m": 51.82605642859331,
+        "r_squared": 0.9997761394859274
+      },
+      "still_in_funnel_at_end": false,
+      "lifted": true
+    }
+  ],
+  "radius_capture_sweep_sand": [
+    {
+      "r0_over_R_core": 1.25,
+      "r0_m": 67.10770389630925,
+      "r0_over_R_funnel": 0.7725424859373685,
+      "radius_min_m": 66.97859838392375,
+      "height_max_m": 199.2002125525069,
+      "lifted": true,
+      "inward_pull_m": 0.12910551238549317
+    },
+    {
+      "r0_over_R_core": 1.35,
+      "r0_m": 72.47632020801399,
+      "r0_over_R_funnel": 0.8343458848123579,
+      "radius_min_m": 71.25825457702945,
+      "height_max_m": 200.67236603037603,
+      "lifted": true,
+      "inward_pull_m": 1.2180656309845403
+    },
+    {
+      "r0_over_R_core": 1.5,
+      "r0_m": 80.5292446755711,
+      "r0_over_R_funnel": 0.9270509831248424,
+      "radius_min_m": 74.15602961295323,
+      "height_max_m": 201.64338621384337,
+      "lifted": true,
+      "inward_pull_m": 6.373215062617874
+    },
+    {
+      "r0_over_R_core": 1.62,
+      "r0_m": 86.9715842496168,
+      "r0_over_R_funnel": 1.0012150617748297,
+      "radius_min_m": 76.34987207227715,
+      "height_max_m": 194.5118104929137,
+      "lifted": true,
+      "inward_pull_m": 10.621712177339646
+    },
+    {
+      "r0_over_R_core": 1.8,
+      "r0_m": 96.63509361068532,
+      "r0_over_R_funnel": 1.1124611797498107,
+      "radius_min_m": 79.57498748603841,
+      "height_max_m": 194.52582872232358,
+      "lifted": true,
+      "inward_pull_m": 17.060106124646907
+    }
+  ],
+  "outer_capture_dust": {
+    "start_x_over_R_funnel": 1.15,
+    "start_height_m": 50.0,
+    "radius_initial_m": 99.89594214629675,
+    "radius_min_m": 82.66229913502728,
+    "inward_displacement_m": 17.233643011269464,
+    "height_max_m": 200.80382963081755,
+    "height_final_m": 203.65063047758892,
+    "captured_inside_funnel": true
+  },
+  "model_notes": [
+    "Particles are launched at z = 50 m (top of the surface pickup layer); surface saltation is not resolved.",
+    "The bent trunk wall is an impermeable boundary; clearance = r - R_wall(theta,z) stays non-negative.",
+    "Parabolic fit quantifies the local z(s) arc; the full 3-D path is a rising helix around the trunk."
+  ]
+}

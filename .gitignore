@@ -7,7 +7,7 @@ __pycache__/
 node_modules/
 dist/
 
-# Generated protocol report companions (written by run scripts, not tracked)
+# Generated protocol report companions (written by pipeline tasks, not tracked)
 lab/data/stage9_pi_antenna_report.md
 lab/data/stage11_vortex_core_report.md
 

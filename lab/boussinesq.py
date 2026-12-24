@@ -373,32 +373,3 @@ def run_timestep_convergence(base_config: Dict[str, Any], dts=(0.01, 0.005, 0.00
     return {"study": "time-step sensitivity at fixed final time; not proof of convergence", "final_time": end_time, "results": results}
 
 
-def main() -> None:
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--grid", type=int, choices=(8, 16, 24, 32), default=16)
-    parser.add_argument("--steps", type=int, default=100)
-    parser.add_argument("--dt", type=float, default=0.005)
-    parser.add_argument("--re", type=float, default=400.0)
-    parser.add_argument("--prandtl", type=float, default=0.71)
-    parser.add_argument("--n2", type=float, default=0.25)
-    parser.add_argument("--les", action="store_true", help="enable constant-Cs Smagorinsky LES closure")
-    parser.add_argument("--smagorinsky-cs", type=float, default=0.16)
-    parser.add_argument("--turbulent-prandtl", type=float, default=0.7)
-    parser.add_argument("--output", type=Path, default=Path("data/boussinesq_run.json"))
-    parser.add_argument("--field-output", type=Path, default=Path("data/boussinesq_fields.npz"))
-    args = parser.parse_args()
-    cfg = vars(args).copy()
-    cfg["les_enabled"] = cfg.pop("les")
-    output = cfg.pop("output")
-    field_output = cfg.pop("field_output")
-    sim = BoussinesqTornadoSimulation(cfg)
-    sim.step(args.steps)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(sim.export_dict(), indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
-    field_path = sim.export_fields(field_output)
-    print(json.dumps({"output": str(output), "fields": str(field_path), "final": sim.history[-1]}, indent=2, ensure_ascii=False))
-
-
-if __name__ == "__main__":
-    main()

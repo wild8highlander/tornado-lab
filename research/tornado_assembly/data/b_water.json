@@ -1,0 +1,129 @@
+{
+  "block": "b_water",
+  "title": "b-correction: concentration and redirection of captured water",
+  "status": "exact constant and tensor algebra; water split is a declared reduced closure",
+  "b_const": 0.06238119412102824,
+  "one_over_b": 16.030472229496926,
+  "baseline_sin_beta": 0.75,
+  "nodes": {
+    "baseline": {
+      "sin_beta": 0.75,
+      "beta_deg": 48.590377890729144,
+      "chi": 0.49607837082461076,
+      "chi_over_max": 0.9921567416492215,
+      "gamma_xx_lateral": 0.78125,
+      "eta_lat": 1.5625,
+      "eta_heave": 0.4375,
+      "trace_invariant": 2.0,
+      "n_turns": 0.4190187798365855,
+      "n_res_kelvin": 2.514112679019513,
+      "pitch_m": 402.5119249159088,
+      "pitch_over_D": 3.7487492264845423,
+      "steel_length_total_m": 674.6402225917577,
+      "mid_radius_m": 56.49716404451306
+    },
+    "additive_minus_b": {
+      "sin_beta": 0.6876188058789717,
+      "beta_deg": 43.44191104027137,
+      "chi": 0.4992606804691949,
+      "chi_over_max": 0.9985213609383898,
+      "gamma_xx_lateral": 0.7364098110992114,
+      "eta_lat": 1.4728196221984229,
+      "eta_heave": 0.527180377801577,
+      "trace_invariant": 2.0,
+      "n_turns": 0.5016924845566526,
+      "n_res_kelvin": 3.0101549073399156,
+      "pitch_m": 336.182145118209,
+      "pitch_over_D": 3.130994334473666,
+      "steel_length_total_m": 735.8439917841284,
+      "mid_radius_m": 56.49716404451306
+    },
+    "multiplicative_1_minus_b": {
+      "sin_beta": 0.7032141044092288,
+      "beta_deg": 44.68544424109183,
+      "chi": 0.49996985983307246,
+      "chi_over_max": 0.9999397196661449,
+      "gamma_xx_lateral": 0.7472550383200369,
+      "eta_lat": 1.4945100766400738,
+      "eta_heave": 0.5054899233599262,
+      "trace_invariant": 2.0,
+      "n_turns": 0.4803683673976302,
+      "n_res_kelvin": 2.8822102043857813,
+      "pitch_m": 351.1056661820723,
+      "pitch_over_D": 3.2699828577485257,
+      "steel_length_total_m": 719.5250547042042,
+      "mid_radius_m": 56.49716404451306
+    },
+    "exact_beta_45_mult": {
+      "sin_beta": 0.7071067811865475,
+      "beta_deg": 44.99999999999999,
+      "chi": 0.5,
+      "chi_over_max": 1.0,
+      "gamma_xx_lateral": 0.75,
+      "eta_lat": 1.5,
+      "eta_heave": 0.5000000000000001,
+      "trace_invariant": 2.0,
+      "n_turns": 0.47512263690571344,
+      "n_res_kelvin": 2.850735821434281,
+      "pitch_m": 354.9821510217992,
+      "pitch_over_D": 3.3060860602746156,
+      "steel_length_total_m": 715.5640143837506,
+      "mid_radius_m": 56.49716404451306
+    },
+    "b_for_beta_45_mult": 0.057190958417936755,
+    "b_for_nres_3_add": 0.06115708698957023
+  },
+  "trace_identity": {
+    "eta_lat_plus_eta_heave": 2.0,
+    "identity": "eta_lat + eta_heave = 2 exactly"
+  },
+  "captured_water": {
+    "q_cond_kg_kg": 0.001,
+    "q_vapour_context_kg_kg": 0.01792,
+    "mean_inward_speed_mouth_ms": 6.7787745996191795,
+    "funnel_mouth_side_area_m2": 92053.88340762469,
+    "air_mass_flux_kg_s": 717614.4056358984,
+    "water_mass_flux_kg_s": 717.6144056358984,
+    "top_updraft_air_flux_kg_s": 717615.5068520026,
+    "flux_closure_ratio_top_to_side": 1.0000015345512794,
+    "note": "water flux uses a declared condensate mixing ratio; the vapour mixing ratio is context only"
+  },
+  "water_partition": {
+    "baseline": {
+      "vertical_redirect_fraction": 0.21875,
+      "lateral_trunk_fraction": 0.78125,
+      "redirected_water_flux_kg_s": 156.97815123285278,
+      "trunk_water_flux_kg_s": 560.6362544030457,
+      "trunk_water_loading_kg_m2_s": 0.009854320984294559
+    },
+    "additive_minus_b": {
+      "vertical_redirect_fraction": 0.2635901889007885,
+      "lateral_trunk_fraction": 0.7364098110992114,
+      "redirected_water_flux_kg_s": 189.1561167394935,
+      "trunk_water_flux_kg_s": 528.4582888964048,
+      "trunk_water_loading_kg_m2_s": 0.00928872787783085
+    },
+    "multiplicative_1_minus_b": {
+      "vertical_redirect_fraction": 0.2527449616799631,
+      "lateral_trunk_fraction": 0.7472550383200369,
+      "redirected_water_flux_kg_s": 181.3734254534346,
+      "trunk_water_flux_kg_s": 536.2409801824638,
+      "trunk_water_loading_kg_m2_s": 0.009425524486063328
+    },
+    "additive": {
+      "vertical_redirect_gain_relative": 0.20498372068931886,
+      "trunk_load_reduction_relative": 0.0573954417930094,
+      "resonant_band_concentration_gain": 1.1973031011934818
+    },
+    "multiplicative": {
+      "vertical_redirect_gain_relative": 0.15540553910840263,
+      "trunk_load_reduction_relative": 0.0435135509503528,
+      "resonant_band_concentration_gain": 1.1464125010935564
+    }
+  },
+  "model_notes": [
+    "The screw tensor trace identity is exact algebra.",
+    "Water flux partition f_z = eta_heave/2 is a reduced-order closure, not a two-phase flow solution.",
+    "The additive b-node locks n_res to the k=3 Kelvin mode; the multiplicative node maximises chi."
+  ]
+}

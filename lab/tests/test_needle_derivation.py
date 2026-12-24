@@ -195,7 +195,8 @@ def test_null_mode_belongs_to_the_continuous_antenna():
     for k in (10, 30, 50):
         mid = (k + 0.5) * 50.0
         ts = np.linspace(mid - 25.0, mid + 25.0, 4001)
-        avg = complex(np.trapezoid(np.exp(1j * beta * ts), ts) / 50.0)
+        trap = getattr(np, "trapezoid", None) or getattr(np, "trapz")
+        avg = complex(trap(np.exp(1j * beta * ts), ts) / 50.0)
         assert abs(avg) < 1e-10
 
 

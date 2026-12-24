@@ -216,7 +216,7 @@ def _sample_force_density(v_max: float, radius_m: float, w_theta: float,
     q = v_max * radius_m / (radius_m + s)
     u = q + w_theta
     # trapezoid on a uniform grid
-    trap = getattr(np, "trapezoid", np.trapz)
+    trap = getattr(np, "trapezoid", None) or getattr(np, "trapz")
     return float(trap(u * np.abs(u), s))
 
 

@@ -24,7 +24,7 @@ Tornado Lab — единая исследовательская лаборато
 |---|---|---|
 | **1. Спектральное ядро** | `lab/solver.py` | псевдоспектральный несжимаемый Navier–Stokes, φ-seed (квадруплет **13, 13, 21, 21**, R₁/R₂ = φ), оператор управления Phase-Gyre/Bθ; верификация Taylor–Green / ABC / Lamb–Oseen |
 | **2. Атмосферные ветви** | `lab/boussinesq.py`, `lab/compressible.py`, `lab/atmospheric_fv.py` | Boussinesq + Smagorinsky LES, консервативная сжимаемая ветка идеального газа, SI-ветка конечного объёма с well-balanced гидростатикой |
-| **3. Валидация** | задачи `validation1`/`validation2`/`dynamics_studies` конвейера | контролируемые проверки: акустические границы, подвижная крышка Куэтта, радиальные контролы |
+| **3. Валидация** | блоки `validation1`/`validation2`/`dynamics_studies` задачи-ансамбля | контролируемые проверки: акустические границы, подвижная крышка Куэтта, радиальные контролы |
 | **4. Сопряжение с наблюдениями** | `lab/sounding.py`, `lab/moisture.py`, `lab/moving_frame.py`, `lab/radar_reference.py`, `lab/forward_operator.py` | зондирования OUN 72357, влажная ветка, шторм-относительный фрейм, радарный forward-оператор с заработанными флипами `comparable=true` |
 | **5. Матричные операторы** | `lab/operators.py`, `lab/full_functions.py` (2.1) | разреженные градиент/дивергенция/лапласиан собственной сетки, прямое решение Пуассона, полный набор производных функций (бюджет ωz, SRH, индексы) |
 | **6. Решёточная матрица** | `lab/lattice.py` (2.2) | полудискретный якобиан `A(q)` собственной схемы: 3072×3072, направленная проверка **5.7e-8** |
@@ -37,6 +37,8 @@ Tornado Lab — единая исследовательская лаборато
 | **13. Визуальная консоль** | `app/` (2.9) | кинематографичная three.js сцена (воронка, стеновое облако, пыль по Рэнкину, дождь, молнии, камера-погоня) + верифицированные браузерные двойники 2.7/2.8/2.10/2.11; интерфейс RU/EN |
 | **14. Спектр решётки** | `lab/lattice_eigen.py` (2.10) | задача на собственные значения линеаризованной Эйлеровы уравнений на верифицированной решётке |
 | **15. Аналитическое приложение** | `research/analytical_study/` (2.11) | точные аналитические следствия 2.7+2.8: инвариантность масштаба γ, Кельвин-полоса Q₁ ≈ 936.9, золотой шаг, винтовой след, пороги заклёпок и расширения, Бюргерс–Ротт, ненормальный транзиент |
+| **16. Radial fit** | `lab/radial_fit.py` (блок `radial_fit`) | обобщённый профиль Φ(x; α, β) по Doppler-снимку, циклострофическое Δp, конденсационное замыкание R_funnel, сравнение с EF-каталогом SPC |
+| **17. Сборка торнадо** | `research/tornado_assembly/` | автономный пакет: φ-воронка, иглы-изгибы, поправка b и вода, винты/частицы, заклёпки, масштабирование по рейтингу — сборка и честное сравнение с эмпирикой (13/13 инвариантов, 7 графиков, 12 тестов) |
 | **φ point-vortex аудит** | `research/` | независимые воспроизводимые расчёты точечных вихрей с закоммиченными результатами |
 | **Эмпирический корпус** | `empirical/` | торнадо Ньюкасл–Мур 20.05.2013 (SPC/NCEI, два зондирования Norman, объём KTLX NEXRAD Level II) + каталог SPC 1950–2025 (73 458 треков) с ограниченной перекрёстной проверкой NCEI |
 
@@ -57,14 +59,15 @@ tornado-lab/
 │   ├── needle_model.py / needles.py / needle_derivation.py / needle_coupling.py / pi_needles.py
 │   ├── vortex_grid_lab.py / tornado_state.py / vortex_core_stability.py
 │   ├── sounding.py / moisture.py / moving_frame.py / radar_reference.py / forward_operator.py
+│   ├── radial_fit.py          обобщённый профиль по Doppler-снимку, Δp, R_funnel, EF-каталог
 │   ├── app.py                 HTTP-консоль (4 ветки физики)
-│   ├── pipeline.py            ЕДИНЫЙ КОНВЕЙЕР: все протоколы одной командой → lab/data/
+│   ├── pipeline.py            ЕДИНАЯ ЗАДАЧА-АНСАМБЛЬ: все блоки и формулы одним прогоном → lab/data/
 │   ├── docs/                  методология блоков (2.1–2.11 и ядро)
 │   ├── data/                  закоммиченные протоколы (неизменяемые записи)
 │   ├── static/                zero-dependency веб-интерфейс
 │   └── tests/                 единый набор: 203 теста
 ├── app/                       визуальная консоль (Vite + React + three.js, RU/EN)
-├── research/                  φ point-vortex аудит + аналитическое приложение 2.11
+├── research/                  φ point-vortex аудит + аналитическое приложение 2.11 + пакет сборки торнадо tornado_assembly
 └── empirical/                 эмпирический корпус и каталог (SPC/NCEI/NEXRAD)
 ```
 
@@ -84,13 +87,21 @@ python app.py --host 0.0.0.0 --port 8000     # open http://localhost:8000
 
 ```bash
 # из корня репозитория
-python -m lab.pipeline                        # ВСЕ 22 задачи одним прогоном
+python -m lab.pipeline                        # ОДНА задача-ансамбль: все блоки одним прогоном
 python -m lab.pipeline --only gyre_experiment # headless-эксперимент spectral-ветки
+python -m lab.pipeline --only radial_fit      # фит профиля по Doppler-снимку + Δp + EF-каталог
 python -m lab.pipeline --fast                 # smoke-профиль в lab/data/_fast/
 ```
 
-Конвейер пишет отдельные протоколы в `lab/data/` и один сводный артефакт
-`lab/data/unified_results.json` (статус, время и headline-метрики каждой задачи).
+Одна команда запускает ОДНУ задачу `ensemble`: все блоки и все формулы
+репозитория считаются последовательно в одном процессе в порядке потока
+физики, результаты предыдущих шагов передаются следующим (радарные пары →
+R2/R3/R4/иглы, снимок R2 → 2.1, протокол 2.8 → 2.10); при `--only` недостающие
+входы берутся из закоммиченных протоколов `lab/data/`. Отдельных
+скриптов-драйверов `run_*.py` нет: `--only` выбирает подмножество блоков
+внутри единственной задачи, `--fast` — smoke-профиль. Протоколы пишутся в
+`lab/data/`, сводный артефакт — `lab/data/unified_results.json` (статус,
+время и headline-метрики всех блоков вместе).
 
 **Весь тестовый поток лаборатории** (203 теста):
 
@@ -104,7 +115,9 @@ cd lab && PYTHONPATH=. python -m pytest tests -q
 # из корня репозитория — одна команда для всего потока:
 python -m lab.pipeline
 
-# или точечно (22 задачи; полный список — python -m lab.pipeline --list):
+# подмножество блоков внутри единственной задачи-ансамбля
+# (полный список — python -m lab.pipeline --list); отдельного запуска
+# блоков вне задачи-ансамбля нет:
 python -m lab.pipeline --only full_functions,needles,needle_derivation   # 2.1, 2.3
 python -m lab.pipeline --only lattice,needle_coupling                    # 2.2, 2.4
 python -m lab.pipeline --only grid_lab                                   # 2.5
@@ -121,6 +134,15 @@ python3 research/generate_plots.py           # графики 01-05
 python3 research/deep_analysis.py            # мост Бюргерса–Ротта, ненормальные моды
 python3 research/screw_thread_analysis.py    # геометрия винтового следа, график 06
 python3 research/b_correction_analysis.py    # узлы b = 1/(4π+2√3), график 07
+```
+
+**Пакет сборки торнадо** (автономный, порядок важен):
+
+```bash
+for s in phi_funnel needle_bends b_water screws_debris rivets_heating assemble_compare scale_tornado make_plots; do
+  python3 research/tornado_assembly/research/$s.py || break
+done
+cd research/tornado_assembly && python3 -m pytest tests -q && sha256sum -c SHA256SUMS.txt
 ```
 
 **Визуальная консоль**:
@@ -156,6 +178,7 @@ python -m unittest discover -s tests -v      # регрессионные про
 ```bash
 (cd lab       && PYTHONPATH=. python -m pytest tests -q)        # 203
 (cd research  && python -m unittest test_phi_model -v)          # 8
+(cd research/tornado_assembly && PYTHONPATH=. python -m pytest tests -q)  # 12
 (cd empirical && python -m unittest discover -s tests -v)       # 13
 (cd app       && npm run selftest)                              # 4 самотеста
 ```
@@ -212,6 +235,23 @@ Forward-оператор переводит P1/P2/P5 в `comparable=true`: сд�
 сложенная скорость затвора 26.091 против 26.0 м/с, дрейф якоря 355 м в
 пределах допуска 1000 м; P3/P4 остаются `comparable=false` с письменными
 обоснованиями.
+
+**Radial fit по Doppler-снимку** (блок `radial_fit`, протокол
+`lab/data/stage12_radial_fit.json`): обобщённый профиль Φ(x; α, β) фитуется
+по шторм-центрированной радиальной огибающей наблюдённого поля V_r —
+α ≈ 2.0 (верхняя граница), β ≈ 0.317, V_m ≈ 19.15 м/с, R_m ≈ 100 м
+(нижняя граница фита). Циклострофический интеграл даёт Δp(центр) ≈ 1208 Па
+и Δp(R_m) ≈ 832 Па; конденсационное замыкание при поверхностных значениях
+вырождено (r_funnel = 0 — явные caveats в протоколе); сравнение с
+EF-каталогом SPC — Spearman ρ ≈ 0.494 (n = 71352) с честной оговоркой,
+что рейтинги F/EF — повреждения, а не прямые измерения ветра.
+
+**Сборка торнадо** (`research/tornado_assembly/REPORT.md`): структурная
+модель собирается до сопоставления с эмпирикой — φ-воронка
+(R_funnel = φ·R_core точно), ядро как часть воронки, иглы-изгибы,
+водяные потоки, винтовые коридоры частиц, разогрев заклёпок; все 13
+инвариантов сборки проходят, 16 пар модель–эмпирика несут явные флаги
+comparable в `data/comparison.csv`.
 
 **Расширения** (`lab/docs/overview.md`):
 

@@ -91,7 +91,7 @@ def test_swirl_integrals_match_quadrature():
     exact = swirl_integrals(speed, radius)
     s = np.linspace(0.0, exact["length_m"], 20001)
     q = speed * radius / (radius + s)
-    trap = getattr(np, "trapezoid", np.trapz)
+    trap = getattr(np, "trapezoid", None) or getattr(np, "trapz")
     assert abs(trap(q, s) - exact["I1"]) / exact["I1"] < 1e-8
     assert abs(trap(q * q, s) - exact["I2"]) / exact["I2"] < 1e-8
 

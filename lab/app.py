@@ -94,7 +94,7 @@ def moore_preset(grid: int = 24) -> dict:
         radar_bound_velocity_scale,
         time_alignment,
     )
-    from run_unified_moore import moore_coriolis_f_s1
+    from moving_frame import moore_coriolis_f_s1
     grid = min(max(int(grid), 8), 48)
     timing = load_track_timing()
     couplet = load_committed_couplets()["observed_reference"]["tornado_couplets_track_anchored"]

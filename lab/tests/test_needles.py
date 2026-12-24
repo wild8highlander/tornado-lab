@@ -130,7 +130,7 @@ def test_state_sampler_reads_the_variable_major_layout():
     q = sim.q
     assert Hs.shape == (3 * ns.count, 5 * ns.ncells)
     def row(M, i, x):
-        return float(M[i] @ x)
+        return float(np.asarray(M[i] @ x).reshape(-1)[0])
     # row r = block*count + needle: block 0 -> rho u, 1 -> rho v, 2 -> rho w
     assert abs(row(Hs, 0, q.ravel()) - float((H @ q[1].reshape(-1))[0])) < 1e-12
     assert abs(row(Hs, 60 + 1, q.ravel()) - float((H @ q[2].reshape(-1))[1])) < 1e-12
