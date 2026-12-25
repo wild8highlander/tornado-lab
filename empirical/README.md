@@ -10,6 +10,17 @@ protocol. Until that coupling is implemented, model diagnostics from the
 preserved spectral snapshot are descriptive and every pairing keeps the
 `comparable=false` flag, which R3 turns into an audited per-pair protocol.
 
+## Folder layout
+
+| Folder / file | Role |
+|---|---|
+| [`data/`](data/README.md) | Raw sources (`data/raw/`), curated tables (`data/curated/`) and manifests; see [`data/README.md`](data/README.md) |
+| [`scripts/`](scripts/README.md) | Acquisition, curation, reconciliation, catalogue and packaging pipeline; see [`scripts/README.md`](scripts/README.md) |
+| [`tests/`](tests/README.md) | Regression checks of the committed corpus (13 tests); see [`tests/README.md`](tests/README.md) |
+| [`figures/`](figures/README.md) | Diagnostic figures |
+| `REPORT.md`, `CATALOG_REPORT.md`, `NCEI_RECONCILIATION.md`, `INDICATORS.md`, `INDICATOR_REVIEWS.md`, `CASE_OVERVIEWS.md` | Research reports and tables |
+| `ARCHIVE_MANIFEST.json` | ZIP scope, file list, sizes, per-file SHA-256 values |
+
 ## What is included
 
 - One SPC whole-track record (`om=451537`) and two NCEI county segments

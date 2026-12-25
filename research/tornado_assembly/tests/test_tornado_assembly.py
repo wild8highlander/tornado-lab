@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 PKG = Path(__file__).resolve().parents[1]
-RESEARCH = PKG / "research"
+RESEARCH = PKG / "scripts"
 DATA = PKG / "data"
 PLOTS = PKG / "plots"
 sys.path.insert(0, str(RESEARCH))

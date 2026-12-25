@@ -362,7 +362,7 @@ forward-оператора под конкретный измерительны�
 
 ```bash
 for s in phi_funnel needle_bends b_water screws_debris rivets_heating assemble_compare make_plots; do
-  python3 research/tornado_assembly/research/$s.py || break
+  python3 research/tornado_assembly/scripts/$s.py || break
 done
 cd research/tornado_assembly && python3 -m pytest tests -q
 sha256sum -c SHA256SUMS.txt

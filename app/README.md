@@ -15,10 +15,29 @@ same formulas as the certified Python modules** — no magic constants.
 | `src/physics/analytical_invariants.selftest.ts` | `research/analytical_study/` (2.11 addendum) | asserts the exact analytical consequences of 2.7/2.8: scale invariance of γ/S_θ, Q₁ ≈ 936.9, golden-step multipole suppression, the screw trace invariant η_lat + η_heave = 2, and Q₁ invariance under a trunk flare |
 
 ```bash
+cd app
+npm ci                # install from the lockfile
 npm run selftest      # twins + analytical invariants against the committed Python protocols
 npm run build         # tsc --noEmit && vite build
 npm run dev           # http://localhost:5173
 ```
+
+## Layout
+
+| Path | Role |
+|---|---|
+| `index.html`, `src/main.tsx` | Entry page and React root |
+| `src/components/LabApp.tsx` | Certified panels, controls, RU/EN text and metrics |
+| `src/components/SceneCanvas.tsx` | Canvas mount and camera/render loop |
+| `src/scene/` | Procedural three.js scene: funnel, environment, vortex field, weather, textures, ground swirl, certified overlay |
+| `src/physics/*.ts` | Certified browser twins of the Python modules; each has a `*.selftest.ts` run by `npm run selftest` |
+| `src/i18n.ts`, `src/styles.css` | Interface strings (RU/EN) and styles |
+| `public/` | Sprite/texture assets (`baku/` funnel and sky sprites, Perlin noise) |
+| `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json` | Toolchain and strict TypeScript configuration |
+
+The numerical laboratory behind these twins is documented in
+[`../lab/README.md`](../lab/README.md); the repository overview is
+[`../README.md`](../README.md).
 
 ## What is in the scene
 

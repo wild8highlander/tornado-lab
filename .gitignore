@@ -2,6 +2,11 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
 
 # Node build artifacts
 node_modules/
@@ -11,8 +16,13 @@ dist/
 lab/data/stage9_pi_antenna_report.md
 lab/data/stage11_vortex_core_report.md
 
-# Editor artifacts
+# Archive produced by the empirical packaging script
+empirical.zip
+
+# Editor and OS artifacts
 .DS_Store
+.idea/
+.vscode/
 
 # Pipeline smoke-profile artifacts (never tracked)
 lab/data/_fast/

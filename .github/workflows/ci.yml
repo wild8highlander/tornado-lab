@@ -8,19 +8,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  tests:
-    name: Python ${{ matrix.python-version }} — ${{ matrix.suite }}
+  lab:
+    name: Lab tests — Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
-        suite:
-          - lab
-          - legacy-snapshot
-          - research
-          - empirical
     steps:
       - uses: actions/checkout@v4
 
@@ -30,42 +25,99 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: Install dependencies (lab suite)
-        if: matrix.suite == 'lab'
+      - name: Install lab dependencies
         run: |
           python -m pip install -r lab/requirements.txt
           python -m pip install pytest
 
-      - name: Install dependencies (legacy snapshot)
-        if: matrix.suite == 'legacy-snapshot'
-        run: python -m pip install -r legacy/lab-snapshot/requirements.txt
-
-      - name: Install dependencies (empirical suite)
-        if: matrix.suite == 'empirical'
-        run: python -m pip install -r empirical/requirements.txt
-
-      - name: Install pytest (research suite)
-        if: matrix.suite == 'research'
-        run: python -m pip install pytest
-
-      - name: Run lab tests (Stage 1 core suite + Stage 2 extensions suite)
-        if: matrix.suite == 'lab'
+      - name: Run lab test suite (215 tests)
         working-directory: lab
         env:
           PYTHONPATH: ${{ github.workspace }}/lab
-        run: python -m pytest tests stage2/tests -q
+        run: python -m pytest tests -q
 
-      - name: Run legacy snapshot tests
-        if: matrix.suite == 'legacy-snapshot'
-        working-directory: legacy/lab-snapshot
+  research:
+    name: Research — ${{ matrix.package }} — Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+        package: [phi_point_vortex, tornado_assembly, tornado_master_equation_lab]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install research dependencies
+        run: python -m pip install -r research/tornado_master_equation_lab/requirements.txt pytest
+
+      - name: Run phi point-vortex tests (8 tests)
+        if: matrix.package == 'phi_point_vortex'
+        working-directory: research/phi_point_vortex
         run: python -m unittest discover -s tests -v
 
-      - name: Run research tests
-        if: matrix.suite == 'research'
-        working-directory: research
-        run: python -m unittest test_phi_model -v
+      - name: Run tornado assembly tests (12 tests) and checksum
+        if: matrix.package == 'tornado_assembly'
+        working-directory: research/tornado_assembly
+        run: |
+          PYTHONPATH=. python -m pytest tests -q
+          sha256sum -c SHA256SUMS.txt
 
-      - name: Run empirical tests
-        if: matrix.suite == 'empirical'
+      - name: Run master-equation lab tests (25 tests)
+        if: matrix.package == 'tornado_master_equation_lab'
+        working-directory: research/tornado_master_equation_lab
+        env:
+          PYTHONPATH: .
+        run: python -m pytest tests -q
+
+  empirical:
+    name: Empirical tests — Python 3.12
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install empirical dependencies
+        run: python -m pip install -r empirical/requirements.txt
+
+      - name: Run empirical tests (13 tests)
         working-directory: empirical
         run: python -m unittest discover -s tests -v
+
+  app:
+    name: Visualization console — selftests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install app dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Run browser physics selftests
+        working-directory: app
+        run: npm run selftest
+
+      - name: Build production bundle
+        working-directory: app
+        run: npm run build

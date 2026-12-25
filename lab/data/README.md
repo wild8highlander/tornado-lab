@@ -1,81 +1,85 @@
-# Протоколы и эталонные поля (`lab/data/`)
+# lab/data/ — committed protocols and reference fields
 
-Файлы в этой папке — закоммиченные численные протоколы и эталонные поля,
-создаваемые единой задачей-ансамблем `ensemble` в `lab/pipeline.py`. Имена
-файлов-протоколов неизменяемы: это экспериментальные записи, воспроизводимые
-одной командой `python -m lab.pipeline` (или точечно —
-`python -m lab.pipeline --only БЛОК`; полный список блоков — `--list`).
-Все Boussinesq/LES-параметры безразмерные
-и заданы внутри репозитория; это не наблюдения конкретного торнадо.
+The files in this folder are committed numerical protocols and reference fields
+written by the single ensemble task `ensemble` in `../pipeline.py`. Protocol
+file names are immutable: they are experimental records, reproducible by one
+command `python -m lab.pipeline` (or for a subset by
+`python -m lab.pipeline --only BLOCK`; the full block list is `--list`). All
+Boussinesq/LES parameters are dimensionless and live inside the repository;
+they are not observations of a specific tornado.
 
-Сводный артефакт `unified_results.json` — результат последнего прогона
-задачи-ансамбля: профиль, статус, время и headline-метрики всех блоков
-вместе.
-`_fast/` — smoke-профиль (в .gitignore, протоколы не заменяет).
+The unified artifact `unified_results.json` is the result of the last ensemble
+run: profile, status, runtime and headline metrics of all blocks together.
 
-## Ядро и валидация
+`_fast/` is the smoke profile (ignored by Git, never replaces a committed
+protocol). Two report companions (`stage9_pi_antenna_report.md`,
+`stage11_vortex_core_report.md`) are generated on demand and also ignored.
 
-- `experiment.json` / `experiment.csv` / `experiment_baseline.csv` — задача
-  `gyre_experiment`: спектральная ветка, гиря против контроля.
-- `stage5_validation.json` — задача `validation1`: акустический импульс,
-  пристеночный Куэтт, радиальный сид.
-- `stage5_validation2.json` — задача `validation2`; `acoustic_n*.json`,
-  `couette_n*.json`, `stage5_validation2_radial.json` — кэши её per-case
-  результатов (прерванный свип продолжается с кэша).
-- `stage4_studies.json`, `stage4_atmospheric_64_fields.npz` — задача
-  `atmospheric_studies`: эталонные поля атмосферной ветки.
-- `stage5_studies.json`, `stage5_atmospheric_48_fields.npz` — задача
-  `dynamics_studies`: границы, ghost-check, прогон на 48³.
+## Core and validation
+
+- `experiment.json` / `experiment.csv` / `experiment_baseline.csv` — block
+  `gyre_experiment`: spectral branch, gyre against control.
+- `stage5_validation.json` — block `validation1`: acoustic pulse, wall Couette,
+  radial seed.
+- `stage5_validation2.json` — block `validation2`; `acoustic_n*.json`,
+  `couette_n*.json` and `stage5_validation2_radial.json` cache its per-case
+  results (an interrupted sweep resumes from the cache).
+- `stage4_studies.json`, `stage4_atmospheric_64_fields.npz` — block
+  `atmospheric_studies`: reference fields of the atmospheric branch.
+- `stage5_studies.json`, `stage5_atmospheric_48_fields.npz` — block
+  `dynamics_studies`: boundaries, ghost check, 48³ run.
 - `boussinesq_reference_fields.npz`, `les_fields.npz`,
-  `compressible_stage3_fields.npz` — эталонные поля веток (записаны CLI
-  модулей `boussinesq.py` / `compressible.py`).
-- `boussinesq_sensitivity.json` (+ CSV), `les_studies.json` (+ CSV),
-  `compressible_stage3_studies.json` (+ CSV) — задачи `boussinesq_studies`,
+  `compressible_stage3_fields.npz` — reference fields of the branches (written
+  by the CLIs of `boussinesq.py` / `compressible.py`).
+- `boussinesq_sensitivity.json` (+ CSVs), `les_studies.json` (+ CSVs),
+  `compressible_stage3_studies.json` (+ CSVs) — blocks `boussinesq_studies`,
   `les_studies`, `compressible_studies`.
 
-## Сопряжение с наблюдениями
+## Observation coupling
 
-- `stage6_unified_invariants.json`, `stage6_unified_moore.json` (+ NPZ полей),
-  `stage6_unified_radar_pairs.json` — задача `unified_moore` (R1).
-- `stage6_r2_seed.json`, `stage6_r2_moore_moist_fields.npz` — задача
-  `r2_r3` (R2); её R3-часть пишет `empirical/data/curated/`
+- `stage6_unified_invariants.json`, `stage6_unified_moore.json` (+ field NPZs),
+  `stage6_unified_radar_pairs.json` — block `unified_moore` (R1).
+- `stage6_r2_seed.json`, `stage6_r2_moore_moist_fields.npz` — block `r2_r3`
+  (R2); its R3 part writes to `empirical/data/curated/`
   (`stage6_r3_comparison.json`, `comparison_manifest.json`).
-- `stage6_r4_sensitivity.json` (+ кэш `stage6_r4_cache/`) — задача
+- `stage6_r4_sensitivity.json` (+ cache `stage6_r4_cache/`) — block
   `r4_harness` (R4).
-- `stage7_full_functions.json/.npz` — задача `full_functions`: 2.1, полные
-  производные функции на снимке связанного случая.
-- `stage12_radial_fit.json` — блок `radial_fit`: обобщённый профиль по
-  Doppler-снимку, циклострофическое Δp, конденсационное замыкание R_funnel,
-  сравнение с EF-каталогом SPC (ρ ≈ 0.494, n = 71352).
+- `stage7_full_functions.json/.npz` — block `full_functions`: 2.1, full derived
+  functions on the coupled case snapshot.
+- `stage12_radial_fit.json` — block `radial_fit`: generalized profile fit from
+  the Doppler snapshot, cyclostrophic Δp, condensation closure R_funnel, SPC
+  EF-catalog comparison (ρ ≈ 0.494, n = 71,352).
 
-## Решётка и игольные модели
+## Lattice and needle models
 
-- `stage8_lattice.json` — задача `lattice`: 2.2, решёточная матрица
-  (directional check 5.7e-8).
-- `stage8_needle_ensemble.json` — задача `needle_ensemble`: 2.3a.
-- `stage9_needles.json/.npz`, `stage9_needle_ladder.json/.npz` — задача
-  `needles`: 2.3b, антенная решётка и лестница апертур. Антенная матрица
-  считается там, где сборка решётки помещается в память машины; иначе
-  в протоколе остаётся честная причина пропуска.
-- `stage9_needle_derivation.json/.npz` — задача `needle_derivation`: 2.3c,
-  аналитический вывод констант тора.
-- `stage9_atmospheric_needle_comparison.json` — задача `needle_coupling`: 2.4.
-- `stage9_preflight.json` — коммит-запись preflight атмосферной связи
-  (историческая, задачей 2.4 не перезаписывается).
-- `stage9_pi_antenna.json` (+ отчёт-md в .gitignore) — задача `pi_needles`:
-  2.7, Π-иглы.
-- `stage10_benchmark.json` — задача `grid_lab`: 2.5, лаборатория
-  дискретизации.
+- `stage8_lattice.json` — block `lattice`: 2.2, lattice matrix (directional
+  check 5.7e-8).
+- `stage8_needle_ensemble.json` — block `needle_ensemble`: 2.3a.
+- `stage9_needles.json/.npz`, `stage9_needle_ladder.json/.npz` — block
+  `needles`: 2.3b, antenna lattice and aperture ladder. The antenna matrix is
+  computed when the lattice assembly fits in machine memory; otherwise the
+  protocol keeps an honest reason for the skip.
+- `stage9_needle_derivation.json/.npz` — block `needle_derivation`: 2.3c,
+  analytic derivation of the torus constants.
+- `stage9_atmospheric_needle_comparison.json` — block `needle_coupling`: 2.4.
+- `stage9_preflight.json` — committed preflight record of the atmospheric
+  coupling (historical; not overwritten by block 2.4).
+- `stage9_pi_antenna.json` — block `pi_needles`: 2.7, Π-needles.
+- `stage10_benchmark.json` — block `grid_lab`: 2.5, discretization laboratory.
 
-## Конструктор торнадо и устойчивость
+## Tornado constructor and stability
 
-- `stage11_tornado_state.json` — задача `tornado_state`: 2.6, конструктор
-  торнадо.
-- `stage11_vortex_core.json`, `stage11_vortex_core_sweep.json` — задача
-  `vortex_core`: 2.8, устойчивость ядра.
-- `stage2_lattice_eigen.json` — задача `lattice_eigen`: 2.10, спектр
-  линеаризованных Эйлера на решётке (включая рефайнмент 12³).
+- `stage11_tornado_state.json` — block `tornado_state`: 2.6, tornado
+  constructor.
+- `stage11_vortex_core.json`, `stage11_vortex_core_sweep.json` — block
+  `vortex_core`: 2.8, core stability.
+- `stage2_lattice_eigen.json` — block `lattice_eigen`: 2.10, spectrum of the
+  linearized Euler equations on the lattice (including the 12³ refinement).
 
-Наличие временной устойчивости или малого `div(u)` не является
-доказательством пространственной сходимости или физической валидации
-торнадо.
+## Master equation
+
+- `master_equation_assembly.json` — assembled by `python -m lab.master_equation`
+  outside the ensemble task; sealed in the root `SHA256SUMS.txt`.
+
+Temporal stability or a small `div(u)` is not proof of spatial convergence or
+physical validation of a tornado.

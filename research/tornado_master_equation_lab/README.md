@@ -1,79 +1,146 @@
-# tornado_master_equation_lab (v2 — полная 3D-лаборатория)
+# tornado_master_equation_lab/ — conical master-formula laboratory (v1–v7)
 
-Исследовательский пакет для доработки **мастер-формулы торнадо** (`PHI-GYRE`) с полным пошаговым 3D-конвейером:
-1. **Конический ствол** $r_c(z)$ вместо цилиндра постоянного радиуса.
-2. **Оператор бокового цилиндра** $\mathcal{S}_{\text{cyl}}$, переводящий ствол в коническую конструкцию.
-3. **Пронзающий сверху вниз цилиндр** $\mathcal{S}_{\text{pierce}}$ с разнонаправленными фазовыми потоками.
-4. **Иглы («заклёпки и винтики»)** с параболическим подъёмом частиц и вторичными очагами на углах $\pi/30$ ($6.0^\circ$) и $\pi/1200$ ($0.15^\circ$).
-5. **Зеркальные гиперболы на $(x, y)$** ($\Psi_{\text{hyp}}(x,y,z) = \Lambda(z)xy$): потоки сверху с неба ($xy>0$) и снизу ($xy<0$), входящие во второй (пронзающий) цилиндр, с разделением двух режимов — **усиление/расширение ядра** vs **боковой снос и размывание игл**.
-6. **Наложенный решёточный матричный оператор** $A \in \mathbb{R}^{3N\times 3N}$ (`scipy.sparse.csr_matrix`) с расчётом реального спектра собственных значений и абсциссы $\sigma_{\max}$.
+Independent research package that develops the **tornado master formula**
+(`PHI-GYRE`) through a full step-by-step 3D pipeline:
 
-## Честная граница применимости
+1. **Conical trunk** `r_c(z)` instead of a constant-radius cylinder.
+2. **Lateral cylinder operator** `S_cyl` that turns the trunk into a conical
+   construction.
+3. **Top-down piercing cylinder** `S_pierce` with counter-directed phase
+   flows.
+4. **Needles ("rivets and screws")** with parabolic particle lift and secondary
+   vorticity sites at angles `π/30` (`6.0°`) and `π/1200` (`0.15°`).
+5. **Mirror hyperbolas in `(x, y)`** (`Ψ_hyp(x,y,z) = Λ(z)xy`): streams from
+   above (`xy>0`) and below (`xy<0`) entering the second (piercing) cylinder,
+   separating two regimes — **core amplification/expansion** versus **lateral
+   drift and needle erosion**.
+6. **Superimposed lattice operator** `A ∈ R^{3N×3N}` (`scipy.sparse.csr_matrix`)
+   with its real eigenvalue spectrum and abscissa `σ_max`.
 
-Пакет строго разделяет:
-- **Проверяемые математические тождества:**
-  - точная осевая завихренность $\zeta(0,z) = \dfrac{2\sqrt{e}\,u_{\max}(z)}{r_c(z)}$ (исправлен пропущенный в исходном PDF множитель $\sqrt{e} \approx 1.6487$);
-  - циклострофический баланс $\Delta p(r,z) = -\dfrac{e\,\rho_s u_{\max}^2(z)}{2} e^{-r^2/r_c^2(z)}$;
-  - сохранение нормы для исправленного инкремента Родрига $\Delta\mathcal{B}_\theta[\mathbf{u}] = \mathcal{B}_\theta[\mathbf{u}] - \mathbf{u}$;
-  - бездивергентная связь 3D-игл через ротор векторного потенциала $\delta\mathbf{u} = \nabla \times \mathbf{A}$ ($\sim 10^{-16}$);
-  - строгая 2D-бездивергентность чистых зеркальных гипербол $\partial_x u_x + \partial_y u_y = 0$ ($\sim 10^{-15}$);
-  - реальный спектр разреженной матрицы Якобиана `A` с проверкой невязки $\|Av - \lambda v\|/\|v\|$.
-- **Исследовательские гипотезы / параметризации (требуют проверки на реальных данных):**
-  - огибающая бокового цилиндра $W_{\text{cyl}}(r,z)$ и коэффициент связи с углом конуса `cyl_cone_coupling`;
-  - профиль пронзающего нисходящего канала $\mathcal{S}_{\text{pierce}}$;
-  - выделенные углы закрутки частиц $\pi/30$ и $\pi/1200$ (свип показывает гладкий линейный отклик без встроенного резонанса);
-  - порог индекса сохранности игл $S_{\text{needle}}(z)$ против бокового сноса.
+Later modules extend the package to v7: debris lift and throat thinning, the
+three Newton laws on a coupled 6N matrix, EM diagnostics and an empirical
+scorecard, a stretched ground-layer grid, and radar-profile abscissa retention.
 
-## Пошаговый запуск
+## Honest scope boundary
 
-```bash
-pip install -r requirements.txt
+The package strictly separates:
 
-# 1. Базовый расчёт (конус, боковой и пронзающий цилиндры, иглы π/30 и π/1200)
-python3 scripts/run_research.py
+- **Verified mathematical identities:**
+  - exact axial vorticity `ζ(0,z) = 2√e·u_max(z)/r_c(z)` (restores the factor
+    `√e ≈ 1.6487` missing in the original PDF);
+  - cyclostrophic balance
+    `Δp(r,z) = −(e ρ_s u_max²(z)/2) e^{−r²/r_c²(z)}`;
+  - norm preservation of the corrected Rodrigues increment
+    `ΔB_θ[u] = B_θ[u] − u`;
+  - divergence-free 3D needle coupling via `δu = ∇ × A` (`~1e-16`);
+  - exact 2D divergence-free mirror hyperbolas (`∂x ux + ∂y uy = 0`, `~1e-15`);
+  - real spectrum of the sparse Jacobian matrix `A` with residual check
+    `‖Av − λv‖/‖v‖`.
+- **Research hypotheses / parameterizations (need real-data checks):**
+  - the lateral cylinder envelope `W_cyl(r,z)` and the cone coupling
+    `cyl_cone_coupling`;
+  - the piercing descending channel profile `S_pierce`;
+  - the preferred particle twist angles `π/30` and `π/1200` (the sweep shows a
+    smooth linear response with no built-in resonance);
+  - the needle survival index threshold `S_needle(z)` against lateral drift.
 
-# 2. Полная 3D-лаборатория (зеркальные гиперболы + матричный оператор + Режим A vs Режим B)
-python3 scripts/run_3d_lab.py
+## Layout
 
-# 3. Все юнит-тесты (v1 + 3D)
-python3 -m unittest discover -s tests -v
+```text
+tornado_master_equation_lab/
+├── README.md                  this file
+├── RESEARCH_ROADMAP.md        five research directions inside the master formula (RU)
+├── requirements.txt           numpy, scipy, matplotlib
+├── master_lab/                library
+│   ├── config.py              parameters and configuration
+│   ├── master_equation.py     conical master formula evaluation and needle summary
+│   ├── cone_profile.py        conical trunk profile
+│   ├── lateral_cylinder.py    lateral cylinder operator S_cyl
+│   ├── piercing_cylinder.py   piercing cylinder operator S_pierce
+│   ├── needles_twist.py       3D parabolic needles and twist sensitivity
+│   ├── mirror_hyperbolas.py   mirror hyperbola field and regimes
+│   ├── lattice_operator_3d.py sparse 3N Jacobian, spectrum and abscissa
+│   ├── lab_3d.py              full 3D laboratory (regimes A and B)
+│   ├── debris_lift_module.py  dust cloud, effective viscosity, lift, pressure, throat thinning
+│   ├── newton_balance.py      three Newton laws and coupled 6N matrix
+│   ├── em_diagnostics.py      electromagnetic diagnostics
+│   ├── empirical_benchmark.py empirical scorecard
+│   ├── stretched_lattice_v6.py stretched ground-layer lattice
+│   └── radar_profile_ingest.py radar profile CSV ingest
+├── scripts/                   runnable drivers (see table below)
+├── data/                      radar-profile CSV format + synthetic envelopes (see data/README.md)
+├── results/                   01–12 figures, protocols, twist sensitivity CSV
+└── tests/                     25 tests (v1–v7)
 ```
 
-## Файлы результатов (`results/`)
+## Scripts and outputs
 
-- `01_cone_and_lateral_cylinder.png` — 2D-разрез $(r,z)$ скорости, давления, воронки и встречных потоков.
-- `02_needles_parabolic_3d.png` — 3D-схема параболических игл и очагов завихрений.
-- `03_twist_angle_sensitivity.png` — свип чувствительности углов $\pi/30$ и $\pi/1200$.
-- `04_mirror_hyperbolas_xy.png` — $(x,y)$ зеркальные гиперболы на входе в пронзающий цилиндр (Режим A vs B).
-- `05_full_3d_lab_scene.png` — полная 3D-сцена: конус + пронзающий цилиндр + иглы + зеркальные гиперболы.
-- `06_lattice_spectrum_and_regimes.png` — спектр разреженной матрицы $A$ и профиль сохранности игл $S_{\text{needle}}(z)$.
-- `research_protocol.json`, `lab_3d_protocol.json`, `twist_sensitivity.csv` — машинно-читаемые протоколы.
+Run every script from the repository root; outputs are written into `results/`.
 
-## Модуль v3: подъём частиц, вязкости, силы и давления иглами-«заклёпками и винтами»
+| Script | What it computes | Outputs |
+|---|---|---|
+| `scripts/run_research.py` | Base run: cylinder, cone + lateral cylinder, full counterflow with needles; twist sensitivity sweep | `research_protocol.json`, `twist_sensitivity.csv`, `01_cone_and_lateral_cylinder.png`, `02_needles_parabolic_3d.png`, `03_twist_angle_sensitivity.png` |
+| `scripts/run_3d_lab.py` | Full 3D lab: mirror hyperbolas + matrix operator + Regime A vs Regime B | `lab_3d_protocol.json`, `04_mirror_hyperbolas_xy.png`, `05_full_3d_lab_scene.png`, `06_lattice_spectrum_and_regimes.png` |
+| `scripts/run_debris_lift_lab.py` | Dust cloud `C_dust`, effective viscosity `ν_eff`, lift force, lift pressure, throat thinning | `debris_lift_protocol.json`, `07_debris_cloud_and_throat_thinning.png` |
+| `scripts/run_newton_audit.py` | Newton laws 1–3 and the coupled 6N air↔particle matrix | `newton_audit_protocol.json`, `08_newton_three_laws_audit.png` |
+| `scripts/render_cinematic_scene.py` | Cinematic v5-vs-empirical motion scene | `09_cinematic_comparison.mp4`, `09_cinematic_poster.png` |
+| `scripts/run_v5_full_benchmark.py` | v5 EM diagnostics + honest empirical scorecard | `v5_em_empirical_protocol.json`, `10_em_diagnostics_and_scorecard.png` |
+| `scripts/run_v6_corner_flow_experiment.py` | v6 thin ground layer `z_trans = 20 m` with uniform vs stretched z grid | `v6_corner_flow_protocol.json`, `11_v6_stretched_ground_layer.png` |
+| `scripts/run_v7_radar_abscissa.py` | v7 abscissa retention on radar profiles (DOW/RaXPol CSV) | `v7_radar_abscissa_protocol.json`, `12_v7_radar_profile_and_abscissa.png` |
 
-Запуск:
 ```bash
-python3 scripts/run_debris_lift_lab.py
+python3 -m pip install -r research/tornado_master_equation_lab/requirements.txt
+
+# from the repository root
+python3 research/tornado_master_equation_lab/scripts/run_research.py
+python3 research/tornado_master_equation_lab/scripts/run_3d_lab.py
+python3 research/tornado_master_equation_lab/scripts/run_debris_lift_lab.py
+python3 research/tornado_master_equation_lab/scripts/run_newton_audit.py
+python3 research/tornado_master_equation_lab/scripts/render_cinematic_scene.py
+python3 research/tornado_master_equation_lab/scripts/run_v5_full_benchmark.py
+python3 research/tornado_master_equation_lab/scripts/run_v6_corner_flow_experiment.py
+python3 research/tornado_master_equation_lab/scripts/run_v7_radar_abscissa.py
+
+# tests (25)
+cd research/tornado_master_equation_lab
+PYTHONPATH=. python3 -m pytest tests -q
 ```
 
-Модуль `master_lab/debris_lift_module.py` добавляет:
-- пылевое облако $C_{\mathrm{dust}}(r,z)$ с подбором частиц у земли, подъёмом вверх и центробежным выбросом наружу («глаз слабого эха», WEH);
-- рост эффективной вязкости смеси $\nu_{\mathrm{eff}}(r,z) = \nu_0(1 + k_\nu C_{\mathrm{dust}})$;
-- направленную вверх подъёмную силу $F_{\mathrm{lift}}(r,z)$ от игл-винтов;
-- перераспределение давления вверх $\delta p_{\mathrm{lift}}(r,z)$ и утончение нижней части ствола $r_{c,\mathrm{thinned}}(z)$ у земли.
+`run_v7_radar_abscissa.py --csv PATH` accepts a processed radar profile CSV
+(format in [`data/README.md`](data/README.md)); the bundled synthetic envelopes
+only exercise the pipeline. `RESEARCH_ROADMAP.md` (Russian) lists five open
+research directions.
 
-Результаты: `results/07_debris_cloud_and_throat_thinning.png` и `results/debris_lift_protocol.json`.
+## Module highlights
 
-## Модуль v4: проверка всех трёх законов Ньютона и сопряжённая 6N-матрица
+- **v3 debris lift** (`debris_lift_module.py`): dust cloud with pickup at the
+  ground, upward lift and centrifugal ejection ("weak echo hole"); effective
+  mixture viscosity `ν_eff = ν0(1 + k_ν C_dust)`; upward lift force from screw
+  needles; pressure redistribution and thinning of the lower trunk near the
+  ground.
+- **v4 Newton audit** (`newton_balance.py`): inertia test
+  `‖A_int 1_α‖_∞ = 0` along x, y, z; RMS load decomposition by acceleration
+  contributions (advection/hyperbolas, pressure gradient, viscosity, Coriolis,
+  needles/particles); action = reaction on the coupled 6N matrix with
+  `1^T K_pair = 0` and `F_ab + F_ba = 0` to machine precision.
+- **v5 EM diagnostics + scorecard**, **v6 stretched ground layer**, **v7 radar
+  profiles**: see the scripts and the honest-boundary notes in each committed
+  protocol (`honesty_notice`, `honest_finding` fields).
 
-Запуск:
-```bash
-python3 scripts/run_newton_audit.py
-```
+## Results files
 
-Модуль `master_lab/newton_balance.py` добавляет:
-- **1-й закон (инерция):** тест нулевого ускорения $\|A_{\text{int}}\mathbf{1}_\alpha\|_\infty = 0$ по осям $x, y, z$.
-- **2-й закон ($\mathbf{F} = m\mathbf{a}$):** декомпозиция RMS-нагрузок по осям на вклады (адвекция/гиперболы, градиент давления, вязкость, Кориолис, иглы/частицы).
-- **3-й закон (действие = противодействие):** сопряжённая $6N\times 6N$ матрица «воздух $\leftrightarrow$ частицы» с блочным обменом $K_{\text{pair}}$, где $\mathbf{1}^T K_{\text{pair}} = 0$ и $\mathbf{F}_{ab} + \mathbf{F}_{ba} = 0$ до машинной точности.
+- Figures `01_cone_and_lateral_cylinder.png` … `12_v7_radar_profile_and_abscissa.png`
+- Protocols `research_protocol.json`, `lab_3d_protocol.json`,
+  `debris_lift_protocol.json`, `newton_audit_protocol.json`,
+  `v5_em_empirical_protocol.json`, `v6_corner_flow_protocol.json`,
+  `v7_radar_abscissa_protocol.json`
+- Data table `twist_sensitivity.csv`
 
-Результаты: `results/08_newton_three_laws_audit.png` и `results/newton_audit_protocol.json`.
+## Limitations
+
+The package is a theoretical/research construction. Verified identities are
+tested; parameterizations and closures (lateral envelope, piercing profile,
+twist angles, needle survival threshold, EM layer) are declared hypotheses, not
+measurements of a real tornado. Radar envelopes in `data/` are synthetic unless
+a user supplies real DOW/RaXPol/PAR CSV data. See the `honesty_notice` fields in
+the committed protocols and the root [`../../docs/MODEL_SCOPE.md`](../../docs/MODEL_SCOPE.md).
