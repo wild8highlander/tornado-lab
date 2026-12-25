@@ -163,9 +163,12 @@ class Wall:
                       matched=int((old&(gap<=model.match)).sum()),mix_sites=int(mix.sum()),
                       max_turns=float(abs(turns[self.valid]).max()),
                       marker_min_gap=float((self.dtheta+np.roll(travel,-1,axis=1)-travel).min()))
+        if hasattr(self, 'collective'):
+            mix = self.collective(record, pos, inner, grad, needle, screw, rivet,
+                                  old, gap, turns, mix, rc, dt)
         masks = (needle,screw,rivet&(change>0),rivet&(change<0),mix)
         record['markers'] = [np.round(self.phi% (2*np.pi),4).tolist(),
-                             sum(a.astype(int)*(1<<i) for i,a in enumerate(masks)).tolist()]
+                             sum((a>0).astype(int)*(1<<i) for i,a in enumerate(masks)).tolist()]
         # Store history only after the observation; matching must FOLLOW a loaded state.
         if record['marker_min_gap']<=0:
             raise ValueError('Material markers crossed: reduce dt')
@@ -192,11 +195,11 @@ def forces(mesh,model,rho,u,grad,theta,maps):
     return dict(screw=screw,rivet=brake,mixing=diffusion)
 
 
-def run(shape=(36,36,24),dt=.05,steps=240,every=6,model=Model()):
+def run(shape=(36,36,24),dt=.05,steps=240,every=6,model=Model(),wall_class=Wall):
     if not 0<dt<np.inf or steps<1 or every<1:
         raise ValueError('Invalid integration parameters')
     mesh = Mesh(shape)
-    wall = Wall(mesh,model)
+    wall = wall_class(mesh,model)
     rho,u,r,pair = initial(mesh)
     v = u*np.array([.85,.85,.75])[:,None,None,None]
     chi = -.01*np.tanh(u[2]/3)*np.exp(-(r/42.)**2)
@@ -248,7 +251,7 @@ def run(shape=(36,36,24),dt=.05,steps=240,every=6,model=Model()):
             j = len(mesh.axes[2])//4
             flux = .5*(rho[:,:,j]*u[2,:,:,j]+rho[:,:,j-1]*u[2,:,:,j-1])
             up = float(np.sum(np.maximum(flux,0)*mesh.h[0][:,:,0]*mesh.h[1][:,:,0]))
-            if shape!=(36,36,24) or dt!=.05 or model!=Model():
+            if wall_class is not Wall or shape!=(36,36,24) or dt!=.05 or model!=Model():
                 del rec['markers']
             frames.append(dict(rec,t=i*dt,ke_j=ke(u),up_kg_s=up,wall_power_w=power.get('rivet',0.)))
         if i==steps:
