@@ -142,7 +142,7 @@ def transport(mesh,rho,u,v,chi):
     return air,dv,scalar/rho
 
 
-def rhs(mesh,rho,u,v,chi,pair,dt,cs,fixed):
+def rhs(mesh,rho,u,v,chi,pair,dt,cs,fixed, *, return_pressure=False):
     grad = mesh.gradient(u)
     tau,nu,loss,sgs = closure(grad,rho,mesh.h,cs,fixed)
     cd = drag_coefficient(.1,mesh.widths[2][0])
@@ -162,14 +162,15 @@ def rhs(mesh,rho,u,v,chi,pair,dt,cs,fixed):
     coriolis = ControlVector().coriolis_f
     f[0] += coriolis*rho*u[1]
     f[1] -= coriolis*rho*u[0]
-    dm,_ = mesh.project(f)
+    dm,pressure = mesh.project(f)
     dot = lambda a,b: np.einsum('i...,i...->...',a,b)
     surface = np.zeros_like(rho)
     surface[:,:,0] = dot(u[:2,:,:,0],wall)/mesh.widths[2][0]
     work = dict(advection=dot(u,air), pressure=dot(u,dm-f), air_drag=rho*dot(u,drag),
                 buoyancy=buoy*u[2],wall=surface, visc_transport=dot(u,visc)+loss,
                 sgs=-sgs, other_visc=sgs-loss)
-    return (dm/rho,dv+back,dc),work,nu,grad
+    result = (dm/rho,dv+back,dc),work,nu,grad
+    return (*result, pressure) if return_pressure else result
 
 
 
