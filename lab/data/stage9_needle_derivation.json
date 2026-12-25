@@ -314,7 +314,7 @@
         "192": 0.0005207300313585765
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 1.810758352279663
+      "wall_seconds": 1.2295444011688232
     },
     {
       "grid": 48,
@@ -501,7 +501,7 @@
         "192": 0.0006799859529477885
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 21.104646921157837
+      "wall_seconds": 14.75932240486145
     },
     {
       "grid": 96,
@@ -688,7 +688,7 @@
         "192": 0.0007664076643201953
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 417.9514195919037
+      "wall_seconds": 274.60360193252563
     }
   ],
   "verdict": {

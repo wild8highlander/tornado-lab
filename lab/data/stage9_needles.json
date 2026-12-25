@@ -34,7 +34,7 @@
     "grid": 24,
     "steps": 24,
     "final_time_s": 1.2056217548314163,
-    "wall_seconds": 2.4631457328796387
+    "wall_seconds": 2.519198417663574
   },
   "trunk_start": {
     "needles_with_core": 60,
@@ -704,7 +704,7 @@
       180,
       180
     ],
-    "assembly_seconds": 1.035085916519165,
+    "assembly_seconds": 1.0630390644073486,
     "eigenvalue_min": -1.2377453519722625,
     "eigenvalue_max": 0.03262610738934266,
     "frobenius_norm": 4.915134755709438,

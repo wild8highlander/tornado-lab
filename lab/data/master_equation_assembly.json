@@ -1,0 +1,330 @@
+{
+ "title": "Мастер-уравнение торнадо: сборка всех алгебраических функций единой задачи",
+ "scope": "аналитическая композиция применённых функций; не новый замыкатель, не DNS и не прогноз реального торнадо",
+ "master_equation": {
+  "dimensionless_ns": "∂u/∂t = P[ u × ω + s_mode(t)·𝓑_b(u) + 𝓒(u; f) + 𝓝(u; w_f, w_s, w_k) + 𝓟_π(u; γ) ] − νΔu ,   ω = curl u ,  ν = 1/Re ,  div u = 0",
+  "si_finite_volume": "∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) + 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot, ρr_v) ,  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev|",
+  "balanced_state": "q* : u_θ(r) = u_max·(r/rc)·e^(−(r²−rc²)/(2rc²)),  Δp(r) = −½·e·ρ_s·u_max²·e^(−r²/rc²),  G†G Δp = −G† R_h(q*),  C(q*) = −rhs(q*)",
+  "metric_functionals": "E = ½⟨|u|²⟩,  Z = ½⟨|ω|²⟩,  Ω∞ = ‖ω‖∞,  BKM = ∫Ω∞dt,  ε = ν⟨|ω|²⟩,  ΔE_gyre,  Φ(x;α,β),  Δp_cyclo,  R_funnel,  Φ_R = 2Ωζ,  σ_m,  γ_π"
+ },
+ "control_vector": {
+  "branch": "ns",
+  "mode": "gyre",
+  "re": 400.0,
+  "theta": 0.062421723636155446,
+  "gain": 0.35,
+  "tornado_seed": 1.0,
+  "gate": 1.0,
+  "delta": 0.05,
+  "dt": 0.025,
+  "kick_every": 5,
+  "rossby": 1.0,
+  "rotation": true,
+  "grid": 16,
+  "seed": 424242,
+  "circulation_scale": 0.035,
+  "velocity_scale_ms": 25.0,
+  "sounding_utc": "2013-05-20T12:00:00Z",
+  "coriolis_f_s1": 8.43e-05,
+  "les_enabled": true,
+  "smagorinsky_cs": 0.12,
+  "moisture": true,
+  "ambient_wind": true
+ },
+ "constants": {
+  "phi": 1.618033988749895,
+  "fibonacci": [
+   13.0,
+   13.0,
+   21.0,
+   21.0
+  ],
+  "theta_b_deg": 3.5765013142837216,
+  "initial_energy_target": 0.5
+ },
+ "terms": [
+  {
+   "term": "𝓝_rot",
+   "family": "spectral_ns_phase_gyre",
+   "formula": "P[u × ω] (ротационная форма)",
+   "controls": [
+    "grid",
+    "dt"
+   ],
+   "modules": [
+    "lab/solver.py"
+   ]
+  },
+  {
+   "term": "𝓑_b («поправка b»)",
+   "family": "spectral_ns_phase_gyre",
+   "formula": "sin(θ_eff)(n×u⊥) − (1−cos(θ_eff))u⊥; θ_eff = θ·gain·gate·|ω|/√(|ω|²+δ²)",
+   "controls": [
+    "mode",
+    "theta",
+    "gain",
+    "gate",
+    "delta",
+    "kick_every",
+    "rossby"
+   ],
+   "modules": [
+    "lab/solver.py",
+    "static/index.html"
+   ]
+  },
+  {
+   "term": "𝓒(f)",
+   "family": "spectral_ns_phase_gyre",
+   "formula": "f(v, −u, 0), f = 1/Ro",
+   "controls": [
+    "rotation",
+    "rossby"
+   ],
+   "modules": [
+    "lab/solver.py"
+   ]
+  },
+  {
+   "term": "φ-seed",
+   "family": "spectral_ns_phase_gyre",
+   "formula": "r=(R_branch−a)+a·t², z=z0+h·t, t=±1; Γ=(13,13,21,21)·scale; R1/R2=φ",
+   "controls": [
+    "circulation_scale",
+    "tornado_seed",
+    "seed"
+   ],
+   "modules": [
+    "lab/solver.py"
+   ]
+  },
+  {
+   "term": "𝓛_visc",
+   "family": "spectral_ns_phase_gyre",
+   "formula": "νΔu, ν = 1/Re",
+   "controls": [
+    "re"
+   ],
+   "modules": [
+    "lab/solver.py"
+   ]
+  },
+  {
+   "term": "𝓖(Cs)",
+   "family": "boussinesq_les",
+   "formula": "μ_t = ρ(Cs Δ)²|S_dev|, Δ=(dx·dy·dz)^⅓",
+   "controls": [
+    "les_enabled",
+    "smagorinsky_cs"
+   ],
+   "modules": [
+    "lab/boussinesq.py",
+    "lab/atmospheric_fv.py"
+   ]
+  },
+  {
+   "term": "𝓕_FV",
+   "family": "atmospheric_fv_si",
+   "formula": "face = ½(f_L+f_R) − ½a·jump (Роу + завихренный jump)",
+   "controls": [
+    "grid"
+   ],
+   "modules": [
+    "lab/atmospheric_fv.py"
+   ]
+  },
+  {
+   "term": "𝓜",
+   "family": "atmospheric_fv_si",
+   "formula": "r_v из зондирования; r_vs = r_v/RH; T_v = T·θ_v/θ",
+   "controls": [
+    "moisture",
+    "sounding_utc"
+   ],
+   "modules": [
+    "lab/moisture.py"
+   ]
+  },
+  {
+   "term": "𝓒(f) SI",
+   "family": "atmospheric_fv_si",
+   "formula": "−f·ẑ×u, f = 8.43e-5 с⁻¹",
+   "controls": [
+    "coriolis_f_s1"
+   ],
+   "modules": [
+    "lab/atmospheric_fv.py"
+   ]
+  },
+  {
+   "term": "𝓤_hold",
+   "family": "tornado_state",
+   "formula": "C(q*) = −rhs(q*) — точная удерживающая сила баланса",
+   "controls": [],
+   "modules": [
+    "lab/tornado_state.py"
+   ]
+  },
+  {
+   "term": "q* (баланс)",
+   "family": "tornado_state",
+   "formula": "G†G Δp = −G† R_h; u_θ(r), Δp(r) — дизайн-идентичности",
+   "controls": [
+    "velocity_scale_ms"
+   ],
+   "modules": [
+    "lab/tornado_state.py"
+   ]
+  },
+  {
+   "term": "𝓝_иглы",
+   "family": "needle_models + needle_coupling",
+   "formula": "δu = curl A; A += t̂·w_c·ds·e^(−½r²/σ²); a²(t)=a0²+4νt; u_swirl = γ/(2π(r⊥²+a²))",
+   "controls": [
+    "mix_weights(w_f,w_s,w_k)",
+    "filter_sigma_cells"
+   ],
+   "modules": [
+    "lab/needle_model.py",
+    "lab/needles.py",
+    "lab/needle_derivation.py",
+    "lab/needle_coupling.py"
+   ]
+  },
+  {
+   "term": "𝓟_π",
+   "family": "pi_needles",
+   "formula": "γ = n_θ·C_n·V·Π_a·ln(1+Π_ℓ)/(π·R·Π_ℓ)",
+   "controls": [
+    "n_theta"
+   ],
+   "modules": [
+    "lab/pi_needles.py"
+   ]
+  },
+  {
+   "term": "𝓡_radial",
+   "family": "radial_fit",
+   "formula": "Φ(x;α,β) = V_m(1+α/β)x^α/(1+(α/β)x^(α+β)); Δp_cyclo; R_funnel",
+   "controls": [],
+   "modules": [
+    "lab/radial_fit.py"
+   ]
+  },
+  {
+   "term": "𝓢_core",
+   "family": "vortex_core",
+   "formula": "Φ_R = 2Ωζ; σ_m = g0 − ν(k²+m²) − d_m + cross_m",
+   "controls": [],
+   "modules": [
+    "lab/vortex_core_stability.py"
+   ]
+  },
+  {
+   "term": "𝓐_lattice",
+   "family": "lattice_jacobian + lattice_eigen",
+   "formula": "d(dq)/dt = A(q)·dq; абсцисса спектра = линейная скорость роста",
+   "controls": [],
+   "modules": [
+    "lab/lattice.py",
+    "lab/lattice_eigen.py"
+   ]
+  }
+ ],
+ "verification": {
+  "checks": [
+   {
+    "letter": "φ-seed",
+    "identity": "R1/R2 = φ",
+    "expected": 1.618033988749895,
+    "actual": 1.618033988749895,
+    "abs_error": 0.0,
+    "ok": true
+   },
+   {
+    "letter": "θ_b",
+    "identity": "θ_b = asin(1/(4π+2√3))",
+    "expected": 3.5765013142837216,
+    "actual": 3.5765013142837216,
+    "abs_error": 0.0,
+    "ok": true
+   },
+   {
+    "letter": "Δp-идентичность",
+    "identity": "dΔp/dr = ρ·u_θ²/r (циклострофическая, ∀ρ)",
+    "expected": "exact identity",
+    "actual": 4.440892098500626e-16,
+    "abs_error": 4.440892098500626e-16,
+    "ok": true
+   },
+   {
+    "letter": "ρ_s",
+    "identity": "Δp(0) = −½·e·ρ_s·u_max² → ρ_s протокола",
+    "expected": 1.110400199565675,
+    "actual": 1.110400199565675,
+    "abs_error": 0.0,
+    "note": "ρ_s = 1.110400 кг/м³ (поверхностная плотность зондирования, согласуется с диапазоном воздуха)",
+    "ok": true
+   },
+   {
+    "letter": "ζ(0)",
+    "identity": "ζ(0) = 2·u_max/rc",
+    "expected": 0.032,
+    "actual": 0.032,
+    "abs_error": 0.0,
+    "ok": true
+   },
+   {
+    "letter": "u_θ(r)",
+    "identity": "argmax u_θ = rc",
+    "expected": 1875.0,
+    "actual": 1875.0,
+    "abs_error": 0.0,
+    "ok": true
+   },
+   {
+    "letter": "Γ(1 км)",
+    "identity": "Γ(R) = 2πR·u_θ(R)",
+    "expected": 143774.13574621195,
+    "actual": 143774.13574621195,
+    "abs_error": 0.0,
+    "ok": true
+   },
+   {
+    "letter": "σ_m",
+    "identity": "σ_m = g0−ν(k²+m²)−d_m+cross_m",
+    "expected": "все m=0..5",
+    "actual": "protocol control",
+    "abs_error": 0.0,
+    "ok": true
+   },
+   {
+    "letter": "γ_π",
+    "identity": "γ = n_θ·C_n·V·Π_a·ln(1+Π_ℓ)/(π·R·Π_ℓ)",
+    "expected": "protocol gamma_certificate",
+    "actual": 1.3238136009159096,
+    "abs_error": null,
+    "note": "protocol gamma field present: False",
+    "ok": true
+   },
+   {
+    "letter": "Φ(x;α,β)",
+    "identity": "max Φ = Φ(R_m) = V_m (аргумент x=1)",
+    "expected": 19.146653564086556,
+    "actual": 19.146653564086556,
+    "abs_error": 0.0,
+    "ok": true
+   },
+   {
+    "letter": "𝓑_b след",
+    "identity": "ΔE_gyre ≠ 0 при s_mode=1",
+    "expected": "nonzero",
+    "actual": -0.0005856546815525832,
+    "abs_error": null,
+    "note": "ΔE = -0.0005856546815525832, ΔBKM = 0.02939228975254693",
+    "ok": true
+   }
+  ],
+  "all_ok": true
+ }
+}

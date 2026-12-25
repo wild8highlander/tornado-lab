@@ -701,7 +701,7 @@
       "aperture_verdict": "aperture resolved at grid 48: interior-trunk bias 1.5e-03 of the signal rms (the antenna averages over its 50 m body)",
       "antenna_matrix": {
         "computed": false,
-        "skipped_reason": "memory guard: predicted assembly peak ~3.9 GB vs 3.2 GB available; the builder scales as n^3 nnz and does not fit this machine"
+        "skipped_reason": "memory guard: predicted assembly peak ~3.9 GB vs 3.1 GB available; the builder scales as n^3 nnz and does not fit this machine"
       },
       "feedback_diagnostic": {
         "gain": 0.0,
@@ -709,7 +709,7 @@
         "applied": false,
         "note": "the recentring force is reported only; it is never applied inside the verified dynamics"
       },
-      "wall_seconds": 13.5653395652771
+      "wall_seconds": 15.065733909606934
     },
     {
       "grid": 96,
@@ -1390,7 +1390,7 @@
         "applied": false,
         "note": "the recentring force is reported only; it is never applied inside the verified dynamics"
       },
-      "wall_seconds": 262.498250246048
+      "wall_seconds": 326.12907910346985
     }
   ],
   "notes": [

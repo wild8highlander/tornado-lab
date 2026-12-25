@@ -128,11 +128,11 @@
     "common_grid_operators": true
   },
   "model_reference_case": "stage6_r2_moore_moist",
-  "model_fields": "/home/z/my-project/repo-tornado/lab/data/stage6_r2_moore_moist_fields.npz",
+  "model_fields": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_r2_moore_moist_fields.npz",
   "run": {
     "steps": 24,
     "grid": 24,
-    "wall_seconds": 0.9954752922058105,
+    "wall_seconds": 1.0480315685272217,
     "final_time_s": 1.2056217548314163,
     "final_diagnostics": {
       "time_s": 1.2056217548314163,
@@ -179,7 +179,7 @@
         "n_levels": 110,
         "surface_wind_speed_ms": 3.6,
         "surface_wind_direction_deg": 160.0,
-        "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "source": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_soundings.csv",
         "frame_velocity_east_ms": 9.107894022311257,
         "frame_velocity_north_ms": 2.7891460673284247
       },
@@ -188,11 +188,11 @@
         "n_levels": 111,
         "surface_mixing_ratio_g_kg": 15.11,
         "surface_relative_humidity_percent": 89.0,
-        "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv"
+        "source": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_soundings.csv"
       },
       "dt_s": 0.05061901536970288,
       "cfl_estimate": 0.29984224420479844
     },
-    "fields_npz": "/home/z/my-project/repo-tornado/lab/data/stage6_r2_moore_moist_fields.npz"
+    "fields_npz": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_r2_moore_moist_fields.npz"
   }
 }

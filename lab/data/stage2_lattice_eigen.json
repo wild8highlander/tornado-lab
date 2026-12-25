@@ -405,7 +405,7 @@
     "note": "magnitudes are not compared: the 2.8 closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution",
     "source": "stage11_vortex_core.json scenario 'control', modal_growth_rates"
   },
-  "runtime_seconds": 66.93910098075867,
+  "runtime_seconds": 66.36429381370544,
   "refinement": {
     "stage": "2.10",
     "status": "computed",
@@ -809,6 +809,6 @@
       "note": "magnitudes are not compared: the 2.8 closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution",
       "source": "stage11_vortex_core.json scenario 'control', modal_growth_rates"
     },
-    "runtime_seconds": 383.41418504714966
+    "runtime_seconds": 369.03312587738037
   }
 }

@@ -2,7 +2,7 @@
   "title": "PHI-GYRE unified ensemble result (one task)",
   "profile": "full",
   "output_dir": "lab/data",
-  "elapsed_seconds": 4.08,
+  "elapsed_seconds": 1219.92,
   "task_count": 1,
   "ok": 1,
   "failed": [],
@@ -11,16 +11,61 @@
       "task": "ensemble",
       "section": "ensemble",
       "status": "ok",
-      "wall_seconds": 4.08,
+      "wall_seconds": 1219.92,
       "artifacts": [
-        "stage12_radial_fit.json"
+        "experiment.json",
+        "experiment.csv",
+        "experiment_baseline.csv",
+        "stage4_studies.json",
+        "stage4_atmospheric_64_fields.npz",
+        "stage5_validation.json",
+        "stage5_validation2.json",
+        "stage5_studies.json",
+        "stage5_atmospheric_48_fields.npz",
+        "boussinesq_sensitivity.json",
+        "boussinesq_grid_sensitivity.csv",
+        "boussinesq_dt_sensitivity.csv",
+        "compressible_stage3_studies.json",
+        "compressible_resolution.csv",
+        "compressible_timestep.csv",
+        "les_studies.json",
+        "les_grid_sensitivity.csv",
+        "les_dt_sensitivity.csv",
+        "stage6_unified_invariants.json",
+        "stage6_unified_moore.json",
+        "stage6_unified_moore_moore_sounding_rotation_fields.npz",
+        "stage6_unified_moore_isothermal_control_fields.npz",
+        "stage6_unified_radar_pairs.json",
+        "stage6_r2_seed.json",
+        "stage6_r2_moore_moist_fields.npz",
+        "empirical/data/curated/stage6_r3_comparison.json",
+        "stage12_radial_fit.json",
+        "stage6_r4_sensitivity.json",
+        "stage7_full_functions.json",
+        "stage7_full_functions.npz",
+        "stage8_lattice.json",
+        "stage8_needle_ensemble.json",
+        "stage9_needles.json",
+        "stage9_needles.npz",
+        "stage9_needle_ladder.json",
+        "stage9_needle_ladder.npz",
+        "stage9_needle_derivation.json",
+        "stage9_needle_derivation.npz",
+        "stage9_atmospheric_needle_comparison.json",
+        "stage9_pi_antenna.json",
+        "stage9_pi_antenna_report.md",
+        "stage10_benchmark.json",
+        "stage11_tornado_state.json",
+        "stage11_vortex_core.json",
+        "stage11_vortex_core_sweep.json",
+        "stage2_lattice_eigen.json"
       ],
       "summary": {
         "title": "PHI-GYRE unified ensemble: all blocks and formulas in one task",
         "task": "ensemble",
         "profile": "full",
-        "blocks_total": 1,
-        "blocks_ok": 1,
+        "blocks_total": 23,
+        "blocks_ok": 23,
         "failed_blocks": [],
         "formula_families": [
           {
@@ -131,26 +176,557 @@
           }
         ],
         "block_metrics": {
+          "gyre_experiment": {
+            "status": "ok",
+            "wall_seconds": 0.35,
+            "artifacts": [
+              "experiment.json",
+              "experiment.csv",
+              "experiment_baseline.csv"
+            ],
+            "metrics": {
+              "grid": 16,
+              "steps": 200,
+              "mode": "gyre",
+              "final_energy": 0.49497832825482424,
+              "final_enstrophy": 1.2310795264411092,
+              "comparison": {
+                "energy_delta": -0.0005856546815525832,
+                "enstrophy_delta": -0.017944202646926533,
+                "vorticity_max_delta": 0.071195329728166,
+                "bkm_integral_delta": 0.02939228975254693
+              }
+            }
+          },
+          "atmospheric_studies": {
+            "status": "ok",
+            "wall_seconds": 5.04,
+            "artifacts": [
+              "stage4_studies.json",
+              "stage4_atmospheric_64_fields.npz"
+            ],
+            "metrics": {
+              "grids": [
+                48,
+                64
+              ],
+              "well_balanced_rhs_linf": 3.425871036620546e-20,
+              "dns_vs_les_enstrophy": [
+                0.000533775319590685,
+                0.0005337940704288524
+              ]
+            }
+          },
+          "validation1": {
+            "status": "ok",
+            "wall_seconds": 18.71,
+            "artifacts": [
+              "stage5_validation.json"
+            ],
+            "metrics": {
+              "reflection_ratio_reservoir": 0.08225310823121403,
+              "reflection_ratio_characteristic": 0.08254588997501631,
+              "relative_wall_shear_error": 3.6560469063117245e-16
+            }
+          },
+          "validation2": {
+            "status": "ok",
+            "wall_seconds": 0.0,
+            "artifacts": [
+              "stage5_validation2.json"
+            ],
+            "metrics": {
+              "acoustic_cases": 8,
+              "couette_grids": [
+                16,
+                32
+              ],
+              "max_couette_profile_l2_error": 0.0019292989765871112
+            }
+          },
+          "dynamics_studies": {
+            "status": "ok",
+            "wall_seconds": 1.59,
+            "artifacts": [
+              "stage5_studies.json",
+              "stage5_atmospheric_48_fields.npz"
+            ],
+            "metrics": {
+              "incoming_characteristic_linf_ms": 2.4091839634365897e-14,
+              "large_grid": 48
+            }
+          },
+          "boussinesq_studies": {
+            "status": "ok",
+            "wall_seconds": 3.68,
+            "artifacts": [
+              "boussinesq_sensitivity.json",
+              "boussinesq_grid_sensitivity.csv",
+              "boussinesq_dt_sensitivity.csv"
+            ],
+            "metrics": {
+              "spatial_cases": 4,
+              "temporal_cases": 3
+            }
+          },
+          "compressible_studies": {
+            "status": "ok",
+            "wall_seconds": 4.03,
+            "artifacts": [
+              "compressible_stage3_studies.json",
+              "compressible_resolution.csv",
+              "compressible_timestep.csv"
+            ],
+            "metrics": {
+              "resolution_cases": 4
+            }
+          },
+          "les_studies": {
+            "status": "ok",
+            "wall_seconds": 7.1,
+            "artifacts": [
+              "les_studies.json",
+              "les_grid_sensitivity.csv",
+              "les_dt_sensitivity.csv"
+            ],
+            "metrics": {
+              "spatial_cases": 4
+            }
+          },
+          "unified_moore": {
+            "status": "ok",
+            "wall_seconds": 79.63,
+            "artifacts": [
+              "stage6_unified_invariants.json",
+              "stage6_unified_moore.json",
+              "stage6_unified_moore_moore_sounding_rotation_fields.npz",
+              "stage6_unified_moore_isothermal_control_fields.npz",
+              "stage6_unified_radar_pairs.json"
+            ],
+            "metrics": {
+              "grid": 32,
+              "steps": 500,
+              "coriolis_f_s1": 8.4302050753521e-05,
+              "final_vorticity": {
+                "moore_sounding_rotation": 0.12495852369957898,
+                "isothermal_control": 0.1250759083123106
+              },
+              "paths": {
+                "invariants": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_unified_invariants.json",
+                "moore": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_unified_moore.json",
+                "radar_pairs": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_unified_radar_pairs.json",
+                "fields": {
+                  "moore_sounding_rotation": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_unified_moore_moore_sounding_rotation_fields.npz",
+                  "isothermal_control": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_unified_moore_isothermal_control_fields.npz"
+                }
+              }
+            }
+          },
+          "r2_r3": {
+            "status": "ok",
+            "wall_seconds": 1.29,
+            "artifacts": [
+              "stage6_r2_seed.json",
+              "stage6_r2_moore_moist_fields.npz",
+              "empirical/data/curated/stage6_r3_comparison.json"
+            ],
+            "metrics": {
+              "grid": 24,
+              "steps": 24,
+              "wall_seconds": 1.0480315685272217,
+              "flipped_pairs": [
+                "P1_azimuthal_shear",
+                "P2_peak_gate_speed",
+                "P5_anchor_position"
+              ]
+            }
+          },
           "radial_fit": {
             "status": "ok",
-            "wall_seconds": 4.08,
+            "wall_seconds": 2.41,
             "artifacts": [
               "stage12_radial_fit.json"
             ],
             "metrics": {
-              "V_m_ms": 19.146653570430658,
-              "R_m_m": 100.00000000000038,
-              "alpha": 1.9999999999997276,
-              "beta": 0.3172872883785976,
-              "dp_center_pa": 1208.140529499991,
-              "dp_at_rm_pa": 832.0876887718641,
+              "V_m_ms": 19.146653564086556,
+              "R_m_m": 100.00000000000041,
+              "alpha": 1.9999999999997256,
+              "beta": 0.31728728824679164,
+              "dp_center_pa": 1208.1405290336807,
+              "dp_at_rm_pa": 832.0876885058789,
               "r_funnel_m": 0.0,
               "phi_ratio_observed": 0.0,
               "ef_spearman_rho": 0.49432786094086817
             }
+          },
+          "r4_harness": {
+            "status": "ok",
+            "wall_seconds": 0.22,
+            "artifacts": [
+              "stage6_r4_sensitivity.json"
+            ],
+            "metrics": {
+              "ladder": [
+                24,
+                32
+              ],
+              "runs": [
+                "dt_32_x0.5",
+                "grid_24",
+                "grid_32",
+                "norot_32",
+                "seed_32_plus0p90",
+                "seed_32_plus1p10"
+              ]
+            }
+          },
+          "full_functions": {
+            "status": "ok",
+            "wall_seconds": 0.13,
+            "artifacts": [
+              "stage7_full_functions.json",
+              "stage7_full_functions.npz"
+            ],
+            "metrics": {
+              "wz_max_s1": 0.17423307479607697,
+              "p_prime_min_pa": -4856.26319260303,
+              "p_prime_max_pa": 4067.391250844448,
+              "column_water_vapour_kg_m2": 21.601213025943032,
+              "srh_utc18_m2_s2": 123.48260291576577
+            }
+          },
+          "lattice": {
+            "status": "ok",
+            "wall_seconds": 0.42,
+            "artifacts": [
+              "stage8_lattice.json"
+            ],
+            "metrics": {
+              "grid": 8,
+              "matrix_shape": [
+                3072,
+                3072
+              ],
+              "nonzeros": 161776,
+              "directional_check_relative_error": 5.676330324717291e-08,
+              "assembly_seconds": 0.10714602470397949
+            }
+          },
+          "needle_ensemble": {
+            "status": "ok",
+            "wall_seconds": 4.48,
+            "artifacts": [
+              "stage8_needle_ensemble.json"
+            ],
+            "metrics": {
+              "scenarios": [
+                "balanced",
+                "filament_dominant",
+                "subvortex_dominant",
+                "wave_dominant"
+              ]
+            }
+          },
+          "needles": {
+            "status": "ok",
+            "wall_seconds": 343.9,
+            "artifacts": [
+              "stage9_needles.json",
+              "stage9_needles.npz",
+              "stage9_needle_ladder.json",
+              "stage9_needle_ladder.npz"
+            ],
+            "metrics": {
+              "single_grid": {
+                "grid": 24,
+                "wander_m": [
+                  413.7814314187616,
+                  405.6301546906008
+                ],
+                "aperture_bias_wz_end": 0.0005613883740109293
+              },
+              "ladder": [
+                {
+                  "grid": 48,
+                  "steps": 48,
+                  "wander_m": [
+                    402.9647639978074,
+                    381.40361245388624
+                  ],
+                  "antenna_computed": false
+                },
+                {
+                  "grid": 96,
+                  "steps": 97,
+                  "wander_m": [
+                    386.9203010447044,
+                    375.11515273510224
+                  ],
+                  "antenna_computed": false
+                }
+              ]
+            }
+          },
+          "needle_derivation": {
+            "status": "ok",
+            "wall_seconds": 290.8,
+            "artifacts": [
+              "stage9_needle_derivation.json",
+              "stage9_needle_derivation.npz"
+            ],
+            "metrics": {
+              "ladder": [
+                24,
+                48,
+                96
+              ],
+              "torus_aspect": 40.0,
+              "reconstruction_error_at_60_finest": 0.0028266031082593186
+            }
+          },
+          "needle_coupling": {
+            "status": "ok",
+            "wall_seconds": 2.42,
+            "artifacts": [
+              "stage9_atmospheric_needle_comparison.json"
+            ],
+            "metrics": {
+              "grid": 24,
+              "steps": 12,
+              "peak_vorticity_deltas": {
+                "mixed_balanced": -9.840786179576844e-06,
+                "filament_dominant": -2.1132736535978136e-06,
+                "subvortex_dominant": -8.365829461121077e-06,
+                "wave_dominant": -2.198887122120685e-05
+              }
+            }
+          },
+          "pi_needles": {
+            "status": "ok",
+            "wall_seconds": 0.0,
+            "artifacts": [
+              "stage9_pi_antenna.json",
+              "stage9_pi_antenna_report.md"
+            ],
+            "metrics": {
+              "gamma_s": 0.0013728838912813,
+              "tau_s": 728.39371657767,
+              "survival_over_moore": 0.040253903212396004,
+              "needle_length_m": 5.622001854931313
+            }
+          },
+          "grid_lab": {
+            "status": "ok",
+            "wall_seconds": 1.51,
+            "artifacts": [
+              "stage10_benchmark.json"
+            ],
+            "metrics": {
+              "resolutions": [
+                16,
+                32,
+                64,
+                128
+              ],
+              "advection_cases": 12,
+              "projection_cases": 4,
+              "best_projection_reduction": 4986494564299662.0
+            }
+          },
+          "tornado_state": {
+            "status": "ok",
+            "wall_seconds": 16.8,
+            "artifacts": [
+              "stage11_tornado_state.json"
+            ],
+            "metrics": {
+              "grid": 8,
+              "tangential_max_ms": 29.988312974333425,
+              "residual_after_momentum_rms": 0.6473610746042067,
+              "fixed_point_residual_max": 0.0,
+              "held_drift_max": 0.0,
+              "spectrum_abscissa": 0.0020056482933185947
+            }
+          },
+          "vortex_core": {
+            "status": "ok",
+            "wall_seconds": 0.0,
+            "artifacts": [
+              "stage11_vortex_core.json",
+              "stage11_vortex_core_sweep.json"
+            ],
+            "metrics": {
+              "profiles": {
+                "rankine": {
+                  "min_rayleigh_discriminant": 0.0,
+                  "negative_fraction": 0.0
+                },
+                "lamb_oseen": {
+                  "min_rayleigh_discriminant": 5.561066703121862e-12,
+                  "negative_fraction": 0.0
+                }
+              },
+              "scenario_max_growth": {
+                "control": 0.148,
+                "needles_only": 0.148,
+                "needles_rings": 0.13,
+                "needles_rings_helix": 0.13,
+                "all_hypothetical_structures": 0.07
+              },
+              "damping_sweep": {
+                "d0": 0.148,
+                "d025": -0.10200000000000001
+              }
+            }
+          },
+          "lattice_eigen": {
+            "status": "ok",
+            "wall_seconds": 435.4,
+            "artifacts": [
+              "stage2_lattice_eigen.json"
+            ],
+            "metrics": {
+              "grid": 8,
+              "control_resting": {
+                "matrix_shape": [
+                  3072,
+                  3072
+                ],
+                "matrix_nnz": 119296,
+                "growth_rate_max_s1": 5.409006575973763e-13,
+                "eigenvalues": [
+                  [
+                    5.409006575973763e-13,
+                    6.1999709846001824e-09
+                  ],
+                  [
+                    5.409006575973763e-13,
+                    -6.1999709846001824e-09
+                  ],
+                  [
+                    -3.956879268685043e-11,
+                    -1.2620376903445203e-10
+                  ],
+                  [
+                    -3.956879268685043e-11,
+                    1.2620376903445203e-10
+                  ],
+                  [
+                    -5.225992971702453e-10,
+                    -1.2599615507978293e-10
+                  ],
+                  [
+                    -5.225992971702453e-10,
+                    1.2599615507978293e-10
+                  ]
+                ],
+                "m_table": {
+                  "1": {
+                    "count": 6,
+                    "max_growth_s1": 5.409006575973763e-13
+                  }
+                },
+                "labels": [
+                  {
+                    "dominant_m": 1,
+                    "dominant_share": 0.5677159151485967,
+                    "fit_fraction": 0.07997551586826004,
+                    "shares": {
+                      "0": 0.026731551723437944,
+                      "1": 0.5677159151485967,
+                      "2": 0.3553784192144473,
+                      "3": 0.010472352965110482,
+                      "4": 0.003949681069887035,
+                      "5": 0.005463870869982637,
+                      "6": 0.030288209008536612
+                    }
+                  },
+                  {
+                    "dominant_m": 1,
+                    "dominant_share": 0.5677159151485967,
+                    "fit_fraction": 0.07997551586826004,
+                    "shares": {
+                      "0": 0.026731551723437944,
+                      "1": 0.5677159151485967,
+                      "2": 0.3553784192144473,
+                      "3": 0.010472352965110482,
+                      "4": 0.003949681069887035,
+                      "5": 0.005463870869982637,
+                      "6": 0.030288209008536612
+                    }
+                  },
+                  {
+                    "dominant_m": 1,
+                    "dominant_share": 0.49967663842341853,
+                    "fit_fraction": 0.10499374620944028,
+                    "shares": {
+                      "0": 0.07544159293021362,
+                      "1": 0.49967663842341853,
+                      "2": 0.3272855363531724,
+                      "3": 0.00752171245800106,
+                      "4": 0.001946375103161325,
+                      "5": 0.0021640440386517094,
+                      "6": 0.08596410069338127
+                    }
+                  },
+                  {
+                    "dominant_m": 1,
+                    "dominant_share": 0.49967663842341853,
+                    "fit_fraction": 0.10499374620944028,
+                    "shares": {
+                      "0": 0.07544159293021362,
+                      "1": 0.49967663842341853,
+                      "2": 0.3272855363531724,
+                      "3": 0.00752171245800106,
+                      "4": 0.001946375103161325,
+                      "5": 0.0021640440386517094,
+                      "6": 0.08596410069338127
+                    }
+                  },
+                  {
+                    "dominant_m": 1,
+                    "dominant_share": 0.5083791637437804,
+                    "fit_fraction": 0.028341123355779346,
+                    "shares": {
+                      "0": 0.08177433246062116,
+                      "1": 0.5083791637437804,
+                      "2": 0.3230782507125539,
+                      "3": 0.03162365465045228,
+                      "4": 0.0067914468795376905,
+                      "5": 0.03529229426509357,
+                      "6": 0.013060857287961093
+                    }
+                  },
+                  {
+                    "dominant_m": 1,
+                    "dominant_share": 0.5083791637437804,
+                    "fit_fraction": 0.028341123355779346,
+                    "shares": {
+                      "0": 0.08177433246062116,
+                      "1": 0.5083791637437804,
+                      "2": 0.3230782507125539,
+                      "3": 0.03162365465045228,
+                      "4": 0.0067914468795376905,
+                      "5": 0.03529229426509357,
+                      "6": 0.013060857287961093
+                    }
+                  }
+                ],
+                "eigenvector_residuals": [
+                  4.6963135579277986e-05,
+                  4.6963135579277986e-05,
+                  0.002201515791126224,
+                  0.002201515791126224,
+                  0.0005416379329682677,
+                  0.0005416379329682677
+                ]
+              },
+              "tornado_abscissa_s1": 0.0020056482933202982,
+              "refined": true
+            }
           }
         },
-        "total_block_seconds": 4.08
+        "total_block_seconds": 1219.92
       }
     }
   ]

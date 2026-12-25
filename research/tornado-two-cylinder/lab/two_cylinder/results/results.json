@@ -1,0 +1,187 @@
+{
+  "meta": {
+    "model": "two-cylinder conical tornado (main column + NS side cutter)",
+    "repo": "wild8highlander/tornado-lab",
+    "date": "2026-12-25",
+    "quick": false
+  },
+  "design": {
+    "H_m": 1200.0,
+    "R1_m": 40.0,
+    "R2_m": 25.0,
+    "alpha_deg": 10.0,
+    "Gamma1_m2_s": 33000.0,
+    "Gamma2_m2_s": 20395.12162874653,
+    "Gamma2_over_Gamma1": 0.6180339887498948,
+    "phi_multiplier_note": "Gamma2/Gamma1 = 1/phi (репо: R1/R2 = phi, лестница 24-48-96)",
+    "Omega_p_rad_s": 0.2626056561016273,
+    "wobble_period_design_s": 23.926313699610567,
+    "tremble_freq_design_hz": 0.250769929514786,
+    "v_peak_design_ms": 83.79387850108918,
+    "r_peak_over_Rc": 1.1209064227785341
+  },
+  "measured": {
+    "v_peak_ms": 71.0649,
+    "ground_diameter_m": 189.1789,
+    "top_diameter_m": 608.9024,
+    "cone_half_angle_deg": 18.6587,
+    "aspect_ratio": 1.9708,
+    "wobble_period_s": 23.9429,
+    "tremble_freq_hz": 0.2482,
+    "profile_fit": 0.9236
+  },
+  "wobble": {
+    "n_points": 282,
+    "offset_mean_m": 178.30395281840964,
+    "offset_std_m": 10.369357051517497,
+    "omega_prec_rad_s": 0.26242387434780584,
+    "wobble_period_s": 23.94288752422011,
+    "tremble_freq_hz": 0.24822695035462403,
+    "axis_offset_design_m": 158.69428263761847,
+    "wobble_period_design_s": 23.926313699610567
+  },
+  "similarity": {
+    "overall_percent": 100.0,
+    "rows": [
+      {
+        "metric": "v_peak_ms",
+        "value": 71.06491493238391,
+        "score": 100.0,
+        "band": [
+          60.0,
+          140.0
+        ],
+        "weight": 0.2,
+        "unit": "м/с",
+        "source": "EF4-EF5 по радарным оценкам (El Reno 2013 ~115, Bridge Creek-Moore 1999 ~135)"
+      },
+      {
+        "metric": "ground_diameter_m",
+        "value": 189.1788658234304,
+        "score": 100.0,
+        "band": [
+          20.0,
+          400.0
+        ],
+        "weight": 0.1,
+        "unit": "м",
+        "source": "контакт воронки с землёй у насильственных торнадо"
+      },
+      {
+        "metric": "top_diameter_m",
+        "value": 608.9023538728046,
+        "score": 100.0,
+        "band": [
+          300.0,
+          2000.0
+        ],
+        "weight": 0.1,
+        "unit": "м",
+        "source": "ширина воронки у облачной базы"
+      },
+      {
+        "metric": "cone_half_angle_deg",
+        "value": 18.658651427370984,
+        "score": 100.0,
+        "band": [
+          4.0,
+          20.0
+        ],
+        "weight": 0.15,
+        "unit": "град",
+        "source": "конусностьворонки (фото/видео насильственных торнадо)"
+      },
+      {
+        "metric": "aspect_ratio",
+        "value": 1.9707593382873858,
+        "score": 100.0,
+        "band": [
+          0.6,
+          4.0
+        ],
+        "weight": 0.1,
+        "unit": "-",
+        "source": "H/W_top конического торнадо"
+      },
+      {
+        "metric": "wobble_period_s",
+        "value": 23.94288752422011,
+        "score": 100.0,
+        "band": [
+          4.0,
+          120.0
+        ],
+        "weight": 0.15,
+        "unit": "с",
+        "source": "прецессия/качание воронки по видеозаписям"
+      },
+      {
+        "metric": "tremble_freq_hz",
+        "value": 0.24822695035462403,
+        "score": 100.0,
+        "band": [
+          0.1,
+          2.0
+        ],
+        "weight": 0.1,
+        "unit": "Гц",
+        "source": "быстрые колебания верёвочной фазы"
+      },
+      {
+        "metric": "profile_fit",
+        "value": 0.9235929956364239,
+        "score": 100.0,
+        "band": [
+          0.9,
+          1.0
+        ],
+        "weight": 0.1,
+        "unit": "R^2",
+        "source": "соответствие профиля Лэмба-Озеена/Рэнкина"
+      }
+    ]
+  },
+  "scale_ladder": [
+    {
+      "SCALE": 1.0,
+      "H_m": 1200.0,
+      "R1_m": 40.0,
+      "envelope_slope_m_per_m": 0.18682,
+      "slope_over_tan_alpha": 1.05949,
+      "envelope_fit_r2": 0.99991,
+      "v_peak_ms": 83.8,
+      "wobble_period_s": 23.93
+    },
+    {
+      "SCALE": 1.618,
+      "H_m": 1941.6,
+      "R1_m": 64.7,
+      "envelope_slope_m_per_m": 0.18682,
+      "slope_over_tan_alpha": 1.05949,
+      "envelope_fit_r2": 0.99991,
+      "v_peak_ms": 83.8,
+      "wobble_period_s": 38.71
+    },
+    {
+      "SCALE": 2.618,
+      "H_m": 3141.6,
+      "R1_m": 104.7,
+      "envelope_slope_m_per_m": 0.18682,
+      "slope_over_tan_alpha": 1.05949,
+      "envelope_fit_r2": 0.99991,
+      "v_peak_ms": 83.8,
+      "wobble_period_s": 62.64
+    }
+  ],
+  "wind_profile": {
+    "v_peak_ms": 71.06491493238391,
+    "r_peak_m": 142.2341137123746,
+    "corr_lamb_oseen": 0.9235929956364239
+  },
+  "artifacts": {
+    "frames_dir": "frames/",
+    "gif": "results/tornado_two_cylinder.gif",
+    "mp4": "results/tornado_two_cylinder.mp4",
+    "summary_plot": "results/similarity_summary.png"
+  }
+}

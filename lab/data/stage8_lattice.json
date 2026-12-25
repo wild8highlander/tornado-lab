@@ -11,7 +11,7 @@
     3072
   ],
   "nonzeros": 161776,
-  "assembly_seconds": 0.0981283187866211,
+  "assembly_seconds": 0.10714602470397949,
   "directional_check": {
     "relative_error": 5.676330324717291e-08,
     "abs_error": 5.628350654447131e-07,

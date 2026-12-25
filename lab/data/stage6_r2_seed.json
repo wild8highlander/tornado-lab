@@ -87,7 +87,7 @@
     "les_enabled": true,
     "rotation": true,
     "coriolis_f_s1": 8.4302050753521e-05,
-    "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+    "sounding_csv": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_soundings.csv",
     "sounding_utc": "2013-05-20T12:00:00Z",
     "moisture": true,
     "ambient_wind": true,
@@ -100,7 +100,7 @@
   },
   "acceptance": {
     "criterion": "model near-surface azimuthal-shear footprint overlaps the observed footprint on the common forward-operator polar grid",
-    "status": "measured by run_r2_r3.py into stage6_r3_comparison.json"
+    "status": "measured by the pipeline task r2_r3 into stage6_r3_comparison.json"
   },
   "limitations": [
     "the SPC track is 22.3 km long and the box is 6 km wide: the moving frame makes the box follow the tornado, it does not widen the domain",
@@ -111,7 +111,7 @@
   "run": {
     "steps": 24,
     "grid": 24,
-    "wall_seconds": 0.9954752922058105,
+    "wall_seconds": 1.0480315685272217,
     "final_time_s": 1.2056217548314163,
     "final_diagnostics": {
       "time_s": 1.2056217548314163,
@@ -158,7 +158,7 @@
         "n_levels": 110,
         "surface_wind_speed_ms": 3.6,
         "surface_wind_direction_deg": 160.0,
-        "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "source": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_soundings.csv",
         "frame_velocity_east_ms": 9.107894022311257,
         "frame_velocity_north_ms": 2.7891460673284247
       },
@@ -167,11 +167,11 @@
         "n_levels": 111,
         "surface_mixing_ratio_g_kg": 15.11,
         "surface_relative_humidity_percent": 89.0,
-        "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv"
+        "source": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_soundings.csv"
       },
       "dt_s": 0.05061901536970288,
       "cfl_estimate": 0.29984224420479844
     },
-    "fields_npz": "/home/z/my-project/repo-tornado/lab/data/stage6_r2_moore_moist_fields.npz"
+    "fields_npz": "/home/z/my-project/tornado-lab-repo/lab/data/stage6_r2_moore_moist_fields.npz"
   }
 }

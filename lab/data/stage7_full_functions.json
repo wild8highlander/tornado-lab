@@ -44,7 +44,7 @@
     "most_unstable_cin_j_kg": 0.0,
     "observation_utc": "2013-05-20T18:00:00Z",
     "precipitable_water_mm": 32.6,
-    "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_sounding_indices.csv",
+    "source": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_sounding_indices.csv",
     "station_id": "72357"
   },
   "reported_indices_utc12": {
@@ -54,7 +54,7 @@
     "most_unstable_cin_j_kg": -42.0,
     "observation_utc": "2013-05-20T12:00:00Z",
     "precipitable_water_mm": 25.9,
-    "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_sounding_indices.csv",
+    "source": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_sounding_indices.csv",
     "station_id": "72357"
   },
   "reported_indices_utc18": {
@@ -64,7 +64,7 @@
     "most_unstable_cin_j_kg": 0.0,
     "observation_utc": "2013-05-20T18:00:00Z",
     "precipitable_water_mm": 32.6,
-    "source": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_sounding_indices.csv",
+    "source": "/home/z/my-project/tornado-lab-repo/empirical/data/curated/moore_sounding_indices.csv",
     "station_id": "72357"
   },
   "srh_utc12": {
