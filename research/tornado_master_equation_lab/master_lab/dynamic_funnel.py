@@ -66,7 +66,8 @@ def local_spectrum(s, nu, loading, hand, horizon):
 
 
 def simulate(*, shape=(32,32,16), dt=.1, steps=60, needles=True, loading=.05,
-             hand=1, nu=18., spectrum_every=0, utc=UTC):
+             hand=1, nu=18., spectrum_every=0, utc=UTC,
+             observer=None, domain_radius_m=200.):
     """SSP-RK2, fixed T1 density and uniform loading. Zero loading = one-way tracers."""
     if (not 0 < dt < np.inf or not 0 <= loading < np.inf or not 0 <= nu < np.inf
             or not isinstance(steps,int) or steps < 1 or min(shape)<12
@@ -74,8 +75,15 @@ def simulate(*, shape=(32,32,16), dt=.1, steps=60, needles=True, loading=.05,
         raise ValueError('Invalid grid, time, loading, viscosity or spectrum interval')
     if spectrum_every and loading == 0:
         raise ValueError('Two-phase modal norm requires nonzero loading')
-    cfg = ControlVector(domain_radius_m=200., z_top_m=480.)
-    s = flow(cfg, shape, utc, needles)
+    if needles not in (True, False, 'resolved'):
+        raise ValueError('Use True (seeded), False (control), or resolved')
+    cfg = ControlVector(domain_radius_m=domain_radius_m, z_top_m=480.)
+    resolved = needles == 'resolved'
+    s = flow(cfg, shape, utc, False if resolved else needles)
+    if resolved:
+        # No preassigned needle sites, synthetic curl, or empirical survival mask.
+        # Uniform prefactor for the interphase drag; detection never drives the RHS.
+        s['survival'] = np.ones_like(s['rho'])
     grid, rho = s['grid'], s['rho']
     u = s['velocity']
     v = u*np.array([.85,.85,.75])[:,None,None,None]
@@ -112,6 +120,8 @@ def simulate(*, shape=(32,32,16), dt=.1, steps=60, needles=True, loading=.05,
                      particle_L_kg_m2_s=float(loading*np.sum(rho*angular(s,v))*np.prod(h)))
         if spectrum_every and (step%spectrum_every==0 or step==steps):
             frame['spectrum'] = local_spectrum(s,nu,loading,hand,dt)
+        if observer is not None:
+            observer(s, frame)
         frames.append(frame)
         if step == steps:
             break
