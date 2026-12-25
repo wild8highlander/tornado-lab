@@ -29,12 +29,17 @@ def assemble_full_3d_state(
     nx: int = 10,
     ny: int = 10,
     nz: int = 8,
+    *, axes: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
 ) -> dict:
     """Собирает полное 3D-поле (u_x, u_y, u_z) и все слои операторов."""
     lim = cfg.domain_radius_m
     xs = np.linspace(-lim, lim, nx)
     ys = np.linspace(-lim, lim, ny)
     zs = np.linspace(0.0, cfg.z_top_m, nz)
+    if axes is not None:
+        xs, ys, zs = axes
+        if tuple(map(len, axes)) != (nx, ny, nz):
+            raise ValueError('axes must match grid dimensions')
     X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
     R = np.sqrt(X**2 + Y**2)
     r_safe = np.maximum(R, 1e-6)

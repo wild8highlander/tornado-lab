@@ -127,6 +127,8 @@ def divergence_free_needle_perturbation_3d(
     ny: int = 24,
     nz: int = 24,
     cfg: ControlVector | None = None,
+    *, axes: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
+    sigma_m: float | None = None,
 ) -> Dict[str, float | np.ndarray]:
     """Строит 3D бездивергентное возмущение δu = ∇ × A от очагов игл.
 
@@ -139,11 +141,17 @@ def divergence_free_needle_perturbation_3d(
     xs = np.linspace(-lim, lim, nx)
     ys = np.linspace(-lim, lim, ny)
     zs = np.linspace(0.0, cfg.z_top_m, nz)
+    if axes is not None:
+        xs, ys, zs = axes
+        if tuple(map(len, axes)) != (nx, ny, nz):
+            raise ValueError('axes must match grid dimensions')
     dx, dy, dz = xs[1] - xs[0], ys[1] - ys[0], zs[1] - zs[0]
     X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
 
     sites = nucleation_sites_list(cfg)
-    sigma = max(cfg.needle_core_m * 6.0, 2.0 * dx)
+    sigma = max(cfg.needle_core_m * 6.0, 2.0 * dx) if sigma_m is None else sigma_m
+    if not 0 < sigma < np.inf:
+        raise ValueError("Invalid needle width")
 
     Ax = np.zeros_like(X)
     Ay = np.zeros_like(Y)
