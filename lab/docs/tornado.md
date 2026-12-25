@@ -32,8 +32,9 @@ for: **a tornado the lattice can hold, perturb and analyse.**
 **Design choices (documented, not hidden).** The tangential profile
 `u_max * (r/rc) * exp(-(r^2 - rc^2)/(2 rc^2))` is a design parameter of the
 construct — exactly like the needle constants and the seed taper
-family. Its consequences are derived identities: core vorticity
-`2 u_max / rc` (solid-body limit), the Stokes circulation
+family. Its consequences are derived identities: near the axis
+`u_theta ~ sqrt(e) u_max r / rc`, so the exact core vorticity is
+`2 sqrt(e) u_max / rc` (solid-body limit), the Stokes circulation
 `Gamma(R) = 2 pi R u_theta(R)`, and the closed-form pressure deficit
 `-0.5 e rho u_max^2 exp(-r^2/rc^2)` (the square of the tangential wind
 carries `e^{+1}` after the shift — verified by test to finite-difference
@@ -62,7 +63,8 @@ precision).
 | Quantity | Value |
 |---|---|
 | Tangential wind max | 29.99 m/s (design 30) |
-| Core vorticity (discrete max / identity) | 0.045 / 0.032 s^-1 |
+| Core vorticity (discrete max / exact identity `2√e·u_max/rc`) | 0.045 / 0.053 s^-1 |
+| Legacy PDF formula `2·u_max/rc` (comparison only) | 0.032 s^-1 (= exact/√e) |
 | Pressure deficit centre (state / identity) | -1229 / -1358 Pa |
 | Circulation at 1 km (Stokes) | 1.44e5 m^2 s^-1 |
 | Momentum residual (before -> after polish) | 0.60 -> 0.65 N m^-3 scale |
@@ -113,9 +115,9 @@ CAPE the repository already reports.
 ## 7. Scope rule
 
 No formula is imported: every operator is a derivative or algebraic identity
-of relations already in `lab/atmospheric_fv.py`,
-`lab/moisture.py`, `lab/lattice.py` and
-`lab/operators.py`. The tangential profile is a declared design
+of relations already in `lab/atmospheric_fv.py` (five dry conservative
+components; no moisture), the optional moist extension `lab/moisture.py`
+(`q_m = (q, ρ r_v)`), `lab/lattice.py` and `lab/operators.py`. The tangential profile is a declared design
 parameter; nothing about real tornadoes is claimed beyond the identities.
 
 ## 8. Reproduction

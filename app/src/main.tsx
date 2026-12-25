@@ -4,6 +4,7 @@ import { useRef } from "react";
 import "./styles.css";
 import { LabApp } from "./components/LabApp";
 import type { SceneModel } from "./scene/scene";
+import { DEFAULT_MASTER_CONTROLS } from "./physics/masterEquation";
 
 function Root() {
   const modelRef = useRef<SceneModel>({
@@ -17,6 +18,7 @@ function Root() {
     rain: true,
     playing: false,
     quality: "high",
+    masterControls: { ...DEFAULT_MASTER_CONTROLS },
   });
   return <LabApp modelRef={modelRef} />;
 }

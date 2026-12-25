@@ -26,8 +26,10 @@ tornado state.
 **Design choices (documented, not hidden).**  The tangential profile
 ``u_max * (r/rc) * exp(-(r^2 - rc^2)/(2 rc^2))`` is a *design parameter* of
 the construct — exactly like the needle constants and the seed
-taper family.  Its consequences are derived identities: core vorticity
-``2 u_max / rc`` (solid-body limit), the Stokes circulation
+taper family.  Its consequences are derived identities: near the axis
+``u_theta ~ sqrt(e) * u_max * r / rc``, so the core vorticity is
+``2 sqrt(e) u_max / rc`` (solid-body limit; the original PDF's ``2 u_max / rc``
+misses the ``sqrt(e)`` factor and is kept only as a comparison helper), the Stokes circulation
 ``Gamma(R) = 2 pi R u_theta(R)``, and the closed-form pressure deficit
 ``-0.5 e rho u_max^2 exp(-r^2/rc^2)``.
 
@@ -47,6 +49,7 @@ same configuration the 2.2 matrix is exact on.
 """
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -64,8 +67,9 @@ def tangential_profile(r: np.ndarray, u_max: float, rc: float) -> np.ndarray:
     """Design tangential wind: ``u_max * (r/rc) * exp(-(r^2-rc^2)/(2 rc^2))``.
 
     Peaks at ``r = rc`` with value ``u_max``; zero on the axis (solid-body
-    core limit ``omega -> 2 u_max / rc``); exponentially decaying far field,
-    so a vortex centred in the periodic box has no wrap-image interaction.
+    core limit ``omega -> 2 sqrt(e) u_max / rc``); exponentially decaying far
+    field, so a vortex centred in the periodic box has no wrap-image
+    interaction.
     """
     r = np.asarray(r, dtype=float)
     if rc <= 0.0 or u_max <= 0.0:
@@ -90,7 +94,21 @@ def pressure_deficit_profile(r: np.ndarray, rho: float, u_max: float,
 
 
 def core_vorticity(u_max: float, rc: float) -> float:
-    """Solid-body-core limit ``omega(0) = 2 u_max / rc`` (identity)."""
+    """Exact solid-body-core limit ``omega(0) = 2 sqrt(e) u_max / rc``.
+
+    For the shifted profile the azimuthal wind near the axis is
+    ``u_theta ~ sqrt(e) u_max r / rc`` because ``exp((r^2 - rc^2)/(2 rc^2))``
+    evaluated at ``r -> 0`` contributes ``exp(1/2) = sqrt(e)``.  Curl then gives
+    ``omega_z(0) = (1/r) d(r u_theta)/dr = 2 sqrt(e) u_max / rc``.
+    """
+    return 2.0 * math.sqrt(math.e) * u_max / rc
+
+
+def core_vorticity_legacy(u_max: float, rc: float) -> float:
+    """Original PDF formula ``2 u_max / rc`` without the sqrt(e) factor.
+
+    Kept only for comparison in tests; do not use it as the identity.
+    """
     return 2.0 * u_max / rc
 
 

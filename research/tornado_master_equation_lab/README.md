@@ -67,10 +67,10 @@ tornado_master_equation_lab/
 │   ├── empirical_benchmark.py empirical scorecard
 │   ├── stretched_lattice_v6.py stretched ground-layer lattice
 │   └── radar_profile_ingest.py radar profile CSV ingest
-├── scripts/                   runnable drivers (see table below)
+├── scripts/                   runnable drivers + export_app_reference.py (see table below)
 ├── data/                      radar-profile CSV format + synthetic envelopes (see data/README.md)
 ├── results/                   01–12 figures, protocols, twist sensitivity CSV
-└── tests/                     25 tests (v1–v7)
+└── tests/                     31 tests (v1–v7 + app/conjugate/atmospheric reference guards)
 ```
 
 ## Scripts and outputs
@@ -87,6 +87,9 @@ Run every script from the repository root; outputs are written into `results/`.
 | `scripts/run_v5_full_benchmark.py` | v5 EM diagnostics + honest empirical scorecard | `v5_em_empirical_protocol.json`, `10_em_diagnostics_and_scorecard.png` |
 | `scripts/run_v6_corner_flow_experiment.py` | v6 thin ground layer `z_trans = 20 m` with uniform vs stretched z grid | `v6_corner_flow_protocol.json`, `11_v6_stretched_ground_layer.png` |
 | `scripts/run_v7_radar_abscissa.py` | v7 abscissa retention on radar profiles (DOW/RaXPol CSV) | `v7_radar_abscissa_protocol.json`, `12_v7_radar_profile_and_abscissa.png` |
+| `scripts/export_app_reference.py` | Evaluates the conical SI functions for the browser port | `app/src/physics/master_equation.reference.ts`, `results/app_reference.json` |
+| `scripts/export_conjugate_reference.py` | Evaluates `S_cyl`, `S_pierce`, counter-flow and `δu = ∇×A` for the browser port | `app/src/physics/conjugate_operators.reference.ts`, `results/conjugate_reference.json` |
+| `scripts/export_atmospheric_fv_reference.py` | Evaluates the dry 8³ finite-volume core for the browser port | `app/src/physics/atmospheric_fv.reference.ts`, `results/atmospheric_fv_reference.json` |
 
 ```bash
 python3 -m pip install -r research/tornado_master_equation_lab/requirements.txt
@@ -101,7 +104,10 @@ python3 research/tornado_master_equation_lab/scripts/run_v5_full_benchmark.py
 python3 research/tornado_master_equation_lab/scripts/run_v6_corner_flow_experiment.py
 python3 research/tornado_master_equation_lab/scripts/run_v7_radar_abscissa.py
 
-# tests (25)
+# browser-port reference (after any change to the conical formulas or defaults)
+python3 research/tornado_master_equation_lab/scripts/export_app_reference.py
+
+# tests (31)
 cd research/tornado_master_equation_lab
 PYTHONPATH=. python3 -m pytest tests -q
 ```
@@ -110,6 +116,19 @@ PYTHONPATH=. python3 -m pytest tests -q
 (format in [`data/README.md`](data/README.md)); the bundled synthetic envelopes
 only exercise the pipeline. `RESEARCH_ROADMAP.md` (Russian) lists five open
 research directions.
+
+## Browser port and reference guard
+
+The visual console in [`../../app/`](../../app/README.md) ports the conical SI
+subsystem (`config.py`, `cone_profile.py`, `lateral_cylinder.py`,
+`debris_lift_module.py`, `needles_twist.py`) to TypeScript.
+`scripts/export_app_reference.py` evaluates the original Python functions for
+the default control vector and four variants and writes
+`app/src/physics/master_equation.reference.ts` plus `results/app_reference.json`.
+`tests/test_app_reference.py` regenerates the payload and fails if either
+committed file is stale; the TypeScript self-test compares 440 browser values
+with the reference and checks the exact identities (including the `2√e` axial
+vorticity against the legacy `2u_max/r_c` value).
 
 ## Module highlights
 
@@ -135,6 +154,7 @@ research directions.
   `v5_em_empirical_protocol.json`, `v6_corner_flow_protocol.json`,
   `v7_radar_abscissa_protocol.json`
 - Data table `twist_sensitivity.csv`
+- Browser reference `app_reference.json` (consumed by `app/src/physics/master_equation.reference.ts`)
 
 ## Limitations
 

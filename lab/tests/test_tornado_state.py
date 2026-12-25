@@ -6,6 +6,7 @@ the exact holding force and the linear spectrum through the repaired 2.2
 matrix.  The surface-heat-flux mixin (2.6b) is pinned by the exact energy
 injection rate and the F = 0 bit parity.
 """
+import math
 import sys
 from pathlib import Path
 
@@ -22,7 +23,8 @@ from atmospheric_fv import AtmosphericFiniteVolume  # noqa: E402
 from moisture import MoistAtmosphericFiniteVolume  # noqa: E402
 from tornado_state import (  # noqa: E402
     SurfaceHeatedAtmosphere, azimuthal_velocity, build_tornado_state,
-    circulation_at, core_vorticity, holding_force, holding_force_tracer,
+    circulation_at, core_vorticity, core_vorticity_legacy, holding_force,
+    holding_force_tracer,
     linear_growth_bound, pressure_deficit_profile, pressure_response_operator,
     residual_decomposition, step_held, tangential_profile)
 
@@ -65,7 +67,17 @@ def test_profile_identities():
     dpdr = (pressure_deficit_profile(r + h, rho, u_max, rc)
             - pressure_deficit_profile(r - h, rho, u_max, rc)) / (2 * h)
     assert np.max(np.abs(dpdr - rho * u ** 2 / r)) < 1e-7 * np.max(np.abs(dpdr))
-    assert core_vorticity(u_max, rc) == pytest.approx(2 * u_max / rc)
+    # exact solid-body limit of the shifted profile; legacy PDF value kept only
+    # for comparison (differs by 1/sqrt(e))
+    exact = 2 * math.sqrt(math.e) * u_max / rc
+    assert core_vorticity(u_max, rc) == pytest.approx(exact, rel=1e-15)
+    assert core_vorticity_legacy(u_max, rc) == pytest.approx(2 * u_max / rc)
+    assert core_vorticity(u_max, rc) / math.sqrt(math.e) == pytest.approx(
+        2 * u_max / rc, rel=1e-15)
+    # finite-difference vorticity of the design profile at small radius
+    eps = 1e-4 * rc
+    u_eps = tangential_profile(np.array([eps]), u_max, rc)[0]
+    assert (2.0 * u_eps / eps) == pytest.approx(exact, rel=1e-3)
     # the far-field pressure returns to the reference
     far = pressure_deficit_profile(np.array([20.0 * rc]), rho, u_max, rc)[0]
     assert abs(far) < 1e-12 * abs(pressure_deficit_profile(

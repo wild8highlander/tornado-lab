@@ -41,8 +41,16 @@
 
 ```text
 ∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) + 𝓒_hold(q) ,
-q = (ρ, ρu, ρe_tot, ρr_v) ,  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev| .
+q = (ρ, ρu, ρe_tot) — пять консервативных компонент (q[0..4]),
+τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev| .
 ```
+
+`lab/atmospheric_fv.py` решает сухое ядро из **пяти** компонент и прямо
+указывает «no terrain, moisture, phase changes or radiation».  Водяной пар
+не входит в `q`: влажная ветка `lab/moisture.py` расширяет состояние до
+`q_m = (q, ρ r_v)` (шестой трассер `ρr_v`) и подменяет неподвижный сухой фон
+наблюдаемым фоном.  Буква `𝓜` в таблице ниже относится именно к этому
+необязательному расширению, а не к ядру `atmospheric_fv.py`.
 
 **Балансированное торнадо-состояние q\* (ядро сборки):**
 
@@ -50,7 +58,8 @@ q = (ρ, ρu, ρe_tot, ρr_v) ,  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ
 u_θ(r) = u_max·(r/rc)·exp(−(r²−rc²)/(2rc²))      — дизайн-профиль, max при r = rc;
 Δp(r)  = −½·e·ρ_s·u_max²·exp(−r²/rc²)            — циклострофическая идентичность;
 dΔp/dr = ρ·u_θ²/r                                — точное тождество ∀ρ;
-ζ(0)   = 2·u_max/rc ;  Γ(R) = 2πR·u_θ(R)         — твёрдое ядро и циркуляция Стокса;
+ζ(0)   = 2√e·u_max/rc ;  Γ(R) = 2πR·u_θ(R)     — точное твёрдое ядро и циркуляция Стокса;
+         (старая формула PDF 2·u_max/rc оставлена только для сравнения: legacy/exact = 1/√e);
 G†G·Δp = −G†·R_h(q*)                             — дискретный градиентно-ветровой баланс;
 C(q*)  = −rhs(q*)                                — точная удерживающая сила.
 ```
@@ -66,7 +75,7 @@ C(q*)  = −rhs(q*)                                — точная удержи
 | 𝓛_visc | spectral_ns_phase_gyre | νΔu, ν=1/Re | Re |
 | 𝓖(Cs) | boussinesq_les | μ_t = ρ(Cs Δ)²\|S_dev\|, Δ=(dx·dy·dz)^⅓ | les, Cs=0.12 |
 | 𝓕_FV | atmospheric_fv_si | face = ½(f_L+f_R) − ½a·jump | grid |
-| 𝓜 | atmospheric_fv_si | r_v из зондирования; r_vs = r_v/RH; T_v = T·θ_v/θ | moisture, sounding |
+| 𝓜 | atmospheric_fv_si | влажная ветка `moisture.py`: `q_m=(q, ρr_v)`, r_v из зондирования; r_vs = r_v/RH; T_v = T·θ_v/θ (ядро `atmospheric_fv.py` — 5 компонент, без пара) | moisture, sounding |
 | 𝓒(f) SI | atmospheric_fv_si | −f·ẑ×u, f = 8.43·10⁻⁵ с⁻¹ | Coriolis |
 | q* , 𝓤_hold | tornado_state | см. блок 2 | velocity_scale |
 | 𝓝_иглы | needle_models + needle_coupling | δu = curl A; A += t̂·w_c·ds·e^(−½r²/σ²); a²(t)=a0²+4νt; u_swirl = γ/(2π(r⊥²+a²)) | mix (w_f,w_s,w_k), σ |
@@ -93,6 +102,21 @@ BKM(t) = ∫₀ᵗ Ω∞ dt'  (трапеция: ΔBKM = ½(Ω∞ⁿ+Ω∞ⁿ⁺
 идентичность, ρ_s протокола, ζ(0), argmax u_θ = rc, Γ(1 км), σ_m (все m),
 γ_π, max Φ = V_m, ненулевой след 𝓑_b (ΔE_gyre). Все проверки —
 `all_ok = True`; тесты — `tests/test_master_equation.py` (12).
+
+## Расхождения и их статус
+
+- **Водяной пар.** В ранней редакции этого документа и в строке
+  `MASTER_EQUATION_SI` состояние было записано как `q = (ρ, ρu, ρe_tot, ρr_v)`.
+  Это противоречило исполняемому `lab/atmospheric_fv.py`, где пять компонент
+  `q[0..4]` и нет влаги.  Исправлено: основная форма — `q = (ρ, ρu, ρe_tot)`;
+  `q_m = (q, ρr_v)` — только необязательная влажная ветка `lab/moisture.py`.
+  В приложении влага не используется как физическая зависимость.
+- **Осевая завихренность.** `lab/tornado_state.py` и `lab/master_equation.py`
+  теперь используют точную `ζ(0) = 2√e·u_max/rc`; старая `2·u_max/rc`
+  доступна как `core_vorticity_legacy` / `design_core_vorticity_legacy` и
+  закреплена тестами (`legacy/exact = 1/√e`).  Протокол
+  `lab/data/stage11_tornado_state.json` пересобран с точным значением,
+  `lab/data/master_equation_assembly.json` пересобран и проверен.
 
 ## Ограничения
 

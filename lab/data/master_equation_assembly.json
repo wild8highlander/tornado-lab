@@ -3,7 +3,7 @@
  "scope": "аналитическая композиция применённых функций; не новый замыкатель, не DNS и не прогноз реального торнадо",
  "master_equation": {
   "dimensionless_ns": "∂u/∂t = P[ u × ω + s_mode(t)·𝓑_b(u) + 𝓒(u; f) + 𝓝(u; w_f, w_s, w_k) + 𝓟_π(u; γ) ] − νΔu ,   ω = curl u ,  ν = 1/Re ,  div u = 0",
-  "si_finite_volume": "∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) + 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot, ρr_v) ,  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev|",
+  "si_finite_volume": "∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) + 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot) — пять консервативных компонент lab/atmospheric_fv.py (сухое ядро; водяного пара нет), q_m = (q, ρ r_v) — необязательное расширение lab/moisture.py ,  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev|",
   "balanced_state": "q* : u_θ(r) = u_max·(r/rc)·e^(−(r²−rc²)/(2rc²)),  Δp(r) = −½·e·ρ_s·u_max²·e^(−r²/rc²),  G†G Δp = −G† R_h(q*),  C(q*) = −rhs(q*)",
   "metric_functionals": "E = ½⟨|u|²⟩,  Z = ½⟨|ω|²⟩,  Ω∞ = ‖ω‖∞,  BKM = ∫Ω∞dt,  ε = ν⟨|ω|²⟩,  ΔE_gyre,  Φ(x;α,β),  Δp_cyclo,  R_funnel,  Φ_R = 2Ωζ,  σ_m,  γ_π"
  },
@@ -136,7 +136,7 @@
   {
    "term": "𝓜",
    "family": "atmospheric_fv_si",
-   "formula": "r_v из зондирования; r_vs = r_v/RH; T_v = T·θ_v/θ",
+   "formula": "влажная ветка moisture.py: q_m=(q, ρr_v), r_v из зондирования; r_vs = r_v/RH; T_v = T·θ_v/θ (dry core atmospheric_fv.py: 5 компонент)",
    "controls": [
     "moisture",
     "sounding_utc"
@@ -268,10 +268,12 @@
    },
    {
     "letter": "ζ(0)",
-    "identity": "ζ(0) = 2·u_max/rc",
-    "expected": 0.032,
-    "actual": 0.032,
+    "identity": "ζ(0) = 2√e·u_max/rc (exact; legacy PDF 2·u_max/rc)",
+    "expected": 0.052759080662404104,
+    "actual": 0.052759080662404104,
     "abs_error": 0.0,
+    "legacy_expected": 0.032,
+    "legacy_over_exact": 0.6065306597126334,
     "ok": true
    },
    {

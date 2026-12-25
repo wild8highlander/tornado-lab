@@ -1,0 +1,908 @@
+{
+  "generated_by": "research/tornado_master_equation_lab/scripts/export_app_reference.py",
+  "sources": [
+    "master_lab/config.py",
+    "master_lab/cone_profile.py",
+    "master_lab/lateral_cylinder.py",
+    "master_lab/debris_lift_module.py",
+    "master_lab/needles_twist.py"
+  ],
+  "cases": [
+    {
+      "name": "default",
+      "controls": {
+        "uMaxRefMs": 30.0,
+        "r0M": 35.0,
+        "alphaC": 0.08,
+        "zTopM": 1200.0,
+        "zTransM": 250.0,
+        "cylEnabled": true,
+        "uInflowMs": 14.0,
+        "cylConeCoupling": 0.004,
+        "conserveCirculation": true,
+        "coneMode": "smooth_tanh",
+        "thetaRad": 0.062421723636155446,
+        "gain": 1.0,
+        "reynolds": 1000.0,
+        "dustLoadingScale": 0.35,
+        "throatThinningFrac": 0.28,
+        "wehInnerClearFrac": 0.55,
+        "liftForceMaxMs2": 1.8,
+        "pressureLiftPa": 260.0,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494
+      },
+      "state": {
+        "coreRadiusGroundM": 35.0,
+        "coreRadiusGroundThinnedM": 25.2,
+        "coreRadiusTopM": 198.18563164441667,
+        "peakTangentialGroundMs": 30.0,
+        "peakTangentialTopMs": 5.298063190998139,
+        "axisVorticityGroundS": 2.8263793212002195,
+        "axisVorticityGroundLegacyS": 1.7142857142857142,
+        "pressureDeficitAxisPa": -1358.2710640444159,
+        "funnelRadiusGroundM": 23.962390145011575,
+        "funnelRadiusTopM": 0.0,
+        "condensationTopFraction": 0.0875,
+        "dustRingRadiusGroundM": 28.979999999999997,
+        "dustRingPeakGround": 0.31774955625969314,
+        "effectiveViscosityRatio": 1.7943738906492328,
+        "liftAccelerationPeakMs2": 1.3043528392218973,
+        "twistRatio": 0.062411589776737164,
+        "coneSpread": 7.864509192238757,
+        "effectiveConeAlpha": 0.136,
+        "coneAngleEffDeg": 7.744710546422915,
+        "reynoldsViscosity": 0.001,
+        "pressureLiftGroundAxisPa": -236.2613911920893,
+        "pressureLiftTopAxisPa": 256.3786736275637,
+        "rivetActivityGround": 0.45399049973954675,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494,
+        "baseRadiusM": 35.0,
+        "topHeightM": 1200.0,
+        "parabolaA": 45.0
+      },
+      "tracks": [
+        {
+          "branch": 0,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 19.25,
+              "y": 0.0,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 0.0
+            },
+            {
+              "t": 0.5,
+              "x": -24.368953692543016,
+              "y": 18.34132208786199,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 8.77958224609081
+            },
+            {
+              "t": 1.0,
+              "x": 55.64213219315018,
+              "y": -32.12500000000001,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 18.32595714594046
+            }
+          ]
+        },
+        {
+          "branch": 1,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 2.50325089983128e-15,
+              "y": 40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 1.5707963267948966
+            },
+            {
+              "t": 0.5,
+              "x": -31.349342275133353,
+              "y": -41.651886736124474,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 10.350378572885706
+            },
+            {
+              "t": 1.0,
+              "x": 42.940594803123304,
+              "y": 74.37529190623732,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 19.896753472735355
+            }
+          ]
+        },
+        {
+          "branch": 2,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -19.25,
+              "y": 2.3574450883586548e-15,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 3.141592653589793
+            },
+            {
+              "t": 0.5,
+              "x": 24.368953692543013,
+              "y": -18.341322087861993,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 11.921174899680603
+            },
+            {
+              "t": 1.0,
+              "x": -55.642132193150175,
+              "y": 32.125000000000014,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 21.467549799530254
+            }
+          ]
+        },
+        {
+          "branch": 3,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -7.50975269949384e-15,
+              "y": -40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 4.71238898038469
+            },
+            {
+              "t": 0.5,
+              "x": 31.349342275133356,
+              "y": 41.65188673612447,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 13.4919712264755
+            },
+            {
+              "t": 1.0,
+              "x": -42.940594803123055,
+              "y": -74.37529190623746,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 23.038346126325152
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stronger_swirl",
+      "controls": {
+        "uMaxRefMs": 36.0,
+        "r0M": 35.0,
+        "alphaC": 0.08,
+        "zTopM": 1200.0,
+        "zTransM": 250.0,
+        "cylEnabled": true,
+        "uInflowMs": 14.0,
+        "cylConeCoupling": 0.004,
+        "conserveCirculation": true,
+        "coneMode": "smooth_tanh",
+        "thetaRad": 0.062421723636155446,
+        "gain": 1.0,
+        "reynolds": 1000.0,
+        "dustLoadingScale": 0.35,
+        "throatThinningFrac": 0.28,
+        "wehInnerClearFrac": 0.55,
+        "liftForceMaxMs2": 1.8,
+        "pressureLiftPa": 260.0,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494
+      },
+      "state": {
+        "coreRadiusGroundM": 35.0,
+        "coreRadiusGroundThinnedM": 25.2,
+        "coreRadiusTopM": 198.18563164441667,
+        "peakTangentialGroundMs": 36.0,
+        "peakTangentialTopMs": 6.357675829197766,
+        "axisVorticityGroundS": 3.391655185440264,
+        "axisVorticityGroundLegacyS": 2.057142857142857,
+        "pressureDeficitAxisPa": -1955.9103322239587,
+        "funnelRadiusGroundM": 31.95127471020423,
+        "funnelRadiusTopM": 0.0,
+        "condensationTopFraction": 0.14583333333333334,
+        "dustRingRadiusGroundM": 28.979999999999997,
+        "dustRingPeakGround": 0.31774955625969314,
+        "effectiveViscosityRatio": 1.7943738906492328,
+        "liftAccelerationPeakMs2": 1.3043528392218973,
+        "twistRatio": 0.062411589776737164,
+        "coneSpread": 7.864509192238757,
+        "effectiveConeAlpha": 0.136,
+        "coneAngleEffDeg": 7.744710546422915,
+        "reynoldsViscosity": 0.001,
+        "pressureLiftGroundAxisPa": -236.2613911920893,
+        "pressureLiftTopAxisPa": 256.3786736275637,
+        "rivetActivityGround": 0.45399049973954675,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494,
+        "baseRadiusM": 35.0,
+        "topHeightM": 1200.0,
+        "parabolaA": 45.0
+      },
+      "tracks": [
+        {
+          "branch": 0,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 19.25,
+              "y": 0.0,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 0.0
+            },
+            {
+              "t": 0.5,
+              "x": -24.368953692543016,
+              "y": 18.34132208786199,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 8.77958224609081
+            },
+            {
+              "t": 1.0,
+              "x": 55.64213219315018,
+              "y": -32.12500000000001,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 18.32595714594046
+            }
+          ]
+        },
+        {
+          "branch": 1,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 2.50325089983128e-15,
+              "y": 40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 1.5707963267948966
+            },
+            {
+              "t": 0.5,
+              "x": -31.349342275133353,
+              "y": -41.651886736124474,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 10.350378572885706
+            },
+            {
+              "t": 1.0,
+              "x": 42.940594803123304,
+              "y": 74.37529190623732,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 19.896753472735355
+            }
+          ]
+        },
+        {
+          "branch": 2,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -19.25,
+              "y": 2.3574450883586548e-15,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 3.141592653589793
+            },
+            {
+              "t": 0.5,
+              "x": 24.368953692543013,
+              "y": -18.341322087861993,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 11.921174899680603
+            },
+            {
+              "t": 1.0,
+              "x": -55.642132193150175,
+              "y": 32.125000000000014,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 21.467549799530254
+            }
+          ]
+        },
+        {
+          "branch": 3,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -7.50975269949384e-15,
+              "y": -40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 4.71238898038469
+            },
+            {
+              "t": 0.5,
+              "x": 31.349342275133356,
+              "y": 41.65188673612447,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 13.4919712264755
+            },
+            {
+              "t": 1.0,
+              "x": -42.940594803123055,
+              "y": -74.37529190623746,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 23.038346126325152
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cyl_inflow_off",
+      "controls": {
+        "uMaxRefMs": 30.0,
+        "r0M": 35.0,
+        "alphaC": 0.08,
+        "zTopM": 1200.0,
+        "zTransM": 250.0,
+        "cylEnabled": false,
+        "uInflowMs": 0.0,
+        "cylConeCoupling": 0.004,
+        "conserveCirculation": true,
+        "coneMode": "smooth_tanh",
+        "thetaRad": 0.062421723636155446,
+        "gain": 1.0,
+        "reynolds": 1000.0,
+        "dustLoadingScale": 0.35,
+        "throatThinningFrac": 0.28,
+        "wehInnerClearFrac": 0.55,
+        "liftForceMaxMs2": 1.8,
+        "pressureLiftPa": 260.0,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494
+      },
+      "state": {
+        "coreRadiusGroundM": 35.0,
+        "coreRadiusGroundThinnedM": 25.2,
+        "coreRadiusTopM": 130.99154802612745,
+        "peakTangentialGroundMs": 30.0,
+        "peakTangentialTopMs": 8.01578434503704,
+        "axisVorticityGroundS": 2.8263793212002195,
+        "axisVorticityGroundLegacyS": 1.7142857142857142,
+        "pressureDeficitAxisPa": -1358.2710640444159,
+        "funnelRadiusGroundM": 23.962390145011575,
+        "funnelRadiusTopM": 0.0,
+        "condensationTopFraction": 0.13333333333333333,
+        "dustRingRadiusGroundM": 28.979999999999997,
+        "dustRingPeakGround": 0.31774955625969314,
+        "effectiveViscosityRatio": 1.7943738906492328,
+        "liftAccelerationPeakMs2": 1.3043528392218973,
+        "twistRatio": 0.062411589776737164,
+        "coneSpread": 5.198077302624105,
+        "effectiveConeAlpha": 0.08,
+        "coneAngleEffDeg": 0.0,
+        "reynoldsViscosity": 0.001,
+        "pressureLiftGroundAxisPa": -236.2613911920893,
+        "pressureLiftTopAxisPa": 256.3786736275637,
+        "rivetActivityGround": 0.45399049973954675,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494,
+        "baseRadiusM": 35.0,
+        "topHeightM": 1200.0,
+        "parabolaA": 45.0
+      },
+      "tracks": [
+        {
+          "branch": 0,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 19.25,
+              "y": 0.0,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 0.0
+            },
+            {
+              "t": 0.5,
+              "x": -24.368953692543016,
+              "y": 18.34132208786199,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 8.77958224609081
+            },
+            {
+              "t": 1.0,
+              "x": 55.64213219315018,
+              "y": -32.12500000000001,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 18.32595714594046
+            }
+          ]
+        },
+        {
+          "branch": 1,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 2.50325089983128e-15,
+              "y": 40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 1.5707963267948966
+            },
+            {
+              "t": 0.5,
+              "x": -31.349342275133353,
+              "y": -41.651886736124474,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 10.350378572885706
+            },
+            {
+              "t": 1.0,
+              "x": 42.940594803123304,
+              "y": 74.37529190623732,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 19.896753472735355
+            }
+          ]
+        },
+        {
+          "branch": 2,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -19.25,
+              "y": 2.3574450883586548e-15,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 3.141592653589793
+            },
+            {
+              "t": 0.5,
+              "x": 24.368953692543013,
+              "y": -18.341322087861993,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 11.921174899680603
+            },
+            {
+              "t": 1.0,
+              "x": -55.642132193150175,
+              "y": 32.125000000000014,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 21.467549799530254
+            }
+          ]
+        },
+        {
+          "branch": 3,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -7.50975269949384e-15,
+              "y": -40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 4.71238898038469
+            },
+            {
+              "t": 0.5,
+              "x": 31.349342275133356,
+              "y": 41.65188673612447,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 13.4919712264755
+            },
+            {
+              "t": 1.0,
+              "x": -42.940594803123055,
+              "y": -74.37529190623746,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 23.038346126325152
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "weak_dust",
+      "controls": {
+        "uMaxRefMs": 30.0,
+        "r0M": 35.0,
+        "alphaC": 0.08,
+        "zTopM": 1200.0,
+        "zTransM": 250.0,
+        "cylEnabled": true,
+        "uInflowMs": 14.0,
+        "cylConeCoupling": 0.004,
+        "conserveCirculation": true,
+        "coneMode": "smooth_tanh",
+        "thetaRad": 0.062421723636155446,
+        "gain": 1.0,
+        "reynolds": 1000.0,
+        "dustLoadingScale": 0.1,
+        "throatThinningFrac": 0.28,
+        "wehInnerClearFrac": 0.55,
+        "liftForceMaxMs2": 1.8,
+        "pressureLiftPa": 260.0,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494
+      },
+      "state": {
+        "coreRadiusGroundM": 35.0,
+        "coreRadiusGroundThinnedM": 25.2,
+        "coreRadiusTopM": 198.18563164441667,
+        "peakTangentialGroundMs": 30.0,
+        "peakTangentialTopMs": 5.298063190998139,
+        "axisVorticityGroundS": 2.8263793212002195,
+        "axisVorticityGroundLegacyS": 1.7142857142857142,
+        "pressureDeficitAxisPa": -1358.2710640444159,
+        "funnelRadiusGroundM": 23.962390145011575,
+        "funnelRadiusTopM": 0.0,
+        "condensationTopFraction": 0.0875,
+        "dustRingRadiusGroundM": 28.979999999999997,
+        "dustRingPeakGround": 0.09078558750276948,
+        "effectiveViscosityRatio": 1.2269639687569236,
+        "liftAccelerationPeakMs2": 1.3043528392218973,
+        "twistRatio": 0.062411589776737164,
+        "coneSpread": 7.864509192238757,
+        "effectiveConeAlpha": 0.136,
+        "coneAngleEffDeg": 7.744710546422915,
+        "reynoldsViscosity": 0.001,
+        "pressureLiftGroundAxisPa": -236.2613911920893,
+        "pressureLiftTopAxisPa": 256.3786736275637,
+        "rivetActivityGround": 0.45399049973954675,
+        "needleTwistMacroRad": 0.10471975511965977,
+        "needleTwistMicroRad": 0.002617993877991494,
+        "baseRadiusM": 35.0,
+        "topHeightM": 1200.0,
+        "parabolaA": 45.0
+      },
+      "tracks": [
+        {
+          "branch": 0,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 19.25,
+              "y": 0.0,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 0.0
+            },
+            {
+              "t": 0.5,
+              "x": -24.368953692543016,
+              "y": 18.34132208786199,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 8.77958224609081
+            },
+            {
+              "t": 1.0,
+              "x": 55.64213219315018,
+              "y": -32.12500000000001,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 18.32595714594046
+            }
+          ]
+        },
+        {
+          "branch": 1,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 2.50325089983128e-15,
+              "y": 40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 1.5707963267948966
+            },
+            {
+              "t": 0.5,
+              "x": -31.349342275133353,
+              "y": -41.651886736124474,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 10.350378572885706
+            },
+            {
+              "t": 1.0,
+              "x": 42.940594803123304,
+              "y": 74.37529190623732,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 19.896753472735355
+            }
+          ]
+        },
+        {
+          "branch": 2,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -19.25,
+              "y": 2.3574450883586548e-15,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 3.141592653589793
+            },
+            {
+              "t": 0.5,
+              "x": 24.368953692543013,
+              "y": -18.341322087861993,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 11.921174899680603
+            },
+            {
+              "t": 1.0,
+              "x": -55.642132193150175,
+              "y": 32.125000000000014,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 21.467549799530254
+            }
+          ]
+        },
+        {
+          "branch": 3,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -7.50975269949384e-15,
+              "y": -40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 4.71238898038469
+            },
+            {
+              "t": 0.5,
+              "x": 31.349342275133356,
+              "y": 41.65188673612447,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 13.4919712264755
+            },
+            {
+              "t": 1.0,
+              "x": -42.940594803123055,
+              "y": -74.37529190623746,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 23.038346126325152
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "twisted",
+      "controls": {
+        "uMaxRefMs": 30.0,
+        "r0M": 35.0,
+        "alphaC": 0.08,
+        "zTopM": 1200.0,
+        "zTransM": 250.0,
+        "cylEnabled": true,
+        "uInflowMs": 14.0,
+        "cylConeCoupling": 0.004,
+        "conserveCirculation": true,
+        "coneMode": "smooth_tanh",
+        "thetaRad": 0.1,
+        "gain": 0.35,
+        "reynolds": 1000.0,
+        "dustLoadingScale": 0.35,
+        "throatThinningFrac": 0.28,
+        "wehInnerClearFrac": 0.55,
+        "liftForceMaxMs2": 1.8,
+        "pressureLiftPa": 260.0,
+        "needleTwistMacroRad": 0.2,
+        "needleTwistMicroRad": 0.01
+      },
+      "state": {
+        "coreRadiusGroundM": 35.0,
+        "coreRadiusGroundThinnedM": 25.2,
+        "coreRadiusTopM": 198.18563164441667,
+        "peakTangentialGroundMs": 30.0,
+        "peakTangentialTopMs": 5.298063190998139,
+        "axisVorticityGroundS": 2.8263793212002195,
+        "axisVorticityGroundLegacyS": 1.7142857142857142,
+        "pressureDeficitAxisPa": -1358.2710640444159,
+        "funnelRadiusGroundM": 23.962390145011575,
+        "funnelRadiusTopM": 0.0,
+        "condensationTopFraction": 0.0875,
+        "dustRingRadiusGroundM": 28.979999999999997,
+        "dustRingPeakGround": 0.31774955625969314,
+        "effectiveViscosityRatio": 1.7943738906492328,
+        "liftAccelerationPeakMs2": 1.3043528392218973,
+        "twistRatio": 0.03499821356902161,
+        "coneSpread": 7.864509192238757,
+        "effectiveConeAlpha": 0.136,
+        "coneAngleEffDeg": 7.744710546422915,
+        "reynoldsViscosity": 0.001,
+        "pressureLiftGroundAxisPa": -236.2613911920893,
+        "pressureLiftTopAxisPa": 256.3786736275637,
+        "rivetActivityGround": 0.45399049973954675,
+        "needleTwistMacroRad": 0.2,
+        "needleTwistMicroRad": 0.01,
+        "baseRadiusM": 35.0,
+        "topHeightM": 1200.0,
+        "parabolaA": 45.0
+      },
+      "tracks": [
+        {
+          "branch": 0,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 19.25,
+              "y": 0.0,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 0.0
+            },
+            {
+              "t": 0.5,
+              "x": -25.993640498650908,
+              "y": -15.955583775810123,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 9.975301977534127
+            },
+            {
+              "t": 1.0,
+              "x": -61.69094091728601,
+              "y": 17.952445759281026,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 21.707963267948966
+            }
+          ]
+        },
+        {
+          "branch": 1,
+          "gamma": 13.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": 2.50325089983128e-15,
+              "y": 40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 1.5707963267948966
+            },
+            {
+              "t": 0.5,
+              "x": 27.271592232626396,
+              "y": -44.42883283251718,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 11.546098304329023
+            },
+            {
+              "t": 1.0,
+              "x": -23.996535379745936,
+              "y": -82.46056644210391,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 23.27875959474386
+            }
+          ]
+        },
+        {
+          "branch": 2,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -19.25,
+              "y": 2.3574450883586548e-15,
+              "z": 0.0,
+              "r": 19.25,
+              "azimuth": 3.141592653589793
+            },
+            {
+              "t": 0.5,
+              "x": 25.99364049865091,
+              "y": 15.955583775810119,
+              "z": 600.0,
+              "r": 30.5,
+              "azimuth": 13.11689463112392
+            },
+            {
+              "t": 1.0,
+              "x": 61.69094091728601,
+              "y": -17.952445759281034,
+              "z": 1200.0,
+              "r": 64.25,
+              "azimuth": 24.84955592153876
+            }
+          ]
+        },
+        {
+          "branch": 3,
+          "gamma": 21.0,
+          "points": [
+            {
+              "t": 0.0,
+              "x": -7.50975269949384e-15,
+              "y": -40.88118960624632,
+              "z": 0.0,
+              "r": 40.88118960624632,
+              "azimuth": 4.71238898038469
+            },
+            {
+              "t": 0.5,
+              "x": -27.271592232626393,
+              "y": 44.42883283251718,
+              "z": 600.0,
+              "r": 52.13118960624632,
+              "azimuth": 14.687690957918816
+            },
+            {
+              "t": 1.0,
+              "x": 23.996535379745648,
+              "y": 82.460566442104,
+              "z": 1200.0,
+              "r": 85.88118960624632,
+              "azimuth": 26.420352248333657
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "identities": {
+    "zetaLegacyOverExactGround": 0.6065306597126334,
+    "oneOverSqrtE": 0.6065306597126334,
+    "rodriguesRatioMacroRad": 0.05235384428571532,
+    "rodriguesExpectedTwoSinHalf": 0.10467191248588766,
+    "rhoS": 1.1104,
+    "deltaLclPa": 850.0,
+    "phi": 1.618033988749895,
+    "thetaBNeedleMacroRad": 0.10471975511965977,
+    "thetaNeedleMicroRad": 0.002617993877991494
+  }
+}

@@ -30,7 +30,7 @@ cd research/phi_point_vortex && python -m unittest discover -s tests -v
 # tornado assembly (12 tests + whole-package checksum)
 cd research/tornado_assembly && python -m pytest tests -q && sha256sum -c SHA256SUMS.txt
 
-# master-equation lab (25 tests)
+# master-equation lab (31 tests)
 cd research/tornado_master_equation_lab && PYTHONPATH=. python -m pytest tests -q
 ```
 

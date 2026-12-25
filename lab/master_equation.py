@@ -182,7 +182,17 @@ def design_pressure_deficit(r: np.ndarray, rho: float, u_max: float, rc: float) 
 
 
 def design_core_vorticity(u_max: float, rc: float) -> float:
-    """Семейство tornado_state: ζ(0) = 2·u_max/rc (предел твёрдого ядра)."""
+    """Семейство tornado_state: точная ζ(0) = 2√e·u_max/rc (предел твёрдого ядра).
+
+    Для сдвинутого профиля u_θ ~ √e·u_max·r/rc при r→0, поэтому ротор даёт
+    ω_z(0) = 2√e·u_max/rc.  Старая формула PDF без √e оставлена только для
+    сравнения в ``design_core_vorticity_legacy`` и тестах.
+    """
+    return 2.0 * math.sqrt(math.e) * u_max / rc
+
+
+def design_core_vorticity_legacy(u_max: float, rc: float) -> float:
+    """Формула исходного PDF ζ(0) = 2·u_max/rc (без √e) — только для сравнения."""
     return 2.0 * u_max / rc
 
 
@@ -237,7 +247,9 @@ MASTER_EQUATION_DIMENSIONLESS = (
 
 MASTER_EQUATION_SI = (
     "∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) "
-    "+ 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot, ρr_v) ,"
+    "+ 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot) — пять консервативных компонент "
+    "lab/atmospheric_fv.py (сухое ядро; водяного пара нет), "
+    "q_m = (q, ρ r_v) — необязательное расширение lab/moisture.py ,"
     "  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev|"
 )
 
@@ -279,7 +291,8 @@ def master_operator_terms(k: ControlVector) -> List[Dict[str, Any]]:
          "formula": "face = ½(f_L+f_R) − ½a·jump (Роу + завихренный jump)",
          "controls": ["grid"], "modules": ["lab/atmospheric_fv.py"]},
         {"term": "𝓜", "family": "atmospheric_fv_si",
-         "formula": "r_v из зондирования; r_vs = r_v/RH; T_v = T·θ_v/θ",
+         "formula": "влажная ветка moisture.py: q_m=(q, ρr_v), r_v из зондирования; "
+                    "r_vs = r_v/RH; T_v = T·θ_v/θ (dry core atmospheric_fv.py: 5 компонент)",
          "controls": ["moisture", "sounding_utc"], "modules": ["lab/moisture.py"]},
         {"term": "𝓒(f) SI", "family": "atmospheric_fv_si",
          "formula": "−f·ẑ×u, f = 8.43e-5 с⁻¹", "controls": ["coriolis_f_s1"],
@@ -354,11 +367,13 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
                    "abs_error": 0.0,
                    "note": f"ρ_s = {rho_s_implied:.6f} кг/м³ (поверхностная плотность"
                            f" зондирования, согласуется с диапазоном воздуха)"})
-    checks.append({"letter": "ζ(0)", "identity": "ζ(0) = 2·u_max/rc",
+    checks.append({"letter": "ζ(0)", "identity": "ζ(0) = 2√e·u_max/rc (exact; legacy PDF 2·u_max/rc)",
                    "expected": design_core_vorticity(u_max, rc),
                    "actual": ts["vortex_metrics"]["core_vorticity_identity_s1"],
                    "abs_error": abs(design_core_vorticity(u_max, rc)
-                                    - ts["vortex_metrics"]["core_vorticity_identity_s1"])})
+                                    - ts["vortex_metrics"]["core_vorticity_identity_s1"]),
+                   "legacy_expected": design_core_vorticity_legacy(u_max, rc),
+                   "legacy_over_exact": float(1.0 / math.sqrt(math.e))})
     # максимум дизайн-профиля при r = rc
     r_grid = np.linspace(0.0, 4.0 * rc, 20001)
     prof = design_tangential_profile(r_grid, u_max, rc)

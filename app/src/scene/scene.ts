@@ -17,6 +17,8 @@ import { createGroundSwirl } from "./groundSwirl";
 import { createVortexField } from "./vortexField";
 import { createRain, createLightning } from "./weather";
 import { createCertifiedOverlay, R_VIS, TRUNK_HEIGHT } from "./certifiedOverlay";
+import { VISUAL_HEIGHT_WORLD } from "./visualScale";
+import { evaluateMasterEquation, type MasterControls } from "../physics/masterEquation";
 
 export interface SceneModel {
   time: number;
@@ -29,6 +31,7 @@ export interface SceneModel {
   rain: boolean;
   playing: boolean;
   quality: "high" | "medium" | "low";
+  masterControls: MasterControls;
 }
 
 export interface SceneHandle {
@@ -41,7 +44,7 @@ const damp = (current: number, target: number, lambda: number, dt: number) =>
 export function createScene(host: HTMLDivElement, modelRef: { current: SceneModel }): SceneHandle {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 600);
-  camera.position.set(7.6, 3.0, 9.2);
+  camera.position.set(8.2, 4.2, 12.5);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -80,7 +83,6 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
   const swirl = createGroundSwirl(perlin, 3.4);
   scene.add(swirl.mesh);
   const funnel = createFunnel(perlin);
-  funnel.group.scale.set(1.25, 1.35, 1.25);
   scene.add(funnel.group);
   const field = createVortexField();
   scene.add(field.group);
@@ -121,7 +123,7 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
   // controls
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.target.set(0, TRUNK_HEIGHT * 0.38, 0);
+  controls.target.set(0, VISUAL_HEIGHT_WORLD * 0.40, 0);
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.minDistance = 4;
   controls.maxDistance = 60;
@@ -165,6 +167,7 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
     last = now;
     elapsed += dt;
     const model = modelRef.current;
+    const masterState = evaluateMasterEquation(model.masterControls);
 
     // rebuild steel only when the configuration changes
     const key = `${model.nTheta}|${model.showSteel}|${model.radar}`;
@@ -176,8 +179,8 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
         camera.position.set(funnelPos.x + 0.5, 19, funnelPos.z + 4.5);
         controls.target.set(funnelPos.x, 0.6, funnelPos.z);
       } else {
-        camera.position.set(funnelPos.x + 7.6, 3.0, funnelPos.z + 9.2);
-        controls.target.set(funnelPos.x, TRUNK_HEIGHT * 0.38, funnelPos.z);
+        camera.position.set(funnelPos.x + 8.2, 4.2, funnelPos.z + 12.5);
+        controls.target.set(funnelPos.x, VISUAL_HEIGHT_WORLD * 0.40, funnelPos.z);
       }
       controls.update();
     }
@@ -195,6 +198,9 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
     const swayX = 0.14 * Math.sin(elapsed * 0.21) + 0.06 * Math.sin(elapsed * 0.47 + 1.3);
     const swayZ = 0.13 * Math.cos(elapsed * 0.17 + 0.6);
     funnel.setSway(swayX * 0.35, swayZ * 0.35);
+    funnel.setMasterState(masterState);
+    // Visual condensation opacity follows the computed condensed extent.
+    funnel.setIntensity(THREE.MathUtils.clamp(0.55 + 0.45 * masterState.condensationTopFraction, 0, 1));
     const targetX = overlayState.along;
     const targetZ = overlayState.liveZ;
     funnelPos.x = damp(funnelPos.x, targetX, 8, dt);
@@ -212,7 +218,8 @@ export function createScene(host: HTMLDivElement, modelRef: { current: SceneMode
     baseGlow.position.set(funnel.group.position.x, 1.2, funnel.group.position.z);
     swirl.mesh.position.set(funnel.group.position.x, 0.015, funnel.group.position.z);
     swirl.mesh.rotation.z = elapsed * 0.4;
-    field.update(elapsed, dt, R_VIS * 0.85, funnel.group.position.x, funnel.group.position.z);
+    field.update(elapsed, dt, masterState, funnel.group.position.x, funnel.group.position.z);
+    void R_VIS;
 
     // storm life
     funnel.update(elapsed);

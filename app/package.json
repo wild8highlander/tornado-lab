@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "build:only": "vite build",
     "preview": "vite preview",
-    "selftest": "node --experimental-strip-types src/physics/needles.selftest.ts && node --experimental-strip-types src/physics/vortex_core.selftest.ts && node --experimental-strip-types src/physics/lattice_eigen.selftest.ts && node --experimental-strip-types src/physics/analytical_invariants.selftest.ts"
+    "selftest": "node --experimental-strip-types src/physics/needles.selftest.ts && node --experimental-strip-types src/physics/vortex_core.selftest.ts && node --experimental-strip-types src/physics/lattice_eigen.selftest.ts && node --experimental-strip-types src/physics/analytical_invariants.selftest.ts && node --experimental-strip-types src/physics/masterEquation.selftest.ts && node --experimental-strip-types src/physics/conjugateOperators.selftest.ts && node --experimental-strip-types src/physics/atmosphericFv.selftest.ts"
   },
   "dependencies": {
     "react": "^19.2.0",

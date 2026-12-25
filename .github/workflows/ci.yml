@@ -69,7 +69,7 @@ jobs:
           PYTHONPATH=. python -m pytest tests -q
           sha256sum -c SHA256SUMS.txt
 
-      - name: Run master-equation lab tests (25 tests)
+      - name: Run master-equation lab tests (27 tests)
         if: matrix.package == 'tornado_master_equation_lab'
         working-directory: research/tornado_master_equation_lab
         env:

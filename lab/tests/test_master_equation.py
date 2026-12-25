@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from master_equation import (
     PHI,
@@ -15,6 +16,7 @@ from master_equation import (
     build_assembly,
     design_circulation,
     design_core_vorticity,
+    design_core_vorticity_legacy,
     design_pressure_deficit,
     design_tangential_profile,
     generalized_profile,
@@ -56,6 +58,16 @@ def test_pressure_deficit_matches_protocol_scale():
     u_max = ts["design"]["u_max_ms"]
     rho_s = identity / (0.5 * math.e * u_max ** 2)
     assert 0.9 < rho_s < 1.3  # поверхностная плотность зондирования
+
+
+def test_design_core_vorticity_exact_sqrt_e():
+    """Точная ζ(0) = 2√e·u_max/rc; старая формула PDF — только для сравнения."""
+    u_max, rc = 30.0, 1875.0
+    exact = 2 * math.sqrt(math.e) * u_max / rc
+    assert design_core_vorticity(u_max, rc) == pytest.approx(exact, rel=1e-15)
+    assert design_core_vorticity_legacy(u_max, rc) == pytest.approx(2 * u_max / rc)
+    assert design_core_vorticity_legacy(u_max, rc) / design_core_vorticity(u_max, rc) == pytest.approx(
+        1 / math.sqrt(math.e), rel=1e-15)
 
 
 def test_generalized_profile_max_at_rm():

@@ -14,7 +14,7 @@ const STORAGE_KEY = "tornado-lab-lang";
 const RU: Record<string, string> = {
   kicker: "TORNADO LAB · 2.7 + 2.8 + 2.10",
   title: "Иглы ствола, устойчивость ядра и решёточный спектр",
-  lede: "Кинематографичная сцена — визуализация (фоны и спрайты отрендерены в Blender через Baku). Все числа справа считаются браузерными близнецами сертифицированных модулей репозитория: lab/pi_needles.py (2.7), lab/vortex_core_stability.py (2.8) и вычисленный протокол 2.10 — задача на собственные значения линейзованного Эйлера на решётке 2.2. Самотесты сверяют близнецов с закоммиченными протоколами Python.",
+  lede: "Кинематографичная сцена — визуализация (фоны и спрайты отрендерены в Blender через Baku). Все числа считаются браузерными близнецами сертифицированных модулей репозитория: lab/pi_needles.py (2.7), lab/vortex_core_stability.py (2.8), протокол 2.10 и коническая SI-подсистема master_lab с ρr_v-оговоркой. Самотесты сверяют близнецов с исходными Python-модулями.",
   report: "Отчёт",
   language: "Язык",
   hudTrack: "трек Мура, азимут {deg}°",
@@ -95,7 +95,7 @@ const RU: Record<string, string> = {
 const EN: Record<string, string> = {
   kicker: "TORNADO LAB · 2.7 + 2.8 + 2.10",
   title: "Trunk needles, core stability and the lattice spectrum",
-  lede: "The cinematic scene is visualization (backgrounds and sprites rendered in Blender via Baku). Every number on the right comes from browser twins of the repository's certified modules: lab/pi_needles.py (2.7), lab/vortex_core_stability.py (2.8), and the computed 2.10 protocol — the linearized-Euler eigenproblem on the 2.2 lattice. Selftests check the twins against the committed Python protocols.",
+  lede: "The cinematic scene is visualization (backgrounds and sprites rendered in Blender via Baku). Every number comes from browser twins of the repository's certified modules: lab/pi_needles.py (2.7), lab/vortex_core_stability.py (2.8), the 2.10 protocol and the conical SI master_lab subsystem (with its stated scope limits). Selftests check the twins against the Python source.",
   report: "Report",
   language: "Language",
   hudTrack: "Moore track, bearing {deg}°",

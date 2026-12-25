@@ -145,7 +145,8 @@ closed-form gradient-wind pressure deficit, background tracer — balanced
 against the repository's own RHS and held by the repository's own
 well-balancing trick.  Derived identities are tested to machine precision
 (`dp/dr = rho u_theta^2/r`, Stokes circulation `Gamma = 2 pi R u_theta`,
-core vorticity `2 u_max/rc`); the holding force makes the state an exact
+exact core vorticity `2√e·u_max/rc`, with the old PDF `2 u_max/rc` kept
+only as a comparison helper); the holding force makes the state an exact
 fixed point of the RHS (zero drift over held steps, tested); the linear
 growth rates come from the repaired 2.2 matrix at the tornado state
 (spectral abscissa ~2e-3 s^-1 at the committed 8^3 configuration).  The
@@ -219,8 +220,9 @@ eigenproblem on the repaired 2.2 discretization) is roadmap work.
 ## 2.9 Visualization console (`app/`)
 
 Code: `app/` (Vite + React + three.js, TypeScript strict) · Verification:
-`npm run selftest` (two cross-language twins), `tsc --noEmit`,
-headless-browser walkthrough.
+`npm run selftest` (seven browser self-tests: needles, vortex core, lattice
+eigen, analytical invariants, master equation and conjugate operators),
+`tsc --noEmit`, headless-browser walkthrough.
 
 A standalone cinematic console for the laboratory physics.  The storm scene
 (funnel shell + emissive core + mist sheath, cloud deck and wall cloud, dust
@@ -367,11 +369,11 @@ with its own solver); reproduce it in place:
 
 ```bash
 cd research/analytical_study
-python3 research/full_analysis.py            # core protocol (data/analytical_study_results.json)
-python3 research/generate_plots.py           # plots 01-05
-python3 research/deep_analysis.py            # Burgers-Rott bridge + non-normal modes
-python3 research/screw_thread_analysis.py    # screw geometry + plot 06
-python3 research/b_correction_analysis.py    # b = 1/(4π+2√3) + plot 07
+python3 scripts/full_analysis.py            # core protocol (data/analytical_study_results.json)
+python3 scripts/generate_plots.py           # plots 01-05
+python3 scripts/deep_analysis.py            # Burgers-Rott bridge + non-normal modes
+python3 scripts/screw_thread_analysis.py    # screw geometry + plot 06
+python3 scripts/b_correction_analysis.py    # b = 1/(4π+2√3) + plot 07
 ```
 
 and the invariant block in the browser: `cd app && npm run selftest`.

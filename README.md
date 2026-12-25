@@ -64,7 +64,7 @@ tornado-lab/
     ├── phi_point_vortex/         independent φ point-vortex audit (8 tests)
     ├── analytical_study/         analytical addendum 2.11 (exact consequences of 2.7/2.8)
     ├── tornado_assembly/         tornado assembly: φ-funnel, needles, b-correction, screws, rivets (12 tests)
-    ├── tornado_master_equation_lab/  conical master-formula laboratory, v1–v7 (25 tests)
+    ├── tornado_master_equation_lab/  conical master-formula laboratory, v1–v7 (31 tests)
     └── two_cylinder_tornado/     two-cylinder conical tornado animation and metrics
 └── empirical/                    Moore 2013 sample + SPC 1950–2025 catalog + bounded NCEI cross-check
 ```
@@ -76,7 +76,7 @@ tornado-lab/
 | **Numerical laboratory** | `python -m lab.pipeline` (from the repository root) | Runs the single `ensemble` task: every block and formula in one process in physics order, and writes the committed protocols to `lab/data/` plus `lab/data/unified_results.json`. |
 | **Subset / smoke run** | `python -m lab.pipeline --list`, `--only block1,block2`, `--fast`, `--set block.key=value` | Selects blocks inside the same task, or writes a small smoke profile to `lab/data/_fast/`. |
 | **Interactive lab console** | `cd lab && python app.py --host 0.0.0.0 --port 8000` | Serves the zero-dependency UI in `lab/static/` and the HTTP API over four physics branches. |
-| **Cinematic console** | `cd app && npm ci && npm run dev` | Vite + React + three.js scene with certified browser twins; `npm run build` for production. |
+| **Cinematic console** | `cd app && npm ci && npm run dev` | Vite + React + three.js scene with certified browser twins and the SI conical master-equation port; `npm run build` for production. |
 | **Lab tests** | `cd lab && PYTHONPATH=. python -m pytest tests -q` | 215 tests: solvers, validation, coupling, extensions, master equation. |
 | **Research packages** | see each package README | Independent audits with their own scripts, committed results and tests. |
 | **Empirical pipeline** | `cd empirical && python scripts/acquire_sources.py` … | Rebuilds the curated observational corpus from public sources. |
@@ -169,9 +169,9 @@ python -m unittest discover -s tests -v      # regression checks (13 tests)
 | Lab | `cd lab && PYTHONPATH=. python -m pytest tests -q` | 215 |
 | φ point-vortex | `cd research/phi_point_vortex && python -m unittest discover -s tests -v` | 8 |
 | Tornado assembly | `cd research/tornado_assembly && python -m pytest tests -q` | 12 |
-| Master-equation lab | `cd research/tornado_master_equation_lab && PYTHONPATH=. python -m pytest tests -q` | 25 |
+| Master-equation lab | `cd research/tornado_master_equation_lab && PYTHONPATH=. python -m pytest tests -q` | 27 |
 | Empirical | `cd empirical && python -m unittest discover -s tests -v` | 13 |
-| App selftests | `cd app && npm run selftest` | 4 self-tests |
+| App selftests | `cd app && npm run selftest` | 7 self-tests |
 | App build | `cd app && npm run build` | TypeScript + Vite build |
 
 All suites pass on Python 3.12 and Node 24. CI runs them on Python 3.10 and 3.12.
@@ -192,7 +192,7 @@ All suites pass on Python 3.12 and Node 24. CI runs them on Python 3.10 and 3.12
 | **10. Tornado constructor** | `lab/tornado_state.py` (2.6) | Balanced tornado states on the lattice: cyclostrophic identity `dp/dr = ρu_θ²/r`, exact `C = −rhs(q)` hold, linear spectrum, surface heat flux. |
 | **11. Π-needle stabilizer** | `lab/pi_needles.py` (2.7) | Neutral Goldstone-mode stabilizer; certificate γ = **1.3728838912813e-3 s⁻¹**, trunk spectrum −γ ± iβμₖ. |
 | **12. Core stability** | `lab/vortex_core_stability.py` (2.8) | Rankine/Lamb–Oseen profiles, Rayleigh discriminant Φ = 2Ωζ, reduced modal closure σ_m = g₀ − ν(k²+m²) − d_m + cross_m. |
-| **13. Visual console** | `app/` (2.9) | Cinematic three.js scene (funnel, wall cloud, Rankine dust, rain, lightning, chase camera) + verified browser twins of 2.7/2.8/2.10/2.11; RU/EN UI. |
+| **13. Visual console** | `app/` (2.9) | Cinematic three.js scene (funnel shaped by r_c(z), wall cloud, dust ring from C_dust(r,z), rain, lightning, chase camera) + verified browser twins of 2.7/2.8/2.10/2.11 and the SI conical master-equation port; RU/EN UI. |
 | **14. Lattice spectrum** | `lab/lattice_eigen.py` (2.10) | Eigenproblem of the linearized Euler equations on the verified lattice. |
 | **15. Analytical addendum** | `research/analytical_study/` (2.11) | Exact consequences of 2.7+2.8: scale invariance of γ, Kelvin band Q₁ ≈ 936.9, golden step, screw trace, rivet/flare thresholds, Burgers–Rott, non-normal transient. |
 | **16. Radial fit** | `lab/radial_fit.py` (block `radial_fit`) | Generalized profile Φ(x; α, β) fitted to a Doppler snapshot, cyclostrophic Δp, condensation closure for R_funnel, SPC EF-catalog comparison. |
