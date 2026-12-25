@@ -337,6 +337,30 @@ LES/DNS. The browser selftest asserts the invariant block (scale invariance,
 Q₁ band, golden-step suppression, screw trace law, flare invariance) from the
 same formulas the panels render.
 
+## 2.12 Two-cylinder corkscrew deepening (unified principle)
+
+Code: `lab/two_cylinder.py` · Tests: `test_two_cylinder.py` (21) ·
+Protocol: `lab/data/stage13_two_cylinder_corkscrew.json` ·
+Methodology: [`docs/two_cylinder.md`](two_cylinder.md) ·
+Derivation: `research/two_cylinder_tornado/CORKSCREW_DEEPENING.md`
+
+The two-cylinder construction (research package, straight lateral cutter) is
+deepened into a **corkscrew**: the lateral axis winds around the trunk as a
+conical helix, and the whole construction is assembled into **one closed
+dynamical principle** — five objects (field, axes, cores, phase, envelope)
+that master-equation letters 𝓣₂/𝓦/𝓚/𝓗 now cover. Step closure k_h = 2/(H·tanα)
+is derived from the committed screw-thread optimum β* = 45°; closed forms
+χ(z) = 2Hz/(4z²+H²), cotβ(z) = 2z/H (linear swirl→lift conversion, parity at
+mid-height), Frenet–Sérret curvature/torsion of the conical helix (SymPy-
+confirmed), helix length 1788.13 m vs 1218.51 m straight, Bragg synchronism
+n_res = 3.6105 between Kelvin modes 3 and 4. The parent package's measured
+φ-ladder self-similarity and wobble periods (23.93 → 38.71 → 62.64 s) are
+reproduced as analytic identities; Ω_p = 0.2626056561016273 rad/s matches the
+parent protocol exactly. The RK4 particle environment is deliberately not
+reproduced: every former run-measured metric is now a closed-form identity
+(17 checks, all_ok). The RK4-based particle similarity percentages of the
+parent package remain its own claim, not extended here.
+
 ## Protocol file names
 
 The committed protocol files keep their original names

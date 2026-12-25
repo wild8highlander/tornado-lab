@@ -263,6 +263,14 @@ MASTER_EQUATION_METRICS = (
     "  ΔE_gyre,  Φ(x;α,β),  Δp_cyclo,  R_funnel,  Φ_R = 2Ωζ,  σ_m,  γ_π"
 )
 
+# Штопорный блок (углубление двухцилиндровой системы): третья форма записи.
+# Формулы импортируются из канонического модуля lab/two_cylinder.py —
+# сборка букв 𝓣₂/𝓦/𝓚/𝓗 из research/two_cylinder_tornado в мастер-уравнение.
+try:  # flat-импорт (lab/ в sys.path: pytest из lab/, pipeline.py)
+    from two_cylinder import MASTER_EQUATION_CORKSCREW  # type: ignore
+except ImportError:  # пакетный запуск python -m lab.master_equation
+    from lab.two_cylinder import MASTER_EQUATION_CORKSCREW  # type: ignore
+
 
 def master_operator_terms(k: ControlVector) -> List[Dict[str, Any]]:
     """Полная таблица терминов мастер-уравнения: буква → семейство → формула
@@ -321,6 +329,27 @@ def master_operator_terms(k: ControlVector) -> List[Dict[str, Any]]:
         {"term": "𝓐_lattice", "family": "lattice_jacobian + lattice_eigen",
          "formula": "d(dq)/dt = A(q)·dq; абсцисса спектра = линейная скорость роста",
          "controls": [], "modules": ["lab/lattice.py", "lab/lattice_eigen.py"]},
+        {"term": "𝓣₂ (огибающая двух цилиндров)", "family": "two_cylinder_corkscrew",
+         "formula": "R_env(z,t) = max(R₁, |A₂(z,t)| + R_c2(z,t)); |A₂| = z·tanα; "
+                    "наклон огибающей = tanα инвариантен на φ-лестнице",
+         "controls": ["alpha", "H", "R1", "R2"],
+         "modules": ["lab/two_cylinder.py", "research/two_cylinder_tornado"]},
+        {"term": "𝓦 (прецессия/болтанка)", "family": "two_cylinder_corkscrew",
+         "formula": "Ω_p = κ_w·Γ₁/(2πR₁²); ψ(t) = Ω_p·t; ω_t = 6·Ω_p (дрожание); "
+                    "T_wobble = 23.9263 с (дизайн родителя)",
+         "controls": ["kappa_w", "Gamma1", "R1"],
+         "modules": ["lab/two_cylinder.py"]},
+        {"term": "𝓚 (изгибные Кельвин-волны)", "family": "two_cylinder_corkscrew",
+         "formula": "η(z,t) = A_s·d0(z)·sin(k_s·z − ω_w·t); спектр LIA: "
+                    "ω_k = (2S_θ/π_L²)ln(1/Π_a)·sin²(πk/2N); ω₁ = 1.2862 рад/с; Q₁ = 936.87",
+         "controls": ["A_snake", "omega_w_rel"],
+         "modules": ["lab/two_cylinder.py", "lab/pi_needles.py"]},
+        {"term": "𝓗 (штопорная хиральная связь)", "family": "two_cylinder_corkscrew",
+         "formula": "ψ(z,t) = k_h·z − σ·Ω_p·t; χ(z) = sinβ·cosβ = 2Hz/(4z²+H²); "
+                    "|F_z|/|F_θ| = cotβ = 2z/H; ⟨χ⟩ = ln(5)/4; w_cs = σ·χ·u_θ2; "
+                    "k_h = 2/(H·tanα); n_res = 2/(π·tanα) = 3.610",
+         "controls": ["handedness", "alpha"],
+         "modules": ["lab/two_cylinder.py", "research/analytical_study/SCREW_THREAD_THEORY.md"]},
     ]
 
 
@@ -438,6 +467,22 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
                    "abs_error": None,
                    "note": f"ΔE = {comp.get('energy_delta')}, ΔBKM = {comp.get('bkm_integral_delta')}"})
 
+    # (g) штопорный блок 𝓣₂/𝓦/𝓚/𝓗 — против stage13_two_cylinder_corkscrew.json
+    cs = _load_json(data_dir / "stage13_two_cylinder_corkscrew.json")
+    d = cs["design"]
+    worst_cs = 0.0
+    for c in cs["verification"]["checks"]:
+        if c.get("abs_error") is not None:
+            worst_cs = max(worst_cs, float(c["abs_error"]))
+    checks.append({"letter": "𝓣₂/𝓦/𝓚/𝓗",
+                   "identity": "17 тождеств штопора (χ=ln5/4, cotβ=2z/H, "
+                               "Ω_p, n_res, φ-инварианты)",
+                   "expected": "all_ok в stage13", "actual": cs["verification"]["all_ok"],
+                   "abs_error": worst_cs,
+                   "note": f"Ω_p = {d['phase']['Omega_p_rad_s']}, "
+                           f"T_wobble = {d['phase']['wobble_period_s']} с, "
+                           f"max w_cs = {d['corkscrew']['w_pump_max_ms']:.3f} м/с"})
+
     for c in checks:
         ae = c.get("abs_error")
         if ae is None:
@@ -463,6 +508,7 @@ def build_assembly(data_dir: Path, k: ControlVector) -> Dict[str, Any]:
         "master_equation": {
             "dimensionless_ns": MASTER_EQUATION_DIMENSIONLESS,
             "si_finite_volume": MASTER_EQUATION_SI,
+            "corkscrew_unified_principle": MASTER_EQUATION_CORKSCREW,
             "balanced_state": MASTER_EQUATION_STATE,
             "metric_functionals": MASTER_EQUATION_METRICS,
         },

@@ -4,6 +4,7 @@
  "master_equation": {
   "dimensionless_ns": "∂u/∂t = P[ u × ω + s_mode(t)·𝓑_b(u) + 𝓒(u; f) + 𝓝(u; w_f, w_s, w_k) + 𝓟_π(u; γ) ] − νΔu ,   ω = curl u ,  ν = 1/Re ,  div u = 0",
   "si_finite_volume": "∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) + 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot) — пять консервативных компонент lab/atmospheric_fv.py (сухое ядро; водяного пара нет), q_m = (q, ρ r_v) — необязательное расширение lab/moisture.py ,  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev|",
+  "corkscrew_unified_principle": "Единый динамический принцип (штопор): ∂u/∂t = P[ u×ω + s_mode·𝓑_b(u) + 𝓒(u;f) + 𝓝(u) + 𝓟_π(u;γ) ] − νΔu ; dA₂/dt = u₁(A₂) ;  dR_ci²/dt = 4ν ;  ψ(z,t) = k_h·z − σ·Ω_p·t ; R_env(z,t) = max(R₁, |A₂| + R_c2(z,t)) ; χ(z) = sinβ·cosβ = 2Hz/(4z²+H²) ;  |F_z^инд|/|F_θ| = cotβ = 2z/H ; w_cs = σ·χ·u_θ2 ,   k_h = 2/(H·tanα) ,  Ω_p = κ_w·Γ₁/(2πR₁²) ,  div u = 0",
   "balanced_state": "q* : u_θ(r) = u_max·(r/rc)·e^(−(r²−rc²)/(2rc²)),  Δp(r) = −½·e·ρ_s·u_max²·e^(−r²/rc²),  G†G Δp = −G† R_h(q*),  C(q*) = −rhs(q*)",
   "metric_functionals": "E = ½⟨|u|²⟩,  Z = ½⟨|ω|²⟩,  Ω∞ = ‖ω‖∞,  BKM = ∫Ω∞dt,  ε = ν⟨|ω|²⟩,  ΔE_gyre,  Φ(x;α,β),  Δp_cyclo,  R_funnel,  Φ_R = 2Ωζ,  σ_m,  γ_π"
  },
@@ -229,6 +230,60 @@
     "lab/lattice.py",
     "lab/lattice_eigen.py"
    ]
+  },
+  {
+   "term": "𝓣₂ (огибающая двух цилиндров)",
+   "family": "two_cylinder_corkscrew",
+   "formula": "R_env(z,t) = max(R₁, |A₂(z,t)| + R_c2(z,t)); |A₂| = z·tanα; наклон огибающей = tanα инвариантен на φ-лестнице",
+   "controls": [
+    "alpha",
+    "H",
+    "R1",
+    "R2"
+   ],
+   "modules": [
+    "lab/two_cylinder.py",
+    "research/two_cylinder_tornado"
+   ]
+  },
+  {
+   "term": "𝓦 (прецессия/болтанка)",
+   "family": "two_cylinder_corkscrew",
+   "formula": "Ω_p = κ_w·Γ₁/(2πR₁²); ψ(t) = Ω_p·t; ω_t = 6·Ω_p (дрожание); T_wobble = 23.9263 с (дизайн родителя)",
+   "controls": [
+    "kappa_w",
+    "Gamma1",
+    "R1"
+   ],
+   "modules": [
+    "lab/two_cylinder.py"
+   ]
+  },
+  {
+   "term": "𝓚 (изгибные Кельвин-волны)",
+   "family": "two_cylinder_corkscrew",
+   "formula": "η(z,t) = A_s·d0(z)·sin(k_s·z − ω_w·t); спектр LIA: ω_k = (2S_θ/π_L²)ln(1/Π_a)·sin²(πk/2N); ω₁ = 1.2862 рад/с; Q₁ = 936.87",
+   "controls": [
+    "A_snake",
+    "omega_w_rel"
+   ],
+   "modules": [
+    "lab/two_cylinder.py",
+    "lab/pi_needles.py"
+   ]
+  },
+  {
+   "term": "𝓗 (штопорная хиральная связь)",
+   "family": "two_cylinder_corkscrew",
+   "formula": "ψ(z,t) = k_h·z − σ·Ω_p·t; χ(z) = sinβ·cosβ = 2Hz/(4z²+H²); |F_z|/|F_θ| = cotβ = 2z/H; ⟨χ⟩ = ln(5)/4; w_cs = σ·χ·u_θ2; k_h = 2/(H·tanα); n_res = 2/(π·tanα) = 3.610",
+   "controls": [
+    "handedness",
+    "alpha"
+   ],
+   "modules": [
+    "lab/two_cylinder.py",
+    "research/analytical_study/SCREW_THREAD_THEORY.md"
+   ]
   }
  ],
  "verification": {
@@ -324,6 +379,15 @@
     "actual": -0.0005856546815525832,
     "abs_error": null,
     "note": "ΔE = -0.0005856546815525832, ΔBKM = 0.02939228975254693",
+    "ok": true
+   },
+   {
+    "letter": "𝓣₂/𝓦/𝓚/𝓗",
+    "identity": "17 тождеств штопора (χ=ln5/4, cotβ=2z/H, Ω_p, n_res, φ-инварианты)",
+    "expected": "all_ok в stage13",
+    "actual": true,
+    "abs_error": 7.770052052315038e-07,
+    "note": "Ω_p = 0.2626056561016273, T_wobble = 23.926313699610567 с, max w_cs = 33.726 м/с",
     "ok": true
    }
   ],

@@ -27,6 +27,7 @@ PYTHONPATH=. python -m pytest tests -q
 | `test_vortex_core_stability.py` | 2.8 core stability laboratory |
 | `test_lattice_eigen.py` | 2.10 lattice eigenproblem |
 | `test_moist.py` | Moist branch and observed moist background |
+| `test_two_cylinder.py` | 2.12 two-cylinder corkscrew deepening (17 identities, unified principle) |
 | `test_moving_frame.py` | R2 storm-relative frame and radar-bounded seed |
 | `test_forward_operator.py` | R3 radar forward operator and comparability protocol |
 | `test_master_equation.py` | Master-equation assembly introduces no new closures |

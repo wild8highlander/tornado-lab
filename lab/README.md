@@ -184,6 +184,7 @@ curl -X POST http://localhost:8000/api/step \
 - `compressible.py` — conservative ideal-gas branch, DNS/LES studies.
 - `atmospheric_fv.py` — SI finite-volume branch: sounding, Coriolis, well-balanced.
 - `master_equation.py` — assembles all formulas of the ensemble task into one evolution operator and metric set (`python -m lab.master_equation`).
+- `two_cylinder.py` — two-cylinder corkscrew deepening: the lateral cylinder axis wound as a conical helix around the trunk, one closed dynamical principle (field–axes–cores–phase–envelope), letters 𝓣₂/𝓦/𝓚/𝓗 of the master equation, 17 identities at machine precision (`python -m lab.two_cylinder`).
 
 **Observation coupling**
 - `sounding.py` — observed sounding profile loading.

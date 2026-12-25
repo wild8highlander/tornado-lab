@@ -80,6 +80,9 @@ protocol). Two report companions (`stage9_pi_antenna_report.md`,
 
 - `master_equation_assembly.json` — assembled by `python -m lab.master_equation`
   outside the ensemble task; sealed in the root `SHA256SUMS.txt`.
+- `stage13_two_cylinder_corkscrew.json` — assembled by
+  `python -m lab.two_cylinder`: 2.12, two-cylinder corkscrew deepening
+  (unified principle, 17 closed-form identities).
 
 Temporal stability or a small `div(u)` is not proof of spatial convergence or
 physical validation of a tornado.

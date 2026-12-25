@@ -1,7 +1,16 @@
 # two_cylinder_tornado/ — two-cylinder conical tornado
 
 **Tornado Lab research package · a radical construction: two cylinders instead
-of one.** A single script `two_cylinder_tornado.py` with no dependencies beyond
+of one.**
+
+> **2026-12-26, углубление до штопора:** ось бокового цилиндра намотана
+> конической спиралью на ствол; система сведена к единому динамическому
+> принципу мастер-уравнения (буквы 𝓣₂/𝓦/𝓚/𝓗, модуль `lab/two_cylinder.py`,
+> протокол `lab/data/stage13_two_cylinder_corkscrew.json`, 17 тождеств).
+> Вывод и замкнутые формы: [CORKSCREW_DEEPENING.md](CORKSCREW_DEEPENING.md);
+> методология: [lab/docs/two_cylinder.md](../../lab/docs/two_cylinder.md).
+> Частица/RK4-среда этого пакета устарела: все бывшие измерения прогонов
+> замкнуты формулами (самоподобие, болтанка, χ-связь). A single script `two_cylinder_tornado.py` with no dependencies beyond
 `numpy`, `matplotlib` and `Pillow` (and optionally `ffmpeg` for MP4).
 
 ## 1. Idea
