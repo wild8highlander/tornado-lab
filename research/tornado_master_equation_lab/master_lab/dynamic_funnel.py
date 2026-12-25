@@ -26,7 +26,7 @@ def peak_profile(s):
     return radii[i]+shift*dr, c+.25*shift*(r-l)
 
 
-def tendencies(s, u, v, pair, nu):
+def tendencies(s, u, v, pair, nu, *, extra_force=None):
     """Air momentum flux tensor, particle material derivative, then mutual drag."""
     grid, rho = s['grid'], s['rho']
     force, dv = np.zeros_like(u), np.zeros_like(v)
@@ -48,6 +48,8 @@ def tendencies(s, u, v, pair, nu):
     force[1] -= s['cfg'].coriolis_f*rho*u[0]
     du_drag, dv_drag = (pair @ np.r_[u.ravel(), v.ravel()]).reshape((2,)+u.shape)
     force += rho*du_drag
+    if extra_force is not None:
+        force += extra_force
     dm, pressure = grid.project(force, pressure=True)
     return dm/rho, dv+dv_drag, pressure
 

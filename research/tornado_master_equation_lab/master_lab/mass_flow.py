@@ -89,5 +89,6 @@ def flow(cfg=ControlVector(), shape=(32, 32, 32), utc=UTC, needles=True, warm=Tr
     raw = rho * u
     mass = grid.project(raw)
     return dict(grid=grid, axes=axes, cfg=cfg, rho=rho, raw=raw, mass=mass,
+                p_bg=sim.p_bg3, gravity=sim.config['gravity_m_s2'],
                 velocity=mass/rho, X=sim.X, Y=sim.Y, Z=sim.Z, R=state['R'],
                 survival=state['survival_3d'], rc=state['cone']['r_c'])
