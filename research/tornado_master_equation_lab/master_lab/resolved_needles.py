@@ -17,7 +17,7 @@ def invariants(u, spacing):
     return q, omega, stretch
 
 
-def components(fields, axes, threshold):
+def components(fields, axes, threshold, widths=None):
     """Face-connected, elongated, rotation-dominated regions; retain wall flags."""
     if not 0 < threshold < np.inf:
         raise ValueError('Positive finite Q threshold required')
@@ -36,12 +36,23 @@ def components(fields, axes, threshold):
         cells += [b.start for b in box]
         xyz = np.column_stack([a[cells[:,i]] for i,a in enumerate(axes)])
         radial = np.hypot(xyz[:,0], xyz[:,1])
-        if radial.min() <= np.hypot(*h[:2]):  # central trunk, not a secondary tube
-            continue
-        centre = xyz.mean(axis=0)
-        rel = xyz-centre
-        # Include within-voxel inertia, even for a one-cell sheet.
-        eig, vec = np.linalg.eigh(rel.T @ rel / len(rel) + np.diag(h*h/12))
+        if widths is not None:
+            local = np.column_stack([w[cells[:,i]] for i,w in enumerate(widths)])
+            h = local.mean(axis=0)
+            if np.any(radial <= np.hypot(local[:,0],local[:,1])):
+                continue
+            weight = local.prod(axis=1)
+            weight /= weight.sum()
+            centre = weight @ xyz
+            rel = xyz-centre
+            cov = (rel.T*weight) @ rel + np.diag(weight @ (local**2)/12)
+        else:
+            if radial.min() <= np.hypot(*h[:2]):
+                continue
+            centre = xyz.mean(axis=0)
+            rel = xyz-centre
+            cov = rel.T @ rel / len(rel) + np.diag(h*h/12)
+        eig, vec = np.linalg.eigh(cov)
         axis = vec[:,-1]
         aspect = np.sqrt(eig[-1]/eig[-2])
         if aspect < 3:
@@ -50,6 +61,8 @@ def components(fields, axes, threshold):
         w = omega[(slice(None),)+idx]
         strength = np.linalg.norm(w,axis=0)
         coherence = abs(axis @ w.mean(axis=1))/strength.mean()
+        if widths is not None:
+            coherence = abs(axis @ (w @ weight))/(strength @ weight)
         if coherence < .65:
             continue
         along = rel @ axis
@@ -78,8 +91,8 @@ class Tracker:
         self.serial = 0
         self.frames = []
 
-    def observe(self, fields, axes, time):
-        labels, objs = components(fields, axes, self.threshold)
+    def observe(self, fields, axes, time, widths=None):
+        labels, objs = components(fields, axes, self.threshold, widths)
         matches = {}
         if self.ids and objs:
             n, m = len(self.ids)+1, len(objs)+1
