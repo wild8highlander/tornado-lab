@@ -8,6 +8,7 @@ import { loadBakuSprite, makeGroundTexture, makeSoftSprite } from "./textures";
 
 export interface EnvironmentHandle {
   group: THREE.Group;
+  clouds: THREE.Group;
   /** flash strength 0..1 from the lightning module, brightens sky/clouds */
   update(elapsed: number, flash: number): void;
   /** hide the procedural sky dome once the Baku panorama is active */
@@ -39,22 +40,22 @@ void main() {
 `;
 
 const CLOUD_FRAG = /* glsl */ `
-uniform sampler2D uPerlin;
-uniform float uTime;
-uniform vec3 uColor;
-uniform float uOpacity;
-uniform vec2 uRepeat;
-uniform vec2 uScroll;
-uniform float uFlash;
-varying vec2 vUv;
-void main() {
-  vec2 uvv = vUv * uRepeat + uScroll * uTime;
-  float n1 = texture2D(uPerlin, uvv).r;
-  float n2 = texture2D(uPerlin, uvv * 2.3 + vec2(uTime * 0.01, 0.0)).g;
-  float n = 0.65 * n1 + 0.35 * n2;
-  float alpha = smoothstep(0.30, 0.75, n) * uOpacity;
-  vec3 col = mix(uColor * 0.55, uColor, n) + vec3(0.9, 0.92, 1.0) * uFlash * 0.5;
-  gl_FragColor = vec4(col, alpha);
+uniform sampler2D uPerlin; uniform float uTime; uniform vec3 uColor; uniform float uOpacity;
+uniform vec2 uRepeat; uniform float uFlash; varying vec2 vUv;
+float fbm(vec2 p){ float s=0.0,a=0.5; for(int i=0;i<4;i++){ s+=a*texture2D(uPerlin,p).r; p=p*2.0+0.17; a*=0.5; } return s/0.9375; }
+void main(){
+  float wall=step(uRepeat.y,2.0);
+  vec2 c=vUv-0.5; float r=length(c)*2.0;
+  // rotating mesocyclone: the twist tightens toward the centre
+  float a=atan(c.y,c.x)/6.28318+0.09/(r*4.0+0.35)-uTime*0.006;
+  vec2 p=mix(vec2(a*3.0,r*9.0-uTime*0.008), vec2(vUv.x*3.0+vUv.y*0.5-uTime*0.05,vUv.y*0.7), wall);
+  float n=fbm(p+fbm(p*2.0)*0.35);
+  float edge=mix(1.0-smoothstep(0.5,1.0,r), smoothstep(0.0,0.45,vUv.y)*(1.0-smoothstep(0.5,1.0,vUv.y)), wall);
+  float lit=smoothstep(0.42,0.62,n);
+  vec3 col=mix(uColor*0.18,uColor*1.35,lit)
+    + vec3(0.9,0.38,0.12)*lit*smoothstep(0.08,0.6,r)*(1.0-wall)*0.12
+    + vec3(0.55,0.65,1.0)*uFlash*lit*lit*1.6;
+  gl_FragColor=vec4(col,smoothstep(0.30,0.52,n)*uOpacity*edge);
 }
 `;
 
@@ -91,6 +92,8 @@ function cloudMaterial(
 export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   const group = new THREE.Group();
   const disposables: { dispose(): void }[] = [];
+  const clouds = new THREE.Group();
+  group.add(clouds);
 
   // --- sky dome ---
   const skyMat = new THREE.ShaderMaterial({
@@ -116,7 +119,7 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   deck.rotation.x = -Math.PI / 2;
   deck.position.y = 11.5;
   deck.renderOrder = -50;
-  group.add(deck);
+  clouds.add(deck);
   disposables.push(deck.geometry, deckMat);
 
   // --- wall cloud: fat cylinder around the funnel top ---
@@ -124,7 +127,7 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 6.2, 3.4, 48, 1, true), wallMat);
   wall.position.y = 9.2;
   wall.renderOrder = -40;
-  group.add(wall);
+  clouds.add(wall);
   disposables.push(wall.geometry, wallMat);
 
   // --- distant cloud banks (billboards around the horizon) ---
@@ -146,7 +149,7 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
     sprite.position.set(Math.cos(angle) * radius, 7.5 + (i % 4) * 2.6, Math.sin(angle) * radius);
     sprite.scale.set(70 + (i % 5) * 22, 14 + (i % 3) * 6, 1);
     sprite.renderOrder = -30;
-    group.add(sprite);
+    clouds.add(sprite);
   }
 
   // --- ground ---
@@ -158,7 +161,7 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
     roughness: 1,
     metalness: 0,
   });
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(200, 64), groundMat);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(2000, 64), groundMat);
   ground.rotation.x = -Math.PI / 2;
   group.add(ground);
   disposables.push(ground.geometry, groundMat);
@@ -167,6 +170,7 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
 
   return {
     group,
+    clouds,
     update(t, flash) {
       for (const mat of cloudMats) {
         mat.uniforms.uTime.value = t;

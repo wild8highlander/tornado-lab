@@ -86,6 +86,32 @@ export function createLightning(): LightningHandle {
   light.position.set(0, 10.5, 0);
   let nextAt = 2.5 + Math.random() * 4;
   let value = 0;
+  // visible jagged bolt with one fork, parented to the flash light
+  const SEG = 32;
+  const pts = new Float32Array(SEG * 6);
+  const boltGeo = new THREE.BufferGeometry();
+  boltGeo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
+  const boltMat = new THREE.LineBasicMaterial({
+    color: new THREE.Color(5, 6, 9), transparent: true, opacity: 0,
+    depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  });
+  const bolt = new THREE.LineSegments(boltGeo, boltMat);
+  bolt.frustumCulled = false;
+  light.add(bolt);
+  const strike = () => {
+    let p = [0, 0, 0];
+    let fork = p;
+    const step = light.position.y / 24;
+    for (let i = 0; i < SEG; i += 1) {
+      if (i === 24) p = fork;
+      const lean = i >= 24 ? 0.6 : 0;
+      const q = [p[0] + (Math.random() - 0.5) * 1.4 + lean, p[1] - step, p[2] + (Math.random() - 0.5) * 1.4];
+      pts.set([...p, ...q], i * 6);
+      p = q;
+      if (i === 8) fork = q;
+    }
+    (boltGeo.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;
+  };
   return {
     light,
     get value() {
@@ -98,12 +124,15 @@ export function createLightning(): LightningHandle {
         const radius = 14 + Math.random() * 30;
         light.position.set(baseX + Math.cos(angle) * radius, 10.5 + Math.random() * 2, baseZ + Math.sin(angle) * radius);
         value = 1;
+        strike();
       }
       value = Math.max(0, value - dt * 2.8);
       light.intensity = value * value * 900;
+      boltMat.opacity = value * (Math.random() > 0.25 ? 1 : 0.3);
     },
     dispose() {
-      // nothing to dispose: light owns no buffers
+      boltGeo.dispose();
+      boltMat.dispose();
     },
   };
 }

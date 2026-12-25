@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { useRef } from "react";
 import "./styles.css";
+import "./cinematic.css";
 import { LabApp } from "./components/LabApp";
 import type { SceneModel } from "./scene/scene";
 import { DEFAULT_MASTER_CONTROLS } from "./physics/masterEquation";

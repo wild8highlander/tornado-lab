@@ -36,6 +36,8 @@ uniform float uSwayZ;
 uniform float uTwistActivity;
 uniform float uLift;
 varying vec2 vUv;
+varying vec3 vN;
+varying vec3 vV;
 
 void main() {
   vUv = uv;
@@ -53,7 +55,10 @@ void main() {
   vec3 worldPos = vec3(cos(angle) * radius, elev * uHeight, sin(angle) * radius);
   worldPos.x += uSwayX * elev * elev * uHeight;
   worldPos.z += uSwayZ * elev * elev * uHeight;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(worldPos, 1.0);
+  vN = normalize(normalMatrix * vec3(cos(angle), 0.0, sin(angle)));
+  vec4 mv = modelViewMatrix * vec4(worldPos, 1.0);
+  vV = normalize(-mv.xyz);
+  gl_Position = projectionMatrix * mv;
 }
 `;
 
@@ -76,30 +81,20 @@ float remap(float x, float a, float b) {
 `;
 
 const FRAG_SHELL = /* glsl */ `
-uniform sampler2D uPerlin;
-uniform float uTime;
-uniform float uOpacity;
-uniform vec3 uColor;
-varying vec2 vUv;
-${RADIAL_NOISE}
-void main() {
-  float st = uTime;
-  vec2 n1uv = vUv + vec2(st * 0.11, -st * 0.11);
-  n1uv = toSkewed(n1uv, vec2(-1.0, 0.0));
-  n1uv *= vec2(3.0, 0.30);
-  float n1 = remap(texture2D(uPerlin, n1uv).r, 0.42, 0.66);
-  vec2 n2uv = vUv + vec2(st * 0.05, -st * 0.30);
-  n2uv = toSkewed(n2uv, vec2(-1.0, 0.0));
-  n2uv *= vec2(8.0, 1.2);
-  float n2 = remap(texture2D(uPerlin, n2uv).g, 0.42, 0.66);
-  float outerFade = min(
-    smoothstep(0.0, 0.10, vUv.y),
-    smoothstep(0.0, 0.45, 1.0 - vUv.y)
-  );
-  float effect = n1 * n2 * outerFade;
-  float alpha = smoothstep(0.004, 0.06, effect) * uOpacity;
-  vec3 col = mix(uColor * 0.45, uColor * 1.25, effect);
-  gl_FragColor = vec4(col, alpha);
+uniform sampler2D uPerlin; uniform float uTime; uniform float uOpacity; uniform vec3 uColor;
+varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+float nz(vec2 p){ return texture2D(uPerlin,p).r; }
+void main(){
+  // whole-number horizontal repeats keep the seam invisible
+  vec2 p=vec2(vUv.x*2.0+vUv.y*1.6-uTime*0.22, vUv.y*1.1-uTime*0.09);
+  float d=smoothstep(0.40,0.59, nz(p)*0.55+nz(p*vec2(2.0,2.6)-vec2(uTime*0.12,0.0))*0.3+nz(p*vec2(5.0,7.0))*0.15);
+  vec3 n=normalize(vN);
+  float facing=abs(dot(n,normalize(vV)));
+  float rim=pow(1.0-facing,2.0);
+  vec3 col=uColor*(0.3+1.5*d)
+    + rim*d*(vec3(1.0,0.5,0.2)*max(-n.x,0.0)*0.9 + vec3(0.3,0.5,0.85)*max(n.x,0.0)*0.5);
+  float ends=smoothstep(0.0,0.07,vUv.y)*smoothstep(0.0,0.3,1.0-vUv.y);
+  gl_FragColor=vec4(col,(0.3+0.7*d)*smoothstep(0.0,0.6,facing)*ends*uOpacity);
 }
 `;
 

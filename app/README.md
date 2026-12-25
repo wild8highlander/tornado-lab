@@ -143,18 +143,3 @@ the repository overview is [`../README.md`](../README.md).
 - **Master-equation geometry**: parabolic needle tracks, `r_c(z)` meridians and
   the condensation outline `R_funnel(z)` in world units (horizontal scale
   `R_VIS / coreRadiusM()`, vertical compression documented in `visualScale.ts`).
-
-## Honesty notes
-
-- The scene never feeds the physics: it only *draws* computed laws and fields.
-- Condensation is the analytic `Δp_LCL` closure, not a microphysics model.
-- The archived conical subsystem is axisymmetric and analytic; the finite-volume
-  solver and any two-way air↔particle coupling are not ported to the browser.
-- Cₙ = 1 is a declared closure, not a measurement on Moore.
-- R_c is the couplet proxy (half the KTLX separation), not a damage width; P4
-  stays open.
-- The 2.8 modal closure σ_m = g₀ − ν(k²+m²) − d_m + cross_m is the declared
-  reduced-order harness of `lab/vortex_core_stability.py`; the scenario
-  ranking is not evidence about real tornadoes.
-- Bundled `public/perlin-rgb-256.png` comes from the MIT-licensed three.js
-  example repository (`examples/textures/noises/perlin`).

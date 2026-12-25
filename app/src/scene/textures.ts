@@ -135,6 +135,7 @@ export function makeGroundTexture(size = 512): THREE.Texture {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.repeat.set(18, 18);
+  tex.repeat.set(180, 180);
+  tex.anisotropy = 8;
   return tex;
 }

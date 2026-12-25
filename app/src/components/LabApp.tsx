@@ -1,3 +1,5 @@
+import { Console } from "./Console";
+import { toggleSound } from "../scene/audio";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChartLine, SceneCanvas } from "./SceneCanvas";
 import type { SceneModel } from "../scene/scene";
@@ -83,6 +85,7 @@ function LangSwitch({ lang, set }: { lang: Lang; set: (l: Lang) => void }) {
 
 export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) {
   const [lang, setLang] = useLang();
+  const [sound, setSound] = useState(false);
   const t = (key: string, params?: Record<string, string | number>) => translate(lang, key, params);
   const num = (v: number, d = 2) => localeNum(lang, v, d);
   const sci = (v: number) => localeSci(lang, v);
@@ -266,6 +269,15 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
     setFvDiag(sim.diagnostics() as unknown as Record<string, number>);
   };
 
+  const setParam = (key: string, value: number) => {
+    const cur = masterControls as unknown as Record<string, unknown>;
+    if (typeof cur[key] !== "number" || !Number.isFinite(value)) return "нет такого числового параметра или значения (params)";
+    const next = { ...masterControls, [key]: value } as MasterControls;
+    try { evaluateMasterEquation(next); } catch (err) { return String(err); }
+    setMasterControls(next);
+    return `${key} = ${value}`;
+  };
+
   const scales = useMemo(() => scalesFor(nTheta, cN), [nTheta, cN]);
   const certified = nTheta === 4 && Math.abs(cN - 1) < 1e-9;
   const band = useMemo(() => kelvinBand(scales.betaMatrix), [scales.betaMatrix]);
@@ -354,6 +366,12 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
           <p className="lede">{t("lede")}</p>
         </div>
         <div className="header-actions">
+          <button className="btn" onClick={() => document.body.classList.toggle("cinema")}>
+            {lang === "ru" ? "Режим кино" : "Cinema mode"}
+          </button>
+          <button className={`btn ${sound ? "active" : ""}`} aria-pressed={sound} onClick={() => setSound(toggleSound())}>
+            {lang === "ru" ? "Звук бури" : "Storm sound"}
+          </button>
           <LangSwitch lang={lang} set={setLang} />
           <a className="btn primary" href="../../lab/docs/overview.md" target="_blank" rel="noreferrer">
             {t("report")}
@@ -365,6 +383,7 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
         <section className="stage">
           <div className="canvas-wrap">
             <SceneCanvas modelRef={modelRef} />
+            <Console params={masterControls} setParam={setParam} />
             <div className="hud">
               <span className="chip">{t("hudTrack", { deg: num(TRACK_BEARING_DEG, 1) })}</span>
               <span className="chip">{t("hudMeters")}</span>
