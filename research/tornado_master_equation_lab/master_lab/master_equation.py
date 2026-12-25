@@ -34,8 +34,14 @@ def build_rz_grid(cfg: ControlVector) -> tuple[np.ndarray, np.ndarray, np.ndarra
     return r_1d, z_1d, R, Z
 
 
-def evaluate_si_conical_master(cfg: ControlVector) -> dict:
+def evaluate_si_conical_master(cfg: ControlVector, *, sounding_utc: str | None = None,
+                               vertical_weight: float = 2.0) -> dict:
     """Вычисляет поля и честную невязку доработанной SI мастер-формулы торнадо."""
+    if sounding_utc is not None:
+        if cfg.enable_c_hold:
+            raise ValueError('Sounding projection requires C_hold off')
+        if min(cfg.nr, cfg.nz) < 3 or min(cfg.domain_radius_m, cfg.z_top_m) <= 0:
+            raise ValueError('Projection requires a positive domain and at least 3x3 nodes')
     r_1d, z_1d, R, Z = build_rz_grid(cfg)
     cone = conical_tornado_state(R, Z, cfg)
     pierce = piercing_cylinder_field(R, Z, cfg)
@@ -53,6 +59,14 @@ def evaluate_si_conical_master(cfg: ControlVector) -> dict:
 
     # Конденсационная воронка R_funnel(z)
     r_funnel = condensation_funnel_radius(z_1d, cfg)
+
+    observed = {}
+    if sounding_utc is not None:
+        from .sounding_balance import balance
+        state = balance(r_1d, z_1d, u_r_tot, u_theta_tot, u_z_tot,
+                        cone['delta_p'], sounding_utc, vertical_weight)
+        observed['sounding_balance'] = state
+        r_funnel = state['r_funnel']
 
     # Диагностика разнонаправленных фазовых потоков
     cf = counter_flow_diagnostics(R, Z, u_z_tot, u_theta_tot, cfg)
@@ -79,6 +93,7 @@ def evaluate_si_conical_master(cfg: ControlVector) -> dict:
     )
 
     return {
+        **observed,
         "r_1d": r_1d,
         "z_1d": z_1d,
         "R": R,
@@ -97,7 +112,7 @@ def evaluate_si_conical_master(cfg: ControlVector) -> dict:
             "r_c_top_m": float(cone["r_c"][-1, 0]),
             "cone_angle_eff_deg": float(cyl["cone_angle_eff_deg"]),
             "u_theta_max_ms": float(np.max(u_theta_tot)),
-            "delta_p_min_pa": float(np.min(cone["delta_p"])),
+            "delta_p_min_pa": float(np.min(observed.get("sounding_balance", cone)["delta_p"])),
             "r_funnel_max_m": float(np.max(r_funnel)),
             "zeta_axis_num_s1": zeta_num_z0,
             "zeta_axis_exact_sqrt_e_s1": zeta_exact_z0,

@@ -1,4 +1,4 @@
-# tornado_master_equation_lab/ — conical master-formula laboratory (v1–v7)
+# tornado_master_equation_lab/ — conical master-formula laboratory (v1–v8)
 
 Independent research package that develops the **tornado master formula**
 (`PHI-GYRE`) through a full step-by-step 3D pipeline:
@@ -164,3 +164,55 @@ twist angles, needle survival threshold, EM layer) are declared hypotheses, not
 measurements of a real tornado. Radar envelopes in `data/` are synthetic unless
 a user supplies real DOW/RaXPol/PAR CSV data. See the `honesty_notice` fields in
 the committed protocols and the root [`../../docs/MODEL_SCOPE.md`](../../docs/MODEL_SCOPE.md).
+
+## v8 — баланс давления по зондированию OUN (опционально)
+
+Из корня репозитория:
+
+```bash
+python3 research/tornado_master_equation_lab/scripts/run_sounding_balance.py
+python3 -m pytest research/tornado_master_equation_lab/tests/test_sounding_balance.py -q
+```
+
+Вызов `evaluate_si_conical_master(cfg, sounding_utc='2013-05-20T18:00:00Z')`
+добавляет `sounding_balance`: `background`, `delta_p`, `metrics` и `r_funnel`.
+Общие `delta_p_min_pa` и `r_funnel` используют новый расчёт. `cone` и
+`cyclostrophic_residual_pa_per_m` остаются контролем чистого конуса. Без
+`sounding_utc` поведение не меняется. Нельзя совмещать с `enable_c_hold`.
+
+**Данные.** Из `empirical/data/curated/moore_soundings.csv` берутся уровни
+OUN 72357 за 20 мая 2013, 12 или 18 UTC. Линейная интерполяция по высоте AGL
+без экстраполяции. Из давления, температуры и отношения смеси w (кг/кг)
+получаем `Tv=T(1+w/0.622)/(1+w)` и `ρ₀=p/(287.05 Tv)`. Это окружающая среда,
+не измерение полей внутри торнадо. Ветер задаёт модель, не радиозонд.
+
+**Уравнения.** Для полной скорости конуса, бокового и пронзающего цилиндров
+задаём `D = u_r ∂r + u_z ∂z`. Считаем фон гидростатически компенсированным,
+плотность фиксируем на уровне `ρ₀(z)`; это не перенос плотностной поправки T1.
+В стационарном невязком приближении без Кориолиса и добавочной плавучести:
+
+```text
+F_r = ρ₀ (u_θ²/r − D u_r),    F_z = −ρ₀ D u_z
+p' = argmin ∫ [(∂r p' − F_r)² + λ(∂z p' − F_z)²] r dr dz / ρ₀
+```
+
+`p'(R_max,z)=0`, на остальных границах естественные условия вариационной задачи.
+На оси `F_r=0` по симметрии. Производные давления — разности между соседними
+узлами, силы усредняются на рёбра. Вес — объём кольца, делённый на плотность.
+Решается разреженная система нормальных уравнений. Исходный контроль —
+неизменённое давление конуса, без навязывания ему нового условия на внешнем радиусе.
+
+`results/v8_sounding_balance.json` сравнивает `λ=1` и `λ=2`. Второй вес выбран
+по этим же расчётам для уменьшения обеих компонент, а не по внешней валидации.
+В **оценке** `relative_joint` всегда `λ=1`: норма ошибки градиента делится на
+норму F с теми же весами. `centred_relative_joint` проверяет результат центральными
+разностями во внутренних узлах. RMS компонент в Па/м. Давление не может устранить
+неградиентную часть F. Здесь не решаются непрерывность, азимутальный импульс,
+энергия и эволюция во времени; уменьшение ошибки не доказывает устойчивость.
+
+**Конденсация.** Вместо единственного порога 850 Па берётся приближение Bolton
+`T_LCL=56+1/(1/(Td−56)+ln(T/Td)/800)` (K), далее сухая адиабата до насыщения:
+`Δp_LCL=p[1−(T_LCL/T)^(1004/287.05)]`. Радиус — первое пересечение порога
+от оси (линейная интерполяция). При 30 м/с оба профиля не дают связанного с осью
+насыщения; ноль не означает отсутствия вихря. Это локальная диагностика, без
+переноса конденсата и скрытой теплоты.
