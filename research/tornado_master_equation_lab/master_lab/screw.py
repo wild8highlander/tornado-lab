@@ -75,7 +75,7 @@ def screw_pair(s, handedness=1, loading=0.05, tau=3., pitch_deg=30.):
     removes only the off-diagonal terms, retaining identical diagonal drag.
     """
     if (handedness not in (-1, 0, 1) or not 0 <= pitch_deg <= 90
-            or not (0 < loading < np.inf and 0 < tau < np.inf)):
+            or not (0 <= loading < np.inf and 0 < tau < np.inf)):
         raise ValueError('Invalid screw parameters')
     r = s['R'].ravel()
     a = np.deg2rad(pitch_deg)

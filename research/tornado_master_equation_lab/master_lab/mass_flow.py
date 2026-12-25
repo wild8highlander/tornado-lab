@@ -41,14 +41,17 @@ class MassGrid:
     def div(self, mass):
         return sum(self.apply(d, mass[i], i) for i, d in enumerate(self.ops))
 
-    def project(self, mass):
+    def project(self, mass, *, pressure=False):
+        """For a momentum tendency also return pressure: gradient = -D.T."""
         p = self.div(mass)
         for i, v in enumerate(self.basis):
             p = self.apply(v.T, p, i)
         p /= self.lam
         for i, v in enumerate(self.basis):
             p = self.apply(v, p, i)
-        return mass - np.stack([self.apply(d.T, p, i) for i, d in enumerate(self.ops)])
+        projected = mass - np.stack([self.apply(d.T, p, i) for i, d in enumerate(self.ops)])
+
+        return (projected, -p) if pressure else projected
 
     def matrix(self):
         blocks = []

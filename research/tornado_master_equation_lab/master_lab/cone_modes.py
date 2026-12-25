@@ -12,7 +12,7 @@ def cone_modes(s, radius_factor=2., nu=18., loading=.05, handedness=1, seconds=2
     Air has a mass constraint; particles are pressureless. The base state is
     prescribed (not a steady solution). Dense diagonalisation for small grids.
     """
-    if not (0 < radius_factor < np.inf and 0 <= nu < np.inf and 0 <= seconds < np.inf):
+    if not (0 < loading < np.inf and 0 < radius_factor < np.inf and 0 <= nu < np.inf and 0 <= seconds < np.inf):
         raise ValueError('Invalid modal parameters')
     mask = s['R'] < radius_factor*s['rc']
     for axis in range(3):
@@ -22,7 +22,9 @@ def cone_modes(s, radius_factor=2., nu=18., loading=.05, handedness=1, seconds=2
         raise ValueError('Use 1..400 interior nodes for the dense modal audit')
     cols = np.flatnonzero(np.tile(mask.ravel(), 3))
     air = s['velocity']
-    debris = air * np.array([.85, .85, .75])[:, None, None, None]
+    debris = s.get("debris")
+    if debris is None:
+        debris = air * np.array([.85, .85, .75])[:, None, None, None]
 
     def block(u, diffusivity, f):
         a = build_lattice_operator_3d(*u, *s['axes'], nu_eff=diffusivity,
