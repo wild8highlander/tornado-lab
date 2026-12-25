@@ -24,7 +24,7 @@ from moisture import MoistAtmosphericFiniteVolume  # noqa: E402
 from tornado_state import (  # noqa: E402
     SurfaceHeatedAtmosphere, azimuthal_velocity, build_tornado_state,
     circulation_at, core_vorticity, core_vorticity_legacy, holding_force,
-    holding_force_tracer,
+    holding_force_tracer, build_warm_core_state, warm_core_comparison,
     linear_growth_bound, pressure_deficit_profile, pressure_response_operator,
     residual_decomposition, step_held, tangential_profile)
 
@@ -212,3 +212,34 @@ def test_surface_heat_flux_zero_is_bit_for_bit_parent():
         plain._conduction_divergence(
             plain.T_bg3, plain.config["dynamic_viscosity_pa_s"]
             * plain.cp / plain.config["prandtl"]))
+
+@pytest.mark.parametrize("factory", [dry_sim, moist_sim])
+def test_warm_core_hydrostatic_closure(factory):
+    sim = factory()
+    q = build_warm_core_state(sim, 30., 1200.)
+    rho, u, p, temp = sim.primitive(q)
+    assert np.all(temp > 0)
+    assert np.all(u[2] == 0)
+    assert np.min(rho - sim.rho_bg3) < 0
+    dp = p - sim.p_bg3
+    padded = np.pad(dp, ((0, 0), (0, 0), (1, 1)), mode="edge")
+    dzp = (padded[..., 2:] - padded[..., :-2]) / (2 * sim.dz)
+    np.testing.assert_allclose(dzp + sim.config["gravity_m_s2"] * (rho - sim.rho_bg3),
+                               0, atol=1e-12)
+    assert np.max(np.abs(sim.rhs(q)[3])) < 1e-9
+    with pytest.raises(ValueError, match="decay_m"):
+        build_warm_core_state(sim, decay_m=0)
+
+
+def test_warm_core_moore_radial_balance():
+    sim = moist_sim(nx=32, ny=32)
+    result = warm_core_comparison(sim, 30., 900.)
+    control, warm = result["barotropic"], result["warm_core"]
+    np.testing.assert_allclose(control["radial_relative_l2"],
+                               abs(sim.rho_bg[0] / sim.rho_bg - 1), atol=1e-12)
+    assert min(warm["core_delta_T_K"]) > 0
+    for state in (control, warm):
+        assert state["w_momentum_max_abs_n_m3"] < 1e-9
+    for metric in ("radial_relative_l2", "radial_centred_relative_l2"):
+        assert max(warm[metric]) < 0.03
+        assert warm[metric][-1] < 0.1 * control[metric][-1]

@@ -126,7 +126,7 @@ from sounding import UTC_12 as OBS_UTC_12  # noqa: E402
 from sounding import UTC_18 as OBS_UTC_18  # noqa: E402
 from sounding import load_sounding  # noqa: E402
 from tornado_state import (  # noqa: E402
-    build_tornado_state,
+    build_tornado_state, warm_core_comparison,
     holding_force,
     holding_force_tracer,
     linear_growth_bound,
@@ -2320,6 +2320,25 @@ VORTEX_CORE_SCOPE_NOTE = (
 )
 
 
+def task_warm_core(cfg: dict) -> dict:
+    """T1: compare unforced design states on the Moore column."""
+    n = int(cfg.get("grid", 32))
+    sim = MoistAtmosphericFiniteVolume({
+        "nx": n, "ny": n, "nz": int(cfg.get("nz", 8)),
+        "sounding_csv": str(SOUNDING_CSV), "sounding_utc": UTC_12,
+        "moisture": True, "ambient_wind": False, "periodic_horizontal": True,
+        "top_boundary": "moving_wall", "characteristic_boundaries": False,
+        "les_enabled": False})
+    result = warm_core_comparison(sim, float(cfg.get("u_max", 30.0)),
+                                  float(cfg.get("rc", 900.0)), float(cfg.get("decay_m", 5000.0)))
+    result["sounding_utc"] = UTC_12
+    write_json(cfg["out_dir"] / "warm_core.json", result)
+    return {"artifacts": ["warm_core.json"],
+            "control_top_error": result["barotropic"]["radial_relative_l2"][-1],
+            "warm_top_error": result["warm_core"]["radial_relative_l2"][-1],
+            "warm_w_max": result["warm_core"]["w_momentum_max_abs_n_m3"]}
+
+
 def task_tornado_state(cfg: dict) -> dict:
     """Construct, balance, hold and analyse a tornado state on the lattice."""
     out_dir: Path = cfg["out_dir"]
@@ -2606,6 +2625,8 @@ BLOCKS: list[Block] = [
     Block("tornado_state", "core", "M",
           "Tornado state construct, hold and spectrum (2.6)",
           task_tornado_state, {}),
+    Block("warm_core", "core", "S", "Stratified warm-core comparison (T1)",
+          task_warm_core, {}),
     Block("vortex_core", "core", "S",
           "Vortex-core stability certificate + damping sweep (2.8)",
           task_vortex_core, {}),

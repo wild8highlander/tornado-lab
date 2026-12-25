@@ -310,6 +310,72 @@ def build_tornado_state(sim: AtmosphericFiniteVolume, u_max: float = 30.0,
     return q, meta
 
 
+def build_warm_core_state(sim: AtmosphericFiniteVolume, u_max: float = 30.0,
+                          rc: float = 600.0, decay_m: float = 5000.0) -> np.ndarray:
+    """T1: hydrostatic vortex with an imposed e-folding depth for squared wind.
+
+    At fixed radius the pressure deficit scales with background density
+    and squared wind. The wall operator already includes the minus sign
+    in -D_z. No holding force or pressure correction is applied.
+    """
+    if not np.isfinite(decay_m) or decay_m <= 0:
+        raise ValueError("decay_m must be finite and positive")
+    vel, r = azimuthal_velocity(sim, u_max, rc)
+    taper = np.exp(-(sim.z - sim.z[0]) / decay_m)
+    vel *= np.sqrt(taper)
+    dp = pressure_deficit_profile(r, 1.0, u_max, rc) * sim.rho_bg3 * taper
+    nz = sim.z.size
+    minus_dz = _wall_rows_1d(nz, sim.dz)
+    drho = (minus_dz @ dp.reshape(-1, nz).T).T.reshape(dp.shape) / sim.config["gravity_m_s2"]
+    rho, p = sim.rho_bg3 + drho, sim.p_bg3 + dp
+    if not (np.all(rho > 0) and np.all(p > 0)):
+        raise ValueError("warm-core parameters require non-positive density or pressure")
+    return sim._conservative(rho, vel, p)
+
+
+def _balance_profile(sim: AtmosphericFiniteVolume, q: np.ndarray, rc: float) -> dict:
+    """Compare analytic and centred radial pressure gradients to actual rho v²/r."""
+    rho, u, p, temp = sim.primitive(q)
+    r = np.hypot(sim.X, sim.Y)
+    safe = np.where(r > 0, r, 1.0)
+    target = rho * (u[0]**2 + u[1]**2) / safe
+    dp = p - sim.p_bg3
+    analytic = -2 * r * dp / rc**2  # Gaussian design states only
+    px, py = np.gradient(dp, sim.dx, sim.dy, axis=(0, 1))
+    centred = (sim.X * px + sim.Y * py) / safe
+    mask = (r[:, :, 0] > 0) & (r[:, :, 0] <= 2 * rc)
+    mask[[0, -1], :] = False
+    mask[:, [0, -1]] = False
+    if not mask.any():
+        raise ValueError("no interior cells resolve the vortex")
+
+    def relative(gradient):
+        return (np.linalg.norm((gradient - target)[mask], axis=0)
+                / np.linalg.norm(target[mask], axis=0)).tolist()
+
+    w_rhs = sim.rhs(q)[3]
+    axis = np.unravel_index(r[:, :, 0].argmin(), mask.shape)
+    return {"radial_relative_l2": relative(analytic),
+            "radial_centred_relative_l2": relative(centred),
+            "core_delta_T_K": (temp[axis] - sim.p_bg / (sim.R * sim.rho_bg)).tolist(),
+            "w_momentum_max_abs_n_m3": float(np.max(np.abs(w_rhs))),
+            "w_momentum_rms_n_m3": float(np.sqrt(np.mean(w_rhs**2)))}
+
+
+def warm_core_comparison(sim: AtmosphericFiniteVolume, u_max: float, rc: float,
+                         decay_m: float = 5000.0) -> dict:
+    """Compare both Gaussian designs before any least-squares correction."""
+    control, _ = build_tornado_state(sim, u_max, rc, corrections=0)
+    warm = build_warm_core_state(sim, u_max, rc, decay_m)
+    return {"grid": list(control.shape[1:]), "z_m": sim.z.tolist(),
+            "u_max_base_ms": u_max, "rc_m": rc, "squared_wind_decay_m": decay_m,
+            "metric": "L2(dp/dr - rho*v_theta^2/r) / L2(rho*v_theta^2/r), interior 0<r<=2rc",
+            "gradient": "Gaussian analytic; centred uses projected horizontal differences",
+            "corrections": 0, "holding": False,
+            "barotropic": _balance_profile(sim, control, rc),
+            "warm_core": _balance_profile(sim, warm, rc)}
+
+
 # ---------------------------------------------------------------------------
 # holding, stepping and linear analysis
 # ---------------------------------------------------------------------------

@@ -91,16 +91,34 @@ dominates the discrete momentum budget of the vortex core. Consequences,
 - the residual halves when the grid doubles (first-order consistency,
   measured 8^3 -> 16^3).
 
-## 5. The stratification compromise
+## 5. Stratification: control and warm core (T1)
 
-The constructed equilibrium is barotropic (depth-uniform wind and deficit
-with the surface density): the vertical momentum rows then reduce to the
-already well-balanced hydrostatic background *exactly*, while the radial
-balance carries the `O(Delta rho / rho)` stratification error aloft (~15 %
-over the 3 km Moore column), which the depth-uniform least-squares
-correction distributes. A fully consistent stratified warm-core state needs
-a density perturbation (`rho' = -(1/g) dz p'`) — the documented next step,
-not part of this brick.
+`build_tornado_state` remains the depth-uniform control. Before the pressure
+correction its relative radial error is `|rho_bg[0]/rho_bg[z] - 1|`: about
+15% averaged over the eight Moore levels, **29.16% at the top cell**.
+
+`build_warm_core_state` prescribes `f = exp(-(z-z[0])/H)` with `H=5000 m`
+by default. This is a design choice, not a fit to observed vortex winds.
+The wind is `sqrt(f) u_theta(r)`, so the cyclostrophic deficit at background
+density is `p' = -0.5 e rho_bg(z) f u_max² exp(-r²/rc²)`. A weakening wind
+allows a warm anomaly; decreasing background density alone does not guarantee one.
+
+Use `rho' = -D_z p'/g`, where `_wall_rows_1d` returns **minus** the centred
+vertical derivative with half one-sided differences at the two walls. This
+cancels the perturbation in vertical momentum without a holding force.
+The solver sets `E = (p_bg+p')/(gamma-1) + rho |u|²/2`. The reported core
+anomaly uses `T=p/(rho R)` at the nearest cell relative to the same closure
+on the background; moisture tracers are unchanged. Wall rows affect the
+anomaly at both ends. The radial force still has a small discrepancy because
+centripetal force uses the perturbed density, not just `rho_bg`.
+
+`lab/data/warm_core.json` compares both Gaussian designs **before** any
+least-squares adjustment, at equal base wind and radius. On each level it
+reports `||dp/dr - rho u_theta²/r||₂ / ||rho u_theta²/r||₂` over interior
+cells with `0 < r <= 2 rc`. The analytic derivative is `-2 r p'/rc²`;
+a second estimate projects centred Cartesian pressure differences onto the
+radial direction. Neither measures the full dissipative FV residual. This is
+an initial balance test, not a steady solution of every evolution equation.
 
 ## 6. Surface heat flux (2.6b)
 
@@ -123,8 +141,9 @@ parameter; nothing about real tornadoes is claimed beyond the identities.
 ## 8. Reproduction
 
 ```bash
-cd lab
-python -m pytest tests/test_tornado_state.py -q
+# From the repository root
+python -m pytest lab/tests/test_tornado_state.py -q
+python -m lab.pipeline --only warm_core                     # T1
 python -m lab.pipeline --only tornado_state                   # из корня: 2.6 protocol
 python -m lab.pipeline --only tornado_state --set tornado_state.grid=16 \
     --set tornado_state.rc=1000 --set tornado_state.no_spectrum=true
