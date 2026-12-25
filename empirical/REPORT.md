@@ -204,7 +204,7 @@ specified in `docs/ROADMAP.md` (milestones R1–R3).
 
 ## R3 comparability flips — written rationale per pair
 
-The forward operator (`lab/forward_operator.py`) is now
+The forward operator (`lab_stages/forward_operator.py`) is now
 committed: standard 4/3-earth beam geometry, radial projection
 `v_r = u sin(az) cos(el) + v cos(az) cos(el) + w sin(el)`, per-ray Nyquist
 folding `((v+V_n) mod 2Vn) − Vn`, and one common azimuthal-shear stencil
@@ -218,7 +218,7 @@ Consequences for the pairing status:
   `comparable=true`.** Both sides are now the same SI quantity sampled by the
   same operator; the residual differences are physical, not definitional.
   Protocol with the values:
-  `data/curated/stage6_r3_comparison.json` (model couplet shear 0.4754 s⁻¹ vs
+  `data/curated/r3_comparison.json` (model couplet shear 0.4754 s⁻¹ vs
   observed 0.4331 s⁻¹; common-grid peak shear 0.2452 vs 0.2299 s⁻¹; peak
   folded gate speed 26.091 vs 26.0 m s⁻¹).
 - **P5 (anchor position) flips to `comparable=true`** as a drift metric: the

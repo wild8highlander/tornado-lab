@@ -8,7 +8,7 @@ assignees: ""
 ---
 
 **Component**
-`lab/` · `research/` · `empirical/` · `legacy/`
+`lab/` · `tasks/` · `empirical data inside tasks/`
 
 **What happened**
 A clear description of the incorrect behaviour.

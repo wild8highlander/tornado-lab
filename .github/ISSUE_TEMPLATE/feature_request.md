@@ -9,7 +9,7 @@ assignees: ""
 
 **Type of proposal**
 - [ ] New numerical study or solver feature (`lab/`)
-- [ ] Point-vortex audit extension (`research/`)
+- [ ] Frozen-task follow-up (`tasks/`)
 - [ ] New data source or indicator (`empirical/`)
 - [ ] Documentation improvement
 

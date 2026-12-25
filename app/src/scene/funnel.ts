@@ -1,7 +1,7 @@
 /**
  * The funnel: a GLSL shell whose radius follows the archived conical profile
  * r_c(z) = r0 + α_eff z (0.35 + 0.65 tanh(z/z_trans)) from
- * research/tornado_master_equation_lab/master_lab/cone_profile.py.
+ * tornado_master_equation_lab/master_lab/cone_profile.py.
  *
  * The noise texture, sway and turbulence are visual layering only: they do not
  * feed the physics. Geometry that carries physical values — parabolic needle

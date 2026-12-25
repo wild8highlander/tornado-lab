@@ -53,7 +53,7 @@ def test_cyclostrophic_identity_exact():
 
 
 def test_pressure_deficit_matches_protocol_scale():
-    ts = json.loads((DATA / "stage11_tornado_state.json").read_text(encoding="utf-8"))
+    ts = json.loads((DATA / "tornado_state.json").read_text(encoding="utf-8"))
     identity = abs(ts["vortex_metrics"]["pressure_deficit_identity_pa"])
     u_max = ts["design"]["u_max_ms"]
     rho_s = identity / (0.5 * math.e * u_max ** 2)

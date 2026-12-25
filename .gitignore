@@ -12,17 +12,17 @@ venv/
 node_modules/
 dist/
 
-# Generated protocol report companions (written by pipeline tasks, not tracked)
-lab/data/stage9_pi_antenna_report.md
-lab/data/stage11_vortex_core_report.md
+# Generated protocol report companions (written by the legacy pipeline, not tracked)
+tasks/lab_stages/data/pi_antenna_report.md
+tasks/lab_stages/data/vortex_core_report.md
 
 # Archive produced by the empirical packaging script
-empirical.zip
+tasks/empirical.zip
 
 # Editor and OS artifacts
 .DS_Store
 .idea/
 .vscode/
 
-# Pipeline smoke-profile artifacts (never tracked)
-lab/data/_fast/
+# Legacy pipeline smoke-profile artifacts (never tracked)
+tasks/lab_stages/data/_fast/

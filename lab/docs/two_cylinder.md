@@ -3,11 +3,11 @@
 **Статус:** аналитическое приложение, оригинальное для этого репозитория;
 все тождества проверены тестами до машинной точности.
 Дата вывода: числа ниже пишет модуль `lab/two_cylinder.py`
-(`python -m lab.two_cylinder`, артефакт `lab/data/stage13_two_cylinder_corkscrew.json`,
+(`python -m lab.two_cylinder`, артефакт `lab/data/two_cylinder_corkscrew.json`,
 17 тождеств, `all_ok = True`; тесты — `tests/test_two_cylinder.py`, 21).
 Формулы — точное продолжение закоммиченного пакета
-`research/two_cylinder_tornado` (прямой боковой цилиндр) и теории резьбы
-`research/analytical_study/SCREW_THREAD_THEORY.md`. Частица/RK4-среда
+`tasks/two_cylinder_tornado` (прямой боковой цилиндр) и теории резьбы
+`tasks/analytical_study/SCREW_THREAD_THEORY.md`. Частица/RK4-среда
 родительского пакета намеренно не воспроизводится: все метрики, которые там
 были «измерениями прогонов», здесь замкнуты формулами.
 
@@ -62,7 +62,7 @@
 k_h = 2/(H·tanα) ,   tanβ(z) = H/(2z) ,   χ(z) = 2Hz/(4z² + H²) .
 ```
 
-Следствия (каждое — проверенное тождество протокола stage13):
+Следствия (каждое — проверенное тождество штопорного протокола):
 
 | Следствие | Формула | Число |
 |---|---|---|
@@ -125,7 +125,7 @@ k_h = 2/(H·tanα) ,   tanβ(z) = H/(2z) ,   χ(z) = 2Hz/(4z² + H²) .
 
 ```bash
 python -m lab.two_cylinder            # сборка + 17 тождеств, артефакт
-                                      # data/stage13_two_cylinder_corkscrew.json
+                                      # data/two_cylinder_corkscrew.json
 python -m lab.master_equation         # пересборка мастер-уравнения (20 букв,
                                       # 12 проверок, all_ok = True)
 cd lab && PYTHONPATH=. python -m pytest tests/test_two_cylinder.py -q   # 21 тест

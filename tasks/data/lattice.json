@@ -1,0 +1,28 @@
+{
+  "block": "lattice",
+  "status": "verified",
+  "grid": [
+    8,
+    8,
+    8
+  ],
+  "matrix_shape": [
+    3072,
+    3072
+  ],
+  "nonzeros": 161776,
+  "assembly_seconds": 0.10342693328857422,
+  "directional_check": {
+    "relative_error": 5.676330324717291e-08,
+    "abs_error": 5.628350654447131e-07,
+    "rhs_norm": 9.91547413993644
+  },
+  "fd_step": 0.001,
+  "scope": "closed-box lattice: periodic lateral, explicit wall fluxes top/bottom",
+  "limitations": [
+    "directional-check residual is the double-precision central-difference noise floor of the RHS (1e6-scale flux arithmetic), not a Jacobian error",
+    "LES eddy viscosity is frozen at the state: the viscous block is exact for the molecular operator and a frozen-coefficient linearisation for SGS",
+    "moving-wall viscous work with nonzero wall velocity and the viscous top face under a characteristic top boundary are not part of the matrix",
+    "open characteristic lateral boundary is not part of this matrix"
+  ]
+}

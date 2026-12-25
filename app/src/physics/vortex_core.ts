@@ -2,7 +2,7 @@
  * Browser twin of lab/vortex_core_stability.py (section 2.8).
  * Same analytic profiles, same declared modal closure. The selftest
  * (vortex_core.selftest.ts) checks this twin against the committed Python
- * protocol lab/data/stage11_vortex_core.json.
+ * protocol lab/data/vortex_core.json.
  */
 
 export type ProfileName = "rankine" | "lamb_oseen";

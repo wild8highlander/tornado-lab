@@ -1,0 +1,606 @@
+{
+  "block": "r4_harness",
+  "study": "convergence and sensitivity policy for the coupled Moore configuration (R2 seed: sounding + Coriolis + moisture + storm-relative wind)",
+  "design": {
+    "grid_ladder": [
+      24,
+      32
+    ],
+    "steps_per_run": 12,
+    "dt_factors": [
+      1.0,
+      0.5
+    ],
+    "seed_ensemble": [
+      -0.1,
+      0.1
+    ],
+    "coriolis_control": true
+  },
+  "interpretation": "sensitivity/resolution-difference report with raw relative differences; NOT a convergence proof (the ladder is too short to claim one)",
+  "runs": {
+    "grid_24": {
+      "tag": "grid_24",
+      "config": {
+        "nx": 24,
+        "ny": 24,
+        "nz": 24,
+        "lx_m": 6000.0,
+        "ly_m": 6000.0,
+        "lz_m": 3000.0,
+        "p_surface_pa": 101325.0,
+        "temperature_k": 294.3978873239436,
+        "gas_constant_j_kg_k": 287.05,
+        "gamma": 1.4,
+        "gravity_m_s2": 9.80665,
+        "velocity_scale_ms": 25.0,
+        "dynamic_viscosity_pa_s": 1.81e-05,
+        "prandtl": 0.71,
+        "les_enabled": true,
+        "smagorinsky_cs": 0.12,
+        "turbulent_prandtl": 0.7,
+        "rotation": true,
+        "coriolis_f_s1": 8.4302050753521e-05,
+        "rossby": 1.0,
+        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_utc": "2013-05-20T12:00:00Z",
+        "radial_inflow": 0.04,
+        "updraft": 0.12,
+        "circulation_scale": 0.035,
+        "tornado_seed": 1.0,
+        "seed": 424242,
+        "cfl_target": 0.3,
+        "characteristic_boundaries": true,
+        "top_boundary": "characteristic",
+        "top_wall_velocity_ms": 0.0,
+        "periodic_horizontal": false,
+        "moisture": true,
+        "ambient_wind": true,
+        "frame_velocity_east_ms": 9.107894022311257,
+        "frame_velocity_north_ms": 2.7891460673284247,
+        "frame_bearing_deg": 72.97363511176708,
+        "seed_cyclonic": true
+      },
+      "steps": 12,
+      "dt_factor": 1.0,
+      "dt_base_s": 0.05025544508966725,
+      "mean_dt_s": 0.04986240093377119,
+      "final_time_s": 0.5983488112052543,
+      "wall_seconds": 0.6081809997558594,
+      "metrics": {
+        "enstrophy_s2": 0.0005839544878193084,
+        "vorticity_max_s1": 0.19397183766845755,
+        "speed_max_ms": 50.74971034932384,
+        "radial_velocity_mean_ms": 0.21858458353396293,
+        "viscous_dissipation_w_m3": 2.109134498102865e-08,
+        "sgs_dissipation_w_m3": 0.0386498091995182,
+        "surface_mixing_ratio_g_kg": 15.055477267029087,
+        "column_water_vapour_kg_m2": 21.60160709043487
+      }
+    },
+    "grid_32": {
+      "tag": "grid_32",
+      "config": {
+        "nx": 32,
+        "ny": 32,
+        "nz": 32,
+        "lx_m": 6000.0,
+        "ly_m": 6000.0,
+        "lz_m": 3000.0,
+        "p_surface_pa": 101325.0,
+        "temperature_k": 294.4859154929577,
+        "gas_constant_j_kg_k": 287.05,
+        "gamma": 1.4,
+        "gravity_m_s2": 9.80665,
+        "velocity_scale_ms": 25.0,
+        "dynamic_viscosity_pa_s": 1.81e-05,
+        "prandtl": 0.71,
+        "les_enabled": true,
+        "smagorinsky_cs": 0.12,
+        "turbulent_prandtl": 0.7,
+        "rotation": true,
+        "coriolis_f_s1": 8.4302050753521e-05,
+        "rossby": 1.0,
+        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_utc": "2013-05-20T12:00:00Z",
+        "radial_inflow": 0.04,
+        "updraft": 0.12,
+        "circulation_scale": 0.035,
+        "tornado_seed": 1.0,
+        "seed": 424242,
+        "cfl_target": 0.3,
+        "characteristic_boundaries": true,
+        "top_boundary": "characteristic",
+        "top_wall_velocity_ms": 0.0,
+        "periodic_horizontal": false,
+        "moisture": true,
+        "ambient_wind": true,
+        "frame_velocity_east_ms": 9.107894022311257,
+        "frame_velocity_north_ms": 2.7891460673284247,
+        "frame_bearing_deg": 72.97363511176708,
+        "seed_cyclonic": true
+      },
+      "steps": 12,
+      "dt_factor": 1.0,
+      "dt_base_s": 0.03753755759348221,
+      "mean_dt_s": 0.03729510709702782,
+      "final_time_s": 0.44754128516433384,
+      "wall_seconds": 1.1084856986999512,
+      "metrics": {
+        "enstrophy_s2": 0.000642972343793352,
+        "vorticity_max_s1": 0.23425695158106433,
+        "speed_max_ms": 51.05238282710557,
+        "radial_velocity_mean_ms": 0.2113994428172768,
+        "viscous_dissipation_w_m3": 2.3326834522655547e-08,
+        "sgs_dissipation_w_m3": 0.026016974591480148,
+        "surface_mixing_ratio_g_kg": 15.068955942558425,
+        "column_water_vapour_kg_m2": 21.560122510316205
+      }
+    },
+    "dt_32_x0.5": {
+      "tag": "dt_32_x0.5",
+      "config": {
+        "nx": 32,
+        "ny": 32,
+        "nz": 32,
+        "lx_m": 6000.0,
+        "ly_m": 6000.0,
+        "lz_m": 3000.0,
+        "p_surface_pa": 101325.0,
+        "temperature_k": 294.4859154929577,
+        "gas_constant_j_kg_k": 287.05,
+        "gamma": 1.4,
+        "gravity_m_s2": 9.80665,
+        "velocity_scale_ms": 25.0,
+        "dynamic_viscosity_pa_s": 1.81e-05,
+        "prandtl": 0.71,
+        "les_enabled": true,
+        "smagorinsky_cs": 0.12,
+        "turbulent_prandtl": 0.7,
+        "rotation": true,
+        "coriolis_f_s1": 8.4302050753521e-05,
+        "rossby": 1.0,
+        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_utc": "2013-05-20T12:00:00Z",
+        "radial_inflow": 0.04,
+        "updraft": 0.12,
+        "circulation_scale": 0.035,
+        "tornado_seed": 1.0,
+        "seed": 424242,
+        "cfl_target": 0.3,
+        "characteristic_boundaries": true,
+        "top_boundary": "characteristic",
+        "top_wall_velocity_ms": 0.0,
+        "periodic_horizontal": false,
+        "moisture": true,
+        "ambient_wind": true,
+        "frame_velocity_east_ms": 9.107894022311257,
+        "frame_velocity_north_ms": 2.7891460673284247,
+        "frame_bearing_deg": 72.97363511176708,
+        "seed_cyclonic": true
+      },
+      "steps": 24,
+      "dt_factor": 0.5,
+      "dt_base_s": 0.037537501538501314,
+      "mean_dt_s": 0.01864755354851391,
+      "final_time_s": 0.44754128516433356,
+      "wall_seconds": 2.026459217071533,
+      "metrics": {
+        "enstrophy_s2": 0.0006429682482271559,
+        "vorticity_max_s1": 0.23425452186118642,
+        "speed_max_ms": 51.052709365712765,
+        "radial_velocity_mean_ms": 0.21139633177582345,
+        "viscous_dissipation_w_m3": 2.3327029217219836e-08,
+        "sgs_dissipation_w_m3": 0.026017006573542403,
+        "surface_mixing_ratio_g_kg": 15.068958542868952,
+        "column_water_vapour_kg_m2": 21.56012262888532
+      }
+    },
+    "seed_32_plus0p90": {
+      "tag": "seed_32_plus0p90",
+      "config": {
+        "nx": 32,
+        "ny": 32,
+        "nz": 32,
+        "lx_m": 6000.0,
+        "ly_m": 6000.0,
+        "lz_m": 3000.0,
+        "p_surface_pa": 101325.0,
+        "temperature_k": 294.4859154929577,
+        "gas_constant_j_kg_k": 287.05,
+        "gamma": 1.4,
+        "gravity_m_s2": 9.80665,
+        "velocity_scale_ms": 22.5,
+        "dynamic_viscosity_pa_s": 1.81e-05,
+        "prandtl": 0.71,
+        "les_enabled": true,
+        "smagorinsky_cs": 0.12,
+        "turbulent_prandtl": 0.7,
+        "rotation": true,
+        "coriolis_f_s1": 8.4302050753521e-05,
+        "rossby": 1.0,
+        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_utc": "2013-05-20T12:00:00Z",
+        "radial_inflow": 0.04,
+        "updraft": 0.12,
+        "circulation_scale": 0.035,
+        "tornado_seed": 1.0,
+        "seed": 424242,
+        "cfl_target": 0.3,
+        "characteristic_boundaries": true,
+        "top_boundary": "characteristic",
+        "top_wall_velocity_ms": 0.0,
+        "periodic_horizontal": false,
+        "moisture": true,
+        "ambient_wind": true,
+        "frame_velocity_east_ms": 9.107894022311257,
+        "frame_velocity_north_ms": 2.7891460673284247,
+        "frame_bearing_deg": 72.97363511176708,
+        "seed_cyclonic": true
+      },
+      "steps": 12,
+      "dt_factor": 1.0,
+      "dt_base_s": 0.03779620696896181,
+      "mean_dt_s": 0.03757362379415429,
+      "final_time_s": 0.4508834855298515,
+      "wall_seconds": 1.1183876991271973,
+      "metrics": {
+        "enstrophy_s2": 0.0005558291432138734,
+        "vorticity_max_s1": 0.21078272100746986,
+        "speed_max_ms": 47.079439591968956,
+        "radial_velocity_mean_ms": 0.1855761331338367,
+        "viscous_dissipation_w_m3": 2.0146680019767706e-08,
+        "sgs_dissipation_w_m3": 0.020678409346742997,
+        "surface_mixing_ratio_g_kg": 15.069091998991942,
+        "column_water_vapour_kg_m2": 21.560079080727895
+      }
+    },
+    "seed_32_plus1p10": {
+      "tag": "seed_32_plus1p10",
+      "config": {
+        "nx": 32,
+        "ny": 32,
+        "nz": 32,
+        "lx_m": 6000.0,
+        "ly_m": 6000.0,
+        "lz_m": 3000.0,
+        "p_surface_pa": 101325.0,
+        "temperature_k": 294.4859154929577,
+        "gas_constant_j_kg_k": 287.05,
+        "gamma": 1.4,
+        "gravity_m_s2": 9.80665,
+        "velocity_scale_ms": 27.500000000000004,
+        "dynamic_viscosity_pa_s": 1.81e-05,
+        "prandtl": 0.71,
+        "les_enabled": true,
+        "smagorinsky_cs": 0.12,
+        "turbulent_prandtl": 0.7,
+        "rotation": true,
+        "coriolis_f_s1": 8.4302050753521e-05,
+        "rossby": 1.0,
+        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_utc": "2013-05-20T12:00:00Z",
+        "radial_inflow": 0.04,
+        "updraft": 0.12,
+        "circulation_scale": 0.035,
+        "tornado_seed": 1.0,
+        "seed": 424242,
+        "cfl_target": 0.3,
+        "characteristic_boundaries": true,
+        "top_boundary": "characteristic",
+        "top_wall_velocity_ms": 0.0,
+        "periodic_horizontal": false,
+        "moisture": true,
+        "ambient_wind": true,
+        "frame_velocity_east_ms": 9.107894022311257,
+        "frame_velocity_north_ms": 2.7891460673284247,
+        "frame_bearing_deg": 72.97363511176708,
+        "seed_cyclonic": true
+      },
+      "steps": 12,
+      "dt_factor": 1.0,
+      "dt_base_s": 0.03728219963592362,
+      "mean_dt_s": 0.037020689061143294,
+      "final_time_s": 0.44424826873371964,
+      "wall_seconds": 1.1069037914276123,
+      "metrics": {
+        "enstrophy_s2": 0.0007394105844616179,
+        "vorticity_max_s1": 0.25774284774129563,
+        "speed_max_ms": 55.035218391493416,
+        "radial_velocity_mean_ms": 0.2382203511485401,
+        "viscous_dissipation_w_m3": 2.6846706578275105e-08,
+        "sgs_dissipation_w_m3": 0.032433513849558226,
+        "surface_mixing_ratio_g_kg": 15.068823363242144,
+        "column_water_vapour_kg_m2": 21.56016550662246
+      }
+    },
+    "norot_32": {
+      "tag": "norot_32",
+      "config": {
+        "nx": 32,
+        "ny": 32,
+        "nz": 32,
+        "lx_m": 6000.0,
+        "ly_m": 6000.0,
+        "lz_m": 3000.0,
+        "p_surface_pa": 101325.0,
+        "temperature_k": 294.4859154929577,
+        "gas_constant_j_kg_k": 287.05,
+        "gamma": 1.4,
+        "gravity_m_s2": 9.80665,
+        "velocity_scale_ms": 25.0,
+        "dynamic_viscosity_pa_s": 1.81e-05,
+        "prandtl": 0.71,
+        "les_enabled": true,
+        "smagorinsky_cs": 0.12,
+        "turbulent_prandtl": 0.7,
+        "rotation": false,
+        "coriolis_f_s1": 0.0,
+        "rossby": 1.0,
+        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_utc": "2013-05-20T12:00:00Z",
+        "radial_inflow": 0.04,
+        "updraft": 0.12,
+        "circulation_scale": 0.035,
+        "tornado_seed": 1.0,
+        "seed": 424242,
+        "cfl_target": 0.3,
+        "characteristic_boundaries": true,
+        "top_boundary": "characteristic",
+        "top_wall_velocity_ms": 0.0,
+        "periodic_horizontal": false,
+        "moisture": true,
+        "ambient_wind": true,
+        "frame_velocity_east_ms": 9.107894022311257,
+        "frame_velocity_north_ms": 2.7891460673284247,
+        "frame_bearing_deg": 72.97363511176708,
+        "seed_cyclonic": true
+      },
+      "steps": 12,
+      "dt_factor": 1.0,
+      "dt_base_s": 0.0375375635393332,
+      "mean_dt_s": 0.03729510709702782,
+      "final_time_s": 0.44754128516433384,
+      "wall_seconds": 1.1257250308990479,
+      "metrics": {
+        "enstrophy_s2": 0.0006429725766579116,
+        "vorticity_max_s1": 0.23425685975442806,
+        "speed_max_ms": 51.052395727228756,
+        "radial_velocity_mean_ms": 0.21110160317005913,
+        "viscous_dissipation_w_m3": 2.332683294798815e-08,
+        "sgs_dissipation_w_m3": 0.026016986855967768,
+        "surface_mixing_ratio_g_kg": 15.06895594897341,
+        "column_water_vapour_kg_m2": 21.56012256011644
+      }
+    }
+  },
+  "resolution_table": [
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "enstrophy_s2",
+      "coarse": 0.0005839544878193084,
+      "fine": 0.000642972343793352,
+      "relative_difference_percent": -9.178910499611101
+    },
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "vorticity_max_s1",
+      "coarse": 0.19397183766845755,
+      "fine": 0.23425695158106433,
+      "relative_difference_percent": -17.19697692670869
+    },
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "speed_max_ms",
+      "coarse": 50.74971034932384,
+      "fine": 51.05238282710557,
+      "relative_difference_percent": -0.5928665049910787
+    },
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "radial_velocity_mean_ms",
+      "coarse": 0.21858458353396293,
+      "fine": 0.2113994428172768,
+      "relative_difference_percent": 3.3988456265216427
+    },
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "viscous_dissipation_w_m3",
+      "coarse": 2.109134498102865e-08,
+      "fine": 2.3326834522655547e-08,
+      "relative_difference_percent": -9.58333861997323
+    },
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "sgs_dissipation_w_m3",
+      "coarse": 0.0386498091995182,
+      "fine": 0.026016974591480148,
+      "relative_difference_percent": 48.556124631704726
+    },
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "surface_mixing_ratio_g_kg",
+      "coarse": 15.055477267029087,
+      "fine": 15.068955942558425,
+      "relative_difference_percent": -0.08944664501454452
+    },
+    {
+      "pair": "24^3 -> 32^3",
+      "metric": "column_water_vapour_kg_m2",
+      "coarse": 21.60160709043487,
+      "fine": 21.560122510316205,
+      "relative_difference_percent": 0.19241347120739571
+    }
+  ],
+  "dt_refinement_table": [
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "enstrophy_s2",
+      "relative_difference_percent": -0.0006369739282899853
+    },
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "vorticity_max_s1",
+      "relative_difference_percent": -0.0010372028925957919
+    },
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "speed_max_ms",
+      "relative_difference_percent": 0.0006396148213163599
+    },
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "radial_velocity_mean_ms",
+      "relative_difference_percent": -0.001471641273922314
+    },
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "viscous_dissipation_w_m3",
+      "relative_difference_percent": 0.000834637739210802
+    },
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "sgs_dissipation_w_m3",
+      "relative_difference_percent": 0.00012292767609473616
+    },
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "surface_mixing_ratio_g_kg",
+      "relative_difference_percent": 1.725607624584876e-05
+    },
+    {
+      "pair": "dt x1.0 -> x0.5",
+      "metric": "column_water_vapour_kg_m2",
+      "relative_difference_percent": 5.499463899526709e-07
+    }
+  ],
+  "seed_ensemble_table": [
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "enstrophy_s2",
+      "relative_difference_percent": -13.553180229395062
+    },
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "vorticity_max_s1",
+      "relative_difference_percent": -10.020718879487012
+    },
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "speed_max_ms",
+      "relative_difference_percent": -7.782091677466681
+    },
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "radial_velocity_mean_ms",
+      "relative_difference_percent": -12.21541047568441
+    },
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "viscous_dissipation_w_m3",
+      "relative_difference_percent": -13.633030661743678
+    },
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "sgs_dissipation_w_m3",
+      "relative_difference_percent": -20.51954667505954
+    },
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "surface_mixing_ratio_g_kg",
+      "relative_difference_percent": 0.0009028922377603339
+    },
+    {
+      "pair": "seed x1.00 -> x0.90",
+      "metric": "column_water_vapour_kg_m2",
+      "relative_difference_percent": -0.00020143479374398984
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "enstrophy_s2",
+      "relative_difference_percent": 14.998816294229398
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "vorticity_max_s1",
+      "relative_difference_percent": 10.025698704656815
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "speed_max_ms",
+      "relative_difference_percent": 7.8014684992787755
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "radial_velocity_mean_ms",
+      "relative_difference_percent": 12.687312688163498
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "viscous_dissipation_w_m3",
+      "relative_difference_percent": 15.08936865051698
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "sgs_dissipation_w_m3",
+      "relative_difference_percent": 24.662895508916403
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "surface_mixing_ratio_g_kg",
+      "relative_difference_percent": -0.0008798175320596097
+    },
+    {
+      "pair": "seed x1.00 -> x1.10",
+      "metric": "column_water_vapour_kg_m2",
+      "relative_difference_percent": 0.00019942514814209775
+    }
+  ],
+  "coriolis_table": [
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "enstrophy_s2",
+      "relative_difference_percent": 3.621688582939592e-05
+    },
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "vorticity_max_s1",
+      "relative_difference_percent": -3.919910834973861e-05
+    },
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "speed_max_ms",
+      "relative_difference_percent": 2.5268405653108197e-05
+    },
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "radial_velocity_mean_ms",
+      "relative_difference_percent": -0.140889513826723
+    },
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "viscous_dissipation_w_m3",
+      "relative_difference_percent": -6.750454692846979e-06
+    },
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "sgs_dissipation_w_m3",
+      "relative_difference_percent": 4.714032977510296e-05
+    },
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "surface_mixing_ratio_g_kg",
+      "relative_difference_percent": 4.257087153409257e-08
+    },
+    {
+      "pair": "Coriolis on -> off",
+      "metric": "column_water_vapour_kg_m2",
+      "relative_difference_percent": 2.309830800962792e-07
+    }
+  ],
+  "limitations": [
+    "short-horizon sensitivity differences, not a convergence proof",
+    "raw relative differences between ladder pairs; monotonicity across the full ROADMAP ladder (48, 64, 96) is required before any convergence claim",
+    "the coupled configuration is the R2 seed: results inherit its documented approximations (moisture operator splitting, upwind tracers, phi-seed choice)"
+  ]
+}

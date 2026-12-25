@@ -1,8 +1,10 @@
 # Мастер-уравнение торнадо (приложение к единой задаче)
 
 Модуль [`lab/master_equation.py`](../master_equation.py) аналитически
-собирает **все алгебраические функции, применённые в единой задаче-ансамбле
-`ensemble`** ([`lab/pipeline.py`](../pipeline.py)), в один оператор эволюции
+собирает **все алгебраические функции, применённые в исторической задаче-
+ансамбле `ensemble`** — конвейер теперь заморожен в
+[`../../tasks/lab_stages/pipeline.py`](../../tasks/lab_stages/pipeline.py) —
+в один оператор эволюции
 `M(q; k)` и один набор функционалов-метрик. Каждая буква мастер-уравнения —
 это уже существующая функция репозитория с её точными коэффициентами; новых
 замыканий модуль не вводит и ничего не калибрует.
@@ -45,9 +47,9 @@ q = (ρ, ρu, ρe_tot) — пять консервативных компоне�
 τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev| .
 ```
 
-`lab/atmospheric_fv.py` решает сухое ядро из **пяти** компонент и прямо
+`tasks/lab_stages/atmospheric_fv.py` решает сухое ядро из **пяти** компонент и прямо
 указывает «no terrain, moisture, phase changes or radiation».  Водяной пар
-не входит в `q`: влажная ветка `lab/moisture.py` расширяет состояние до
+не входит в `q`: влажная ветка `tasks/lab_stages/moisture.py` расширяет состояние до
 `q_m = (q, ρ r_v)` (шестой трассер `ρr_v`) и подменяет неподвижный сухой фон
 наблюдаемым фоном.  Буква `𝓜` в таблице ниже относится именно к этому
 необязательному расширению, а не к ядру `atmospheric_fv.py`.
@@ -105,17 +107,17 @@ BKM(t) = ∫₀ᵗ Ω∞ dt'  (трапеция: ΔBKM = ½(Ω∞ⁿ+Ω∞ⁿ⁺
 (артефакт `data/master_equation_assembly.json`): φ, θ_b, циклострофическая
 идентичность, ρ_s протокола, ζ(0), argmax u_θ = rc, Γ(1 км), σ_m (все m),
 γ_π, max Φ = V_m, ненулевой след 𝓑_b (ΔE_gyre), 17 тождеств штопора
-(𝓣₂/𝓦/𝓚/𝓗 против `stage13_two_cylinder_corkscrew.json`). Все проверки —
+(𝓣₂/𝓦/𝓚/𝓗 против `two_cylinder_corkscrew.json`). Все проверки —
 `all_ok = True`; тесты — `tests/test_master_equation.py` (12) и
 `tests/test_two_cylinder.py` (21).
 
 ## 6. Штопорный блок: единый динамический принцип (2.12)
 
-Углубление двухцилиндровой системы (`research/two_cylinder_tornado`)
+Углубление двухцилиндровой системы (`tasks/two_cylinder_tornado`)
 до штопора собрано в канонический модуль [`lab/two_cylinder.py`](../two_cylinder.py)
-с протоколом `data/stage13_two_cylinder_corkscrew.json`; методология —
+с протоколом `data/two_cylinder_corkscrew.json`; методология —
 [`two_cylinder.md`](two_cylinder.md), вывод —
-`research/two_cylinder_tornado/CORKSCREW_DEEPENING.md`. Третья форма записи
+`tasks/two_cylinder_tornado/CORKSCREW_DEEPENING.md`. Третья форма записи
 мастер-уравнения (единый принцип пяти объектов «поле — оси — ядра — фаза —
 огибающая»):
 
@@ -139,15 +141,17 @@ RK4-среда родителя не воспроизводится: все бы
 
 - **Водяной пар.** В ранней редакции этого документа и в строке
   `MASTER_EQUATION_SI` состояние было записано как `q = (ρ, ρu, ρe_tot, ρr_v)`.
-  Это противоречило исполняемому `lab/atmospheric_fv.py`, где пять компонент
+  Это противоречило исполняемому `tasks/lab_stages/atmospheric_fv.py`, где пять компонент
   `q[0..4]` и нет влаги.  Исправлено: основная форма — `q = (ρ, ρu, ρe_tot)`;
-  `q_m = (q, ρr_v)` — только необязательная влажная ветка `lab/moisture.py`.
+  `q_m = (q, ρr_v)` — только необязательная влажная ветка
+  `tasks/lab_stages/moisture.py`.
   В приложении влага не используется как физическая зависимость.
-- **Осевая завихренность.** `lab/tornado_state.py` и `lab/master_equation.py`
+- **Осевая завихренность.** `tasks/lab_stages/tornado_state.py` и
+  `lab/master_equation.py`
   теперь используют точную `ζ(0) = 2√e·u_max/rc`; старая `2·u_max/rc`
   доступна как `core_vorticity_legacy` / `design_core_vorticity_legacy` и
   закреплена тестами (`legacy/exact = 1/√e`).  Протокол
-  `lab/data/stage11_tornado_state.json` пересобран с точным значением,
+  `lab/data/tornado_state.json` пересобран с точным значением,
   `lab/data/master_equation_assembly.json` пересобран и проверен.
 
 ## Ограничения

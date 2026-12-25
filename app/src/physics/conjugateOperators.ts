@@ -1,6 +1,6 @@
 /**
  * Browser twin of the conjugated operators in
- * research/tornado_master_equation_lab/master_lab:
+ * tornado_master_equation_lab/master_lab:
  *
  *   cone_profile.py          conical base state (u_r, u_theta, u_z, delta_p)
  *   piercing_cylinder.py     S_pierce field and counter-flow diagnostics
@@ -32,7 +32,7 @@ import {
   zetaAxisExact,
   zetaAxisLegacyPdf,
   type MasterControls,
-} from "./masterEquation";
+} from "./masterEquation.ts";
 
 export interface NeedleSites {
   x: readonly number[];

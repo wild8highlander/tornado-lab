@@ -42,7 +42,7 @@ E_REF = 0.50  # нормировка начальной кинетической
 class ControlVector:
     """Полный управляющий вектор k = k(buttons, config) единой задачи.
 
-    Каждое поле — ровно один элемент панели управления (static/index.html)
+    Каждое поле — ровно один элемент панели управления (lab_stages/static/index.html)
     или ключ DEFAULT_CONFIG; формулы репозитория не содержат ни одного
     параметра вне этого вектора.
     """
@@ -248,7 +248,7 @@ MASTER_EQUATION_DIMENSIONLESS = (
 MASTER_EQUATION_SI = (
     "∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) "
     "+ 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot) — пять консервативных компонент "
-    "lab/atmospheric_fv.py (сухое ядро; водяного пара нет), "
+    "lab_stages/atmospheric_fv.py (сухое ядро; водяного пара нет), "
     "q_m = (q, ρ r_v) — необязательное расширение lab/moisture.py ,"
     "  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev|"
 )
@@ -265,7 +265,7 @@ MASTER_EQUATION_METRICS = (
 
 # Штопорный блок (углубление двухцилиндровой системы): третья форма записи.
 # Формулы импортируются из канонического модуля lab/two_cylinder.py —
-# сборка букв 𝓣₂/𝓦/𝓚/𝓗 из research/two_cylinder_tornado в мастер-уравнение.
+# сборка букв 𝓣₂/𝓦/𝓚/𝓗 из two_cylinder_tornado в мастер-уравнение.
 try:  # flat-импорт (lab/ в sys.path: pytest из lab/, pipeline.py)
     from two_cylinder import MASTER_EQUATION_CORKSCREW  # type: ignore
 except ImportError:  # пакетный запуск python -m lab.master_equation
@@ -278,62 +278,62 @@ def master_operator_terms(k: ControlVector) -> List[Dict[str, Any]]:
     return [
         {"term": "𝓝_rot", "family": "spectral_ns_phase_gyre",
          "formula": "P[u × ω] (ротационная форма)", "controls": ["grid", "dt"],
-         "modules": ["lab/solver.py"]},
+         "modules": ["lab_stages/solver.py"]},
         {"term": "𝓑_b («поправка b»)", "family": "spectral_ns_phase_gyre",
          "formula": "sin(θ_eff)(n×u⊥) − (1−cos(θ_eff))u⊥; θ_eff = θ·gain·gate·|ω|/√(|ω|²+δ²)",
          "controls": ["mode", "theta", "gain", "gate", "delta", "kick_every", "rossby"],
-         "modules": ["lab/solver.py", "static/index.html"]},
+         "modules": ["lab_stages/solver.py", "static/index.html"]},
         {"term": "𝓒(f)", "family": "spectral_ns_phase_gyre",
          "formula": "f(v, −u, 0), f = 1/Ro", "controls": ["rotation", "rossby"],
-         "modules": ["lab/solver.py"]},
+         "modules": ["lab_stages/solver.py"]},
         {"term": "φ-seed", "family": "spectral_ns_phase_gyre",
          "formula": "r=(R_branch−a)+a·t², z=z0+h·t, t=±1; Γ=(13,13,21,21)·scale; R1/R2=φ",
          "controls": ["circulation_scale", "tornado_seed", "seed"],
-         "modules": ["lab/solver.py"]},
+         "modules": ["lab_stages/solver.py"]},
         {"term": "𝓛_visc", "family": "spectral_ns_phase_gyre",
-         "formula": "νΔu, ν = 1/Re", "controls": ["re"], "modules": ["lab/solver.py"]},
+         "formula": "νΔu, ν = 1/Re", "controls": ["re"], "modules": ["lab_stages/solver.py"]},
         {"term": "𝓖(Cs)", "family": "boussinesq_les",
          "formula": "μ_t = ρ(Cs Δ)²|S_dev|, Δ=(dx·dy·dz)^⅓", "controls": ["les_enabled", "smagorinsky_cs"],
-         "modules": ["lab/boussinesq.py", "lab/atmospheric_fv.py"]},
+         "modules": ["lab_stages/boussinesq.py", "lab_stages/atmospheric_fv.py"]},
         {"term": "𝓕_FV", "family": "atmospheric_fv_si",
          "formula": "face = ½(f_L+f_R) − ½a·jump (Роу + завихренный jump)",
-         "controls": ["grid"], "modules": ["lab/atmospheric_fv.py"]},
+         "controls": ["grid"], "modules": ["lab_stages/atmospheric_fv.py"]},
         {"term": "𝓜", "family": "atmospheric_fv_si",
          "formula": "влажная ветка moisture.py: q_m=(q, ρr_v), r_v из зондирования; "
                     "r_vs = r_v/RH; T_v = T·θ_v/θ (dry core atmospheric_fv.py: 5 компонент)",
-         "controls": ["moisture", "sounding_utc"], "modules": ["lab/moisture.py"]},
+         "controls": ["moisture", "sounding_utc"], "modules": ["lab_stages/moisture.py"]},
         {"term": "𝓒(f) SI", "family": "atmospheric_fv_si",
          "formula": "−f·ẑ×u, f = 8.43e-5 с⁻¹", "controls": ["coriolis_f_s1"],
-         "modules": ["lab/atmospheric_fv.py"]},
+         "modules": ["lab_stages/atmospheric_fv.py"]},
         {"term": "𝓤_hold", "family": "tornado_state",
          "formula": "C(q*) = −rhs(q*) — точная удерживающая сила баланса",
-         "controls": [], "modules": ["lab/tornado_state.py"]},
+         "controls": [], "modules": ["lab_stages/tornado_state.py"]},
         {"term": "q* (баланс)", "family": "tornado_state",
          "formula": "G†G Δp = −G† R_h; u_θ(r), Δp(r) — дизайн-идентичности",
-         "controls": ["velocity_scale_ms"], "modules": ["lab/tornado_state.py"]},
+         "controls": ["velocity_scale_ms"], "modules": ["lab_stages/tornado_state.py"]},
         {"term": "𝓝_иглы", "family": "needle_models + needle_coupling",
          "formula": "δu = curl A; A += t̂·w_c·ds·e^(−½r²/σ²); a²(t)=a0²+4νt;"
                     " u_swirl = γ/(2π(r⊥²+a²))",
          "controls": ["mix_weights(w_f,w_s,w_k)", "filter_sigma_cells"],
-         "modules": ["lab/needle_model.py", "lab/needles.py", "lab/needle_derivation.py",
-                     "lab/needle_coupling.py"]},
+         "modules": ["lab_stages/needle_model.py", "lab_stages/needles.py", "lab_stages/needle_derivation.py",
+                     "lab_stages/needle_coupling.py"]},
         {"term": "𝓟_π", "family": "pi_needles",
          "formula": "γ = n_θ·C_n·V·Π_a·ln(1+Π_ℓ)/(π·R·Π_ℓ)", "controls": ["n_theta"],
-         "modules": ["lab/pi_needles.py"]},
+         "modules": ["lab_stages/pi_needles.py"]},
         {"term": "𝓡_radial", "family": "radial_fit",
          "formula": "Φ(x;α,β) = V_m(1+α/β)x^α/(1+(α/β)x^(α+β)); Δp_cyclo; R_funnel",
-         "controls": [], "modules": ["lab/radial_fit.py"]},
+         "controls": [], "modules": ["lab_stages/radial_fit.py"]},
         {"term": "𝓢_core", "family": "vortex_core",
          "formula": "Φ_R = 2Ωζ; σ_m = g0 − ν(k²+m²) − d_m + cross_m",
-         "controls": [], "modules": ["lab/vortex_core_stability.py"]},
+         "controls": [], "modules": ["lab_stages/vortex_core_stability.py"]},
         {"term": "𝓐_lattice", "family": "lattice_jacobian + lattice_eigen",
          "formula": "d(dq)/dt = A(q)·dq; абсцисса спектра = линейная скорость роста",
-         "controls": [], "modules": ["lab/lattice.py", "lab/lattice_eigen.py"]},
+         "controls": [], "modules": ["lab_stages/lattice.py", "lab_stages/lattice_eigen.py"]},
         {"term": "𝓣₂ (огибающая двух цилиндров)", "family": "two_cylinder_corkscrew",
          "formula": "R_env(z,t) = max(R₁, |A₂(z,t)| + R_c2(z,t)); |A₂| = z·tanα; "
                     "наклон огибающей = tanα инвариантен на φ-лестнице",
          "controls": ["alpha", "H", "R1", "R2"],
-         "modules": ["lab/two_cylinder.py", "research/two_cylinder_tornado"]},
+         "modules": ["lab/two_cylinder.py", "two_cylinder_tornado"]},
         {"term": "𝓦 (прецессия/болтанка)", "family": "two_cylinder_corkscrew",
          "formula": "Ω_p = κ_w·Γ₁/(2πR₁²); ψ(t) = Ω_p·t; ω_t = 6·Ω_p (дрожание); "
                     "T_wobble = 23.9263 с (дизайн родителя)",
@@ -343,13 +343,13 @@ def master_operator_terms(k: ControlVector) -> List[Dict[str, Any]]:
          "formula": "η(z,t) = A_s·d0(z)·sin(k_s·z − ω_w·t); спектр LIA: "
                     "ω_k = (2S_θ/π_L²)ln(1/Π_a)·sin²(πk/2N); ω₁ = 1.2862 рад/с; Q₁ = 936.87",
          "controls": ["A_snake", "omega_w_rel"],
-         "modules": ["lab/two_cylinder.py", "lab/pi_needles.py"]},
+         "modules": ["lab/two_cylinder.py", "lab_stages/pi_needles.py"]},
         {"term": "𝓗 (штопорная хиральная связь)", "family": "two_cylinder_corkscrew",
          "formula": "ψ(z,t) = k_h·z − σ·Ω_p·t; χ(z) = sinβ·cosβ = 2Hz/(4z²+H²); "
                     "|F_z|/|F_θ| = cotβ = 2z/H; ⟨χ⟩ = ln(5)/4; w_cs = σ·χ·u_θ2; "
                     "k_h = 2/(H·tanα); n_res = 2/(π·tanα) = 3.610",
          "controls": ["handedness", "alpha"],
-         "modules": ["lab/two_cylinder.py", "research/analytical_study/SCREW_THREAD_THEORY.md"]},
+         "modules": ["lab/two_cylinder.py", "analytical_study/SCREW_THREAD_THEORY.md"]},
     ]
 
 
@@ -373,8 +373,8 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
                    "expected": math.degrees(THETA_B), "actual": g["theta_b_deg"],
                    "abs_error": abs(math.degrees(THETA_B) - g["theta_b_deg"])})
 
-    # (b) дизайн-идентичности торнадо — против stage11_tornado_state.json
-    ts = _load_json(data_dir / "stage11_tornado_state.json")
+    # (b) дизайн-идентичности торнадо — против tornado_state.json
+    ts = _load_json(data_dir / "tornado_state.json")
     u_max = float(ts["design"]["u_max_ms"])
     rc = float(ts["design"]["core_radius_m"])
     # циклострофическая идентичность: dΔp/dr = ρ·u_θ²/r — верна при любом ρ.
@@ -415,8 +415,8 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
                    "abs_error": abs(design_circulation(1000.0, u_max, rc)
                                     - ts["vortex_metrics"]["circulation_1km_m2_s"])})
 
-    # (c) модальные скорости ядра — против stage11_vortex_core.json
-    vc = _load_json(data_dir / "stage11_vortex_core.json")
+    # (c) модальные скорости ядра — против vortex_core.json
+    vc = _load_json(data_dir / "vortex_core.json")
     scen = vc["scenarios"]["control"]
     p = scen["parameters"]
     worst = 0.0
@@ -433,8 +433,8 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
                    "expected": "все m=0..5", "actual": "protocol control",
                    "abs_error": worst})
 
-    # (d) Π-иглы — пересборка γ из формулы против stage9_pi_antenna.json
-    pi = _load_json(data_dir / "stage9_pi_antenna.json")
+    # (d) Π-иглы — пересборка γ из формулы против pi_antenna.json
+    pi = _load_json(data_dir / "pi_antenna.json")
     cert = pi.get("closures", {}).get("gamma", None)
     gamma_formula = pi_needle_gamma(2, float(pi.get("probe_w0_3ms", 3.0)) if False else
                                     float(pi.get("scales", {}).get("v_max_ms", 0.0) or 0.0) or 3.0,
@@ -448,8 +448,8 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
                    "abs_error": None,
                    "note": f"protocol gamma field present: {bool(cert)}"})
 
-    # (e) обобщённый профиль radial_fit — против stage12_radial_fit.json
-    rf = _load_json(data_dir / "stage12_radial_fit.json")
+    # (e) обобщённый профиль radial_fit — против radial_fit.json
+    rf = _load_json(data_dir / "radial_fit.json")
     fit = rf.get("fit", rf)
     alpha = float(fit.get("alpha", 2.0)); beta = float(fit.get("beta", 0.31728728824679164))
     v_m = float(fit.get("V_m_ms", 19.146653564086556)); r_m = float(fit.get("R_m_m", 100.0))
@@ -467,8 +467,8 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
                    "abs_error": None,
                    "note": f"ΔE = {comp.get('energy_delta')}, ΔBKM = {comp.get('bkm_integral_delta')}"})
 
-    # (g) штопорный блок 𝓣₂/𝓦/𝓚/𝓗 — против stage13_two_cylinder_corkscrew.json
-    cs = _load_json(data_dir / "stage13_two_cylinder_corkscrew.json")
+    # (g) штопорный блок 𝓣₂/𝓦/𝓚/𝓗 — против two_cylinder_corkscrew.json
+    cs = _load_json(data_dir / "two_cylinder_corkscrew.json")
     d = cs["design"]
     worst_cs = 0.0
     for c in cs["verification"]["checks"]:
@@ -477,7 +477,7 @@ def run_verification(data_dir: Path) -> Dict[str, Any]:
     checks.append({"letter": "𝓣₂/𝓦/𝓚/𝓗",
                    "identity": "17 тождеств штопора (χ=ln5/4, cotβ=2z/H, "
                                "Ω_p, n_res, φ-инварианты)",
-                   "expected": "all_ok в stage13", "actual": cs["verification"]["all_ok"],
+                   "expected": "all_ok в two_cylinder_corkscrew.json", "actual": cs["verification"]["all_ok"],
                    "abs_error": worst_cs,
                    "note": f"Ω_p = {d['phase']['Omega_p_rad_s']}, "
                            f"T_wobble = {d['phase']['wobble_period_s']} с, "

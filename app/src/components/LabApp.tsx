@@ -34,11 +34,37 @@ import {
   type MasterControls,
 } from "../physics/masterEquation";
 import { evaluateConjugateOperators } from "../physics/conjugateOperators";
+import {
+  TWO_PI,
+  braggResonanceKelvin,
+  chirality,
+  helixLength,
+  helixWavenumber,
+  meanChirality,
+  precessionOmega,
+  pumpingVelocity,
+  thrustRatio,
+} from "../physics/twoCylinder";
 import { CONJUGATE_OPERATOR_REFERENCE } from "../physics/conjugate_operators.reference";
 import { DryFiniteVolume } from "../physics/atmosphericFv";
 import { ATMOSPHERIC_FV_REFERENCE } from "../physics/atmospheric_fv.reference";
 
 const PRESETS = [4, 8, 12, 1200] as const;
+
+// Certified corkscrew readouts (2.12): closed forms of lab/two_cylinder.py
+// recomputed by the browser twin; anchors cross-checked by twoCylinder.selftest.ts
+// against lab/data/two_cylinder_corkscrew.json.
+const CORK_W_PUMP_MAX = (() => {
+  const n = 2001;
+  const z0 = 1e-6;
+  const H = 1200.0;
+  let wMax = 0.0;
+  for (let i = 0; i < n; i += 1) {
+    const z = i === n - 1 ? H : z0 + ((H - z0) * i) / (n - 1);
+    wMax = Math.max(wMax, pumpingVelocity(z));
+  }
+  return wMax;
+})();
 
 function StationMark({ n, aria }: { n: number; aria: string }) {
   const drawn = Math.min(n, 16);
@@ -682,6 +708,24 @@ export function LabApp({ modelRef }: { modelRef: React.RefObject<SceneModel> }) 
             <ChartLine series={[{ points: profiles.r.map((r, i) => [r, profiles.deltaP[i]] as [number, number]), color: "#9aa3ad" }]} height={86} />
             <p className="panel-sub">{masterCopy.chartLift}</p>
             <ChartLine series={[{ points: profiles.r.map((r, i) => [r, profiles.lift[i]] as [number, number]), color: "#c9704b" }]} height={86} />
+          </article>
+
+          <article className="panel">
+            <p className="panel-kicker">{t("corkKicker")}</p>
+            <p className="panel-sub">{t("corkTitle")}</p>
+            <dl className="grid2">
+              <div><dt>{t("corkChiMax")}</dt><dd>{num(chirality(600), 3)} (β* = 45°)</dd></div>
+              <div><dt>{t("corkChiMean")}</dt><dd>{num(meanChirality(), 6)} = ln(5)/4</dd></div>
+              <div><dt>{t("corkCotBeta")}</dt><dd>{num(thrustRatio(0), 1)} → {num(thrustRatio(1200), 1)}</dd></div>
+              <div><dt>{t("corkKh")}</dt><dd>{sci(helixWavenumber())} rad/m</dd></div>
+              <div><dt>{t("corkOmegaP")}</dt><dd>{num(precessionOmega(), 6)} rad/s</dd></div>
+              <div><dt>{t("corkWobble")}</dt><dd>{num(TWO_PI / precessionOmega(), 2)} s</dd></div>
+              <div><dt>{t("corkNRes")}</dt><dd>{num(braggResonanceKelvin(), 4)}</dd></div>
+              <div><dt>{t("corkWpump")}</dt><dd>{num(CORK_W_PUMP_MAX, 2)} m/s</dd></div>
+              <div><dt>{t("corkLhelix")}</dt><dd>{num(helixLength(), 1)} m</dd></div>
+            </dl>
+            <p className="note">{t("corkNote")}</p>
+            <p className="badge ok">{t("corkBadge")}</p>
           </article>
 
           <article className="panel scope">

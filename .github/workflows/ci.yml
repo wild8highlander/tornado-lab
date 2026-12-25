@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
 
 jobs:
-  lab:
-    name: Lab tests — Python ${{ matrix.python-version }}
+  core:
+    name: Master formula — Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -25,79 +25,28 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: Install lab dependencies
+      - name: Install core dependencies
         run: |
           python -m pip install -r lab/requirements.txt
           python -m pip install pytest
 
-      - name: Run lab test suite (215 tests)
+      - name: Run core test suite (33 tests)
         working-directory: lab
         env:
           PYTHONPATH: ${{ github.workspace }}/lab
         run: python -m pytest tests -q
 
-  research:
-    name: Research — ${{ matrix.package }} — Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.10", "3.12"]
-        package: [phi_point_vortex, tornado_assembly, tornado_master_equation_lab]
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-          cache: pip
-
-      - name: Install research dependencies
-        run: python -m pip install -r research/tornado_master_equation_lab/requirements.txt pytest
-
-      - name: Run phi point-vortex tests (8 tests)
-        if: matrix.package == 'phi_point_vortex'
-        working-directory: research/phi_point_vortex
-        run: python -m unittest discover -s tests -v
-
-      - name: Run tornado assembly tests (12 tests) and checksum
-        if: matrix.package == 'tornado_assembly'
-        working-directory: research/tornado_assembly
+      - name: Reproduce the corkscrew protocol byte-identically
         run: |
-          PYTHONPATH=. python -m pytest tests -q
-          sha256sum -c SHA256SUMS.txt
+          python -m lab.two_cylinder
+          python -m lab.master_equation
+          git diff --exit-code -- lab/data
 
-      - name: Run master-equation lab tests (27 tests)
-        if: matrix.package == 'tornado_master_equation_lab'
-        working-directory: research/tornado_master_equation_lab
-        env:
-          PYTHONPATH: .
-        run: python -m pytest tests -q
-
-  empirical:
-    name: Empirical tests — Python 3.12
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-
-      - name: Install empirical dependencies
-        run: python -m pip install -r empirical/requirements.txt
-
-      - name: Run empirical tests (13 tests)
-        working-directory: empirical
-        run: python -m unittest discover -s tests -v
+      - name: Verify the seal
+        run: sha256sum -c SHA256SUMS.txt
 
   app:
-    name: Visualization console — selftests and build
+    name: Browser console — selftests and build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -108,16 +57,16 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: tasks/app/package-lock.json
 
       - name: Install app dependencies
-        working-directory: app
+        working-directory: tasks/app
         run: npm ci
 
       - name: Run browser physics selftests
-        working-directory: app
+        working-directory: tasks/app
         run: npm run selftest
 
       - name: Build production bundle
-        working-directory: app
+        working-directory: tasks/app
         run: npm run build

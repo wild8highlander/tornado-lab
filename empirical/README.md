@@ -1,5 +1,9 @@
 # Moore 2013 empirical sample + wide SPC/NCEI catalog
 
+> **Задача — заморожена (справочный материал).** Эмпирический корпус: Moore 2013 (SPC/NCEI, два зондирования OUN, объём KTLX NEXRAD) + каталог SPC 1950–2025 (73 458 треков) с ограниченной сверкой NCEI; воспроизводимые скрипты загрузки.
+>
+> Канонический дом мастер-формулы — [`../../lab/`](../../lab/README.md); индекс задач — [`../README.md`](../README.md). Активный тестовый набор — 33 теста в [`../../lab/tests/`](../../lab/tests/README.md).
+
 This workspace curates a deliberately small, source-linked sample for the
 Newcastle–Moore tornado of **20 May 2013**. It is the observational anchor
 of Tornado Lab: the curated event (SPC/NCEI records, two observed OUN

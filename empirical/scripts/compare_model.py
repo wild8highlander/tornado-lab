@@ -252,8 +252,8 @@ def make_comparison(model: dict) -> list[dict]:
     # rows above are independent of it).
     try:
         existing = read_json(CURATED / "comparison_manifest.json")
-        if "stage6_coupled_pairs" in existing:
-            manifest["stage6_coupled_pairs"] = existing["stage6_coupled_pairs"]
+        if "coupled_pairs" in existing:
+            manifest["coupled_pairs"] = existing["coupled_pairs"]
     except FileNotFoundError:
         pass
     write_json(CURATED / "comparison_manifest.json", manifest)

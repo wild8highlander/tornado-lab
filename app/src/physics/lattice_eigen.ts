@@ -1,12 +1,12 @@
 /**
  * Browser access to the committed 2.10 protocol (lab/data/
- * stage2_lattice_eigen.json). The eigenproblem itself is far too heavy for
+ * lattice_eigen.json). The eigenproblem itself is far too heavy for
  * the browser — this twin reads the protocol the Python driver committed
  * and exposes typed accessors plus consistency helpers used by the selftest
  * (m-table maxima must match the eigenvalue list; the confrontation must
  * cover the declared families).
  */
-import protocol from "../../../lab/data/stage2_lattice_eigen.json" with { type: "json" };
+import protocol from "../../../../tasks/lab_stages/data/lattice_eigen.json" with { type: "json" };
 
 export interface EigenLabel {
   dominant_m: number;
@@ -34,7 +34,7 @@ export interface Confrontation {
 }
 
 export interface EigenProtocol {
-  stage: string;
+  block: string;
   status: string;
   grid: number[];
   spacing_m: number[];

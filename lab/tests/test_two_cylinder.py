@@ -2,8 +2,8 @@
 
 Все проверки — замкнутые аналитические тождества (частицы/RK4 родительского
 research-пакета не воспроизводятся). Числа — из протокола
-`lab/data/stage13_two_cylinder_corkscrew.json` и дизайна
-`research/two_cylinder_tornado/results/results.json`.
+`lab/data/two_cylinder_corkscrew.json` и дизайна
+`tasks/two_cylinder_tornado/results/results.json`.
 """
 from __future__ import annotations
 
@@ -227,8 +227,8 @@ def test_differential_rotation_winds_screw():
         p.Gamma1 / (2.0 * math.pi) * (1.0 - np.exp(-r ** 2 / p.R1 ** 2)), rel=1e-12)
 
 
-def test_stage13_protocol_all_ok():
-    """Протокол stage13 закоммичен и все 17 тождеств в нём OK."""
+def test_corkscrew_protocol_all_ok():
+    """Штопорный протокол закоммичен и все 17 тождеств в нём OK."""
     art = json.loads((DATA / PROTOCOL_NAME).read_text(encoding="utf-8"))
     assert art["verification"]["all_ok"] is True
     assert art["verification"]["n_checks"] == 17

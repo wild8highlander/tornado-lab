@@ -1,0 +1,87 @@
+{
+  "block": "validation1",
+  "acoustic_pulse_comparison": [
+    {
+      "boundary": "fixed_ambient_reservoir",
+      "grid": [
+        48,
+        8,
+        8
+      ],
+      "dt_s": 0.025,
+      "steps": 800,
+      "final_time_s": 19.999999999999932,
+      "pulse": {
+        "type": "small-amplitude right-going Gaussian plane acoustic pulse",
+        "initial_pressure_velocity_relation": "u_x = p_prime/(rho0*c0)",
+        "peak_initial_pressure_perturbation_pa": 507.9258507574879
+      },
+      "probe_x_m": 1437.5,
+      "incident_right_going_characteristic_peak_ms": 1.8651214221222245,
+      "reflected_left_going_characteristic_peak_ms": 0.15341203419817515,
+      "reflection_amplitude_ratio": 0.08225310823121403,
+      "measurement_note": "Peak ratio at one probe with fixed time windows; finite-domain/stratification/numerical-dispersion effects remain. Treat as a comparative diagnostic, not a broadband validated reflection coefficient."
+    },
+    {
+      "boundary": "linearized_characteristic",
+      "grid": [
+        48,
+        8,
+        8
+      ],
+      "dt_s": 0.025,
+      "steps": 800,
+      "final_time_s": 19.999999999999932,
+      "pulse": {
+        "type": "small-amplitude right-going Gaussian plane acoustic pulse",
+        "initial_pressure_velocity_relation": "u_x = p_prime/(rho0*c0)",
+        "peak_initial_pressure_perturbation_pa": 507.9258507574879
+      },
+      "probe_x_m": 1437.5,
+      "incident_right_going_characteristic_peak_ms": 1.864984834054189,
+      "reflected_left_going_characteristic_peak_ms": 0.15394683291691114,
+      "reflection_amplitude_ratio": 0.08254588997501631,
+      "measurement_note": "Peak ratio at one probe with fixed time windows; finite-domain/stratification/numerical-dispersion effects remain. Treat as a comparative diagnostic, not a broadband validated reflection coefficient."
+    }
+  ],
+  "couette_wall_check": {
+    "benchmark": "prescribed linear Couette profile over a stationary lower wall",
+    "grid": [
+      10,
+      10,
+      16
+    ],
+    "U_top_ms": 2.0,
+    "height_m": 1000.0,
+    "mu_pa_s": 1.81e-05,
+    "analytic_wall_shear_pa": 3.62e-08,
+    "computed_wall_face_shear_mean_pa": 3.620000000000001e-08,
+    "relative_wall_shear_error": 3.6560469063117245e-16,
+    "interior_profile_gradient_mean_s1": 0.0019999999999999996,
+    "analytic_profile_gradient_s1": 0.002,
+    "scope": "Checks wall-face stress reconstruction on an imposed analytic profile. It is not a computed steady Couette solution because the current upper boundary is open, not a moving lid."
+  },
+  "zero_initial_radial_velocity_experiment": {
+    "grid": [
+      24,
+      24,
+      12
+    ],
+    "dt_s": 0.02,
+    "steps": 12,
+    "final_time_s": 0.23999999999999996,
+    "initial_radial_velocity_max_abs_ms": 8.881784197001252e-16,
+    "initial_radial_velocity_annulus_mean_ms": -8.082591242018564e-34,
+    "final_radial_velocity_annulus_mean_ms": -0.054399137099445084,
+    "initial_vertical_velocity_max_abs_ms": 0.0,
+    "initial_vtheta_max_ms": 4.850680148649848,
+    "initial_pressure_deficit_peak_pa": 588.5368442305418,
+    "interpretation": "Tests whether radial motion develops from zero initial radial velocity. The inward pressure-gradient anomaly is explicitly seeded; therefore this is not spontaneous inflow from a horizontally neutral atmosphere and does not isolate vortex-only self-organization."
+  },
+  "global_limitations": [
+    "single-probe acoustic peak ratio is not a validated reflection coefficient",
+    "Couette check verifies wall stress reconstruction only, not a steady wall-bounded flow solution",
+    "radial-flow test starts with a pressure deficit and swirl; pressure forcing is part of initial conditions",
+    "all cases are idealized numerical tests, not observations or empirical tornado validation"
+  ]
+}

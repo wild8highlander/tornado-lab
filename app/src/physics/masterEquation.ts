@@ -1,7 +1,7 @@
 /**
  * Exact browser port of the SI conical master-equation subsystem.
  *
- * Source of truth (Python, research/tornado_master_equation_lab/master_lab):
+ * Source of truth (Python, tornado_master_equation_lab/master_lab):
  *   config.py             — control vector defaults and constants
  *   cone_profile.py       — r_c(z), u_max(z), exact ζ(0), cyclostrophic Δp,
  *                           condensation funnel radius

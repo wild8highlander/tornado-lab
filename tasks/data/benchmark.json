@@ -1,0 +1,149 @@
+{
+  "schema": "vortex-grid-lab-v1",
+  "scope": "periodic manufactured/analytic tests; not atmospheric tornado validation",
+  "advection": [
+    {
+      "n": 16,
+      "method": "fd2",
+      "mode": 3,
+      "relative_l2_error": 1.7894724295182172,
+      "rk4_steps": 134
+    },
+    {
+      "n": 16,
+      "method": "fd4",
+      "mode": 3,
+      "relative_l2_error": 0.9814012185945599,
+      "rk4_steps": 134
+    },
+    {
+      "n": 16,
+      "method": "spectral",
+      "mode": 3,
+      "relative_l2_error": 6.149196548982128e-05,
+      "rk4_steps": 134
+    },
+    {
+      "n": 32,
+      "method": "fd2",
+      "mode": 3,
+      "relative_l2_error": 1.020809909761267,
+      "rk4_steps": 267
+    },
+    {
+      "n": 32,
+      "method": "fd4",
+      "mode": 3,
+      "relative_l2_error": 0.07257136394578476,
+      "rk4_steps": 267
+    },
+    {
+      "n": 32,
+      "method": "spectral",
+      "mode": 3,
+      "relative_l2_error": 3.9017352827140404e-06,
+      "rk4_steps": 267
+    },
+    {
+      "n": 64,
+      "method": "fd2",
+      "mode": 3,
+      "relative_l2_error": 0.27050520173185216,
+      "rk4_steps": 534
+    },
+    {
+      "n": 64,
+      "method": "fd4",
+      "mode": 3,
+      "relative_l2_error": 0.004679520540311924,
+      "rk4_steps": 534
+    },
+    {
+      "n": 64,
+      "method": "spectral",
+      "mode": 3,
+      "relative_l2_error": 2.4386752399295813e-07,
+      "rk4_steps": 534
+    },
+    {
+      "n": 128,
+      "method": "fd2",
+      "mode": 3,
+      "relative_l2_error": 0.0680420737600679,
+      "rk4_steps": 1067
+    },
+    {
+      "n": 128,
+      "method": "fd4",
+      "mode": 3,
+      "relative_l2_error": 0.0002947445473438869,
+      "rk4_steps": 1067
+    },
+    {
+      "n": 128,
+      "method": "spectral",
+      "mode": 3,
+      "relative_l2_error": 1.5299079141363392e-08,
+      "rk4_steps": 1067
+    }
+  ],
+  "projection": [
+    {
+      "n": 16,
+      "divergence_rms_before": 6.165530549929967,
+      "divergence_rms_after": 1.2364458579924065e-15,
+      "reduction_factor": 4986494564299662.0
+    },
+    {
+      "n": 32,
+      "divergence_rms_before": 12.430496623501723,
+      "divergence_rms_after": 2.8222844165660733e-15,
+      "reduction_factor": 4404409616032300.0
+    },
+    {
+      "n": 64,
+      "divergence_rms_before": 24.990789177606512,
+      "divergence_rms_after": 5.8890081508666514e-15,
+      "reduction_factor": 4243632974752932.0
+    },
+    {
+      "n": 128,
+      "divergence_rms_before": 49.91542410825668,
+      "divergence_rms_after": 1.2437242223735657e-14,
+      "reduction_factor": 4013383611118901.0
+    }
+  ],
+  "operator_identities": [
+    {
+      "n": 16,
+      "spectral_div_curl_max_abs": 6.3865569202741354e-15
+    },
+    {
+      "n": 32,
+      "spectral_div_curl_max_abs": 3.593554112602801e-14
+    },
+    {
+      "n": 64,
+      "spectral_div_curl_max_abs": 2.3227269146345167e-13
+    },
+    {
+      "n": 128,
+      "spectral_div_curl_max_abs": 1.000532989792191e-12
+    }
+  ],
+  "stretching": [
+    {
+      "case": "incompressible_affine_strain_manufactured_solution",
+      "strain_rate_s1": 0.7,
+      "initial_vorticity_s1": 1.3,
+      "computed_stretch_vector_s2": [
+        0.9099999999999999,
+        0.0,
+        0.0
+      ],
+      "expected_x_component_s2": 0.9099999999999999,
+      "relative_error": 0.0,
+      "note": "algebraic manufactured identity, not a time-evolved CFD solution"
+    }
+  ]
+}

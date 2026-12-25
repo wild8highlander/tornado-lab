@@ -1,6 +1,6 @@
 """Двухцилиндровый штопор (two-cylinder corkscrew): углублённая аналитика.
 
-Углубление research/two_cylinder_tornado (прямой наклонный боковой цилиндр)
+Углубление tasks/two_cylinder_tornado (прямой наклонный боковой цилиндр)
 до **штопора**: ось бокового цилиндра — коническая спираль, намотанная на
 основной ствол. Модуль сводит двухцилиндровую конструкцию к **одному связному
 динамическому принципу** (замкнутая система «поле — оси — ядра — фаза —
@@ -44,7 +44,7 @@ handedness σ) декларируются, как в родительском п
 
 Запуск:
     python -m lab.two_cylinder            # сборка + проверка, артефакт
-                                          # data/stage13_two_cylinder_corkscrew.json
+                                          # data/two_cylinder_corkscrew.json
     python -m lab.two_cylinder --no-write # только печать
 """
 from __future__ import annotations
@@ -62,7 +62,7 @@ PHI = (1.0 + math.sqrt(5.0)) / 2.0
 TWO_PI = 2.0 * math.pi
 
 # Закоммиченные константы родительского пакета
-# (research/two_cylinder_tornado/two_cylinder_tornado.py, Params).
+# (tasks/two_cylinder_tornado/two_cylinder_tornado.py, Params).
 H_BASE = 1200.0            # высота колонны (облачная база), м
 R1_BASE = 40.0             # радиус ядра основного цилиндра, м
 R2_BASE = 25.0             # радиус ядра бокового цилиндра у земли, м
@@ -75,8 +75,8 @@ OMEGA_W_REL = 0.8          # частота изгибной волны (дол�
 M_TREM = 6.0               # частота дрожания = m_trem·Ω_p
 
 # Закоммиченные константы сертификатов репозитория
-# (research/analytical_study/data/analytical_study_results.json,
-#  lab/data/stage9_pi_antenna.json).
+# (tasks/analytical_study/data/analytical_study_results.json,
+#  lab/data/pi_antenna.json).
 RC_MOORE = 53.6861631170474           # м, якорь куплета Мура (R_c)
 V_MOORE = 23.25                       # м/с, пик скорости куплета Мура
 SHEAR_S_THETA = V_MOORE / RC_MOORE    # V_max/R_c сдвиг ядра, с⁻¹ (точное отношение)
@@ -536,7 +536,7 @@ def unified_state_summary(p: CorkscrewParams) -> Dict[str, Any]:
 # ---------------------------------------------------------------------------
 # 6. Верификация: тождества единого принципа до машинной точности
 # ---------------------------------------------------------------------------
-PROTOCOL_NAME = "stage13_two_cylinder_corkscrew.json"
+PROTOCOL_NAME = "two_cylinder_corkscrew.json"
 
 
 def run_verification(p: CorkscrewParams) -> Dict[str, Any]:
@@ -669,17 +669,17 @@ def run_verification(p: CorkscrewParams) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 7. Сборка артефакта-протокола stage13
+# 7. Сборка артефакта-протокола штопора
 # ---------------------------------------------------------------------------
 def build_protocol(p: CorkscrewParams) -> Dict[str, Any]:
-    """Собирает протокол stage13_two_cylinder_corkscrew.json."""
+    """Собирает протокол two_cylinder_corkscrew.json."""
     summary = unified_state_summary(p)
     inv = phi_ladder_invariants(p)
     return {
         "title": "Двухцилиндровый штопор: углубление двухцилиндровой системы "
                  "в единый динамический принцип мастер-уравнения",
         "scope": ("аналитический слой над точными НС-примитивами и формулами "
-                  "родительского пакета research/two_cylinder_tornado; "
+                  "родительского пакета tasks/two_cylinder_tornado; "
                   "частицы/RK4 не воспроизводятся — все метрики замкнуты "
                   "формулами и проверены тождествами; не DNS и не прогноз"),
         "unified_principle": {
@@ -699,7 +699,7 @@ def build_protocol(p: CorkscrewParams) -> Dict[str, Any]:
             "wobble_period_s": TWO_PI / precession_omega(p),
             "v_peak1_ms": lamb_oseen_peak(p.Gamma1, p.R1)[1],
             "Gamma2_over_Gamma1": p.Gamma2 / p.Gamma1,
-            "source": "research/two_cylinder_tornado/results/results.json (design)",
+            "source": "tasks/two_cylinder_tornado/results/results.json (design)",
         },
         "verification": run_verification(p),
         "limitations": [

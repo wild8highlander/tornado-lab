@@ -72,9 +72,9 @@
     "model_diagnostics": "data/curated/model_diagnostics.csv",
     "comparison": "data/curated/descriptive_comparison.csv"
   },
-  "stage6_coupled_pairs": {
+  "coupled_pairs": {
     "status": "comparability earned per pair through the R3 forward operator",
-    "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+    "protocol_reference": "empirical/data/curated/r3_comparison.json",
     "pairs": [
       {
         "pair_id": "P1_azimuthal_shear",
@@ -90,7 +90,7 @@
         },
         "comparable": true,
         "forward_operator": "radar_reference._pair_search + polar_azimuthal_shear applied identically to both sides (see forward_operate_fields.operator)",
-        "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+        "protocol_reference": "empirical/data/curated/r3_comparison.json",
         "rationale": "both sides are now folded radial velocities on the same polar grid sampled with the same beam geometry, Nyquist treatment and shear stencil; residual differences are physical, not definitional"
       },
       {
@@ -101,7 +101,7 @@
         "model_value": 26.090988944416395,
         "comparable": true,
         "forward_operator": "beam geometry + radial projection + per-ray Nyquist folding",
-        "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+        "protocol_reference": "empirical/data/curated/r3_comparison.json",
         "rationale": "the model value is now the same folded radial-velocity extremum the radar reports; folded speeds remain an underestimate of true wind"
       },
       {
@@ -141,7 +141,7 @@
         "within_tolerance": true,
         "comparable": true,
         "forward_operator": "gate positions mapped through the same storm-frame transform as the seed; |shear|-weighted centroid on the common grid",
-        "protocol_reference": "empirical/data/curated/stage6_r3_comparison.json",
+        "protocol_reference": "empirical/data/curated/r3_comparison.json",
         "rationale": "the model vortex is seeded at the observed anchor and must hold it; the centroid offset after the run measures drift, not a seeded identity"
       }
     ]
