@@ -2,14 +2,11 @@
 
 One task that runs all 26 blocks in physics order and writes each protocol next to the code that computes it.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
-The orchestrator of the legacy ensemble: BLOCKS lists all 26 blocks in physics order (solver branches → validation → coupling → derived layer → lattice → needles → core states → two-cylinder corkscrew → master equation), FORMULA_FAMILIES maps every applied formula to its module, and the runner writes each block protocol into the owning folder's results/ (artifacts of the lab-core anchors go to lab/data/ byte-identically). --fast writes a smoke profile into tasks/data/_fast/.
+The orchestrator of the ensemble: BLOCKS lists all 26 blocks in physics order (solver branches → validation → coupling → derived layer → lattice → needles → core states → two-cylinder corkscrew → master equation), FORMULA_FAMILIES maps every applied formula to its module, and the runner writes each block protocol into the owning folder's results/ (artifacts of the lab-core anchors go to lab/data/ byte-identically). --fast writes a smoke profile into tasks/data/_fast/.
 
 ## Where it runs
 
@@ -25,7 +22,7 @@ python tasks/pipeline/pipeline.py --fast
 
 | File | Size | What it is |
 |---|---|---|
-| [`unified_results.json`](results/unified_results.json) | 5.5 KB | PHI-GYRE unified ensemble result (one task) |
+| [`unified_results.json`](results/unified_results.json) | 6.5 KB | PHI-GYRE unified ensemble result (one task) |
 
 ## Source
 

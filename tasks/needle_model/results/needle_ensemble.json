@@ -56,13 +56,7 @@
             "max_curvature": 4.590767989495142,
             "max_induced_speed": 0.0005651834702132396
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "after_one_rk2_step": {
         "model": "regularized_biot_savart_vortex_filament",
@@ -100,13 +94,7 @@
             "max_curvature": 4.590768036283748,
             "max_induced_speed": 0.0005651834488109318
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
     },
@@ -154,13 +142,7 @@
             "max_curvature": 4.590767989495142,
             "max_induced_speed": 0.00039562795230703863
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "after_one_rk2_step": {
         "model": "regularized_biot_savart_vortex_filament",
@@ -198,13 +180,7 @@
             "max_curvature": 4.590768073687488,
             "max_induced_speed": 0.000395627935188111
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
     },
@@ -252,13 +228,7 @@
             "max_curvature": 4.590767989495142,
             "max_induced_speed": 0.0003956231740826119
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "after_one_rk2_step": {
         "model": "regularized_biot_savart_vortex_filament",
@@ -296,13 +266,7 @@
             "max_curvature": 4.5907680269319915,
             "max_induced_speed": 0.0003956231355638786
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
     },
@@ -350,13 +314,7 @@
             "max_curvature": 4.590767989495142,
             "max_induced_speed": 0.0010173355215617427
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "after_one_rk2_step": {
         "model": "regularized_biot_savart_vortex_filament",
@@ -394,13 +352,7 @@
             "max_curvature": 4.590768026910027,
             "max_induced_speed": 0.0010173355065756773
           }
-        },
-        "limitations": [
-          "not a 3-D Navier-Stokes or atmospheric-FV solution",
-          "regularized Biot-Savart law with nearest-image periodic geometry",
-          "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-          "stabilization is a hypothesis; this model does not assume or prove it"
-        ]
+        }
       },
       "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589
     }

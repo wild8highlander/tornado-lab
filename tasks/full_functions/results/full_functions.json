@@ -29,7 +29,7 @@
     "note": "all quantities derived from the committed coupled-case snapshot and the curated observations; no new solver runs were needed",
     "nu_vorticity_m2_s": 0.0,
     "sounding_csv": "empirical/data/curated/moore_soundings.csv",
-    "source_fields": "lab_stages/data/r2_moore_moist_fields.npz",
+    "source_fields": "tasks/data/r2_moore_moist_fields.npz",
     "source_time_s": 1.2056217548314163,
     "storm_bearing_deg": 72.97363511176708,
     "storm_motion_east_ms": 9.107894022311257,
@@ -44,7 +44,7 @@
     "most_unstable_cin_j_kg": 0.0,
     "observation_utc": "2013-05-20T18:00:00Z",
     "precipitable_water_mm": 32.6,
-    "source": "/home/z/my-project/repo-tornado/tasks/empirical/data/curated/moore_sounding_indices.csv",
+    "source": "empirical/data/curated/moore_sounding_indices.csv",
     "station_id": "72357"
   },
   "reported_indices_utc12": {
@@ -54,7 +54,7 @@
     "most_unstable_cin_j_kg": -42.0,
     "observation_utc": "2013-05-20T12:00:00Z",
     "precipitable_water_mm": 25.9,
-    "source": "/home/z/my-project/repo-tornado/tasks/empirical/data/curated/moore_sounding_indices.csv",
+    "source": "empirical/data/curated/moore_sounding_indices.csv",
     "station_id": "72357"
   },
   "reported_indices_utc18": {
@@ -64,7 +64,7 @@
     "most_unstable_cin_j_kg": 0.0,
     "observation_utc": "2013-05-20T18:00:00Z",
     "precipitable_water_mm": 32.6,
-    "source": "/home/z/my-project/repo-tornado/tasks/empirical/data/curated/moore_sounding_indices.csv",
+    "source": "empirical/data/curated/moore_sounding_indices.csv",
     "station_id": "72357"
   },
   "srh_utc12": {

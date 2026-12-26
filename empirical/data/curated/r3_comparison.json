@@ -1,7 +1,7 @@
 {
   "case_id": "r3_moore_forward",
-  "protocol": "docs/ROADMAP.md milestone R3; flips carry a documented forward operator and written rationale (CONTRIBUTING.md rule 5)",
-  "forward_operator_module": "lab/forward_operator.py",
+  "protocol": "flips carry a documented forward operator and written rationale",
+  "forward_operator_module": "tasks/forward_operator/forward_operator.py",
   "model_grid_spacing_m": 250.0,
   "centroid_tolerance_m": 1000.0,
   "pairs": [
@@ -40,7 +40,7 @@
       "empirical_value": null,
       "model_value": null,
       "comparable": false,
-      "rationale": "the moving frame (R2) imposes the SPC-timing frame velocity as a configuration parameter; comparing it with the SPC survey speed would be circular, so no model prediction of translation is claimed"
+      "rationale": "the moving frame imposes the SPC-timing frame velocity as a configuration parameter; comparing it with the SPC survey speed would be circular, so no model prediction of translation is claimed"
     },
     {
       "pair_id": "P4_core_width",
@@ -128,11 +128,11 @@
     "common_grid_operators": true
   },
   "model_reference_case": "r2_moore_moist",
-  "model_fields": "lab_stages/data/r2_moore_moist_fields.npz",
+  "model_fields": "/home/z/my-project/repo-work/tasks/data/r2_moore_moist_fields.npz",
   "run": {
     "steps": 24,
     "grid": 24,
-    "wall_seconds": 1.0480315685272217,
+    "wall_seconds": 1.219510555267334,
     "final_time_s": 1.2056217548314163,
     "final_diagnostics": {
       "time_s": 1.2056217548314163,
@@ -193,6 +193,6 @@
       "dt_s": 0.05061901536970288,
       "cfl_estimate": 0.29984224420479844
     },
-    "fields_npz": "lab_stages/data/r2_moore_moist_fields.npz"
+    "fields_npz": "tasks/data/r2_moore_moist_fields.npz"
   }
 }

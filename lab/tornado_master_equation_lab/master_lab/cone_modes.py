@@ -1,4 +1,4 @@
-"""v13: frozen linearised anelastic NS modes in separate stepped 3D domains."""
+"""Frozen linearised anelastic NS modes in separate stepped 3D domains."""
 import numpy as np
 from scipy import linalg, sparse
 

@@ -1,8 +1,8 @@
-"""Brick 3: the analytic derivation of the needle constants and the inevitability audit.
+"""The analytic derivation of the needle constants and the inevitability audit.
 
-Brick 1 placed the needle lattice on the trunk; brick 2 put the aperture
+The needle lattice sits on the trunk and the aperture
 into the weight matrix.  Both took the owner's two torus numbers
-(``pi/1200``, ``pi/30``) as given.  Brick 3 answers the owner's demand that
+(``pi/1200``, ``pi/30``) as given.  This module shows that
 the numbers not be arbitrary: it rebuilds the needle weight matrix in
 **closed form** over the repository's own trilinear sampler, proves the
 structure the closed form forces, and audits the two constants against
@@ -217,7 +217,7 @@ def analytic_aperture_matrix(x: np.ndarray, y: np.ndarray, z: np.ndarray,
     so the row is the outer product of the repository's own (x, y) trilinear
     weights at the axis point and the closed-form z-profile weights of the
     needle span.  Rows sum to 1; constants and linear fields read exactly
-    the axis value (interior needles).  This is the exact object the brick-2
+    the axis value (interior needles).  This is the exact object the aperture
     quadrature matrix approximates.
     """
     nx, ny, nz = int(len(x)), int(len(y)), int(len(z))

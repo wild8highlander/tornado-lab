@@ -42,12 +42,11 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
 <body>
 <div class="wrap">
   <div class="crumb"><a href="../index.html">tasks/ catalog</a> / lattice</div>
-  <h1>lattice.py — RHS Jacobian lattice (2.2)</h1>
+  <h1>lattice.py — RHS Jacobian lattice</h1>
   <p class="lead">Semi-discrete RHS Jacobian of the atmospheric branch with an exact directional finite-difference check.</p>
   <div class="chips">
     <span class="chip">lattice layer</span>
     <span class="chip">blocks: lattice · (Jacobian reused by lattice_eigen and tornado_state)</span>
-    <span class="chip acc">frozen task</span>
   </div>
 
   <div class="card"><h2>What this code computes</h2><p>Assembles the semi-discrete RHS Jacobian of the atmospheric finite-volume branch (LatticeMatrix) and verifies it with the directional finite-difference check: J·v compared against the directional derivative of the RHS. The committed protocol reports the matrix shape, nonzeros and the relative/absolute directional errors.</p></div>
@@ -59,7 +58,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
 
   <div class="card"><h2>Tables</h2><div id="tables"></div></div>
 
-  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/lattice.json">lattice.json</a> (989 B)</li></ul>
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/lattice.json">lattice.json</a> (447 B)</li></ul>
     <p class="note">Protocols are immutable experimental records; a rerun reproduces
     their numeric payloads (timing/provenance fields reflect the current run).</p></div>
 
@@ -69,7 +68,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
   <a href="lattice.py">source lattice.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
 </div>
-<script type="application/json" id="data">{"block": "lattice", "status": "verified", "grid": [8, 8, 8], "matrix_shape": [3072, 3072], "nonzeros": 161776, "assembly_seconds": 0.10334491729736328, "directional_check": {"relative_error": 5.676330324717291e-08, "abs_error": 5.628350654447131e-07, "rhs_norm": 9.91547413993644}, "fd_step": 0.001, "scope": "closed-box lattice: periodic lateral, explicit wall fluxes top/bottom", "limitations": ["directional-check residual is the double-precision central-difference noise floor of the RHS (1e6-scale flux arithmetic), not a Jacobian error", "LES eddy viscosity is frozen at the state: the viscous block is exact for the molecular operator and a frozen-coefficient linearisation for SGS", "moving-wall viscous work with nonzero wall velocity and the viscous top face under a characteristic top boundary are not part of the matrix", "open characteristic lateral boundary is not part of this matrix"]}</script>
+<script type="application/json" id="data">{"block": "lattice", "status": "verified", "grid": [8, 8, 8], "matrix_shape": [3072, 3072], "nonzeros": 161776, "assembly_seconds": 0.11402559280395508, "directional_check": {"relative_error": 5.676330324717291e-08, "abs_error": 5.628350654447131e-07, "rhs_norm": 9.91547413993644}, "fd_step": 0.001, "scope": "closed-box lattice: periodic lateral, explicit wall fluxes top/bottom"}</script>
 <script>
 function fmt(v){
   if (typeof v === "number"){

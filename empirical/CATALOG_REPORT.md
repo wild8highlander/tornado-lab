@@ -1,22 +1,22 @@
-# Расширенный обзор эмпирических торнадо (SPC 1950–2025)
+# Extended overview of empirical tornadoes (SPC 1950–2025)
 
-## Объём и scope
+## Scope and coverage
 
-В каталог включены **73,458** отдельные трассы из SPC `actual_tornadoes.csv` за 1950–2025 гг. Отдельно сохранён сырой дамп `all_tornadoes.csv` с **74,956** строками, включая сегменты штатов и продолжающиеся коды округов. Сегменты не считаются новыми торнадо.
+The catalog includes **73,458** single tracks from SPC `actual_tornadoes.csv` for 1950–2025. The raw dump `all_tornadoes.csv` is kept separately with **74,956** rows, including state segments and continuing county codes. Segments are not counted as new tornadoes.
 
-Источники: [SPC WCM](https://www.spc.noaa.gov/wcm/) и [формат базы](https://www.spc.noaa.gov/wcm/data/SPC_severe_database_description.pdf). Данные являются Damage/Storm Data records, а не прямыми измерениями ветра.
+Sources: [SPC WCM](https://www.spc.noaa.gov/wcm/) and the [database format description](https://www.spc.noaa.gov/wcm/data/SPC_severe_database_description.pdf). The records are Damage/Storm Data records, not direct wind measurements.
 
-## Основные показатели
+## Headline indicators
 
-- Известный числовой рейтинг: 71,912; неизвестный (`mag=-9`): 1,546.
+- Known numeric rating: 71,912; unknown (`mag=-9`): 1,546.
 - `mag >= 3`: 3,325; `mag >= 4`: 656; `mag = 5`: 60.
-- Суммы по записям каталога: жертвы 6,341, травмы 99,311. Это суммы source records, а не независимая перепись людей.
-- Валидные координаты: 73,458; записи с длительностью: 24,162.
-- Ущерб не объединяется слепо: до 1996 года `loss` — категориальный код; в Legacy-формате с 1996 года — миллионы долларов; в extended-формате полного дампа интерпретация в долларах помечена как inferred. Ноль не обязательно означает `$0`.
+- Sums over catalog records: fatalities 6,341, injuries 99,311. These are sums of source records, not an independent census of people.
+- Valid coordinates: 73,458; records with duration: 24,162.
+- Loss values are not merged blindly: before 1996, `loss` is a categorical code; in the SPC format used from 1996 onward it is millions of dollars; in the extended full-dump schema the whole-dollar interpretation is flagged as inferred. Zero does not necessarily mean `$0`.
 
-## Десять записей с наибольшим числом жертв
+## Ten records with the most fatalities
 
-| Дата | Время | Шт. | F/EF | Жертвы | Травмы | Путь, км | Ширина, м |
+| Date | Time | State | F/EF | Fatalities | Injuries | Path, km | Width, m |
 |---|---|---|---|---|---|---|---|
 | 2011-05-22 | 16:34:00 | MO | 5 | 158 | 1150 | 34.794 | 1463.04 |
 | 1953-06-08 | 19:30:00 | MI | 5 | 116 | 844 | 30.417 | 761.695 |
@@ -29,9 +29,9 @@
 | 1971-02-21 | 16:00:00 | MS | 4 | 58 | 795 | 325.248 | 91.44 |
 | 2021-12-10 | 20:54:00 | TN | 4 | 57 | 515 | 271.223 | 2377.44 |
 
-## Десять записей с наибольшим числом травм
+## Ten records with the most injuries
 
-| Дата | Время | Шт. | F/EF | Жертвы | Травмы | Путь, км | Ширина, м |
+| Date | Time | State | F/EF | Fatalities | Injuries | Path, km | Width, m |
 |---|---|---|---|---|---|---|---|
 | 1979-04-10 | 17:50:00 | TX | 4 | 42 | 1740 | 75.478 | 1207.008 |
 | 2011-04-27 | 15:43:00 | AL | 4 | 64 | 1500 | 129.842 | 2377.44 |
@@ -44,9 +44,9 @@
 | 1953-05-11 | 16:10:00 | TX | 5 | 114 | 597 | 33.635 | 533.095 |
 | 1999-05-03 | 17:26:00 | OK | 5 | 36 | 583 | 59.546 | 1307.592 |
 
-## Десять самых длинных путей
+## Ten longest paths
 
-| Дата | Время | Шт. | F/EF | Жертвы | Травмы | Путь, км | Ширина, м |
+| Date | Time | State | F/EF | Fatalities | Injuries | Path, km | Width, m |
 |---|---|---|---|---|---|---|---|
 | 1953-03-22 | 15:00:00 | LA | 2 | 2 | 22 | 377.713 | 182.88 |
 | 1969-04-18 | 06:15:00 | GA | 2 | 0 | 30 | 350.515 | 213.055 |
@@ -59,11 +59,11 @@
 | 1975-01-12 | 10:20:00 | FL | 2 | 1 | 33 | 271.174 | 91.44 |
 | 1953-05-10 | 17:30:00 | IA | 4 | 2 | 24 | 260.714 | 91.44 |
 
-## Именованные контекстные случаи
+## Named context cases
 
-Значения ниже взяты из указанной SPC-строки полного дампа. Официальные страницы могут содержать пересмотренные значения; они не подмешиваются автоматически.
+The values below come from the cited full-dump SPC row. Official pages may carry revised values; they are not merged automatically.
 
-| Случай | Дата | Шт. | F/EF | Жертвы | Травмы | Путь, км | Ширина, м | Ущерб*, USD |
+| Case | Date | State | F/EF | Fatalities | Injuries | Path, km | Width, m | Damage*, USD |
 |---|---|---|---|---|---|---|---|---|
 | Bridge Creek–Moore/OKC (1999) | 1999-05-03 | OK | 5 | 36 | 583 | 59.546 | 1307.592 | 1,000,000,000 |
 | Greensburg (2007; SPC full-dump row) | 2007-05-04 | KS | 5 | 11 | 63 | 41.521 | 2743.2 | 250,000,000 |
@@ -72,26 +72,26 @@
 | Newcastle–Moore (2013) | 2013-05-20 | OK | 5 | 24 | 212 | 22.289 | 1737.36 | 2,000,000,000 |
 | El Reno (2013) | 2013-05-31 | OK | 3 | 8 | 26 | 26.071 | 4184.294 | 300000 |
 
-`*` Ущерб — screening-only интерпретация единиц, а не официальная сводная оценка в текущих долларах. Подробные альтернативные записи источника: `data/curated/case_source_comparisons.csv`.
+`*` Damage is a screening-only interpretation of units, not an official aggregated estimate in current dollars. Detailed alternative source records: `data/curated/case_source_comparisons.csv`.
 
-## Набор показателей
+## Indicator set
 
-Широкая таблица `data/curated/tornado_catalog.csv.gz` содержит исходные 31 поле и производные показатели: рейтинг и его неопределённость, жертвы/травмы/общие casualties, путь в милях и км, ширина в ярдах и метрах, отношение ширины к длине, координаты и haversine-расстояние, длительность, сезон, час source clock, county FIPS, роль сегмента, повторяемость `om`, QC координат/времени/единиц и флаги `mag>=3`, `mag>=4`, `mag=5`. Raw сегментный дамп сохранён в `data/curated/tornado_segment_catalog.csv.gz`.
+The wide table `data/curated/tornado_catalog.csv.gz` contains the original 31 fields plus derived indicators: rating and its uncertainty, fatalities/injuries/total casualties, path in miles and km, width in yards and meters, the width-to-path-length ratio, coordinates and the haversine distance, duration, season, source-clock hour, county FIPS, segment role, `om` repetition, coordinate/time/unit QC, and the `mag>=3`, `mag>=4`, `mag=5` flags. The raw segment dump is kept in `data/curated/tornado_segment_catalog.csv.gz`.
 
-Дополнительно созданы сводки по годам, десятилетиям, штатам, месяцам и рейтингам; длинный библиотечный файл показателей (event, NCEI aggregates, Moore soundings/radar и отдельные model diagnostics); матрица доступности данных; словарь показателей; фигура `figures/tornado_catalog_overview.png`.
+Additionally generated: summaries by year, decade, state, month, and rating; the long indicator library file (event indicators, NCEI aggregates, Moore soundings/radar, and separate model diagnostics); the data-availability matrix; the indicator dictionary; and the figure `figures/tornado_catalog_overview.png`.
 
 ## NCEI cross-check (bounded, not a complete archive)
 
-Отдельно построен NCEI–SPC review для девяти годов: 1999, 2005–2008, 2011, 2013, 2016 и 2020. В `data/curated/ncei_tornado_segments.csv` — **12,783** NCEI tornado segment rows; location и aggregate fatality tables сохранены отдельно. Кандидатные связи в `ncei_spc_candidates.csv` не являются universal crosswalk и не меняют значения источников.
+A separate NCEI–SPC review covers nine years: 1999, 2005–2008, 2011, 2013, 2016, and 2020. `data/curated/ncei_tornado_segments.csv` contains **12,783** NCEI tornado segment rows; the location and aggregate fatality tables are stored separately. The candidate links in `ncei_spc_candidates.csv` are not a universal crosswalk and do not modify source values.
 
-## Ограничения
+## Limitations
 
-1. F/EF-рейтинг — оценка по Damage, не прямое измерение ветра.
-2. `ns/sn/sg` описывают сегменты; `sg` не является флагом значительного торнадо.
-3. `om` — source-specific и уникален только внутри года; это не universal NCEI `EVENT_ID`.
-4. Координаты endpoints не заменяют детальную трассу Damage.
-5. Soundings/radar для других случаев не приобретались; их отсутствие явно отмечено в `indicator_coverage.csv`.
-6. Модельные diagnostics из Reduced lab не имеют физического mapping к этому каталогу.
-7. NCEI reconciliation ограничен девятью cross-check годами; остальные годы не загружены и не считаются согласованными.
+1. The F/EF rating is a damage-based estimate, not a direct wind measurement.
+2. `ns/sn/sg` describe segments; `sg` is not a significant-tornado flag.
+3. `om` is source-specific and unique only within a year; it is not a universal NCEI `EVENT_ID`.
+4. Endpoint coordinates do not replace the detailed damage track.
+5. Soundings/radar for other cases were not acquired; their absence is explicitly marked in `indicator_coverage.csv`.
+6. Model diagnostics are not physically comparable to this catalog without a forward mapping.
+7. The NCEI reconciliation is bounded to the nine cross-check years; other years are not downloaded and are not claimed as reconciled.
 
-Воспроизведение: `python scripts/build_tornado_catalog.py`, `python scripts/build_ncei_reconciliation.py`, затем `python scripts/build_indicator_library.py`.
+Reproduce: `python scripts/build_tornado_catalog.py`, `python scripts/build_ncei_reconciliation.py`, then `python scripts/build_indicator_library.py`.

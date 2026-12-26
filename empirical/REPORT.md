@@ -139,7 +139,7 @@ observables only. It does not show tangential tornado winds.
 ## 5. Reduced-model diagnostics and comparison boundary
 
 `scripts/compare_model.py` runs two short, reproducible configurations from the
-pre-unification solver snapshot (periodic, dimensionless spectral prototype):
+spectral solver snapshot (periodic, dimensionless prototype):
 
 - `phi_control`: 16³ grid, `Re=20`, `dt=0.02`, 25 steps, control/no rotation;
 - `phi_gyre`: the same base settings with gyre mode/rotation and gain 0.35.
@@ -198,13 +198,13 @@ nine cross-check years. NCEI county/zone segments remain separate from SPC
 whole-track rows. Candidate links are diagnostic only. Environmental and radar
 indicators remain limited to the curated Moore observations; other event fields
 are explicitly marked not acquired. Reduced-lab outputs remain descriptive-only
-and are not physically comparable to the catalog without the forward operators
-and full-scale mapping listed above; the protocol that supplies them is
-specified in `docs/ROADMAP.md` (milestones R1–R3).
+and are not physically comparable to the catalog without the forward operator
+and full-scale mapping listed above; the forward operator of
+`tasks/forward_operator/forward_operator.py` supplies the common-grid protocol.
 
-## R3 comparability flips — written rationale per pair
+## Comparability flips — written rationale per pair
 
-The forward operator (`lab_stages/forward_operator.py`) is now
+The forward operator (`tasks/forward_operator/forward_operator.py`) is
 committed: standard 4/3-earth beam geometry, radial projection
 `v_r = u sin(az) cos(el) + v cos(az) cos(el) + w sin(el)`, per-ray Nyquist
 folding `((v+V_n) mod 2Vn) − Vn`, and one common azimuthal-shear stencil
@@ -227,7 +227,7 @@ Consequences for the pairing status:
   protocol run; tolerance max(1000 m, 4·Δx)) measures the model's ability to
   hold the observed anchor, not a seeded identity.
 - **P3 (translation speed) stays `comparable=false`:** the moving frame
-  (R2) *imposes* the SPC-timing frame velocity as a configuration parameter;
+  *imposes* the SPC-timing frame velocity as a configuration parameter;
   comparing it with the SPC survey speed would be circular.
 - **P4 (core width) stays `comparable=false`:** the SPC width is a
   damage-survey width; no damage-to-wind forward model exists in this
@@ -236,4 +236,4 @@ Consequences for the pairing status:
 The descriptive-era rows in `comparison_manifest.json` (dimensionless
 prototype vs observations) remain `comparable=false` and are guarded by the
 regression test `tests/test_comparability.py`: every `comparable=true`
-coupling row must reference the committed R3 protocol entry.
+coupling row must reference the committed protocol entry.

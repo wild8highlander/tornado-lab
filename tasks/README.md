@@ -1,4 +1,4 @@
-# tasks/ — the legacy numerical ensemble, one folder per code
+# tasks/ — the ensemble, one folder per code
 
 Every Python module here has its own folder: the code, its committed run
 artifacts in `results/`, a README explaining what it computes, and a
@@ -7,11 +7,11 @@ self-contained panel (`panel.html`) that visualises those numbers.
 exchange; each block's protocols live in the folder of the code that
 computes them.
 
-The canonical home of the final formulas is [`../lab/`](../lab/README.md):
-this whole ensemble is frozen reference material, and its committed
-protocols double as the anchor protocols the master equation verifies
-against. The browser twin of the formulas is [`../app/`](../app/README.md);
-the visual catalog of this folder is [`index.html`](index.html).
+The canonical home of the final formulas is [`../lab/`](../lab/README.md);
+its committed protocols double as the anchor protocols the master
+equation verifies against. The browser twin of the formulas is
+[`../app/`](../app/README.md); the visual catalog of this folder is
+[`index.html`](index.html).
 
 ## Catalog
 

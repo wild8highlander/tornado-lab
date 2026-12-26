@@ -1,11 +1,8 @@
-# tasks/needles/ — needle antenna: grid runs and aperture ladder (2.3b)
+# tasks/needles/ — needle antenna: grid runs and aperture ladder
 
 Single-grid needle runs plus the aperture ladder: how needle signatures scale with the grid.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -13,7 +10,7 @@ Couples the needle model to the atmospheric FV branch (trilinear weights), runs 
 
 ## Where it runs
 
-Pipeline blocks: **needles (2.3b) · needle_preflight**.
+Pipeline blocks: **needles · needle_preflight**.
 
 ```bash
 python tasks/pipeline/pipeline.py --only needles

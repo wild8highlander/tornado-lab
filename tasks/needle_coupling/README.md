@@ -1,11 +1,8 @@
-# tasks/needle_coupling/ — divergence-free needle coupling to the FV branch (2.4)
+# tasks/needle_coupling/ — divergence-free needle coupling to the FV branch
 
 Grid-filtered, divergence-free needle perturbations injected into the atmospheric branch.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -13,7 +10,7 @@ Maps the needle dimensions into the atmospheric FV grid and injects divergence-f
 
 ## Where it runs
 
-Pipeline blocks: **needle_coupling (2.4)**.
+Pipeline blocks: **needle_coupling**.
 
 ```bash
 python tasks/pipeline/pipeline.py --only needle_coupling

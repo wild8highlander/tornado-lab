@@ -1,11 +1,8 @@
-# tasks/lattice_eigen/ — linearized-Euler eigenproblem (2.10)
+# tasks/lattice_eigen/ — linearized-Euler eigenproblem
 
 Linearized-Euler eigenproblem on the assembled lattice with the vortex-core closure rates.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -13,7 +10,7 @@ Solves the linearized-Euler eigenproblem on the LatticeMatrix operator: abscissa
 
 ## Where it runs
 
-Pipeline blocks: **lattice_eigen (2.10)**.
+Pipeline blocks: **lattice_eigen**.
 
 ```bash
 python tasks/pipeline/pipeline.py --only lattice_eigen
@@ -23,7 +20,7 @@ python tasks/pipeline/pipeline.py --only lattice_eigen
 
 | File | Size | What it is |
 |---|---|---|
-| [`lattice_eigen.json`](results/lattice_eigen.json) | 23.1 KB | committed protocol |
+| [`lattice_eigen.json`](results/lattice_eigen.json) | 21.8 KB | committed protocol |
 
 ## Source
 

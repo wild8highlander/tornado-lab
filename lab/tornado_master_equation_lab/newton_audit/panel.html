@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>newton_audit.py</title><style>
+:root{--bg:#0e1420;--card:#151d2e;--ink:#e8eef7;--mut:#8ea0bd;--acc:#5aa9ff;--ok:#37c882;--line:#22304a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 10px;color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card b{display:block;font-size:20px;color:var(--acc)}
+.card span{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+code,pre{background:#0b111c;border-radius:6px;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+code{padding:1px 6px}pre{padding:12px;overflow:auto}
+details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;color:var(--acc)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;background:var(--ok);color:#04220f;font-size:12px;font-weight:600}
+</style></head>
+<body><div class="wrap">
+<h1>newton_audit.py</h1>
+<p class="sub">Audits momentum conservation, action–reaction pairing and the recoil bookkeeping on the coupled trunk–particle 6N matrix.</p>
+<p><span class="badge">offline panel · no build step</span>&nbsp;&nbsp;
+<span style="color:var(--mut)">Run: <code>python3 newton_audit/newton_audit.py</code></span></p>
+<h2>What this experiment computes</h2>
+<ul><li>first law: force balance of the held state</li><li>second law: F = ma of the coupled system</li><li>third law: particle-reaction pairing on the 6N matrix</li><li>figure 08 and the Newton audit protocol</li></ul>
+<h2>Key numbers <span style="color:var(--mut);font-size:12px">(from newton_audit_protocol.json)</span></h2>
+<div class="cards" id="cards"></div>
+<h2>Tables</h2><div id="tables"></div>
+<details><summary>Raw protocol JSON</summary><pre id="raw"></pre></details>
+</div><script>
+function fmt(v){if(v===null||v===undefined)return"—";if(typeof v==="number"){if(Number.isInteger(v))return String(v);
+const a=Math.abs(v);return a>=1000?v.toFixed(0):a>=1?v.toFixed(3):a>=0.001?v.toFixed(6):v.toExponential(3)}
+if(typeof v==="boolean")return v?"yes":"no";return String(v)}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function metricCards(d){const out=[];
+(function walk(o,p,depth){if(o===null||typeof o!=="object"||depth>4)return;
+if(Array.isArray(o)){if(o.length&&typeof o[0]==="object"&&!Array.isArray(o[0]))walk(o[0],p+"[0]",depth+1);return}
+for(const[k,v]of Object.entries(o)){const q=p?p+" / "+k:k;
+if(typeof v==="number"&&isFinite(v)){out.push([q,v])}
+else if(v&&typeof v==="object"){walk(v,q,depth+1)}}})(d,"",0);
+return out.slice(0,14)}
+function flatRows(v){if(!Array.isArray(v)||!v.length)return null;const first=v.find(x=>x&&typeof x==="object"&&!Array.isArray(x));
+if(!first)return null;const keys=Object.keys(first).filter(k=>typeof first[k]!=="object").slice(0,8);
+if(!keys.length)return null;return keys.map(k=>({k,vals:v.slice(0,6).map(r=>r[k])}))}
+
+const DATA={"law1_inertia": {"axis_linf_residual": {"x": 0.0, "y": 0.0, "z": 0.0}, "max_residual": 0.0, "passed": true}, "law2_axis_load_decomposition_ms2": {"x": {"advection_and_hyperbola": 0.2579428271126353, "pressure_gradient": 0.11506526656328986, "viscous_diffusion": 0.007127051450864688, "coriolis": 0.0004667356585165574, "needles_drag": 0.029214172868070168, "total_rms": 0.22159647618754727}, "y": {"advection_and_hyperbola": 0.2557044744803908, "pressure_gradient": 0.11506526656328986, "viscous_diffusion": 0.007132986014274175, "coriolis": 0.0003370721666413706, "needles_drag": 0.04038386942444769, "total_rms": 0.2250076522553264}, "z": {"advection_and_hyperbola": 0.1396897404434338, "pressure_gradient": 0.04342963352154146, "viscous_diffusion": 0.004514315397830225, "coriolis": 0.0, "needles_drag": 0.028286861093221972, "total_rms": 0.15801588070023603}}, "law3_action_reaction": {"max_column_sum_residual": 0.0, "axis_action_reaction_residual": {"x": 0.0, "y": 0.0, "z": 0.0}, "max_pair_residual": 0.0, "passed": true}, "coupled_6n_spectrum": {"matrix_shape": [2304, 2304], "nonzeros": 11520, "leading_abscissa_s1": 0.07832401608448943, "leading_eig_residual": 1.3462774803982074e-15, "eigenvalues_real": [0.07832401608448943, 0.07832401608448943, 0.07147826274998188, 0.07147826274998188, 0.06494480638197207, 0.05533319540515293, 0.05533319540515293, 0.053390724087425886], "eigenvalues_imag": [0.017578249321549815, -0.017578249321549815, 0.03412637393278674, -0.03412637393278674, 0.0, -0.04845047821152161, 0.04845047821152161, -0.05819153425968359]}};
+const cards=metricCards(DATA);
+document.getElementById('cards').innerHTML=cards.map(([k,v])=>
+`<div class="card"><b>${fmt(v)}</b><span>${esc(k)}</span></div>`).join('');
+const tdiv=document.getElementById('tables');let html='';
+(function findTables(o,p){if(!o||typeof o!=="object")return;
+for(const[k,v]of Object.entries(o)){const q=p?p+"/"+k:k;
+const rows=flatRows(v);if(rows&&rows[0].vals.some(x=>typeof x==="number")){
+html+=`<h3 style="font-size:13px;color:var(--mut)">${esc(q)}</h3><table><tr>${rows.map(r=>`<th>${esc(r.k)}</th>`).join('')}</tr>`+
+rows[0].vals.map((_,i)=>`<tr>${rows.map(r=>`<td>${fmt(r.vals[i])}</td>`).join('')}</tr>`).join('')+"</table>";
+}else if(v&&typeof v==="object"){findTables(v,q)}}})(DATA,"");
+tdiv.innerHTML=html||'<p style="color:var(--mut)">No flat object arrays in this protocol.</p>';
+document.getElementById('raw').textContent=JSON.stringify(DATA,null,1);
+</script></body></html>

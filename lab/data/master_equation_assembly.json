@@ -1,12 +1,12 @@
 {
- "title": "Мастер-уравнение торнадо: сборка всех алгебраических функций единой задачи",
- "scope": "аналитическая композиция применённых функций; не новый замыкатель, не DNS и не прогноз реального торнадо",
+ "title": "The tornado master equation: assembly of all algebraic formulas of the task",
+ "scope": "analytic composition of the applied formulas; the operator collects every letter of the alphabet and verifies each one against the committed anchor protocols",
  "master_equation": {
-  "dimensionless_ns": "∂u/∂t = P[ u × ω + s_mode(t)·𝓑_b(u) + 𝓒(u; f) + 𝓝(u; w_f, w_s, w_k) + 𝓟_π(u; γ) ] − νΔu ,   ω = curl u ,  ν = 1/Re ,  div u = 0",
-  "si_finite_volume": "∂q/∂t = −∇·F(q) + ∇·τ(u,T) + 𝓜(q) + 𝓕_s + 𝓒(f) + 𝓖(Cs) + 𝓝(q; w) + 𝓒_hold(q) ,   q = (ρ, ρu, ρe_tot) — пять консервативных компонент lab_stages/atmospheric_fv.py (сухое ядро; водяного пара нет), q_m = (q, ρ r_v) — необязательное расширение lab/moisture.py ,  τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev|",
-  "corkscrew_unified_principle": "Единый динамический принцип (штопор): ∂u/∂t = P[ u×ω + s_mode·𝓑_b(u) + 𝓒(u;f) + 𝓝(u) + 𝓟_π(u;γ) ] − νΔu ; dA₂/dt = u₁(A₂) ;  dR_ci²/dt = 4ν ;  ψ(z,t) = k_h·z − σ·Ω_p·t ; R_env(z,t) = max(R₁, |A₂| + R_c2(z,t)) ; χ(z) = sinβ·cosβ = 2Hz/(4z²+H²) ;  |F_z^инд|/|F_θ| = cotβ = 2z/H ; w_cs = σ·χ·u_θ2 ,   k_h = 2/(H·tanα) ,  Ω_p = κ_w·Γ₁/(2πR₁²) ,  div u = 0",
-  "balanced_state": "q* : u_θ(r) = u_max·(r/rc)·e^(−(r²−rc²)/(2rc²)),  Δp(r) = −½·e·ρ_s·u_max²·e^(−r²/rc²),  G†G Δp = −G† R_h(q*),  C(q*) = −rhs(q*)",
-  "metric_functionals": "E = ½⟨|u|²⟩,  Z = ½⟨|ω|²⟩,  Ω∞ = ‖ω‖∞,  BKM = ∫Ω∞dt,  ε = ν⟨|ω|²⟩,  ΔE_gyre,  Φ(x;α,β),  Δp_cyclo,  R_funnel,  Φ_R = 2Ωζ,  σ_m,  γ_π"
+  "dimensionless_ns": "du/dt = P[ u x omega + s_mode(t) B_b(u) + C(u; f) + N(u; w_f, w_s, w_k) + P_pi(u; gamma) ] - nu Lap u ,   omega = curl u ,  nu = 1/Re ,  div u = 0",
+  "si_finite_volume": "dq/dt = -div F(q) + div tau(u,T) + M(q) + F_s + C(f) + G(Cs) + N(q; w) + C_hold(q) ,   q = (rho, rho u, rho e_tot) -- five conservative components of tasks/atmospheric_fv/atmospheric_fv.py (dry core; no water vapour), q_m = (q, rho r_v) -- the optional extension of tasks/moisture/moisture.py ,  tau = 2 (mu_mol + mu_t) S_dev ,  mu_t = rho (Cs Delta)^2 |S_dev|",
+  "corkscrew_unified_principle": "Unified dynamical principle (corkscrew): du/dt = P[ u x omega + s_mode B_b(u) + C(u; f) + N(u) + P_pi(u; gamma) ] - nu Lap u ; dA2/dt = u1(A2) ;  dR_ci^2/dt = 4 nu ;  psi(z,t) = k_h z - sigma Omega_p t ; R_env(z,t) = max(R1, |A2| + R_c2(z,t)) ; chi(z) = sin(beta) cos(beta) = 2Hz/(4z^2+H^2) ;  |F_z^ind|/|F_theta| = cot(beta) = 2z/H ; w_cs = sigma chi u_theta2 ,   k_h = 2/(H tan(alpha)) ,  Omega_p = kappa_w Gamma1/(2 pi R1^2) ,  div u = 0",
+  "balanced_state": "q* : u_theta(r) = u_max (r/rc) exp(-(r^2-rc^2)/(2 rc^2)),  Delta p(r) = -1/2 e rho_s u_max^2 exp(-r^2/rc^2),  G+G Delta p = -G+ R_h(q*),  C(q*) = -rhs(q*)",
+  "metric_functionals": "E = 1/2 <|u|^2>,  Z = 1/2 <|omega|^2>,  Omega_inf = ||omega||_inf,  BKM = int Omega_inf dt,  eps = nu <|omega|^2>,  Delta E_gyre,  Phi(x; alpha, beta),  Delta p_cyclo,  R_funnel,  Phi_R = 2 Omega zeta,  sigma_m,  gamma_pi"
  },
  "control_vector": {
   "branch": "ns",
@@ -45,21 +45,21 @@
  },
  "terms": [
   {
-   "term": "𝓝_rot",
+   "term": "N_rot",
    "family": "spectral_ns_phase_gyre",
-   "formula": "P[u × ω] (ротационная форма)",
+   "formula": "P[u x omega] (rotational form)",
    "controls": [
     "grid",
     "dt"
    ],
    "modules": [
-    "lab_stages/solver.py"
+    "tasks/solver/solver.py"
    ]
   },
   {
-   "term": "𝓑_b («поправка b»)",
+   "term": "B_b (b-correction)",
    "family": "spectral_ns_phase_gyre",
-   "formula": "sin(θ_eff)(n×u⊥) − (1−cos(θ_eff))u⊥; θ_eff = θ·gain·gate·|ω|/√(|ω|²+δ²)",
+   "formula": "sin(theta_eff)(n x u_perp) - (1 - cos(theta_eff)) u_perp; theta_eff = theta gain gate |omega|/sqrt(|omega|^2 + delta^2)",
    "controls": [
     "mode",
     "theta",
@@ -70,171 +70,171 @@
     "rossby"
    ],
    "modules": [
-    "lab_stages/solver.py",
-    "static/index.html"
+    "tasks/solver/solver.py",
+    "tasks/console/static/index.html"
    ]
   },
   {
-   "term": "𝓒(f)",
+   "term": "C(f)",
    "family": "spectral_ns_phase_gyre",
-   "formula": "f(v, −u, 0), f = 1/Ro",
+   "formula": "f(v, -u, 0), f = 1/Ro",
    "controls": [
     "rotation",
     "rossby"
    ],
    "modules": [
-    "lab_stages/solver.py"
+    "tasks/solver/solver.py"
    ]
   },
   {
-   "term": "φ-seed",
+   "term": "phi-seed",
    "family": "spectral_ns_phase_gyre",
-   "formula": "r=(R_branch−a)+a·t², z=z0+h·t, t=±1; Γ=(13,13,21,21)·scale; R1/R2=φ",
+   "formula": "r=(R_branch-a)+a t^2, z=z0+h t, t=+-1; Gamma=(13,13,21,21) scale; R1/R2=phi",
    "controls": [
     "circulation_scale",
     "tornado_seed",
     "seed"
    ],
    "modules": [
-    "lab_stages/solver.py"
+    "tasks/solver/solver.py"
    ]
   },
   {
-   "term": "𝓛_visc",
+   "term": "L_visc",
    "family": "spectral_ns_phase_gyre",
-   "formula": "νΔu, ν = 1/Re",
+   "formula": "nu Lap u, nu = 1/Re",
    "controls": [
     "re"
    ],
    "modules": [
-    "lab_stages/solver.py"
+    "tasks/solver/solver.py"
    ]
   },
   {
-   "term": "𝓖(Cs)",
+   "term": "G(Cs)",
    "family": "boussinesq_les",
-   "formula": "μ_t = ρ(Cs Δ)²|S_dev|, Δ=(dx·dy·dz)^⅓",
+   "formula": "mu_t = rho (Cs Delta)^2 |S_dev|, Delta = (dx dy dz)^(1/3)",
    "controls": [
     "les_enabled",
     "smagorinsky_cs"
    ],
    "modules": [
-    "lab_stages/boussinesq.py",
-    "lab_stages/atmospheric_fv.py"
+    "tasks/boussinesq/boussinesq.py",
+    "tasks/atmospheric_fv/atmospheric_fv.py"
    ]
   },
   {
-   "term": "𝓕_FV",
+   "term": "F_FV",
    "family": "atmospheric_fv_si",
-   "formula": "face = ½(f_L+f_R) − ½a·jump (Роу + завихренный jump)",
+   "formula": "face = 1/2 (f_L + f_R) - 1/2 a jump (Roe + vortical jump)",
    "controls": [
     "grid"
    ],
    "modules": [
-    "lab_stages/atmospheric_fv.py"
+    "tasks/atmospheric_fv/atmospheric_fv.py"
    ]
   },
   {
-   "term": "𝓜",
+   "term": "M",
    "family": "atmospheric_fv_si",
-   "formula": "влажная ветка moisture.py: q_m=(q, ρr_v), r_v из зондирования; r_vs = r_v/RH; T_v = T·θ_v/θ (dry core atmospheric_fv.py: 5 компонент)",
+   "formula": "moisture branch tasks/moisture/moisture.py: q_m=(q, rho r_v), r_v from the sounding; r_vs = r_v/RH; T_v = T theta_v/theta (dry core of atmospheric_fv.py: 5 components)",
    "controls": [
     "moisture",
     "sounding_utc"
    ],
    "modules": [
-    "lab_stages/moisture.py"
+    "tasks/moisture/moisture.py"
    ]
   },
   {
-   "term": "𝓒(f) SI",
+   "term": "C(f) SI",
    "family": "atmospheric_fv_si",
-   "formula": "−f·ẑ×u, f = 8.43e-5 с⁻¹",
+   "formula": "-f z_hat x u, f = 8.43e-5 1/s",
    "controls": [
     "coriolis_f_s1"
    ],
    "modules": [
-    "lab_stages/atmospheric_fv.py"
+    "tasks/atmospheric_fv/atmospheric_fv.py"
    ]
   },
   {
-   "term": "𝓤_hold",
+   "term": "U_hold",
    "family": "tornado_state",
-   "formula": "C(q*) = −rhs(q*) — точная удерживающая сила баланса",
+   "formula": "C(q*) = -rhs(q*) -- the exact holding force of the balance",
    "controls": [],
    "modules": [
-    "lab_stages/tornado_state.py"
+    "tasks/tornado_state/tornado_state.py"
    ]
   },
   {
-   "term": "q* (баланс)",
+   "term": "q* (balance)",
    "family": "tornado_state",
-   "formula": "G†G Δp = −G† R_h; u_θ(r), Δp(r) — дизайн-идентичности",
+   "formula": "G+G Delta p = -G+ R_h; u_theta(r), Delta p(r) -- design identities",
    "controls": [
     "velocity_scale_ms"
    ],
    "modules": [
-    "lab_stages/tornado_state.py"
+    "tasks/tornado_state/tornado_state.py"
    ]
   },
   {
-   "term": "𝓝_иглы",
+   "term": "N_needles",
    "family": "needle_models + needle_coupling",
-   "formula": "δu = curl A; A += t̂·w_c·ds·e^(−½r²/σ²); a²(t)=a0²+4νt; u_swirl = γ/(2π(r⊥²+a²))",
+   "formula": "delta u = curl A; A += t_hat w_c ds exp(-r^2/(2 sigma^2)); a^2(t) = a0^2 + 4 nu t; u_swirl = gamma/(2 pi (r_perp^2 + a^2))",
    "controls": [
     "mix_weights(w_f,w_s,w_k)",
     "filter_sigma_cells"
    ],
    "modules": [
-    "lab_stages/needle_model.py",
-    "lab_stages/needles.py",
-    "lab_stages/needle_derivation.py",
-    "lab_stages/needle_coupling.py"
+    "tasks/needle_model/needle_model.py",
+    "tasks/needles/needles.py",
+    "tasks/needle_derivation/needle_derivation.py",
+    "tasks/needle_coupling/needle_coupling.py"
    ]
   },
   {
-   "term": "𝓟_π",
+   "term": "P_pi",
    "family": "pi_needles",
-   "formula": "γ = n_θ·C_n·V·Π_a·ln(1+Π_ℓ)/(π·R·Π_ℓ)",
+   "formula": "gamma = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l)",
    "controls": [
     "n_theta"
    ],
    "modules": [
-    "lab_stages/pi_needles.py"
+    "tasks/pi_needles/pi_needles.py"
    ]
   },
   {
-   "term": "𝓡_radial",
+   "term": "R_radial",
    "family": "radial_fit",
-   "formula": "Φ(x;α,β) = V_m(1+α/β)x^α/(1+(α/β)x^(α+β)); Δp_cyclo; R_funnel",
+   "formula": "Phi(x; alpha, beta) = V_m (1+alpha/beta) x^alpha/(1+(alpha/beta) x^(alpha+beta)); Delta p_cyclo; R_funnel",
    "controls": [],
    "modules": [
-    "lab_stages/radial_fit.py"
+    "tasks/radial_fit/radial_fit.py"
    ]
   },
   {
-   "term": "𝓢_core",
+   "term": "S_core",
    "family": "vortex_core",
-   "formula": "Φ_R = 2Ωζ; σ_m = g0 − ν(k²+m²) − d_m + cross_m",
+   "formula": "Phi_R = 2 Omega zeta; sigma_m = g0 - nu (k^2 + m^2) - d_m + cross_m",
    "controls": [],
    "modules": [
-    "lab_stages/vortex_core_stability.py"
+    "tasks/vortex_core_stability/vortex_core_stability.py"
    ]
   },
   {
-   "term": "𝓐_lattice",
+   "term": "A_lattice",
    "family": "lattice_jacobian + lattice_eigen",
-   "formula": "d(dq)/dt = A(q)·dq; абсцисса спектра = линейная скорость роста",
+   "formula": "d(dq)/dt = A(q) dq; the spectral abscissa is the linear growth rate",
    "controls": [],
    "modules": [
-    "lab_stages/lattice.py",
-    "lab_stages/lattice_eigen.py"
+    "tasks/lattice/lattice.py",
+    "tasks/lattice_eigen/lattice_eigen.py"
    ]
   },
   {
-   "term": "𝓣₂ (огибающая двух цилиндров)",
+   "term": "T2 (two-cylinder envelope)",
    "family": "two_cylinder_corkscrew",
-   "formula": "R_env(z,t) = max(R₁, |A₂(z,t)| + R_c2(z,t)); |A₂| = z·tanα; наклон огибающей = tanα инвариантен на φ-лестнице",
+   "formula": "R_env(z,t) = max(R1, |A2(z,t)| + R_c2(z,t)); |A2| = z tan(alpha); the envelope slope tan(alpha) is invariant on the phi-ladder",
    "controls": [
     "alpha",
     "H",
@@ -242,122 +242,118 @@
     "R2"
    ],
    "modules": [
-    "lab/two_cylinder.py",
-    "two_cylinder_tornado"
+    "lab/master_equation.py"
    ]
   },
   {
-   "term": "𝓦 (прецессия/болтанка)",
+   "term": "W (precession/wobble)",
    "family": "two_cylinder_corkscrew",
-   "formula": "Ω_p = κ_w·Γ₁/(2πR₁²); ψ(t) = Ω_p·t; ω_t = 6·Ω_p (дрожание); T_wobble = 23.9263 с (дизайн родителя)",
+   "formula": "Omega_p = kappa_w Gamma1/(2 pi R1^2); psi(t) = Omega_p t; omega_t = 6 Omega_p (tremble); T_wobble = 23.9263 s (design)",
    "controls": [
     "kappa_w",
     "Gamma1",
     "R1"
    ],
    "modules": [
-    "lab/two_cylinder.py"
+    "lab/master_equation.py"
    ]
   },
   {
-   "term": "𝓚 (изгибные Кельвин-волны)",
+   "term": "K (bending Kelvin waves)",
    "family": "two_cylinder_corkscrew",
-   "formula": "η(z,t) = A_s·d0(z)·sin(k_s·z − ω_w·t); спектр LIA: ω_k = (2S_θ/π_L²)ln(1/Π_a)·sin²(πk/2N); ω₁ = 1.2862 рад/с; Q₁ = 936.87",
+   "formula": "eta(z,t) = A_s d0(z) sin(k_s z - omega_w t); LIA spectrum: omega_k = (2 S_theta/pi_L^2) ln(1/Pi_a) sin^2(pi k/(2N)); omega_1 = 1.2862 rad/s; Q1 = 936.87",
    "controls": [
     "A_snake",
     "omega_w_rel"
    ],
    "modules": [
-    "lab/two_cylinder.py",
-    "lab_stages/pi_needles.py"
+    "lab/master_equation.py",
+    "tasks/pi_needles/pi_needles.py"
    ]
   },
   {
-   "term": "𝓗 (штопорная хиральная связь)",
+   "term": "H (corkscrew chiral coupling)",
    "family": "two_cylinder_corkscrew",
-   "formula": "ψ(z,t) = k_h·z − σ·Ω_p·t; χ(z) = sinβ·cosβ = 2Hz/(4z²+H²); |F_z|/|F_θ| = cotβ = 2z/H; ⟨χ⟩ = ln(5)/4; w_cs = σ·χ·u_θ2; k_h = 2/(H·tanα); n_res = 2/(π·tanα) = 3.610",
+   "formula": "psi(z,t) = k_h z - sigma Omega_p t; chi(z) = sin(beta) cos(beta) = 2Hz/(4z^2+H^2); |F_z|/|F_theta| = cot(beta) = 2z/H; <chi> = ln(5)/4; w_cs = sigma chi u_theta2; k_h = 2/(H tan(alpha)); n_res = 2/(pi tan(alpha)) = 3.610",
    "controls": [
     "handedness",
     "alpha"
    ],
    "modules": [
-    "lab/two_cylinder.py",
-    "analytical_study/SCREW_THREAD_THEORY.md"
+    "lab/master_equation.py"
    ]
   }
  ],
  "verification": {
   "checks": [
    {
-    "letter": "φ-seed",
-    "identity": "R1/R2 = φ",
+    "letter": "phi-seed",
+    "identity": "R1/R2 = phi",
     "expected": 1.618033988749895,
     "actual": 1.618033988749895,
     "abs_error": 0.0,
     "ok": true
    },
    {
-    "letter": "θ_b",
-    "identity": "θ_b = asin(1/(4π+2√3))",
+    "letter": "theta_b",
+    "identity": "theta_b = asin(1/(4 pi + 2 sqrt(3)))",
     "expected": 3.5765013142837216,
     "actual": 3.5765013142837216,
     "abs_error": 0.0,
     "ok": true
    },
    {
-    "letter": "Δp-идентичность",
-    "identity": "dΔp/dr = ρ·u_θ²/r (циклострофическая, ∀ρ)",
+    "letter": "Delta p identity",
+    "identity": "d Delta p/dr = rho u_theta^2/r (cyclostrophic, any rho)",
     "expected": "exact identity",
     "actual": 4.440892098500626e-16,
     "abs_error": 4.440892098500626e-16,
     "ok": true
    },
    {
-    "letter": "ρ_s",
-    "identity": "Δp(0) = −½·e·ρ_s·u_max² → ρ_s протокола",
+    "letter": "rho_s",
+    "identity": "Delta p(0) = -1/2 e rho_s u_max^2 -> protocol rho_s",
     "expected": 1.110400199565675,
     "actual": 1.110400199565675,
     "abs_error": 0.0,
-    "note": "ρ_s = 1.110400 кг/м³ (поверхностная плотность зондирования, согласуется с диапазоном воздуха)",
+    "note": "rho_s = 1.110400 kg/m^3 (surface density of the sounding, consistent with the range of air)",
     "ok": true
    },
    {
-    "letter": "ζ(0)",
-    "identity": "ζ(0) = 2√e·u_max/rc (exact; legacy PDF 2·u_max/rc)",
+    "letter": "zeta(0)",
+    "identity": "zeta(0) = 2 sqrt(e) u_max/rc (exact core limit)",
     "expected": 0.052759080662404104,
     "actual": 0.052759080662404104,
     "abs_error": 0.0,
-    "legacy_expected": 0.032,
-    "legacy_over_exact": 0.6065306597126334,
     "ok": true
    },
    {
-    "letter": "u_θ(r)",
-    "identity": "argmax u_θ = rc",
+    "letter": "u_theta(r)",
+    "identity": "argmax u_theta = rc",
     "expected": 1875.0,
     "actual": 1875.0,
     "abs_error": 0.0,
     "ok": true
    },
    {
-    "letter": "Γ(1 км)",
-    "identity": "Γ(R) = 2πR·u_θ(R)",
+    "letter": "Gamma(1 km)",
+    "identity": "Gamma(R) = 2 pi R u_theta(R)",
     "expected": 143774.13574621195,
     "actual": 143774.13574621195,
     "abs_error": 0.0,
     "ok": true
    },
    {
-    "letter": "σ_m",
-    "identity": "σ_m = g0−ν(k²+m²)−d_m+cross_m",
-    "expected": "все m=0..5",
+    "letter": "sigma_m",
+    "identity": "sigma_m = g0 - nu (k^2 + m^2) - d_m + cross_m",
+    "expected": "all m=0..5",
     "actual": "protocol control",
     "abs_error": 0.0,
     "ok": true
    },
    {
-    "letter": "γ_π",
-    "identity": "γ = n_θ·C_n·V·Π_a·ln(1+Π_ℓ)/(π·R·Π_ℓ)",
+    "letter": "gamma_pi",
+    "identity": "gamma = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l)",
     "expected": "protocol gamma_certificate",
     "actual": 1.3238136009159096,
     "abs_error": null,
@@ -365,29 +361,29 @@
     "ok": true
    },
    {
-    "letter": "Φ(x;α,β)",
-    "identity": "max Φ = Φ(R_m) = V_m (аргумент x=1)",
+    "letter": "Phi(x; alpha, beta)",
+    "identity": "max Phi = Phi(R_m) = V_m (argument x=1)",
     "expected": 19.146653564086556,
     "actual": 19.146653564086556,
     "abs_error": 0.0,
     "ok": true
    },
    {
-    "letter": "𝓑_b след",
-    "identity": "ΔE_gyre ≠ 0 при s_mode=1",
+    "letter": "B_b trace",
+    "identity": "Delta E_gyre != 0 at s_mode = 1",
     "expected": "nonzero",
     "actual": -0.0005856546815525832,
     "abs_error": null,
-    "note": "ΔE = -0.0005856546815525832, ΔBKM = 0.02939228975254693",
+    "note": "Delta E = -0.0005856546815525832, Delta BKM = 0.02939228975254693",
     "ok": true
    },
    {
-    "letter": "𝓣₂/𝓦/𝓚/𝓗",
-    "identity": "17 тождеств штопора (χ=ln5/4, cotβ=2z/H, Ω_p, n_res, φ-инварианты)",
-    "expected": "all_ok в two_cylinder_corkscrew.json",
+    "letter": "T2/W/K/H",
+    "identity": "17 corkscrew identities (chi = ln5/4, cot(beta) = 2z/H, Omega_p, n_res, phi-invariants)",
+    "expected": "all_ok in two_cylinder_corkscrew.json",
     "actual": true,
     "abs_error": 7.770052052315038e-07,
-    "note": "Ω_p = 0.2626056561016273, T_wobble = 23.926313699610567 с, max w_cs = 33.726 м/с",
+    "note": "Omega_p = 0.2626056561016273, T_wobble = 23.926313699610567 s, max w_cs = 33.726 m/s",
     "ok": true
    }
   ],

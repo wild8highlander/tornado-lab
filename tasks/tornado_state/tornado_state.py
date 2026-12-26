@@ -1,10 +1,10 @@
 """The tornado construction set — balanced tornado states on the lattice.
 
 Purpose.  The laboratory so far *diagnoses* and *linearises* the repository's
-tornado-capable dynamics (2.1-2.5).  This brick *constructs*: it builds a
+tornado-capable dynamics.  This module *constructs*: it builds a
 full tornado state — rotation, gradient-wind pressure deficit, background
 tracer — directly on the repository's own finite-volume lattice, balances it
-against the repository's own RHS, and hands the state to the repaired 2.2
+against the repository's own RHS, and hands the state to the assembled
 lattice matrix for linear analysis.  The deliverable is the mathematical
 form: a tornado the lattice can hold, perturb and analyse.
 
@@ -42,10 +42,10 @@ radial balance carries the ``O(Delta rho / rho)`` stratification error aloft
 (~15 % over the 3 km Moore column), which the depth-uniform least-squares
 correction distributes.  A fully consistent stratified warm-core state
 needs a density perturbation (``rho' = -(1/g) dz p'``) — a documented next
-step, not part of this brick.
+step, not part of this module.
 
 Scope: the closed-box lattice (periodic lateral, wall top/bottom) — the
-same configuration the 2.2 matrix is exact on.
+same configuration the lattice matrix is exact on.
 """
 from __future__ import annotations
 
@@ -510,7 +510,7 @@ def residual_decomposition(sim: AtmosphericFiniteVolume,
 
 
 # ---------------------------------------------------------------------------
-# surface heat flux: the convective driving knob (brick 2.6b)
+# surface heat flux: the convective driving knob
 # ---------------------------------------------------------------------------
 class SurfaceHeatedAtmosphere(object):
     """Mixin: prescribed surface heat flux on the bottom wall.
@@ -524,7 +524,7 @@ class SurfaceHeatedAtmosphere(object):
     source in the bottom cell is ``+F/dz`` [W m^-3], so the rest state
     heats at the exact rate ``dE/dt = F/dz`` and ``dT/dt = F / (rho cv dz)``
     — tested.  With ``F = 0`` the parent behaviour is bit-for-bit unchanged.
-    The 2.2 conduction Jacobian is unaffected: ``F`` is prescribed, not a
+    The conduction Jacobian is unaffected: ``F`` is prescribed, not a
     state function.
     """
 

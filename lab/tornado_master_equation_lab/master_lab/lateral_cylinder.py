@@ -1,8 +1,7 @@
-"""Оператор бокового цилиндра S_cyl, переводящий ствол в коническую конструкцию.
+"""Lateral-cylinder operator S_cyl shaping the trunk into a conical structure.
 
-Реализует геометрическую огибающую W_cyl(r, z), радиальный приток, сдвиг закрутки
-и перекрёстное взаимодействие с основным стволом (в том числе вычисление числа
-закрутки / Swirl ratio S).
+Implements the geometric envelope W_cyl(r, z), radial inflow, swirl shear
+and cross-interaction with the main trunk (including the swirl ratio S).
 """
 
 from __future__ import annotations
@@ -13,12 +12,12 @@ from .config import ControlVector
 
 
 def lateral_cylinder_envelope(R: np.ndarray, Z: np.ndarray, cfg: ControlVector) -> np.ndarray:
-    """Гладкая пространственная маска бокового цилиндра W_cyl(r, z) ∈ [0, 1]."""
+    """Smooth spatial mask of the lateral cylinder W_cyl(r, z) ∈ [0, 1]."""
     if not cfg.cyl_enabled:
         return np.zeros_like(R)
 
     radial = np.exp(-0.5 * ((R - cfg.R_cyl_m) / max(cfg.cyl_thickness_m, 1e-6)) ** 2)
-    # Гладкие границы по высоте [cyl_z_min_m, cyl_z_max_m]
+    # Smooth vertical bounds [cyl_z_min_m, cyl_z_max_m]
     h_scale = max(0.08 * (cfg.cyl_z_max_m - cfg.cyl_z_min_m), 10.0)
     z_low = 0.5 * (1.0 + np.tanh((Z - cfg.cyl_z_min_m) / h_scale))
     z_high = 0.5 * (1.0 - np.tanh((Z - cfg.cyl_z_max_m) / h_scale))
@@ -26,15 +25,15 @@ def lateral_cylinder_envelope(R: np.ndarray, Z: np.ndarray, cfg: ControlVector) 
 
 
 def lateral_cylinder_velocity(R: np.ndarray, Z: np.ndarray, cfg: ControlVector) -> dict:
-    """Индуцированное поле скорости бокового цилиндра u_cyl(r, z)."""
+    """Velocity field induced by the lateral cylinder u_cyl(r, z)."""
     W = lateral_cylinder_envelope(R, Z, cfg)
-    # Профиль притока: усиливается у земли (пограничный слой), ослабевает к верхней кромке
+    # Inflow profile: amplified near the ground (boundary layer), weakening toward the top edge
     z_norm = np.clip((Z - cfg.cyl_z_min_m) / max(cfg.cyl_z_max_m - cfg.cyl_z_min_m, 1.0), 0.0, 1.0)
     inflow_height_weight = 1.0 - 0.65 * z_norm
 
     u_r_cyl = -cfg.u_inflow_ms * inflow_height_weight * W
     u_theta_cyl = cfg.cyl_swirl_boost * cfg.u_inflow_ms * np.sqrt(z_norm + 0.1) * W
-    # Массовый баланс в приточном слое направляет поток вверх внутри стенки
+    # Mass balance in the inflow layer directs the flow upward inside the wall
     u_z_cyl = 0.45 * cfg.u_inflow_ms * z_norm * W
 
     return {
@@ -53,11 +52,11 @@ def lateral_cylinder_operator(
     u_z: np.ndarray,
     cfg: ControlVector,
 ) -> dict:
-    """Оператор бокового цилиндра S_cyl с честным перекрёстным членом.
+    """Lateral-cylinder operator S_cyl with the full cross term.
 
-    В импульсной записи возвращает вклады ускорений (S_r, S_theta, S_z),
-    включая нелинейный перекрёстный член (u · ∇)u_cyl + (u_cyl · ∇)u,
-    а также оценку числа закрутки (Swirl ratio) S(z).
+    In momentum form returns the acceleration contributions (S_r, S_theta, S_z),
+    including the nonlinear cross term (u · ∇)u_cyl + (u_cyl · ∇)u,
+    plus the swirl ratio S(z) estimate.
     """
     cyl = lateral_cylinder_velocity(R, Z, cfg)
     if not cfg.cyl_enabled:
@@ -77,7 +76,7 @@ def lateral_cylinder_operator(
 
     ur_c, ut_c, uz_c = cyl["u_r_cyl"], cyl["u_theta_cyl"], cyl["u_z_cyl"]
 
-    # Производные для честного перекрёстного члена адвекции (в цилиндрических координатах)
+    # Derivatives for the full cross-advection term (in cylindrical coordinates)
     dur_dr = np.gradient(u_r, r_1d, axis=1)
     dur_dz = np.gradient(u_r, z_1d, axis=0)
     dut_dr = np.gradient(u_theta, r_1d, axis=1)
@@ -92,15 +91,15 @@ def lateral_cylinder_operator(
     duzc_dr = np.gradient(uz_c, r_1d, axis=1)
     duzc_dz = np.gradient(uz_c, z_1d, axis=0)
 
-    # -(u · ∇)u_cyl - (u_cyl · ∇)u + центробежное/Кориолисово сцепление (2 u_θ u_θc / r)
+    # -(u · ∇)u_cyl - (u_cyl · ∇)u + centrifugal/Coriolis coupling (2 u_theta u_theta_cyl / r)
     S_r = -(u_r * durc_dr + u_z * durc_dz + ur_c * dur_dr + uz_c * dur_dz) + (2.0 * u_theta * ut_c) / r_safe
     S_theta = -(u_r * dutc_dr + u_z * dutc_dz + ur_c * dut_dr + uz_c * dut_dz) - (
         u_r * ut_c + ur_c * u_theta
     ) / r_safe
     S_z = -(u_r * duzc_dr + u_z * duzc_dz + ur_c * duz_dr + uz_c * duz_dz)
 
-    # Оценка числа закрутки Swirl ratio S(z) = (R_cyl * Γ) / (2 * H_in * Q_in)
-    # Здесь упрощённая локальная оценка: |u_θ(R_cyl)| / max(|u_r(R_cyl)|, ε) * (R_cyl / z_top)
+    # Swirl ratio S(z) = (R_cyl * Gamma) / (2 * H_in * Q_in) estimate
+    # Simplified local estimate here: |u_theta(R_cyl)| / max(|u_r(R_cyl)|, eps) * (R_cyl / z_top)
     idx_cyl = int(np.argmin(np.abs(r_1d - cfg.R_cyl_m)))
     aspect = cfg.R_cyl_m / max(cfg.z_top_m, 1.0)
     swirl_ratio = (

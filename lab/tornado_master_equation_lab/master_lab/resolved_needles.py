@@ -1,4 +1,4 @@
-"""v15: measure off-axis vortex tubes in the resolved velocity, without forcing."""
+"""Measure off-axis vortex tubes in the resolved velocity, without forcing."""
 from __future__ import annotations
 
 import numpy as np

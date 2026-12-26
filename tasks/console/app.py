@@ -72,7 +72,7 @@ _RADAR_CACHE = None
 
 
 def _radar_reference_dict() -> dict:
-    """Committed KTLX volume times for the R2 time alignment (cached)."""
+    """Committed KTLX volume times for the time alignment (cached)."""
     global _RADAR_CACHE
     if _RADAR_CACHE is None:
         from radar_reference import load_radar_volume
@@ -83,9 +83,9 @@ def _radar_reference_dict() -> dict:
 
 
 def moore_preset(grid: int = 24) -> dict:
-    """The R2 coupled Moore configuration fragment for the browser preset.
+    """The coupled Moore configuration fragment for the browser preset.
 
-    Same code path as the pipeline task `r2_r3`: SPC/NCEI timing, frame
+    Same code path as the pipeline: SPC/NCEI timing, frame
     velocity, radar-bounded seed scale, observed sounding, moisture and
     storm-relative wind all come from the committed records.
     """

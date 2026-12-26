@@ -1,7 +1,7 @@
 {
   "block": "pi_needles",
   "name": "pi-needle-antenna",
-  "status": "experimental, repository-original, identities tested",
+  "status": "identities tested",
   "gauge": {
     "pi_a": 0.002617993877991494,
     "pi_l": 0.10471975511965977,
@@ -27,9 +27,9 @@
     "spc_length_m": 22289.4144,
     "subgrid_yardstick_m": 250.0,
     "sources": [
-      "lab_stages/data/r2_seed.json",
-      "lab_stages/data/unified_moore.json",
-      "lab_stages/docs/numerics.md"
+      "tasks/moving_frame/results/r2_seed.json",
+      "tasks/forward_operator/results/unified_moore.json",
+      "lab/docs/master_equation.md"
     ]
   },
   "closures": {
@@ -85,7 +85,7 @@
     "n_theta": 1200,
     "gamma_s": 0.41186516738438994,
     "tau_s": 2.4279790552589007,
-    "note": "packing limit, not the invisible antenna; force scales with the needles that are actually there"
+    "note": "packing limit of the collar; the force scales with the needles that are actually installed"
   },
   "spectrum": {
     "basis_error": 4.3899178667127195e-14,

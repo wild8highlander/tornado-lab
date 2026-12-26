@@ -9,13 +9,13 @@ assignees: ""
 
 **Type of proposal**
 - [ ] New numerical study or solver feature (`lab/`)
-- [ ] Frozen-task follow-up (`tasks/`)
+- [ ] Ensemble follow-up (`tasks/`)
 - [ ] New data source or indicator (`empirical/`)
 - [ ] Documentation improvement
 
 **Scientific scope**
-State precisely what the addition would and would **not** validate. Reference
-the honest-boundary convention (see README and `lab/MODEL_SCOPE.md`).
+State precisely what the addition computes and which committed protocols it
+touches (see README and `lab/docs/master_equation.md`).
 
 **Reproducibility plan**
 Which script produces it, what seeds/parameters, where the committed output

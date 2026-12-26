@@ -1,11 +1,11 @@
-"""Загрузка и сопряжение радиально-высотных профилей доплеровского радара (DOW/RaXPol) с v6/v7.
+"""Ingest of range-height Doppler-radar profiles (DOW/RaXPol) and coupling to the model.
 
-Честное разграничение:
-- Функция load_radar_profile_csv() принимает ЛЮБОЙ реальный CSV-профиль
-  с колонками: z_m, r_m, u_theta_ms (опционально u_r_ms, u_z_ms).
-- Встроенный генератор generate_literature_envelope_csv() создаёт явно помеченные
-  синтетические эталонные CSV по опубликованным характерным диапазонам
-  (Spencer-класс и El-Reno-класс), НЕ выдавая их за сырые бинарные сканы DOW/RaXPol.
+Scope:
+- load_radar_profile_csv() accepts ANY real CSV profile with the columns:
+  z_m, r_m, u_theta_ms (optionally u_r_ms, u_z_ms).
+- The built-in generator generate_literature_envelope_csv() creates clearly
+  labeled synthetic reference CSVs based on published characteristic ranges
+  (Spencer-class and El-Reno-class).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from scipy.optimize import least_squares
 
 from .config import ControlVector
 from .cone_profile import conical_tornado_state
-from .stretched_lattice_v6 import build_stretched_z_grid, build_coupled_6n_nonuniform
+from .stretched_lattice import build_stretched_z_grid, build_coupled_6n_nonuniform
 from .newton_balance import compute_coupled_spectrum, audit_newton_third_law
 
 
@@ -27,16 +27,16 @@ REQUIRED_COLS = ("z_m", "r_m", "u_theta_ms")
 
 
 def load_radar_profile_csv(csv_path: str | Path) -> dict:
-    """Читает радиально-высотный CSV-профиль доплеровского радара."""
+    """Reads a range-height Doppler-radar CSV profile."""
     path = Path(csv_path)
     z_list, r_list, ut_list, ur_list, uz_list = [], [], [], [], []
     with path.open("r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames is None:
-            raise ValueError(f"Пустой CSV-файл: {path}")
+            raise ValueError(f"Empty CSV file: {path}")
         for col in REQUIRED_COLS:
             if col not in reader.fieldnames:
-                raise ValueError(f"В {path} отсутствует обязательная колонка: {col}")
+                raise ValueError(f"{path} is missing the required column: {col}")
         has_ur = "u_r_ms" in reader.fieldnames
         has_uz = "u_z_ms" in reader.fieldnames
         for row in reader:
@@ -71,7 +71,7 @@ def generate_literature_envelope_csv(
     noise_ms: float = 0.8,
     seed: int = 7,
 ) -> Path:
-    """Создаёт явно помеченный синтетический контрольный CSV по опубликованным диапазонам."""
+    """Creates a clearly labeled synthetic reference CSV from published ranges."""
     rng = np.random.default_rng(seed)
     out = Path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -94,7 +94,7 @@ def generate_literature_envelope_csv(
 
 
 def fit_master_cone_to_radar(data: dict, z_trans_m: float = 20.0) -> dict:
-    """Подгоняет (r0_m, u_max_ref, alpha_c) мастер-модели к загруженному радарному CSV."""
+    """Fits the master-model (r0_m, u_max_ref, alpha_c) to the ingested radar CSV."""
     r = data["r_m"]
     z = data["z_m"]
     ut_obs = data["u_theta_ms"]
@@ -135,7 +135,7 @@ def evaluate_abscissa_radar_vs_model(
     nz: int = 9,
     z_trans_m: float = 20.0,
 ) -> dict:
-    """Сравнивает абсциссу роста σ_max 6N-матрицы на интерполированном радарном поле и на модели."""
+    """Compares the sigma_max growth abscissa of the 6N matrix on the interpolated radar field and on the model."""
     z_top = float(np.max(data["z_m"]))
     r_max = float(np.max(data["r_m"]))
     xs = np.linspace(-r_max, r_max, nx)
@@ -145,7 +145,7 @@ def evaluate_abscissa_radar_vs_model(
     R = np.sqrt(X**2 + Y**2)
     r_safe = np.maximum(R, 1e-6)
 
-    # Интерполяция (r, z) -> 3D (x, y, z) для радарных данных
+    # Interpolation (r, z) -> 3D (x, y, z) for the radar data
     pts = np.column_stack([data["r_m"], data["z_m"]])
     target = np.column_stack([R.ravel(), Z.ravel()])
 
@@ -167,7 +167,7 @@ def evaluate_abscissa_radar_vs_model(
         r0_m=fit["r0_m"],
         u_max_ref=fit["u_max_ref_ms"],
         alpha_c=fit["alpha_c"],
-        cyl_enabled=False,  # уже поглощено в подогнанном alpha_c
+        cyl_enabled=False,  # already absorbed into the fitted alpha_c
         pierce_enabled=True,
         z_trans_m=z_trans_m,
         z_top_m=z_top,

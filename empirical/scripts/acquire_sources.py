@@ -165,7 +165,7 @@ def main() -> None:
             results.append({"url": item["url"], "path": item["path"], "status": f"http_{exc.code}"})
     inventory = inventory_listing(args.force)
     radar_derivative = None if args.skip_radar_decompress else decompress_radar(args.force)
-    # The legacy SPC tabular link is optional and currently returns 404.  Keep
+    # The older SPC tabular link is optional and currently returns 404.  Keep
     # that fact visible instead of silently treating the GIF as tabular data.
     optional_url = "https://www.spc.noaa.gov/exper/archive/events/20130520/soundings/13052017_SNDG/OUN.txt"
     try:

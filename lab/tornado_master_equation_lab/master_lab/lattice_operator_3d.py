@@ -1,16 +1,16 @@
-"""Решёточный матричный оператор 3D (разреженная матрица Якобиана A ∈ ℝ^{3N×3N}).
+"""Lattice matrix operator in 3D (sparse Jacobian matrix A ∈ R^{3N×3N}).
 
-Действует на вектор возмущения скорости δu = (δu_x, δu_y, δu_z) на 3D-решётке:
-    d(δu)/dt = A · δu
-где A собирается из реальных конечных разностей на 3D-сетке:
-  - адвективный перенос -(u_0 · ∇) δu
-  - градиентный стрейчинг/наклон -(δu · ∇) u_0 (включая гиперболический сдвиг!)
-  - вязкая/турбулентная диффузия ν_eff Δ δu
-  - сила Кориолиса -f ẑ × δu
-  - стабилизация/размывание игл: -γ_needle * S_needle(z) * δu (поперечное удержание)
+Acts on the velocity-perturbation vector du = (du_x, du_y, du_z) on the 3D lattice:
+    d(du)/dt = A · du
+where A is assembled from genuine finite differences on the 3D grid:
+  - advective transport -(u_0 · ∇) du
+  - gradient stretching/tilting -(du · ∇) u_0 (including the hyperbolic shear!)
+  - viscous/turbulent diffusion nu_eff * Laplacian(du)
+  - Coriolis force -f z_hat × du
+  - needle stabilization/erosion: -gamma_needle * S_needle(z) * du (transverse retention)
 
-Для вычисления ведущего собственного значения (абсциссы спектра σ_max)
-используется настоящий разреженный солвер scipy.sparse.linalg.eigs.
+The leading eigenvalue (the spectral abscissa sigma_max) is computed with the
+real sparse solver scipy.sparse.linalg.eigs.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def build_lattice_operator_3d(
     coriolis_f: float = 8.43e-5,
     needle_damping_s1: np.ndarray | float = 0.002,
 ) -> sparse.csr_matrix:
-    """Собирает разреженную матрицу A ∈ ℝ^{3N×3N} линеаризованного 3D-оператора."""
+    """Assembles the sparse matrix A ∈ R^{3N×3N} of the linearized 3D operator."""
     nx, ny, nz = ux0.shape
     n_nodes = nx * ny * nz
     dim = 3 * n_nodes
@@ -45,7 +45,7 @@ def build_lattice_operator_3d(
     dy = float(ys[1] - ys[0])
     dz = float(zs[1] - zs[0])
 
-    # Градиенты базового поля (ux0, uy0, uz0) для члена -(δu · ∇)u0
+    # Gradients of the base field (ux0, uy0, uz0) for the -(du · ∇)u0 term
     dux_dx, dux_dy, dux_dz = np.gradient(ux0, dx, dy, dz)
     duy_dx, duy_dy, duy_dz = np.gradient(uy0, dx, dy, dz)
     duz_dx, duz_dy, duz_dz = np.gradient(uz0, dx, dy, dz)
@@ -82,7 +82,7 @@ def build_lattice_operator_3d(
             for k in range(nz):
                 is_bnd = (i == 0 or i == nx - 1 or j == 0 or j == ny - 1 or k == 0 or k == nz - 1)
                 if is_bnd:
-                    # Простое затухающее граничное условие Дирихле (без искусственного роста)
+                    # Simple damped Dirichlet boundary condition (no artificial growth)
                     for comp in range(3):
                         r = _idx(i, j, k, comp, nx, ny, nz)
                         add(r, r, -0.5)
@@ -96,7 +96,7 @@ def build_lattice_operator_3d(
                 for comp in range(3):
                     r = _idx(i, j, k, comp, nx, ny, nz)
 
-                    # Диффузия ν Δ δu - γ_needle δu
+                    # Diffusion nu * Laplacian(du) - gamma_needle * du
                     add(r, r, -2.0 * (inv_dx2 + inv_dy2 + inv_dz2) - g_d)
                     add(r, _idx(i + 1, j, k, comp, nx, ny, nz), inv_dx2 - u_x * inv_2dx)
                     add(r, _idx(i - 1, j, k, comp, nx, ny, nz), inv_dx2 + u_x * inv_2dx)
@@ -105,12 +105,12 @@ def build_lattice_operator_3d(
                     add(r, _idx(i, j, k + 1, comp, nx, ny, nz), inv_dz2 - u_z * inv_2dz)
                     add(r, _idx(i, j, k - 1, comp, nx, ny, nz), inv_dz2 + u_z * inv_2dz)
 
-                    # Член стрейчинга/наклона -(δu · ∇) u0
+                    # Stretching/tilting term -(du · ∇) u0
                     for m in range(3):
                         cm = _idx(i, j, k, m, nx, ny, nz)
                         add(r, cm, -float(grad_u0[comp][m][i, j, k]))
 
-                # Сила Кориолиса: d(δu_x)/dt += f δu_y, d(δu_y)/dt -= f δu_x
+                # Coriolis force: d(du_x)/dt += f du_y, d(du_y)/dt -= f du_x
                 rx = _idx(i, j, k, 0, nx, ny, nz)
                 ry = _idx(i, j, k, 1, nx, ny, nz)
                 add(rx, ry, coriolis_f)
@@ -123,7 +123,7 @@ def compute_lattice_spectrum(
     A: sparse.csr_matrix,
     k_eigs: int = 8,
 ) -> dict:
-    """Вычисляет ведущие собственные значения и абсциссу спектра σ_max = max Re(λ)."""
+    """Computes the leading eigenvalues and the spectral abscissa sigma_max = max Re(lambda)."""
     n = A.shape[0]
     k = min(k_eigs, max(n - 2, 1))
     vals, vecs = eigs(A, k=k, which="LR", tol=1e-6, maxiter=2000)
@@ -132,7 +132,7 @@ def compute_lattice_spectrum(
     vals = vals[order]
     vecs = vecs[:, order]
 
-    # Невязка ведущего собственного вектора ||A v - λ v|| / ||v||
+    # Residual of the leading eigenvector ||A v - lambda v|| / ||v||
     v0 = vecs[:, 0]
     lam0 = vals[0]
     eig_res = float(np.linalg.norm(A.dot(v0) - lam0 * v0) / (np.linalg.norm(v0) + 1e-12))

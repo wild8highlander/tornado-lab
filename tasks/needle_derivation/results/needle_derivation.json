@@ -314,7 +314,7 @@
         "192": 0.0005207300313585765
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 1.2295444011688232
+      "wall_seconds": 1.1031746864318848
     },
     {
       "grid": 48,
@@ -501,7 +501,7 @@
         "192": 0.0006799859529477885
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 14.75932240486145
+      "wall_seconds": 11.783364534378052
     },
     {
       "grid": 96,
@@ -688,7 +688,7 @@
         "192": 0.0007664076643201953
       },
       "quadrature_points_per_needle": 72,
-      "wall_seconds": 274.60360193252563
+      "wall_seconds": 308.4314351081848
     }
   ],
   "verdict": {
@@ -770,7 +770,7 @@
   "horizon_s": 1.2056217548314163,
   "inputs": {
     "sounding": "empirical/data/curated/moore_soundings.csv",
-    "radar_pairs": "lab_stages/data/unified_radar_pairs.json",
+    "radar_pairs": "tasks/radar_reference/results/unified_radar_pairs.json",
     "spc_track": "empirical/data/curated/moore_spc_whole_track.csv"
   }
 }

@@ -2,10 +2,7 @@
 
 Assembles the repository's difference coefficients into sparse matrices: face gradient/divergence pair, Kronecker Laplacian, pinned Poisson.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -13,7 +10,7 @@ The numerics that make the observation coupling *computable*: for each axis a sp
 
 ## Where it runs
 
-Pipeline blocks: **full_functions (2.1) · lattice (2.2)**.
+Pipeline blocks: **full_functions · lattice**.
 
 ```bash
 no standalone CLI — consumed by full_functions and lattice blocks

@@ -47,7 +47,6 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <div class="chips">
     <span class="chip">observation coupling</span>
     <span class="chip">blocks: unified_moore · r2_r3 (flips) · r4_harness · needle/coupling blocks (pair protocol)</span>
-    <span class="chip acc">frozen task</span>
   </div>
 
   <div class="card"><h2>What this code computes</h2><p>Implements the beam-geometry sampling operator (standard NEXRAD 4/3-earth model), the radial projection v_r = u_e·sin(az)·cos(el) + …, Nyquist folding with the same per-ray limits the observed gates carry, and the common-grid azimuthal shear. With it, every model-observation pair becomes comparable; the comparability flips report which pairs pass. unified_invariants.json fixes the cross-branch invariants of the same protocol.</p></div>
@@ -59,7 +58,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
 
   <div class="card"><h2>Tables</h2><div id="tables"></div></div>
 
-  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/unified_invariants.json">unified_invariants.json</a> (3540 B)</li><li><a href="results/unified_moore.json">unified_moore.json</a> (1784970 B)</li></ul>
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/unified_invariants.json">unified_invariants.json</a> (3540 B)</li><li><a href="results/unified_moore.json">unified_moore.json</a> (1784961 B)</li></ul>
     <p class="note">Protocols are immutable experimental records; a rerun reproduces
     their numeric payloads (timing/provenance fields reflect the current run).</p></div>
 

@@ -1,11 +1,11 @@
-"""Полная пошаговая 3D-лаборатория мастер-формулы торнадо.
+"""Full 3D laboratory of the tornado master equation.
 
-Объединяет в едином 3D-пространстве (x, y, z):
-  Шаг 1. Конический ствол r_c(z) + боковой цилиндр S_cyl
-  Шаг 2. Пронзающий сверху вниз цилиндр S_pierce (встречные фазовые потоки)
-  Шаг 3. Зеркальные гиперболы Ψ_hyp(x, y, z) (потоки сверху с неба и снизу)
-  Шаг 4. Иглы-«заклёпки» (π/30 и π/1200) + индекс их сохранности против бокового сноса
-  Шаг 5. Наложенный решёточный матричный оператор A ∈ ℝ^{3N×3N} и спектр устойчивости
+Combines, in a single 3D space (x, y, z):
+  1. The conical trunk r_c(z) + lateral cylinder S_cyl
+  2. The top-to-bottom piercing cylinder S_pierce (counter-directed phase flows)
+  3. The mirror hyperbolas Psi_hyp(x, y, z) (flows from the sky above and from below)
+  4. The needle "rivets" (pi/30 and pi/1200) + their survival index against lateral drift
+  5. The superimposed lattice matrix operator A ∈ R^{3N×3N} and the stability spectrum
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def assemble_full_3d_state(
     nz: int = 8,
     *, axes: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
 ) -> dict:
-    """Собирает полное 3D-поле (u_x, u_y, u_z) и все слои операторов."""
+    """Assembles the full 3D field (u_x, u_y, u_z) and all operator layers."""
     lim = cfg.domain_radius_m
     xs = np.linspace(-lim, lim, nx)
     ys = np.linspace(-lim, lim, ny)
@@ -46,30 +46,30 @@ def assemble_full_3d_state(
     cos_t = X / r_safe
     sin_t = Y / r_safe
 
-    # Шаг 1: конический ствол
+    # 1: conical trunk
     cone = conical_tornado_state(R, Z, cfg)
-    # Шаг 1b: боковой цилиндр S_cyl
+    # 1b: lateral cylinder S_cyl
     cyl = lateral_cylinder_velocity(R, Z, cfg)
-    # Шаг 2: пронзающий цилиндр S_pierce
+    # 2: piercing cylinder S_pierce
     pierce = piercing_cylinder_field(R, Z, cfg)
 
     ur = cone["u_r"] + cyl["u_r_cyl"] + pierce["u_r_pierce"]
     ut = cone["u_theta"] + cyl["u_theta_cyl"] + pierce["u_theta_pierce"]
     uz = cone["u_z"] + cyl["u_z_cyl"] + pierce["u_z_pierce"]
 
-    # Перевод в декартову 3D-сетку
+    # Conversion to the Cartesian 3D grid
     ux_base = ur * cos_t - ut * sin_t
     uy_base = ur * sin_t + ut * cos_t
     uz_base = uz
 
-    # Шаг 3: зеркальные гиперболы (ветровые потоки с неба и снизу)
+    # 3: mirror hyperbolas (wind flows from the sky and from below)
     hyp = mirror_hyperbola_field_3d(X, Y, Z, hcfg)
 
     ux_tot = ux_base + hyp["u_x"]
     uy_tot = uy_base + hyp["u_y"]
     uz_tot = uz_base + hyp["u_z"]
 
-    # Шаг 4: сохранность игл по высоте (сопротивление боковому сносу vs размывание)
+    # 4: needle survival over height (resistance to lateral drift vs erosion)
     drift_xy_z = np.sqrt(np.mean(hyp["u_x"] ** 2 + hyp["u_y"] ** 2, axis=(0, 1)))
     core_swirl_z = np.max(np.abs(cone["u_theta"]), axis=(0, 1))
     shear_ratio_z = drift_xy_z / np.maximum(core_swirl_z, 1.0)
@@ -80,10 +80,10 @@ def assemble_full_3d_state(
     )
     survival_3d = np.broadcast_to(survival_z[None, None, :], ux_tot.shape).copy()
 
-    # Эффективное затухание возмущений за счёт игл (при разрушении игл демпфирование падает)
+    # Effective damping of perturbations by the needles (as the needles erode, damping drops)
     needle_damp_3d = 0.008 * survival_3d
 
-    # Классификация режима
+    # Regime classification
     mean_survival = float(np.mean(survival_z))
     if mean_survival >= 0.72 and hyp["mean_inflow_into_pierce_ms"] >= 0.0:
         regime_label = "amplification_and_core_widening"
@@ -125,7 +125,7 @@ def assemble_full_3d_state(
 
 
 def run_lattice_stability_stage(state_3d: dict, cfg: ControlVector) -> dict:
-    """Шаг 5: сборка разреженной матрицы 3D-решётки и расчёт её спектра."""
+    """Assembles the sparse 3D-lattice matrix and computes its spectrum."""
     A = build_lattice_operator_3d(
         ux0=state_3d["ux_total"],
         uy0=state_3d["uy_total"],
@@ -133,7 +133,7 @@ def run_lattice_stability_stage(state_3d: dict, cfg: ControlVector) -> dict:
         xs=state_3d["xs"],
         ys=state_3d["ys"],
         zs=state_3d["zs"],
-        nu_eff=18.0,  # турбулентная LES-вязкость (м²/с) на грубой 3D-решётке
+        nu_eff=18.0,  # turbulent LES viscosity (m^2/s) on the coarse 3D lattice
         coriolis_f=cfg.coriolis_f,
         needle_damping_s1=state_3d["needle_damp_3d"],
     )

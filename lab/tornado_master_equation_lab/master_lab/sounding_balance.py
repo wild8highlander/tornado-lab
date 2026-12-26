@@ -1,4 +1,4 @@
-"""Баланс (r,z) при заданной фоновой плотности, без удерживающей силы."""
+"""Balance on the (r, z) grid at a given background density, without a retaining force."""
 from __future__ import annotations
 
 import csv
@@ -12,7 +12,7 @@ SOUNDINGS = Path(__file__).resolve().parents[3] / 'empirical/data/curated/moore_
 
 
 def sounding(z, utc, path=SOUNDINGS):
-    """OUN 72357: AGL, Pa, K, kg/kg. Не экстраполируем за зондирование."""
+    """OUN 72357: AGL, Pa, K, kg/kg. No extrapolation beyond the sounding range."""
     fields = ('height_agl_m', 'pressure_hpa', 'temperature_c', 'dewpoint_c', 'mixing_ratio_g_kg')
     with Path(path).open(encoding='utf-8', newline='') as src:
         rows = sorted(tuple(float(row[k]) for k in fields) for row in csv.DictReader(src)

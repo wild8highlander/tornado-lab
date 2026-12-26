@@ -1,14 +1,15 @@
-"""Физико-аналитическая модель игл («заклёпки и винтики») и очагов завихрений.
+"""Physical-analytical model of needles ("rivets and screws") and vortex cores.
 
-Включает:
-1. Параболические траектории подъёма частиц вверх вокруг конического ствола:
-       r(t) = (R_branch - a) + a * t²,   z(t) = z0 + h * t
-2. Исправленный инкремент поворота Родрига:
-       ΔB_θ[u] = B_θ[u] - u = sin(θ_eff)(n × u_⊥) - (1 - cos(θ_eff)) u_⊥
-   (убрано паразитное слагаемое +u, которое давало накачку вместо поворота).
-3. Вторичные точечные очаги новых завихрений (пыль, земля, капли воды, воздух)
-   с проверяемыми угловыми масштабами θ_macro = π/30 и θ_micro = π/1200.
-4. Бездивергентная связь с атмосферой через векторный потенциал δu = ∇ × A.
+Includes:
+1. Parabolic particle-uplift trajectories around the conical trunk:
+       r(t) = (R_branch - a) + a * t^2,   z(t) = z0 + h * t
+2. Rodrigues twist increment:
+       dB_theta[u] = B_theta[u] - u = sin(theta_eff)(n × u_perp) - (1 - cos(theta_eff)) u_perp
+   (a pure rotation; the spurious +u term, which would produce pumping instead
+   of rotation, is not included).
+3. Secondary point cores of new vortices (dust, ground, water drops, air)
+   with the testable angular scales theta_macro = pi/30 and theta_micro = pi/1200.
+4. Divergence-free coupling with the atmosphere through the vector potential du = ∇ × A.
 """
 
 from __future__ import annotations
@@ -27,9 +28,9 @@ def rodrigues_twist_increment(
     delta: float = 1e-3,
     gate_q: float = 0.5,
 ) -> np.ndarray:
-    """Исправленный инкремент поворота Родрига B_θ[u] - u.
+    """Rodrigues twist increment B_theta[u] - u.
 
-    u, omega: массивы формы (..., 3).
+    u, omega: arrays of shape (..., 3).
     """
     omega_norm = np.linalg.norm(omega, axis=-1, keepdims=True)
     omega_rms = float(np.sqrt(np.mean(omega_norm**2))) + 1e-12
@@ -48,20 +49,20 @@ def parabolic_needle_tracks(
     cfg: ControlVector,
     n_points: int = 80,
 ) -> List[Dict[str, np.ndarray]]:
-    """Строит параболические восходящие ветви игл (заклёпки/винтики) вокруг ствола."""
+    """Builds the parabolic ascending needle branches (rivets/screws) around the trunk."""
     tracks = []
     circulations = cfg.seed_circulations
     n_br = cfg.n_parabolic_branches
 
     for j in range(n_br):
-        # Чередование радиусов с золотым отношением φ (как в φ-seed из PHI-GYRE)
+        # Golden-ratio alternation of branch radii (phi seed)
         r_branch = cfg.r0_m * (PHI if j % 2 == 1 else 1.0)
         phi0 = 2.0 * math.pi * j / n_br
         t = np.linspace(0.0, 1.0, n_points)
 
         r = (r_branch - cfg.parabola_a * 0.35) + cfg.parabola_a * (t**2)
         z = cfg.z_top_m * t
-        # Угловое закручивание ветви по мере подъёма: макро + микро шаг (π/30, π/1200)
+        # Angular twisting of the branch as it rises: macro + micro steps (pi/30, pi/1200)
         n_turns = 2.5
         twist = (
             2.0 * math.pi * n_turns * t
@@ -87,20 +88,20 @@ def parabolic_needle_tracks(
 
 
 def nucleation_sites_list(cfg: ControlVector, seed: int = 42) -> Dict[str, np.ndarray]:
-    """Генерирует координаты очагов вторичных завихрений (пыль, земля, капли, воздух)."""
+    """Generates coordinates of the secondary-vortex cores (dust, ground, drops, air)."""
     rng = np.random.default_rng(seed)
     n = cfg.n_nucleation_sites
-    # Распределение по высоте: плотнее у земли (втягивание частиц), часть вдоль ствола
+    # Height distribution: denser near the ground (particle entrainment), part along the trunk
     z = cfg.z_top_m * (rng.beta(1.2, 2.2, size=n))
-    # Радиус вокруг конуса ствола
+    # Radius around the trunk cone
     r_cone = cfg.r0_m + cfg.alpha_c * z
     r = r_cone * rng.uniform(0.6, 1.8, size=n)
     az = rng.uniform(0.0, 2.0 * math.pi, size=n)
 
-    # Типы угловой закрутки: чередуем макро (π/30) и микро (π/1200)
+    # Angular twist types: alternate macro (pi/30) and micro (pi/1200)
     is_macro = np.arange(n) % 2 == 0
     angles = np.where(is_macro, cfg.needle_twist_macro_rad, cfg.needle_twist_micro_rad)
-    # Вектор-ориентация очага (наклонённая к конусу ось)
+    # Core orientation vector (axis tilted toward the cone)
     tilt = angles
     tx = -np.sin(az) * np.cos(tilt)
     ty = np.cos(az) * np.cos(tilt)
@@ -130,9 +131,9 @@ def divergence_free_needle_perturbation_3d(
     *, axes: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
     sigma_m: float | None = None,
 ) -> Dict[str, float | np.ndarray]:
-    """Строит 3D бездивергентное возмущение δu = ∇ × A от очагов игл.
+    """Builds the 3D divergence-free perturbation du = ∇ × A from the needle cores.
 
-    Проверяет отношение ||∇·δu|| / ||∇δu|| (должно быть около машинного/сеточного нуля).
+    Checks the ratio ||∇·du|| / ||∇du|| (should be near the machine/grid zero).
     """
     if cfg is None:
         cfg = ControlVector()
@@ -165,7 +166,7 @@ def divergence_free_needle_perturbation_3d(
         Ay += amp * sites["ty"][i] * gauss
         Az += amp * sites["tz"][i] * gauss
 
-    # δu = ∇ × A (центральные разности на 3D-сетке)
+    # du = ∇ × A (central differences on the 3D grid)
     dAz_dy = np.gradient(Az, dy, axis=1)
     dAy_dz = np.gradient(Ay, dz, axis=2)
     dAx_dz = np.gradient(Ax, dz, axis=2)
@@ -177,13 +178,13 @@ def divergence_free_needle_perturbation_3d(
     du_y = dAx_dz - dAz_dx
     du_z = dAy_dx - dAx_dy
 
-    # Проверка дивергенции ∇ · δu во внутренних узлах
+    # Divergence check ∇ · du on the interior nodes
     div = (
         np.gradient(du_x, dx, axis=0)
         + np.gradient(du_y, dy, axis=1)
         + np.gradient(du_z, dz, axis=2)
     )
-    # Исключаем 2 крайних слоя сетки (граничный артефакт np.gradient)
+    # Exclude the 2 outermost grid layers (edge artifact of np.gradient)
     s = (slice(2, -2), slice(2, -2), slice(2, -2))
     grad_mag = np.sqrt(
         np.gradient(du_x, dx, axis=0)[s] ** 2
@@ -192,7 +193,7 @@ def divergence_free_needle_perturbation_3d(
     )
     div_ratio = float(np.sqrt(np.mean(div[s] ** 2)) / (np.sqrt(np.mean(grad_mag**2)) + 1e-12))
 
-    # Нормальная метрика отклика завихренности
+    # Norm metric of the vorticity response
     wx = np.gradient(du_z, dy, axis=1) - np.gradient(du_y, dz, axis=2)
     wy = np.gradient(du_x, dz, axis=2) - np.gradient(du_z, dx, axis=0)
     wz = np.gradient(du_y, dx, axis=0) - np.gradient(du_x, dy, axis=1)
@@ -213,7 +214,7 @@ def needle_twist_effect_metric(
     cfg: ControlVector,
     n_samples: int = 200,
 ) -> Dict[str, float]:
-    """Оценивает локальный эффект углового поворота θ_rad на скорость и завихренность."""
+    """Estimates the local effect of the twist angle theta_rad on velocity and vorticity."""
     rng = np.random.default_rng(7)
     u = rng.normal(0.0, cfg.u_max_ref * 0.4, size=(n_samples, 3))
     omega = rng.normal(0.0, 0.5, size=(n_samples, 3))
@@ -224,7 +225,7 @@ def needle_twist_effect_metric(
     u_new = u + du
     norm_u = np.linalg.norm(u, axis=-1)
     norm_new = np.linalg.norm(u_new, axis=-1)
-    # Доля поперечного поворота и относительная ошибка нормы (для точного Родрига = ~0)
+    # Fraction of transverse rotation and relative norm error (exact Rodrigues => ~0)
     rel_norm_drift = float(np.max(np.abs(norm_new - norm_u) / (norm_u + 1e-12)))
     rel_kick_mag = float(np.mean(np.linalg.norm(du, axis=-1) / (norm_u + 1e-12)))
 

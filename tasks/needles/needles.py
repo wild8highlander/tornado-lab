@@ -19,7 +19,7 @@ repository's dimensionless 2*pi torus and mapped to SI):
   the trunk from the ground to the domain top.
 
 The trunk axis is the model frame origin -- the observed radar couplet
-midpoint the R2 moving frame already anchors, so the needle array and the
+midpoint the moving frame already anchors, so the needle array and the
 radar live on one axis by construction.
 
 What the needles do (all computed with the repository's own operators):
@@ -58,7 +58,7 @@ about 60 and enters the weight matrix as a genuine z-average.  The feedback
 force is a diagnostic construct, not a validated physical mechanism; no claim
 is made that the atmosphere contains such needles.
 
-**Aperture weight matrix (brick 2).**  The aperture is no longer
+**Aperture weight matrix.**  The aperture is no longer
 metadata: each needle reads the field through its own cylindrical aperture
 (radius ``r_n`` = pi/1200 of the torus, length ``L_n`` = pi/30), discretised
 as a weight matrix ``W_ap`` (rows = needles, columns = cells).  The measure
@@ -178,10 +178,10 @@ class NeedleSet:
         self.ly = float(c["ly_m"])
         self.lz = float(c["lz_m"])
         # The declared torus numbers, mapped to SI by the domain size.  The
-        # keyword overrides exist for the brick-3 derivation/audit runner,
+        # keyword overrides exist for the derivation/audit runner,
         # which sweeps candidate needle lattices against the same grids; the
         # defaults are exactly the owner's committed constants, so every
-        # brick-1/2 result is unchanged bit for bit.
+        # the single-grid and ladder results are unchanged bit for bit.
         self.radius_m = (self.lx * NEEDLE_TORUS_RADIUS / (2.0 * math.pi)
                          if radius_m is None else float(radius_m))
         self.length_m = (self.lz * NEEDLE_TORUS_LENGTH / (2.0 * math.pi)

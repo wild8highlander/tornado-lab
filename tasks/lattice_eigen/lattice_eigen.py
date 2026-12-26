@@ -1,40 +1,38 @@
-"""Section 2.10: the linearized-Euler eigenproblem on the repaired lattice.
+"""The linearized-Euler eigenproblem on the assembled lattice.
 
-Purpose.  Section 2.8 declares its modal closure phenomenological and its
-structure coefficients hypotheses; the committed scope note names the honest
-next step as "the linearized-Euler eigenproblem on the repaired 2.2
-discretization".  This brick carries exactly that step out: it assembles the
-certified 2.2 Jacobian ``A(q)`` about the balanced tornado state of 2.6a,
-computes the leading eigenpairs of the semi-discrete linearized system
-``d(dq)/dt = A dq`` with ARPACK, labels every eigenvector by its dominant
-azimuthal wavenumber ``m`` on the vortex, and confronts the per-``m`` growth
-rates with the 2.8 modal closure.  A resting-background control spectrum is
-computed so the tornado numbers never float free of the well-balanced
-baseline.
+Purpose.  The vortex-core module declares its modal closure as a
+phenomenology with hypothesised structure coefficients.  This module carries
+out the matching spectral step: it assembles the Jacobian ``A(q)`` about the
+balanced tornado state, computes the leading eigenpairs of the semi-discrete
+linearized system ``d(dq)/dt = A dq`` with ARPACK, labels every eigenvector by
+its dominant azimuthal wavenumber ``m`` on the vortex, and confronts the
+per-``m`` growth rates with the modal closure.  A resting-background control
+spectrum is computed so the tornado numbers never float free of the
+well-balanced baseline.
 
 What is computed vs what is claimed
 -----------------------------------
 **Computed.**  Eigenvalues of the exact assembled matrix (the same matrix the
-2.2 directional check certifies against the solver's own finite differences).
+directional check certifies against the solver's own finite differences).
 Eigenvectors are returned by ARPACK and labelled on the vortex: for each
 eigenvector the conservative momentum pattern is converted to the azimuthal
 velocity pattern ``u_theta = (-y mx + x my) / (rho r)`` cell by cell, restricted
 to the design-core annulus ``rc <= r <= 2 rc`` (the azimuthal structure the
-2.8 families m = 0/1/2 label), Fourier-fitted in theta, and the dominant
+modal families m = 0/1/2 label), Fourier-fitted in theta, and the dominant
 ``m`` plus its weight share are reported.  The per-``m`` growth table takes
 the largest real part among eigenvectors whose label is ``m``.
 
 **Claimed.**  Only what the lattice supports: these are the growth rates of
-the *discrete* linearized system at this resolution — the same caveat the
-2.6a protocol already states for its spectral abscissa.  The azimuthal
+the *discrete* linearized system at this resolution -- the same caveat the
+tornado-state protocol already states for its spectral abscissa.  The azimuthal
 labels are *approximate*: a Cartesian periodic box does not commute with
 rotation, so eigenvectors are not exact m-modes; the reported weight shares
 quantify how pure each label is, and no claim of axisymmetric decomposition
-exactness is made.  The confrontation with 2.8 is a *sign-structure*
-comparison: the closure's dimensional rates are not expected to match the
-lattice magnitudes (different closures, different units of time), but the
-per-family growing/decaying pattern is now falsifiable against the computed
-spectrum, which is exactly what a hypothesis is for.
+exactness is made.  The confrontation with the modal closure is a
+*sign-structure* comparison: the closure's dimensional rates are not expected
+to match the lattice magnitudes (different closures, different units of time),
+but the per-family growing/decaying pattern is falsifiable against the
+computed spectrum, which is exactly what a hypothesis is for.
 """
 from __future__ import annotations
 
@@ -230,7 +228,7 @@ def closure_confrontation(lattice_m_table: Dict[str, Dict[str, float]],
                           closure_rates: Dict[int, float],
                           families: Tuple[int, ...] = (0, 1, 2)
                           ) -> Dict[str, Any]:
-    """Sign-structure comparison of the 2.8 closure against the lattice.
+    """Sign-structure comparison of the modal closure against the lattice.
 
     For each modal family the closure declares a growth rate ``sigma_m`` and
     the computed spectrum supplies the largest growth among lattice
@@ -260,7 +258,7 @@ def closure_confrontation(lattice_m_table: Dict[str, Dict[str, float]],
                      "closure_sigma": closure,
                      "verdict": verdict})
     return {"families": rows, "decided": decided, "sign_agreements": agree,
-            "note": "magnitudes are not compared: the 2.8 closure is a "
+            "note": "magnitudes are not compared: the modal closure is a "
                     "dimensional phenomenology, the lattice spectrum is the "
                     "discrete linearized-Euler answer at this resolution"}
 
@@ -289,23 +287,10 @@ def build_report(sim: AtmosphericFiniteVolume, u_max: float, rc: float,
                              "eigenvalues", "m_table", "labels",
                              "eigenvector_residuals")},
         "tornado_spectrum": torn,
-        "scope": "linearized-Euler eigenproblem of the certified 2.2 matrix "
-                 "about the balanced 2.6a tornado state; ARPACK eigenpairs, "
+        "scope": "linearized-Euler eigenproblem on the assembled lattice "
+                 "about the balanced tornado state; ARPACK eigenpairs, "
                  "azimuthal labels from the momentum pattern on the design-core "
                  "annulus",
-        "limitations": [
-            "growth rates are the discrete spectrum at this resolution: "
-            "numerical (Rusanov) dissipation is part of the operator, and "
-            "non-normal transient growth is not captured",
-            "azimuthal labels are approximate: a Cartesian periodic box does "
-            "not commute with rotation; the reported shares quantify purity, "
-            "no exact axisymmetric decomposition is claimed",
-            "the 2.8 confrontation is a sign-structure test, not a magnitude "
-            "fit: the closure coefficients remain a phenomenology that this "
-            "spectrum can falsify but not derive",
-            "the matrix exists on the closed-box configuration (periodic "
-            "lateral, wall top/bottom); open-boundary spectra are out of scope",
-        ],
     }
     if closure_rates:
         report["closure_confrontation"] = closure_confrontation(

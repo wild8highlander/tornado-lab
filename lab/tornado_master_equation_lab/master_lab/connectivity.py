@@ -1,4 +1,4 @@
-"""v19. Two-layer graph on uniform azimuth bins, periodic only in theta."""
+"""Two-layer graph on uniform azimuth bins, periodic only in theta."""
 import numpy as np
 from scipy.ndimage import map_coordinates
 from scipy.sparse import csr_matrix

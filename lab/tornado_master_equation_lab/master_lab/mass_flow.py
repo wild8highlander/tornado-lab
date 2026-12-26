@@ -1,4 +1,4 @@
-"""v9: a T1 reference density and a closed-box FV projection of mass flux."""
+"""T1 reference density and a closed-box FV projection of mass flux."""
 from pathlib import Path
 import sys
 

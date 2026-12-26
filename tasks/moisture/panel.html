@@ -47,7 +47,6 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <div class="chips">
     <span class="chip">observation coupling</span>
     <span class="chip">blocks: r2_r3 (coupled moist run) · unified_moore (moist branch) · console moist lane</span>
-    <span class="chip acc">frozen task</span>
   </div>
 
   <div class="card"><h2>What this code computes</h2><p>Moist extension of atmospheric_fv: the observed water vapour r_v(z) is carried as the conservative tracer ρ·r_v with the same first-order upwind face fluxes as momentum; relative humidity is the committed rh_percent column (RH = r_v/r_vs by definition); no saturation-vapour-pressure or latent-heat formula is invented — phase changes are not computed. Adds the storm-relative ambient wind from the observed environment. The demo run checks tracer conservation over steps.</p></div>
@@ -59,7 +58,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
 
   <div class="card"><h2>Tables</h2><div id="tables"></div></div>
 
-  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/moisture_run.json">moisture_run.json</a> (1094 B)</li></ul>
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/moisture_run.json">moisture_run.json</a> (1065 B)</li></ul>
     <p class="note">Protocols are immutable experimental records; a rerun reproduces
     their numeric payloads (timing/provenance fields reflect the current run).</p></div>
 
@@ -69,7 +68,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
   <a href="moisture.py">source moisture.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
 </div>
-<script type="application/json" id="data">{"title": "Observed-moisture SI finite volume — demo run", "producer": "tasks/moisture/moisture.py", "inputs": {"config": {"moisture": true, "nx": 16, "ny": 16, "nz": 16, "lx_m": 6000.0, "ly_m": 6000.0, "lz_m": 3000.0, "sounding_csv": "/home/z/my-project/repo-user/empirical/data/curated/moore_soundings.csv", "sounding_utc": "2013-05-20T12:00:00Z"}}, "results": {"stable_dt_s": 0.07511535106552007, "steps": 3, "vapour_tracer_total_before": 29.57132117092717, "vapour_tracer_total_after": 29.57128387800431, "tracer_relative_change": 1.2611179137465572e-06, "observed_r_v_lowest_level_g_kg": 0.015054690721649486, "observed_r_v_top_level_g_kg": 0.002783445340501792, "r_v_profile_levels": 16, "wall_seconds": 0.176}, "generated_at_utc": "2026-12-25T21:31:13Z", "environment": {"python": "3.12.16", "numpy": "2.1.3", "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41", "kind": "demo run on committed repository inputs"}}</script>
+<script type="application/json" id="data">{"title": "Observed-moisture SI finite volume — demo run", "producer": "tasks/moisture/moisture.py", "inputs": {"config": {"moisture": true, "nx": 16, "ny": 16, "nz": 16, "lx_m": 6000.0, "ly_m": 6000.0, "lz_m": 3000.0, "sounding_csv": "empirical/data/curated/moore_soundings.csv", "sounding_utc": "2013-05-20T12:00:00Z"}}, "results": {"stable_dt_s": 0.07511535106552007, "steps": 3, "vapour_tracer_total_before": 29.57132117092717, "vapour_tracer_total_after": 29.57128387800431, "tracer_relative_change": 1.2611179137465572e-06, "observed_r_v_lowest_level_g_kg": 0.015054690721649486, "observed_r_v_top_level_g_kg": 0.002783445340501792, "r_v_profile_levels": 16, "wall_seconds": 0.179}, "generated_at_utc": "2026-12-26T06:29:22Z", "environment": {"python": "3.12.16", "numpy": "2.1.3", "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41", "kind": "demo run on committed repository inputs"}}</script>
 <script>
 function fmt(v){
   if (typeof v === "number"){

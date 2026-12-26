@@ -46,8 +46,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <p class="lead">Assembles the repository&#x27;s difference coefficients into sparse matrices: face gradient/divergence pair, Kronecker Laplacian, pinned Poisson.</p>
   <div class="chips">
     <span class="chip">derived layer</span>
-    <span class="chip">blocks: full_functions (2.1) · lattice (2.2)</span>
-    <span class="chip acc">frozen task</span>
+    <span class="chip">blocks: full_functions · lattice</span>
   </div>
 
   <div class="card"><h2>What this code computes</h2><p>The numerics that make the observation coupling *computable*: for each axis a sparse (n+1)×n matrix G maps cell-centred values to face-normal differences (closed boundary rows); the conservative finite-volume divergence of a face flux is exactly −Gᵀ; the Kronecker-assembled Laplacian is div∘grad = −Σ GᵀG (negative semidefinite); the adjoint identity Σφ·div(Gφ) = −Σ|Gφ|² is exact; Poisson solves use a pinned symmetric system. No numerical method is imported — every entry is a coefficient the repository already uses.</p></div>
@@ -69,7 +68,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
   <a href="operators.py">source operators.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
 </div>
-<script type="application/json" id="data">{"title": "Sparse operator layer — demo run", "producer": "tasks/operators/operators.py", "inputs": {"config": {"nx": 24, "ny": 24, "nz": 24, "lx_m": 6000.0, "ly_m": 6000.0, "lz_m": 3000.0}, "field": "deterministic gaussian seed 424242"}, "grid": {"nx": 24, "ny": 24, "nz": 24, "dx_m": 250.0, "dy_m": 250.0, "dz_m": 125.0}, "results": {"face_gradient_x": {"shape": [25, 24], "nnz": 46}, "laplacian": {"shape": [13824, 13824], "nnz": 93312, "max_asymmetry": 0.0}, "adjoint_identity_sum_phi_divGphi_eq_minus_Gphi_sq": {"lhs": -2.577703508917077, "rhs": -2.577703508917076, "abs_error": 8.881784197001252e-16}, "laplacian_apply_vs_matrix": {"max_abs_error": 0.0}, "poisson_pinned_solve": {"relative_residual": 2.736095762147788e-12}, "face_gradient_column_sums_max": 0.004}, "generated_at_utc": "2026-12-25T21:31:12Z", "environment": {"python": "3.12.16", "numpy": "2.1.3", "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41", "kind": "demo run on committed repository inputs"}}</script>
+<script type="application/json" id="data">{"title": "Sparse operator layer — demo run", "producer": "tasks/operators/operators.py", "inputs": {"config": {"nx": 24, "ny": 24, "nz": 24, "lx_m": 6000.0, "ly_m": 6000.0, "lz_m": 3000.0}, "field": "deterministic gaussian seed 424242"}, "grid": {"nx": 24, "ny": 24, "nz": 24, "dx_m": 250.0, "dy_m": 250.0, "dz_m": 125.0}, "results": {"face_gradient_x": {"shape": [25, 24], "nnz": 46}, "laplacian": {"shape": [13824, 13824], "nnz": 93312, "max_asymmetry": 0.0}, "adjoint_identity_sum_phi_divGphi_eq_minus_Gphi_sq": {"lhs": -2.577703508917077, "rhs": -2.577703508917076, "abs_error": 8.881784197001252e-16}, "laplacian_apply_vs_matrix": {"max_abs_error": 0.0}, "poisson_pinned_solve": {"relative_residual": 2.736095762147788e-12}, "face_gradient_column_sums_max": 0.004}, "generated_at_utc": "2026-12-26T06:29:21Z", "environment": {"python": "3.12.16", "numpy": "2.1.3", "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41", "kind": "demo run on committed repository inputs"}}</script>
 <script>
 function fmt(v){
   if (typeof v === "number"){

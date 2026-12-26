@@ -1,4 +1,4 @@
-"""v17. Resolved anelastic dynamics on a graded Cartesian grid, no needle seeds."""
+"""Resolved anelastic dynamics on a graded Cartesian grid, no needle seeds."""
 from pathlib import Path
 import sys
 import numpy as np

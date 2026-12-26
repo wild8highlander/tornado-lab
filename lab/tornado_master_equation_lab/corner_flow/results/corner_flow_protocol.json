@@ -1,0 +1,101 @@
+{
+  "cases": [
+    {
+      "name": "v5_baseline",
+      "z_trans_m": 250.0,
+      "stretched": false,
+      "dz_ground_m": 150.0,
+      "max_du_dz_s1": 0.03348085029102207,
+      "scorecard_overall_pct": 83.3,
+      "boundary_layer_score_pct": 0.0,
+      "leading_abscissa_s1": 0.11444969555056032,
+      "leading_eig_residual": 6.167556455342232e-16,
+      "eigenvalues_real": [
+        0.11444969555056032,
+        0.09552213049194083,
+        0.0786410539825827,
+        0.0786410539825827,
+        0.07473965927214887,
+        0.07473965927214887,
+        0.07193127335082475,
+        0.05737568958586815
+      ],
+      "eigenvalues_imag": [
+        0.0,
+        0.0,
+        0.0360196730403401,
+        -0.0360196730403401,
+        0.04669850193163488,
+        -0.04669850193163488,
+        0.0,
+        -0.05077394943426492
+      ],
+      "newton_3_max_res": 0.0
+    },
+    {
+      "name": "v6_thin_uniform",
+      "z_trans_m": 20.0,
+      "stretched": false,
+      "dz_ground_m": 150.0,
+      "max_du_dz_s1": 0.03119575793767241,
+      "scorecard_overall_pct": 100.0,
+      "boundary_layer_score_pct": 100.0,
+      "leading_abscissa_s1": 0.10618296675118753,
+      "leading_eig_residual": 8.648375535702384e-16,
+      "eigenvalues_real": [
+        0.10618296675118753,
+        0.0895878649034896,
+        0.07705777907734879,
+        0.07705777907734879,
+        0.0732153997185071,
+        0.0732153997185071,
+        0.06589650339204502,
+        0.05593242947754318
+      ],
+      "eigenvalues_imag": [
+        0.0,
+        0.0,
+        0.04031249074736503,
+        -0.04031249074736503,
+        0.050863234667883714,
+        -0.050863234667883714,
+        0.0,
+        -0.031375065056769035
+      ],
+      "newton_3_max_res": 0.0
+    },
+    {
+      "name": "v6_thin_stretched",
+      "z_trans_m": 20.0,
+      "stretched": true,
+      "dz_ground_m": 5.384523539048601,
+      "max_du_dz_s1": 0.07223197365604488,
+      "scorecard_overall_pct": 100.0,
+      "boundary_layer_score_pct": 100.0,
+      "leading_abscissa_s1": 0.12138906098756098,
+      "leading_eig_residual": 2.7089197563607924e-16,
+      "eigenvalues_real": [
+        0.12138906098756098,
+        0.11861408321775777,
+        0.11861408321775777,
+        0.11107504666057329,
+        0.1096042874258644,
+        0.1096042874258644,
+        0.07950506553754705,
+        0.07641958778686711
+      ],
+      "eigenvalues_imag": [
+        0.0,
+        -0.021429848589191617,
+        0.021429848589191617,
+        0.0,
+        -0.021179366076480213,
+        0.021179366076480213,
+        0.0,
+        0.0
+      ],
+      "newton_3_max_res": 0.0
+    }
+  ],
+  "scope_note": "Reducing z_trans_m from 250 to 20 m raises the overall empirical score from 83.3% to 100.0%, and refining the z grid toward the ground reduces the first cell dz0 from 150.0 m to ~5.4 m, exposing the real near-ground stiffness and the higher sigma_max growth rate in the boundary layer."
+}

@@ -1,0 +1,76 @@
+{
+  "law1_inertia": {
+    "axis_linf_residual": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "max_residual": 0.0,
+    "passed": true
+  },
+  "law2_axis_load_decomposition_ms2": {
+    "x": {
+      "advection_and_hyperbola": 0.2579428271126353,
+      "pressure_gradient": 0.11506526656328986,
+      "viscous_diffusion": 0.007127051450864688,
+      "coriolis": 0.0004667356585165574,
+      "needles_drag": 0.029214172868070168,
+      "total_rms": 0.22159647618754727
+    },
+    "y": {
+      "advection_and_hyperbola": 0.2557044744803908,
+      "pressure_gradient": 0.11506526656328986,
+      "viscous_diffusion": 0.007132986014274175,
+      "coriolis": 0.0003370721666413706,
+      "needles_drag": 0.04038386942444769,
+      "total_rms": 0.2250076522553264
+    },
+    "z": {
+      "advection_and_hyperbola": 0.1396897404434338,
+      "pressure_gradient": 0.04342963352154146,
+      "viscous_diffusion": 0.004514315397830225,
+      "coriolis": 0.0,
+      "needles_drag": 0.028286861093221972,
+      "total_rms": 0.15801588070023603
+    }
+  },
+  "law3_action_reaction": {
+    "max_column_sum_residual": 0.0,
+    "axis_action_reaction_residual": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    },
+    "max_pair_residual": 0.0,
+    "passed": true
+  },
+  "coupled_6n_spectrum": {
+    "matrix_shape": [
+      2304,
+      2304
+    ],
+    "nonzeros": 11520,
+    "leading_abscissa_s1": 0.07832401608448943,
+    "leading_eig_residual": 1.3462774803982074e-15,
+    "eigenvalues_real": [
+      0.07832401608448943,
+      0.07832401608448943,
+      0.07147826274998188,
+      0.07147826274998188,
+      0.06494480638197207,
+      0.05533319540515293,
+      0.05533319540515293,
+      0.053390724087425886
+    ],
+    "eigenvalues_imag": [
+      0.017578249321549815,
+      -0.017578249321549815,
+      0.03412637393278674,
+      -0.03412637393278674,
+      0.0,
+      -0.04845047821152161,
+      0.04845047821152161,
+      -0.05819153425968359
+    ]
+  }
+}

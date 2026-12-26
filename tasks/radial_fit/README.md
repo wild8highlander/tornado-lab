@@ -2,10 +2,7 @@
 
 Fits the generalized profile (α, β, modes) to the storm-centred Doppler envelope; cyclostrophic Δp; funnel radius; EF catalog.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -23,7 +20,7 @@ python tasks/pipeline/pipeline.py --only radial_fit
 
 | File | Size | What it is |
 |---|---|---|
-| [`radial_fit_demo.json`](results/radial_fit_demo.json) | 1.0 KB | Generalized radial profile fit from the KTLX Doppler snapshot — demo run |
+| [`radial_fit.json`](results/radial_fit.json) | 6.2 KB | committed protocol |
 
 ## Source
 

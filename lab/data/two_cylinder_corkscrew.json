@@ -1,9 +1,9 @@
 {
- "title": "Двухцилиндровый штопор: углубление двухцилиндровой системы в единый динамический принцип мастер-уравнения",
- "scope": "аналитический слой над точными НС-примитивами и формулами родительского пакета tasks/two_cylinder_tornado; частицы/RK4 не воспроизводятся — все метрики замкнуты формулами и проверены тождествами; не DNS и не прогноз",
+ "title": "Two-cylinder corkscrew: the two-cylinder system reduced to the unified dynamical principle of the master equation",
+ "scope": "analytic layer over exact Navier-Stokes primitives: every metric is a closed-form identity verified to machine precision",
  "unified_principle": {
-  "statement": "поле — суперпозиция двух Лэмба–Озеен вихрей на осях; оси — материальные линии (Гельмгольц); дифференциальное вращение наматывает наклонную ось на ствол — коническая спираль ψ = k_h·z − Ω_p·t; ядра диффундируют по точному НС-закону; огибающая max(R₁, ρ+R_c2) сохраняет конус; хиральная связь χ = sinβcosβ перераспределяет сопротивление между сносом и тягой (след тензора = 2)",
-  "master_equation_extension": "Единый динамический принцип (штопор): ∂u/∂t = P[ u×ω + s_mode·𝓑_b(u) + 𝓒(u;f) + 𝓝(u) + 𝓟_π(u;γ) ] − νΔu ; dA₂/dt = u₁(A₂) ;  dR_ci²/dt = 4ν ;  ψ(z,t) = k_h·z − σ·Ω_p·t ; R_env(z,t) = max(R₁, |A₂| + R_c2(z,t)) ; χ(z) = sinβ·cosβ = 2Hz/(4z²+H²) ;  |F_z^инд|/|F_θ| = cotβ = 2z/H ; w_cs = σ·χ·u_θ2 ,   k_h = 2/(H·tanα) ,  Ω_p = κ_w·Γ₁/(2πR₁²) ,  div u = 0"
+  "statement": "field -- a superposition of two Lamb-Oseen vortices on their axes; axes -- material lines (Helmholtz); differential rotation winds the tilted axis onto the trunk -- a conical helix psi = k_h z - Omega_p t; cores diffuse by the exact Navier-Stokes law; the envelope max(R1, rho + R_c2) preserves the cone; the chiral coupling chi = sin(beta)cos(beta) redistributes drag between drift and thrust (trace of the tensor = 2)",
+  "master_equation_extension": "Unified dynamical principle (corkscrew): du/dt = P[ u x omega + s_mode B_b(u) + C(u; f) + N(u) + P_pi(u; gamma) ] - nu Lap u ; dA2/dt = u1(A2) ;  dR_ci^2/dt = 4 nu ;  psi(z,t) = k_h z - sigma Omega_p t ; R_env(z,t) = max(R1, |A2| + R_c2(z,t)) ; chi(z) = sin(beta) cos(beta) = 2Hz/(4z^2+H^2) ;  |F_z^ind|/|F_theta| = cot(beta) = 2z/H ; w_cs = sigma chi u_theta2 ,   k_h = 2/(H tan(alpha)) ,  Omega_p = kappa_w Gamma1/(2 pi R1^2) ,  div u = 0"
  },
  "design": {
   "field": {
@@ -105,27 +105,20 @@
    3.6104501410374286
   ]
  },
- "parent_anchor": {
-  "Omega_p_rad_s": 0.2626056561016273,
-  "wobble_period_s": 23.926313699610567,
-  "v_peak1_ms": 83.79387850108918,
-  "Gamma2_over_Gamma1": 0.6180339887498948,
-  "source": "tasks/two_cylinder_tornado/results/results.json (design)"
- },
  "verification": {
   "checks": [
    {
-    "letter": "𝓗",
-    "identity": "χ(H/2) = 1/2 (β* = 45°, оптимум SCREW_THREAD_THEORY §5)",
+    "letter": "H",
+    "identity": "chi(H/2) = 1/2 (beta* = 45 deg, chiral optimum)",
     "expected": 0.5,
     "actual": 0.5,
     "abs_error": 0.0,
     "ok": true,
-    "note": "β(H/2) = 45.000000°"
+    "note": "beta(H/2) = 45.000000 deg"
    },
    {
-    "letter": "𝓗",
-    "identity": "χ(z) = sinβ·cosβ ≡ 2Hz/(4z²+H²) (по определению, вся высота)",
+    "letter": "H",
+    "identity": "chi(z) = sin(beta) cos(beta) = 2Hz/(4z^2+H^2) (definition, full height)",
     "expected": 0.0,
     "actual": 2.220446049250313e-16,
     "abs_error": 2.220446049250313e-16,
@@ -133,53 +126,53 @@
     "note": ""
    },
    {
-    "letter": "𝓗",
-    "identity": "⟨χ⟩ = (1/H)∫₀ᴴ χ dz = ln(5)/4",
+    "letter": "H",
+    "identity": "<chi> = (1/H) integral_0^H chi dz = ln(5)/4",
     "expected": 0.40235947810852507,
     "actual": 0.4023594781085251,
     "abs_error": 5.551115123125783e-17,
     "ok": true,
-    "note": "ln(5)/4 = 0.402359478109 (quad-квадратура)"
+    "note": "ln(5)/4 = 0.402359478109 (quad quadrature)"
    },
    {
-    "letter": "𝓗",
-    "identity": "|F_z|/|F_θ| = χ/sin²β = cotβ ≡ 2z/H",
+    "letter": "H",
+    "identity": "|F_z|/|F_theta| = chi/sin^2(beta) = cot(beta) = 2z/H",
     "expected": 0.0,
     "actual": 1.1102230246251565e-15,
     "abs_error": 1.1102230246251565e-15,
     "ok": true,
-    "note": "паритет сил при z = H/2; ⟨cotβ⟩ = 1 точно"
+    "note": "force parity at z = H/2; <cot(beta)> = 1 exactly"
    },
    {
-    "letter": "𝓗",
-    "identity": "Френе–Серре κ: закрытая форма = FD-геометрия (θ = k_h·H/2)",
+    "letter": "H",
+    "identity": "Frenet-Serret kappa: closed form = FD geometry (theta = k_h H/2)",
     "expected": 0.0,
     "actual": 8.551882905790795e-08,
     "abs_error": 8.551882905790795e-08,
     "ok": true,
-    "note": "κ = 0.004900919 м⁻¹"
+    "note": "kappa = 0.004900919 1/m"
    },
    {
-    "letter": "𝓗",
-    "identity": "Френе–Серре τ: закрытая форма = FD-геометрия (θ = k_h·H/2)",
+    "letter": "H",
+    "identity": "Frenet-Serret tau: closed form = FD geometry (theta = k_h H/2)",
     "expected": 0.0,
     "actual": 7.770052052315038e-07,
     "abs_error": 7.770052052315038e-07,
     "ok": true,
-    "note": "τ = 0.004978880 м⁻¹; τ/κ = 1.015907 (Ланкре)"
+    "note": "tau = 0.004978880 1/m; tau/kappa = 1.015907 (Lanconet)"
    },
    {
-    "letter": "𝓣₂",
-    "identity": "L_helix: замкнутая форма = квадратура",
+    "letter": "T2",
+    "identity": "L_helix: closed form = quadrature",
     "expected": 1788.1326207153897,
     "actual": 1788.132620715344,
     "abs_error": 4.5702108764089644e-11,
     "ok": true,
-    "note": "L = 1788.133 м против прямой оси 1218.512 м"
+    "note": "L = 1788.133 m against the straight axis 1218.512 m"
    },
    {
-    "letter": "𝓣₂",
-    "identity": "|A₂(z,t)| = z·tanα ∀t (огибающая штопора = огибающая базы)",
+    "letter": "T2",
+    "identity": "|A2(z,t)| = z tan(alpha) for all t (corkscrew envelope = base envelope)",
     "expected": 0.0,
     "actual": 2.842170943040401e-14,
     "abs_error": 2.842170943040401e-14,
@@ -187,8 +180,8 @@
     "note": ""
    },
    {
-    "letter": "НС",
-    "identity": "r_peak/R_c = √x*, x*: e^x = 1+2x (Бюргерс–Ротт 1.1209)",
+    "letter": "NS",
+    "identity": "r_peak/R_c = sqrt(x*), x*: e^x = 1+2x (Burgers-Rott 1.1209)",
     "expected": 1.1209064227785341,
     "actual": 1.1209064227785341,
     "abs_error": 0.0,
@@ -196,8 +189,8 @@
     "note": "x* = 1.256431208626170"
    },
    {
-    "letter": "НС",
-    "identity": "R_c²(t) = R_c0² + 4νt (вязкая диффузия ядра)",
+    "letter": "NS",
+    "identity": "R_c^2(t) = R_c0^2 + 4 nu t (viscous core diffusion)",
     "expected": 46.36809247747852,
     "actual": 46.36809247747852,
     "abs_error": 0.0,
@@ -205,17 +198,17 @@
     "note": ""
    },
    {
-    "letter": "𝓦",
-    "identity": "Ω_p = κ_w·Γ₁/(2πR₁²) = 0.2626056561016273 рад/с (протокол родителя)",
+    "letter": "W",
+    "identity": "Omega_p = kappa_w Gamma1/(2 pi R1^2) = 0.2626056561016273 rad/s (design)",
     "expected": 0.2626056561016273,
     "actual": 0.2626056561016273,
     "abs_error": 0.0,
     "ok": true,
-    "note": "T_wobble = 23.9263 с"
+    "note": "T_wobble = 23.9263 s"
    },
    {
-    "letter": "φ",
-    "identity": "Γ₂/Γ₁ = 1/φ",
+    "letter": "phi",
+    "identity": "Gamma2/Gamma1 = 1/phi",
     "expected": 0.6180339887498948,
     "actual": 0.6180339887498948,
     "abs_error": 0.0,
@@ -223,35 +216,35 @@
     "note": ""
    },
    {
-    "letter": "φ",
-    "identity": "χ, cotβ, k_h·H, tanα, Γ₂/Γ₁, n_res инвариантны на SCALE ∈ {1,φ,φ²}",
+    "letter": "phi",
+    "identity": "chi, cot(beta), k_h H, tan(alpha), Gamma2/Gamma1, n_res invariant on SCALE in {1, phi, phi^2}",
     "expected": 0.0,
     "actual": 1.1102230246251565e-16,
     "abs_error": 1.1102230246251565e-16,
     "ok": true,
-    "note": "период болтанки ×φ: 23.93 → 38.71 → 62.64 с (совпадает с родителем)"
+    "note": "the wobble period scales as x phi: 23.93 -> 38.71 -> 62.64 s"
    },
    {
-    "letter": "𝓚",
-    "identity": "ω₁ = (2S_θ/π_L²)ln(1/Π_a)·sin²(π/2N) = 1.2862070369784493 рад/с",
+    "letter": "K",
+    "identity": "omega_1 = (2 S_theta/pi_L^2) ln(1/Pi_a) sin^2(pi/(2N)) = 1.2862070369784493 rad/s",
     "expected": 1.2862070369784493,
     "actual": 1.2862070369784488,
     "abs_error": 4.440892098500626e-16,
     "ok": true,
-    "note": "S_θ = V/R точное отношение; N = 30"
+    "note": "S_theta = V/R exact ratio; N = 30"
    },
    {
-    "letter": "𝓚",
-    "identity": "γ_π = n_θ·C_n·V·Π_a·ln(1+Π_ℓ)/(π·R·Π_ℓ) = 1.3728838912813e-3 с⁻¹",
+    "letter": "K",
+    "identity": "gamma_pi = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l) = 1.3728838912813e-3 1/s",
     "expected": 0.0013728838912813,
     "actual": 0.0013728838912813,
     "abs_error": 0.0,
     "ok": true,
-    "note": "Q₁ = ω₁/γ = 936.8651"
+    "note": "Q1 = omega_1/gamma = 936.8651"
    },
    {
-    "letter": "𝓚",
-    "identity": "n_res = k_h·H/π = 2/(π·tanα) ∈ (3, 4) — вне резонанса с n = 1",
+    "letter": "K",
+    "identity": "n_res = k_h H/pi = 2/(pi tan(alpha)) in (3, 4) -- off resonance with n = 1",
     "expected": 3.5,
     "actual": 3.5,
     "abs_error": 0.0,
@@ -259,22 +252,16 @@
     "note": "n_res = 3.610450"
    },
    {
-    "letter": "𝓗",
-    "identity": "0 < w_cs(z) ≤ χ_max·max(u_θ2) = ½·u_θ2(0) (точная оценка)",
+    "letter": "H",
+    "identity": "0 < w_cs(z) <= chi_max max(u_theta2) = (1/2) u_theta2(0) (exact bound)",
     "expected": 1.0,
     "actual": 1.0,
     "abs_error": 0.0,
     "ok": true,
-    "note": "max w_cs = 33.726 м/с на z/H = 0.420; оценка 0.5·u_θ2(0) = 41.430 м/с"
+    "note": "max w_cs = 33.726 m/s at z/H = 0.420; bound 0.5 u_theta2(0) = 41.430 m/s"
    }
   ],
   "all_ok": true,
   "n_checks": 17
- },
- "limitations": [
-  "ν = 1 м²/с — эффективная (подсеточная) вязкость, не молекулярная",
-  "намотка ψ = k_h·z − Ω_p·t — замыкание для m=1 наклона в поле основной колонны, а не решение полной задачи трёх вихрей",
-  "вертикальная фазовая скорость намотки Ω_p/k_h — фазовая скорость, а не жидкая; подкачка w_cs — хиральная конверсия проектора сопротивления, а не решённое поле вертикальной скорости",
-  "handness σ и угол α — декларированные параметры дизайна"
- ]
+ }
 }

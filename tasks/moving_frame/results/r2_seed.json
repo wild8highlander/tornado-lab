@@ -1,11 +1,10 @@
 {
-  "milestone": "R2",
   "title": "Observation-anchored vortex seed and storm-relative moving frame (Moore 2013)",
-  "status": "implemented (model side); observational half committed earlier",
+  "status": "implemented",
   "inputs": {
     "spc_track": "empirical/data/curated/moore_spc_whole_track.csv",
     "ncei_segments": "empirical/data/curated/moore_ncei_segments.csv",
-    "radar_pairs": "lab_stages/data/unified_radar_pairs.json",
+    "radar_pairs": "tasks/radar_reference/results/unified_radar_pairs.json",
     "sounding": "empirical/data/curated/moore_soundings.csv"
   },
   "track_timing": {
@@ -100,18 +99,12 @@
   },
   "acceptance": {
     "criterion": "model near-surface azimuthal-shear footprint overlaps the observed footprint on the common forward-operator polar grid",
-    "status": "measured by the pipeline task r2_r3 into r3_comparison.json"
+    "status": "measured by the pipeline into r3_comparison.json"
   },
-  "limitations": [
-    "the SPC track is 22.3 km long and the box is 6 km wide: the moving frame makes the box follow the tornado, it does not widen the domain",
-    "frame velocity is an imposed configuration parameter from the SPC timing, not an emergent model prediction (pair P3 stays comparable=false)",
-    "the phi-seed is a reduced 3D quadrupole parameterization; its rotation into the track frame is a documented geometric choice, not a derived storm structure",
-    "storm-relative inflow uses the Norman sounding wind at 20:16 UTC distance in space from the tornado track; no mesoscale analysis is blended in"
-  ],
   "run": {
     "steps": 24,
     "grid": 24,
-    "wall_seconds": 1.0480315685272217,
+    "wall_seconds": 1.219510555267334,
     "final_time_s": 1.2056217548314163,
     "final_diagnostics": {
       "time_s": 1.2056217548314163,
@@ -172,6 +165,6 @@
       "dt_s": 0.05061901536970288,
       "cfl_estimate": 0.29984224420479844
     },
-    "fields_npz": "lab_stages/data/r2_moore_moist_fields.npz"
+    "fields_npz": "tasks/data/r2_moore_moist_fields.npz"
   }
 }

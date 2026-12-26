@@ -1,9 +1,9 @@
-"""Пронзающий сверху вниз цилиндр S_pierce с разнонаправленными фазовыми потоками.
+"""Top-to-bottom piercing cylinder S_pierce with counter-directed flow phases.
 
-Физический смысл: внутренний нисходящий канал, идущий сверху (от облачной базы)
-к земле, пронзает основной восходящий ствол. Возникает встречный сдвиг фаз:
-- внутри r < R_pierce: нисходящий поток (w < 0)
-- снаружи R_pierce < r < R_cone: восходящий закрученный поток (w > 0)
+Physical meaning: an internal descending channel running from above (the cloud base)
+to the ground pierces the main ascending trunk. A counter-directed phase shear arises:
+- inside r < R_pierce: descending flow (w < 0)
+- outside R_pierce < r < R_cone: ascending swirling flow (w > 0)
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from .config import ControlVector
 
 
 def piercing_cylinder_field(R: np.ndarray, Z: np.ndarray, cfg: ControlVector) -> dict:
-    """Вычисляет поле пронзающего сверху вниз цилиндра u_pierce(r, z)."""
+    """Computes the top-to-bottom piercing-cylinder field u_pierce(r, z)."""
     if not cfg.pierce_enabled:
         zeros = np.zeros_like(R)
         return {
@@ -23,17 +23,17 @@ def piercing_cylinder_field(R: np.ndarray, Z: np.ndarray, cfg: ControlVector) ->
             "u_r_pierce": zeros,
         }
 
-    # Радиальный профиль узкого пронзающего ядра
+    # Radial profile of the narrow piercing core
     radial = np.exp(-((R / max(cfg.R_pierce_m, 1e-6)) ** 2))
-    # Вертикальное затухание сверху (z = z_top) вниз (z = 0)
+    # Vertical decay from the top (z = z_top) down (z = 0)
     dist_from_top = np.maximum(cfg.z_top_m - Z, 0.0)
     vertical = np.exp(-dist_from_top / max(cfg.pierce_decay_m, 1e-6))
-    # У самой земли вертикальная скорость нисходящего канала тормозится (переходит в радиальный отток)
+    # Near the ground the descending-channel vertical velocity is damped (turns into radial outflow)
     ground_damp = np.tanh(np.maximum(Z, 0.0) / 80.0)
 
     mask = radial * vertical
     u_z_pierce = cfg.w_down_ms * mask * ground_damp
-    # Радиальный отток у земли от торможения нисходящей струи
+    # Radial outflow near the ground from the braking of the descending jet
     u_r_pierce = (
         -cfg.w_down_ms
         * 0.25
@@ -42,7 +42,7 @@ def piercing_cylinder_field(R: np.ndarray, Z: np.ndarray, cfg: ControlVector) ->
         * vertical
         * (1.0 - ground_damp)
     )
-    # Возможная встречная/попутная закрутка внутри пронзающего канала
+    # Possible counter-/co-directed swirl inside the piercing channel
     u_theta_pierce = (
         cfg.pierce_swirl_sign
         * 0.20
@@ -67,7 +67,7 @@ def counter_flow_diagnostics(
     u_theta_total: np.ndarray,
     cfg: ControlVector,
 ) -> dict:
-    """Диагностика разнонаправленных фазовых потоков (восходящий vs нисходящий)."""
+    """Diagnostics of the counter-directed flow phases (updraft vs downdraft)."""
     r_1d = R[0, :]
     z_1d = Z[:, 0]
 
@@ -77,11 +77,11 @@ def counter_flow_diagnostics(
     max_down_ms = float(np.min(u_z_total)) if np.any(down_mask) else 0.0
     max_up_ms = float(np.max(u_z_total)) if np.any(up_mask) else 0.0
 
-    # Осевой сдвиг скорости на границе встречных потоков
+    # Vertical-velocity shear at the boundary of the counter flows
     duz_dr = np.gradient(u_z_total, r_1d, axis=1)
     max_shear_s1 = float(np.max(np.abs(duz_dr)))
 
-    # Приближённая спиральность H = u · ω (осесимметричная оценка: u_θ * (-∂u_z/∂r) + u_z * (1/r ∂(r u_θ)/∂r))
+    # Approximate helicity H = u · omega (axisymmetric estimate: u_theta * (-d(u_z)/dr) + u_z * (1/r d(r u_theta)/dr))
     d_rut_dr = np.gradient(R * u_theta_total, r_1d, axis=1)
     omega_z = np.where(R > 1e-6, d_rut_dr / np.maximum(R, 1e-6), 2.0 * d_rut_dr[:, 0:1] / max(r_1d[1] - r_1d[0], 1e-6))
     omega_theta = -duz_dr

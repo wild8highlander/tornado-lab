@@ -36,9 +36,8 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/lab
         run: python -m pytest tests -q
 
-      - name: Reproduce the corkscrew protocol byte-identically
+      - name: Reproduce the anchor protocols byte-identically
         run: |
-          python -m lab.two_cylinder
           python -m lab.master_equation
           git diff --exit-code -- lab/data
 

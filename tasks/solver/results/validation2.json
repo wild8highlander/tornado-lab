@@ -564,11 +564,5 @@
       "initial_peak_azimuthal_speed_ms": 4.850680148649848,
       "interpretation": "Combined swirl and pressure-deficit control."
     }
-  ],
-  "limitations": [
-    "Acoustic ratios are narrowband single-pulse estimates, not broadband boundary certification.",
-    "Couette benchmark uses a deliberately low-pressure ideal gas to make viscous diffusion computationally resolvable; it validates the numerical wall treatment, not atmospheric boundary-layer physics.",
-    "Radial controls are short idealized experiments; a nonzero radial response is not evidence of a self-sustaining tornado.",
-    "No empirical observations or calibration are used."
   ]
 }

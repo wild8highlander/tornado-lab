@@ -1,7 +1,7 @@
-"""v18: horizontal wall arcs, rising screws and pressure-sensitive rivets.
+"""Horizontal wall arcs, rising screws and pressure-sensitive rivets.
 
-The event rules and the optional extra couplings are research closures, not
-established tornado mechanisms. Pressure equilibration never resets velocity.
+The event rules and the optional extra couplings are parameterized research
+closures; pressure equilibration never resets velocity.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -30,7 +30,7 @@ class Model:
 
 
 def heave(b):
-    # Additive b-node in research/tornado_assembly/scripts/b_water.py.
+    # Additive b-node of the wall closure.
     sin_beta = .75 - (np.sin(THETA_B_RAD) if b else 0.)
     return .5*(1.-sin_beta**2)
 

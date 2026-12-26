@@ -1,4 +1,4 @@
-"""v10 angular-momentum transport and v11 two-way, passive helical drag."""
+"""Angular-momentum transport and two-way, passive helical drag."""
 import numpy as np
 from scipy import sparse
 from scipy.ndimage import map_coordinates

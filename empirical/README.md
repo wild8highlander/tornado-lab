@@ -1,18 +1,15 @@
 # Moore 2013 empirical sample + wide SPC/NCEI catalog
 
-> **Задача — заморожена (справочный материал).** Эмпирический корпус: Moore 2013 (SPC/NCEI, два зондирования OUN, объём KTLX NEXRAD) + каталог SPC 1950–2025 (73 458 треков) с ограниченной сверкой NCEI; воспроизводимые скрипты загрузки.
->
-> Канонический дом мастер-формулы — [`../../lab/`](../../lab/README.md); индекс задач — [`../README.md`](../README.md). Активный тестовый набор — 33 теста в [`../../lab/tests/`](../../lab/tests/README.md).
+> The empirical corpus: Moore 2013 (SPC/NCEI, two OUN soundings, one KTLX NEXRAD volume) + the SPC 1950–2025 catalog (73 458 tracks) with a bounded NCEI cross-check; reproducible acquisition scripts. The canonical home of the master formula is [`../lab/`](../lab/README.md); the core test suite — 33 tests — lives in [`../lab/tests/`](../lab/tests/README.md).
 
 This workspace curates a deliberately small, source-linked sample for the
 Newcastle–Moore tornado of **20 May 2013**. It is the observational anchor
 of Tornado Lab: the curated event (SPC/NCEI records, two observed OUN
 soundings, one KTLX Level II volume) feeds the model–data coupling
-specified in [`../docs/ROADMAP.md`](../docs/ROADMAP.md) — sounding-driven
-initialization, radar-anchored seeding and a per-pair comparability
-protocol. Until that coupling is implemented, model diagnostics from the
-preserved spectral snapshot are descriptive and every pairing keeps the
-`comparable=false` flag, which R3 turns into an audited per-pair protocol.
+implemented in [`../tasks/moving_frame/`](../tasks/moving_frame/README.md) and
+[`../tasks/forward_operator/`](../tasks/forward_operator/README.md) —
+sounding-driven initialization, radar-anchored seeding and the per-pair
+comparability protocol of [`../tasks/radar_reference/`](../tasks/radar_reference/README.md).
 
 ## Folder layout
 
@@ -35,9 +32,9 @@ preserved spectral snapshot are descriptive and every pairing keeps the
   and `1`, a gate sample, screening candidates, and a diagnostic figure.
 - A reproducible source inventory/checksum manifest and an acquisition script.
 - Descriptive model diagnostics of the dimensionless spectral prototype
-  (produced by the pre-unification solver; see `REPORT.md`). They serve as
-  the model-side reference until the coupling supplies physically matched
-  quantities (see `../docs/ROADMAP.md`, R2–R3).
+  (produced by the spectral solver; see `REPORT.md`). They serve as
+  the model-side reference alongside the coupled comparison of
+  `empirical/data/curated/r3_comparison.json`.
 
 ## Wide catalog phase
 
@@ -70,12 +67,11 @@ not disclaimers.
 5. **Time labels are source-specific.** The database conversion uses the stated
    fixed UTC−6 offset and shows America/Chicago CDT separately. The NWS page
    mixes CST-labelled tables with CDT narrative; see the report and QC JSON.
-6. **No empirical/model error metric is claimed yet.** `comparison_manifest.json`
-   marks every physical pairing `comparable=false` because the reduced solver
-   has no calibrated geographic or physical-unit mapping. The coupling program
-   (`../docs/ROADMAP.md`, milestone R3) defines the forward operator and
-   common-grid protocol under which individual pairs flip to
-   `comparable=true` with a written rationale.
+6. **Empirical/model pairings are protocol-driven.** `comparison_manifest.json`
+   marks pairings `comparable=false` until the forward operator of
+   [`../tasks/forward_operator/`](../tasks/forward_operator/README.md) puts both
+   sides on the common polar grid; the audited flips live in
+   `data/curated/r3_comparison.json` with a written rationale per pair.
 
 ## Reproduce
 
@@ -155,7 +151,7 @@ outputs do not depend on it.
 | `data/curated/empirical_indicators.csv` | Empirical indicators separated from model outputs |
 | `data/curated/model_baseline.json` | Reduced-lab control/gyre diagnostics and histories |
 | `data/curated/model_diagnostics.csv` | Model-only diagnostics; no physical units assigned |
-| `data/curated/descriptive_comparison.csv` | Side-by-side diagnostics; comparability pending the coupling protocol (ROADMAP R3) |
+| `data/curated/descriptive_comparison.csv` | Side-by-side diagnostics of the pre-coupling solver snapshot |
 | `data/curated/comparison_manifest.json` | Validation status and requirements for a future physical metric |
 | `data/curated/physical_mapping_template.json` | Blank template; not a mapping or calibration |
 | `data/curated/tornado_catalog.csv.gz` | Wide SPC actual-track catalog with derived indicators and QC |

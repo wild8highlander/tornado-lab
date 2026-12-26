@@ -1,11 +1,8 @@
-# tasks/full_functions/ — full derived-function suite (2.1)
+# tasks/full_functions/ — full derived-function suite
 
 Every derived diagnostic of the coupled snapshot, computed once and archived with its fields.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -23,7 +20,7 @@ python tasks/pipeline/pipeline.py --only full_functions
 
 | File | Size | What it is |
 |---|---|---|
-| [`full_functions.json`](results/full_functions.json) | 3.9 KB | committed protocol |
+| [`full_functions.json`](results/full_functions.json) | 3.8 KB | committed protocol |
 
 ## Source
 

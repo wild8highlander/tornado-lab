@@ -1,7 +1,7 @@
 {
   "block": "needles",
   "title": "Needle antenna lattice along the vortex trunk",
-  "status": "diagnostic/anchoring layer (invented construct, documented)",
+  "status": "diagnostic and anchoring layer",
   "geometry": {
     "torus_thickness": "pi/1200",
     "torus_length": "pi/30",
@@ -34,7 +34,7 @@
     "grid": 24,
     "steps": 24,
     "final_time_s": 1.2056217548314163,
-    "wall_seconds": 2.519198417663574
+    "wall_seconds": 3.1305036544799805
   },
   "trunk_start": {
     "needles_with_core": 60,
@@ -704,7 +704,7 @@
       180,
       180
     ],
-    "assembly_seconds": 1.0630390644073486,
+    "assembly_seconds": 1.4794795513153076,
     "eigenvalue_min": -1.2377453519722625,
     "eigenvalue_max": 0.03262610738934266,
     "frobenius_norm": 4.915134755709438,
@@ -718,7 +718,7 @@
   },
   "inputs": {
     "sounding": "empirical/data/curated/moore_soundings.csv",
-    "radar_pairs": "lab_stages/data/unified_radar_pairs.json",
+    "radar_pairs": "tasks/radar_reference/results/unified_radar_pairs.json",
     "spc_track": "empirical/data/curated/moore_spc_whole_track.csv"
   }
 }

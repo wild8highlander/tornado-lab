@@ -18,16 +18,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # The descriptive model diagnostics committed under data/curated/ were produced
-# against the pre-unification laboratory snapshot, which is no longer part of
-# the repository. The current lab/ solver dropped the `initial_condition` /
-# `normalize_energy` configuration keys, so it is not drop-in compatible with
-# this script. Point TORNADO_LAB_PATH at any solver snapshot to run against it.
+# against a spectral solver snapshot. The current lab/ solver dropped the
+# `initial_condition` / `normalize_energy` configuration keys, so it is not
+# drop-in compatible with this script. Point TORNADO_LAB_PATH at a solver
+# snapshot directory to run against it.
 if "TORNADO_LAB_PATH" not in os.environ:
     raise SystemExit(
         "compare_model.py reproduces the committed descriptive diagnostics and "
-        "needs the original solver snapshot: set TORNADO_LAB_PATH to a lab "
-        "snapshot directory (the pre-unification snapshot is no longer "
-        "distributed)."
+        "needs the spectral solver snapshot: set TORNADO_LAB_PATH to a solver "
+        "snapshot directory."
     )
 LAB = Path(os.environ["TORNADO_LAB_PATH"])
 CURATED = ROOT / "data" / "curated"
@@ -247,9 +246,9 @@ def make_comparison(model: dict) -> list[dict]:
             "comparison": "data/curated/descriptive_comparison.csv",
         },
     }
-    # Preserve the Stage-6 coupled-pair block written by the R3 driver
-    # (the pipeline task `r2_r3` owns that section; the descriptive-era
-    # rows above are independent of it).
+    # Preserve the coupled-pair block written by the pipeline
+    # (tasks/pipeline/pipeline.py owns that section; the descriptive rows
+    # above are independent of it).
     try:
         existing = read_json(CURATED / "comparison_manifest.json")
         if "coupled_pairs" in existing:

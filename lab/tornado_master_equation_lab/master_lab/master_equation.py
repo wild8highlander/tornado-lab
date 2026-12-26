@@ -1,10 +1,11 @@
-"""Сборка доработанной мастер-формулы торнадо.
+"""Assembly of the tornado master equation.
 
-Две ветки намеренно разделены по размерности и вектору состояния:
-1. evaluate_si_conical_master(cfg): размерная SI-форма на осесимметричной сетке (r, z)
-   с конусом r_c(z), боковым цилиндром S_cyl, пронзающим цилиндром S_pierce и
-   отдельным учётом честной невязки (без маскирующего C_hold).
-2. evaluate_needle_twist_summary(cfg): бездивергентная 3D-диагностика игл и углов π/30, π/1200.
+The two entry points are deliberately separated by dimensionality and state vector:
+1. evaluate_si_conical_master(cfg): dimensional SI form on an axisymmetric (r, z) grid
+   with the cone r_c(z), the lateral cylinder S_cyl, the piercing cylinder S_pierce and
+   a separate accounting of the residual (without the masking C_hold term).
+2. evaluate_needle_twist_summary(cfg): divergence-free 3D diagnostics of the needles
+   and of the pi/30 and pi/1200 twist angles.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from .needles_twist import (
 
 
 def build_rz_grid(cfg: ControlVector) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Строит 2D осесимметричную сетку (r, z)."""
+    """Builds the 2D axisymmetric (r, z) grid."""
     r_1d = np.linspace(0.0, cfg.domain_radius_m, cfg.nr)
     z_1d = np.linspace(0.0, cfg.z_top_m, cfg.nz)
     R, Z = np.meshgrid(r_1d, z_1d)
@@ -36,7 +37,7 @@ def build_rz_grid(cfg: ControlVector) -> tuple[np.ndarray, np.ndarray, np.ndarra
 
 def evaluate_si_conical_master(cfg: ControlVector, *, sounding_utc: str | None = None,
                                vertical_weight: float = 2.0) -> dict:
-    """Вычисляет поля и честную невязку доработанной SI мастер-формулы торнадо."""
+    """Computes the fields and the residual of the dimensional SI master equation."""
     if sounding_utc is not None:
         if cfg.enable_c_hold:
             raise ValueError('Sounding projection requires C_hold off')
@@ -46,7 +47,7 @@ def evaluate_si_conical_master(cfg: ControlVector, *, sounding_utc: str | None =
     cone = conical_tornado_state(R, Z, cfg)
     pierce = piercing_cylinder_field(R, Z, cfg)
 
-    # Полное поле скорости = конический ствол + пронзающий цилиндр + приток бокового цилиндра
+    # Full velocity field = conical trunk + piercing cylinder + lateral-cylinder inflow
     u_r_base = cone["u_r"] + pierce["u_r_pierce"]
     u_theta_base = cone["u_theta"] + pierce["u_theta_pierce"]
     u_z_base = cone["u_z"] + pierce["u_z_pierce"]
@@ -57,7 +58,7 @@ def evaluate_si_conical_master(cfg: ControlVector, *, sounding_utc: str | None =
     u_theta_tot = u_theta_base + cyl["u_theta_cyl"]
     u_z_tot = u_z_base + cyl["u_z_cyl"]
 
-    # Конденсационная воронка R_funnel(z)
+    # Condensation funnel radius R_funnel(z)
     r_funnel = condensation_funnel_radius(z_1d, cfg)
 
     observed = {}
@@ -68,26 +69,27 @@ def evaluate_si_conical_master(cfg: ControlVector, *, sounding_utc: str | None =
         observed['sounding_balance'] = state
         r_funnel = state['r_funnel']
 
-    # Диагностика разнонаправленных фазовых потоков
+    # Diagnostics of the counter-directed flow phases
     cf = counter_flow_diagnostics(R, Z, u_z_tot, u_theta_tot, cfg)
 
-    # Честная проверка циклострофического баланса dΔp/dr - ρ u_θ² / r на самом конусе
+    # Cyclostrophic-balance check d(Delta_p)/dr - rho*u_theta^2/r directly on the cone
     dp_dr_num = np.gradient(cone["delta_p"], r_1d, axis=1)
-    # Исключаем границу r=0 и край r=R_max
+    # Exclude the r=0 boundary and the r=R_max edge
     cyclo_residual = dp_dr_num[:, 2:-2] - cone["dp_dr_analytic"][:, 2:-2]
     cyclo_rms = float(np.sqrt(np.mean(cyclo_residual**2)))
 
-    # Отношение численной завихренности у оси к точной (с √e) и старой (без √e)
+    # Ratio of the numerical near-axis vorticity to the exact one (with sqrt(e))
+    # and to the previous expression (without sqrt(e))
     dr = r_1d[1] - r_1d[0]
     zeta_num_z0 = float((cone["u_theta"][0, 1] - cone["u_theta"][0, 0]) / dr * 2.0)
     zeta_exact_z0 = float(zeta_axis_exact(np.array([0.0]), cfg)[0])
     zeta_legacy_z0 = float(zeta_axis_legacy_pdf(np.array([0.0]), cfg)[0])
 
-    # Если включена удерживающая сила C_hold, она вычитает невязку (явно отмечаем это!)
+    # If the C_hold retaining force is enabled it subtracts the residual (flagged explicitly!)
     c_hold_active = bool(cfg.enable_c_hold)
     reported_residual = 0.0 if c_hold_active else cyclo_rms
 
-    # Невязка бокового цилиндра (RMS ускорения S_cyl)
+    # Lateral-cylinder residual (RMS of the S_cyl acceleration)
     cyl_accel_rms = float(
         np.sqrt(np.mean(cyl["S_r"] ** 2 + cyl["S_theta"] ** 2 + cyl["S_z"] ** 2))
     )
@@ -133,7 +135,7 @@ def evaluate_si_conical_master(cfg: ControlVector, *, sounding_utc: str | None =
 
 
 def evaluate_needle_twist_summary(cfg: ControlVector) -> dict:
-    """Диагностика углов поворота π/30 и π/1200 и 3D бездивергентных игл."""
+    """Diagnostics of the pi/30 and pi/1200 twist angles and of the 3D divergence-free needles."""
     macro = needle_twist_effect_metric(cfg.needle_twist_macro_rad, cfg)
     micro = needle_twist_effect_metric(cfg.needle_twist_micro_rad, cfg)
     field3d = divergence_free_needle_perturbation_3d(nx=24, ny=24, nz=24, cfg=cfg)

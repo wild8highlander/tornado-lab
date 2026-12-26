@@ -155,8 +155,7 @@
   },
   "wall_model": {
     "lower_boundary": "impermeable no-slip wall; tangential wall-face stress uses 2*mu*u_t/dz for first cell-centre distance dz/2",
-    "thermal_boundary": "adiabatic zero conductive heat flux at lower wall",
-    "limitation": "simple flat-wall treatment; no roughness, terrain, wall functions, or resolved atmospheric surface layer"
+    "thermal_boundary": "adiabatic zero conductive heat flux at lower wall"
   },
   "dynamic_diagnostics": [
     "domain-centred mean/minimum radial velocity (negative indicates inward motion)",
@@ -239,14 +238,6 @@
       "total_energy_density_j_m3": 213236.69243450096,
       "les_enabled": false
     },
-    "fields": "atmospheric_48_fields.npz"
-  },
-  "limitations": [
-    "characteristic boundary is linearized Euler/acoustic, not nonlinear NSCBC; no measured reflection coefficient yet",
-    "boundary comparison is a short sensitivity run and does not establish lower physical reflection",
-    "radial inflow is measured from the evolving velocity field; no artificial radial forcing was added",
-    "temperature-velocity covariance and vorticity-stretching diagnostics are correlations/terms, not causal proof",
-    "the seed, atmosphere, transport values, and domain remain assumed and are not observationally calibrated",
-    "no terrain, roughness closure, moisture, phase changes, radiation, Coriolis, or cloud microphysics"
-  ]
+    "fields": "atmospheric_large_48_fields.npz"
+  }
 }

@@ -1,11 +1,8 @@
-# tasks/vortex_core_stability/ — vortex-core stability certificate (2.8)
+# tasks/vortex_core_stability/ — vortex-core stability certificate
 
 Rayleigh discriminant and modal closure rates for the vortex core, with the damping sweep.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -13,7 +10,7 @@ The vortex-core stability certificate: Rayleigh discriminant profiles for the Ra
 
 ## Where it runs
 
-Pipeline blocks: **vortex_core (2.8) · (closure rates reused by lattice_eigen)**.
+Pipeline blocks: **vortex_core · (closure rates reused by lattice_eigen)**.
 
 ```bash
 python tasks/pipeline/pipeline.py --only vortex_core
@@ -23,7 +20,7 @@ python tasks/pipeline/pipeline.py --only vortex_core
 
 | File | Size | What it is |
 |---|---|---|
-| [`vortex_core.json`](results/vortex_core.json) | 5.2 KB | committed protocol |
+| [`vortex_core.json`](results/vortex_core.json) | 4.8 KB | committed protocol |
 | [`vortex_core_sweep.json`](results/vortex_core_sweep.json) | 1.8 KB | committed protocol |
 
 ## Source

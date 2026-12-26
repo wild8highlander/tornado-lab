@@ -21,7 +21,7 @@
     "rotation": true,
     "coriolis_f_s1": 8.4302050753521e-05,
     "rossby": 1.0,
-    "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+    "sounding_csv": "empirical/data/curated/moore_soundings.csv",
     "sounding_utc": "2013-05-20T12:00:00Z",
     "radial_inflow": 0.04,
     "updraft": 0.12,
@@ -45,7 +45,7 @@
   "dt_base_s": 0.03753755759348221,
   "mean_dt_s": 0.03729510709702782,
   "final_time_s": 0.44754128516433384,
-  "wall_seconds": 1.1084856986999512,
+  "wall_seconds": 1.2128851413726807,
   "metrics": {
     "enstrophy_s2": 0.000642972343793352,
     "vorticity_max_s1": 0.23425695158106433,

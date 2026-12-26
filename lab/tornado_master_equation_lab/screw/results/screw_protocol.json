@@ -1,0 +1,365 @@
+{
+  "utc": "2013-05-20T12:00:00Z",
+  "grid": [
+    32,
+    32,
+    32
+  ],
+  "config": "ControlVector defaults except the cone-mode sweep",
+  "sigma_m": 45,
+  "start_z_m": 60,
+  "mass_flux": {
+    "background": {
+      "warm": false,
+      "needles": true,
+      "raw_rms_kg_m3_s": 0.09455307802667075,
+      "corrected_rms_kg_m3_s": 1.4969233892817949e-15,
+      "correction_fraction": 0.7034861672198766,
+      "max_w_ms": 16.456101852854868,
+      "upward_mid_kg_s": 739002.0358054976
+    },
+    "off": {
+      "warm": true,
+      "needles": false,
+      "raw_rms_kg_m3_s": 0.09455060969268707,
+      "corrected_rms_kg_m3_s": 1.5285104106875151e-15,
+      "correction_fraction": 0.7078784417934937,
+      "max_w_ms": 13.908514165114305,
+      "upward_mid_kg_s": 730429.1470421014
+    },
+    "on": {
+      "warm": true,
+      "needles": true,
+      "raw_rms_kg_m3_s": 0.09454543509030441,
+      "corrected_rms_kg_m3_s": 1.5276331079805265e-15,
+      "correction_fraction": 0.7038387873094596,
+      "max_w_ms": 16.465566799200104,
+      "upward_mid_kg_s": 737946.9089597197
+    },
+    "needle_delta_mass_flux_rms_kg_m2_s": 0.3051696284311008,
+    "trunk_delta_mass_flux_rms_kg_m2_s": 0.016481759323256615
+  },
+  "tracking": {
+    "off": {
+      "seconds": 12,
+      "dt_s": 0.1,
+      "cfl": 0.17141634232542877,
+      "angular_momentum_relative_drift": 2.9153382878397845e-18,
+      "valid": 16,
+      "mean_turns": 1.4860006757126012,
+      "mean_rise_m": 47.052301890681136,
+      "mean_pitch_m_per_turn": 31.66629577656898,
+      "min_delta_swirl_ms": -12.28177674329662,
+      "max_delta_swirl_ms": 49.98713278387417
+    },
+    "on": {
+      "seconds": 12,
+      "dt_s": 0.1,
+      "cfl": 0.17278372968103184,
+      "angular_momentum_relative_drift": 0.0,
+      "valid": 16,
+      "mean_turns": 1.731959817141226,
+      "mean_rise_m": 64.89841946510938,
+      "mean_pitch_m_per_turn": 37.48717633549434,
+      "min_delta_swirl_ms": -12.952450146477242,
+      "max_delta_swirl_ms": 51.89596882501554
+    }
+  },
+  "exchange": {
+    "parameters": {
+      "seconds": 2,
+      "loading": 0.05,
+      "tau_s": 3,
+      "pitch_deg": 30
+    },
+    "-1": {
+      "momentum_error_kg_m2_s": 1.428692647805449e-14,
+      "energy_ratio": 0.998774875150309,
+      "core_mean_delta_w_air_ms": -0.038230295429992595,
+      "core_mean_delta_w_particle_ms": 0.7646059085998451,
+      "core_mean_delta_L_air_m2_s": -2.3602383455152607
+    },
+    "0": {
+      "momentum_error_kg_m2_s": 1.7841926302635505e-14,
+      "energy_ratio": 0.9986931938057637,
+      "core_mean_delta_w_air_ms": -0.04444810549192088,
+      "core_mean_delta_w_particle_ms": 0.8889621098384071,
+      "core_mean_delta_L_air_m2_s": -3.186334731073084
+    },
+    "1": {
+      "momentum_error_kg_m2_s": 1.37457770277636e-14,
+      "energy_ratio": 0.9986828496230735,
+      "core_mean_delta_w_air_ms": -0.04809348381170191,
+      "core_mean_delta_w_particle_ms": 0.9618696762340286,
+      "core_mean_delta_L_air_m2_s": -3.876577548452766
+    }
+  },
+  "cone_modes": [
+    {
+      "mode": "cylinder",
+      "needles": false,
+      "nu_air_m2_s": 6.0,
+      "active_nodes": 96,
+      "constrained_air_dim": 80,
+      "dim": 368,
+      "growing": 0,
+      "decaying": 368,
+      "max_real_s1": -0.019698392828912004,
+      "min_real_s1": -0.7873730980536522,
+      "lead_imag_s1": 0.35105240492094647,
+      "air_energy_share": 0.9798234504715565,
+      "eigen_residual_s1": 3.766144072136058e-15,
+      "mass_constraint_max": 9.481590010678769e-18,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.9613691759570298
+    },
+    {
+      "mode": "cylinder",
+      "needles": false,
+      "nu_air_m2_s": 18.0,
+      "active_nodes": 96,
+      "constrained_air_dim": 80,
+      "dim": 368,
+      "growing": 0,
+      "decaying": 368,
+      "max_real_s1": -0.06000813326990845,
+      "min_real_s1": -0.7904781552053931,
+      "lead_imag_s1": 0.12476903821770088,
+      "air_energy_share": 0.9685426947188629,
+      "eigen_residual_s1": 4.591331557607096e-15,
+      "mass_constraint_max": 9.481590010678769e-18,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.8869060097078983
+    },
+    {
+      "mode": "cylinder",
+      "needles": true,
+      "nu_air_m2_s": 6.0,
+      "active_nodes": 96,
+      "constrained_air_dim": 80,
+      "dim": 368,
+      "growing": 0,
+      "decaying": 368,
+      "max_real_s1": -0.0011435568635645744,
+      "min_real_s1": -0.8159276245013998,
+      "lead_imag_s1": 0.09918483381932175,
+      "air_energy_share": 0.9790252120946558,
+      "eigen_residual_s1": 2.9627219121917244e-15,
+      "mass_constraint_max": 9.481590010678769e-18,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.9977154997246711
+    },
+    {
+      "mode": "cylinder",
+      "needles": true,
+      "nu_air_m2_s": 18.0,
+      "active_nodes": 96,
+      "constrained_air_dim": 80,
+      "dim": 368,
+      "growing": 0,
+      "decaying": 368,
+      "max_real_s1": -0.043574594825199556,
+      "min_real_s1": -0.8181816472179613,
+      "lead_imag_s1": 0.15578807787932164,
+      "air_energy_share": 0.9655744045401985,
+      "eigen_residual_s1": 3.810302677692743e-15,
+      "mass_constraint_max": 9.481590010678769e-18,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.9165403470987126
+    },
+    {
+      "mode": "linear",
+      "needles": false,
+      "nu_air_m2_s": 6.0,
+      "active_nodes": 220,
+      "constrained_air_dim": 240,
+      "dim": 900,
+      "growing": 0,
+      "decaying": 900,
+      "max_real_s1": -0.005984205984037705,
+      "min_real_s1": -0.770052337309939,
+      "lead_imag_s1": 0.47596297415868233,
+      "air_energy_share": 0.9544983616111203,
+      "eigen_residual_s1": 5.000671536322092e-15,
+      "mass_constraint_max": 1.3877787807814457e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.9881029245956963
+    },
+    {
+      "mode": "linear",
+      "needles": false,
+      "nu_air_m2_s": 18.0,
+      "active_nodes": 220,
+      "constrained_air_dim": 240,
+      "dim": 900,
+      "growing": 0,
+      "decaying": 900,
+      "max_real_s1": -0.047076436826608295,
+      "min_real_s1": -0.7717038624115211,
+      "lead_imag_s1": 0.03317735213596627,
+      "air_energy_share": 0.9620029890191556,
+      "eigen_residual_s1": 4.317773458385366e-15,
+      "mass_constraint_max": 1.3877787807814457e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.9101436146257162
+    },
+    {
+      "mode": "linear",
+      "needles": true,
+      "nu_air_m2_s": 6.0,
+      "active_nodes": 220,
+      "constrained_air_dim": 240,
+      "dim": 900,
+      "growing": 12,
+      "decaying": 888,
+      "max_real_s1": 0.06702206989773703,
+      "min_real_s1": -0.7738135872619736,
+      "lead_imag_s1": 0.2916430418983631,
+      "air_energy_share": 0.9580585269086194,
+      "eigen_residual_s1": 4.717607636381058e-15,
+      "mass_constraint_max": 1.3877787807814457e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 1.1434432898837172
+    },
+    {
+      "mode": "linear",
+      "needles": true,
+      "nu_air_m2_s": 18.0,
+      "active_nodes": 220,
+      "constrained_air_dim": 240,
+      "dim": 900,
+      "growing": 0,
+      "decaying": 900,
+      "max_real_s1": -0.0049986012685201975,
+      "min_real_s1": -0.7778359192414932,
+      "lead_imag_s1": 0.29466271236449193,
+      "air_energy_share": 0.9434607442978644,
+      "eigen_residual_s1": 5.390643195321374e-15,
+      "mass_constraint_max": 1.3877787807814457e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.99005260338078
+    },
+    {
+      "mode": "smooth_tanh",
+      "needles": false,
+      "nu_air_m2_s": 6.0,
+      "active_nodes": 180,
+      "constrained_air_dim": 188,
+      "dim": 728,
+      "growing": 2,
+      "decaying": 726,
+      "max_real_s1": 0.002912289632101786,
+      "min_real_s1": -0.7644270842295211,
+      "lead_imag_s1": 0.47366105798849906,
+      "air_energy_share": 0.9547662062829732,
+      "eigen_residual_s1": 4.267685772320659e-15,
+      "mass_constraint_max": 1.5612511283791264e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 1.0058415751078629
+    },
+    {
+      "mode": "smooth_tanh",
+      "needles": false,
+      "nu_air_m2_s": 18.0,
+      "active_nodes": 180,
+      "constrained_air_dim": 188,
+      "dim": 728,
+      "growing": 0,
+      "decaying": 728,
+      "max_real_s1": -0.04591918997200102,
+      "min_real_s1": -0.7659813908027095,
+      "lead_imag_s1": 0.11366826504720895,
+      "air_energy_share": 0.9589225343877725,
+      "eigen_residual_s1": 4.0700265526014765e-15,
+      "mass_constraint_max": 1.5612511283791264e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.9122525759436464
+    },
+    {
+      "mode": "smooth_tanh",
+      "needles": true,
+      "nu_air_m2_s": 6.0,
+      "active_nodes": 180,
+      "constrained_air_dim": 188,
+      "dim": 728,
+      "growing": 10,
+      "decaying": 718,
+      "max_real_s1": 0.024163037177283464,
+      "min_real_s1": -0.7843651217143464,
+      "lead_imag_s1": 0.29993376152426726,
+      "air_energy_share": 0.9579035098138677,
+      "eigen_residual_s1": 5.129865578385169e-15,
+      "mass_constraint_max": 1.5612511283791264e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 1.0495128187510636
+    },
+    {
+      "mode": "smooth_tanh",
+      "needles": true,
+      "nu_air_m2_s": 18.0,
+      "active_nodes": 180,
+      "constrained_air_dim": 188,
+      "dim": 728,
+      "growing": 0,
+      "decaying": 728,
+      "max_real_s1": -0.04626675483805766,
+      "min_real_s1": -0.7869122867046685,
+      "lead_imag_s1": 0.22206686508877072,
+      "air_energy_share": 0.9484688243381807,
+      "eigen_residual_s1": 4.661143958244186e-15,
+      "mass_constraint_max": 1.5612511283791264e-17,
+      "horizon_s": 2.0,
+      "lead_amplitude_factor": 0.9116186624065106
+    }
+  ],
+  "ladder": [
+    {
+      "n": 32,
+      "needles": false,
+      "rise_m": 47.052301890681136,
+      "turns": 1.4860006757126012
+    },
+    {
+      "n": 32,
+      "needles": true,
+      "rise_m": 64.89841946510938,
+      "turns": 1.731959817141226
+    },
+    {
+      "n": 40,
+      "needles": false,
+      "rise_m": 53.188598424291314,
+      "turns": 1.5847139393171807
+    },
+    {
+      "n": 40,
+      "needles": true,
+      "rise_m": 72.40279194479402,
+      "turns": 1.8123803007416828
+    },
+    {
+      "n": 48,
+      "needles": false,
+      "rise_m": 53.22027108334292,
+      "turns": 1.6007196986273964
+    },
+    {
+      "n": 48,
+      "needles": true,
+      "rise_m": 73.22447423606744,
+      "turns": 1.840808440238638
+    }
+  ],
+  "modal_setup": {
+    "grid": [
+      12,
+      12,
+      10
+    ],
+    "z_top_m": 300,
+    "domain_radius_m": 180,
+    "radius_factor": 1.6,
+    "nu_particle_m2_s": 6,
+    "scope": "stepped Dirichlet mask on a fixed modal setup"
+  }
+}

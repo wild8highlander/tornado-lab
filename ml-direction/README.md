@@ -1,8 +1,6 @@
 # Machine-learning usage guide
 
-> **Задача — заморожена (справочный материал).** Планируемое направление R5: кривые датасеты задачи empirical, разложенные на признаковые/целевые постановки для нейросети, ведомой формулами лаборатории.
->
-> Канонический дом мастер-формулы — [`../../lab/`](../../lab/README.md); индекс задач — [`../README.md`](../README.md). Активный тестовый набор — 33 теста в [`../../lab/tests/`](../../lab/tests/README.md).
+> The planned machine-learning direction decomposes the empirical datasets into feature/target formulations for a neural network guided by the laboratory's formulas, whose canonical home is [`../../lab/`](../../lab/README.md) (task index: [`../README.md`](../README.md); active test suite: the 33 tests in [`../../lab/tests/`](../../lab/tests/README.md)).
 
 This document maps every machine-learning-ready dataset in
 [`empirical/`](../empirical/) (and the model-side diagnostics) onto concrete
@@ -11,12 +9,12 @@ It is written for the planned direction of the project: **training a neural
 network that, guided by the laboratory's formulas, predicts tornado motion**.
 
 > **Framing and role in the program.** The curated corpus supports *statistical*
-> learning and physics-informed experimentation, and in the roadmap
-> (`ROADMAP.md`, milestone R5) trained models act as fast surrogates and
-> priors for the physics solver. Keep in mind while engineering features:
-> radar velocity is beam-projected radial velocity, EF ratings are
+> learning and physics-informed experimentation, and in the planned
+> machine-learning direction trained models are intended to act as fast
+> surrogates and priors for the physics solver. Keep in mind while engineering
+> features: radar velocity is beam-projected radial velocity, EF ratings are
 > damage-based, and the reduced solver has no calibrated physical-unit
-> mapping yet (see `tasks/empirical/README.md`, "Measurement and curation
+> mapping yet (see `empirical/README.md`, "Measurement and curation
 > boundaries"). Any trained model is a research instrument, not a
 > forecasting tool.
 
@@ -24,7 +22,7 @@ network that, guided by the laboratory's formulas, predicts tornado motion**.
 
 ### 1.1 Wide SPC tornado catalog — the tabular backbone
 
-`tasks/empirical/data/curated/tornado_catalog.csv.gz` — **73,458 single-track rows,
+`empirical/data/curated/tornado_catalog.csv.gz` — **73,458 single-track rows,
 1950–2025**, ~87 columns. Three column groups:
 
 | Group | Columns (verified) | ML role |
@@ -39,7 +37,7 @@ mixed with the single-track catalog in one training table.
 
 ### 1.2 Aggregated summaries — climatology targets
 
-`tasks/empirical/data/curated/tornado_summary_by_year.csv` (76 rows: counts,
+`empirical/data/curated/tornado_summary_by_year.csv` (76 rows: counts,
 fatalities, valid-length/width medians, loss coverage per year), plus
 `tornado_summary_by_{decade,state,month,rating}.csv`. Suitable for
 climatology-level models and for stratifying train/validation splits.
@@ -54,7 +52,7 @@ climatology-level models and for stratifying train/validation splits.
 
 ### 1.4 Radar — the vision modality
 
-`tasks/empirical/data/curated/ktlx_20130520_201643_low_sweeps.npz` — KTLX
+`empirical/data/curated/ktlx_20130520_201643_low_sweeps.npz` — KTLX
 (D Oklahoma City) volume `20130520_201643`, sweeps 0–1 (lowest tilts) of the
 Moore tornado. Verified arrays:
 
@@ -102,8 +100,8 @@ model-comparison rows **must** be kept as an exclusion mask.
 
 `model_baseline.json`, `model_phi_control_history.csv`,
 `model_phi_gyre_history.csv`, `model_diagnostics.csv` (34 rows) — produced by
-`scripts/compare_model.py` against the pre-unification spectral
-prototype). Dimensionless, no physical units; use as
+`empirical/scripts/compare_model.py` against the reduced spectral
+prototype. Dimensionless, no physical units; use as
 physics-model priors, never as observation targets.
 
 ## 2. Loading snippets
@@ -114,7 +112,7 @@ import numpy as np
 import pandas as pd
 
 # Catalog with QC filtering
-with gzip.open("tasks/empirical/data/curated/tornado_catalog.csv.gz", "rt") as f:
+with gzip.open("empirical/data/curated/tornado_catalog.csv.gz", "rt") as f:
     cat = pd.read_csv(f)
 
 valid = cat[
@@ -130,7 +128,7 @@ features = valid[[
 targets = valid[["end_latitude", "end_longitude"]].to_numpy()
 
 # Radar sweeps with masks -> NaN-aware arrays
-z = np.load("tasks/empirical/data/curated/ktlx_20130520_201643_low_sweeps.npz",
+z = np.load("empirical/data/curated/ktlx_20130520_201643_low_sweeps.npz",
             allow_pickle=False)
 refl = np.where(z["sweep0_reflectivity_mask"], np.nan, z["sweep0_reflectivity"])
 vel  = np.where(z["sweep0_velocity_mask"],     np.nan, z["sweep0_velocity"])
@@ -182,13 +180,13 @@ severity distributions. Baseline for judging whether richer models add value.
 
 ## 5. What is *not* here yet (and how to extend)
 
-Per `tasks/empirical/README.md`, the following are deliberately absent: ERA5
+Per `empirical/README.md`, the following are deliberately absent: ERA5
 reanalysis, full-day NEXRAD volumes, raw NSSL PAR/TDWR, structure-level damage
-records, and a radar forward operator. `scripts/acquire_sources.py` and
-`acquire_ncei_catalog.py` are the sanctioned extension points (keep the
+records, and a radar forward operator. `empirical/scripts/acquire_sources.py` and
+`empirical/scripts/acquire_ncei_catalog.py` are the sanctioned extension points (keep the
 64 MB per-file guard and manifest discipline). A future physical comparison
 requires the coordinate transform, forward operator, and calibration steps
-listed in `tasks/empirical/README.md` § "Remaining work before a physical comparison".
+listed in `empirical/README.md` § "Remaining work before a physical comparison".
 
 ## 6. License reminder for ML use
 

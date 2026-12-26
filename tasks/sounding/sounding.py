@@ -33,4 +33,4 @@ def load_sounding(utc: str = UTC_12) -> Dict[str, Any]:
 
 def sounding_config(utc: str = UTC_12) -> Dict[str, str]:
     """Config fragment that makes AtmosphericFiniteVolume use the observed background."""
-    return {"sounding_csv": str(SOUNDING_CSV), "sounding_utc": utc}
+    return {"sounding_csv": "empirical/data/curated/moore_soundings.csv", "sounding_utc": utc}

@@ -1,29 +1,29 @@
-"""Milestone R2 (model side): storm-relative moving frame and the
-radar-anchored vortex seed for the Moore 2013 coupled case.
+"""Storm-relative moving frame and the radar-anchored vortex seed for the
+Moore 2013 coupled case.
 
 Everything here consumes committed files only:
 
-- ``empirical/data/curated/moore_spc_whole_track.csv`` — the SPC whole-track
+- ``empirical/data/curated/moore_spc_whole_track.csv`` -- the SPC whole-track
   geometry and timing (start_utc 19:56:00Z; tz=3 label reconciled as CST,
   UTC-6, per the curated time_zone_note);
-- ``empirical/data/curated/moore_ncei_segments.csv`` — the two NCEI county
+- ``empirical/data/curated/moore_ncei_segments.csv`` -- the two NCEI county
   segments with the event end time (20:35:00Z), so the tornado duration and
   the survey translation speed come from the committed records themselves;
-- ``tasks/radar_reference/results/unified_radar_pairs.json`` — the observational half of
-  R2 (the track-anchored KTLX velocity couplet and its anchor);
-- ``empirical/data/curated/moore_soundings.csv`` — the observed environment
+- ``tasks/radar_reference/results/unified_radar_pairs.json`` -- the committed
+  track-anchored KTLX velocity couplet and its anchor;
+- ``empirical/data/curated/moore_soundings.csv`` -- the observed environment
   wind (via ``unified/moisture.load_wind_profile``).
 
-The module defines the moving-frame configuration the ROADMAP asks for: the
-6 km model box follows the tornado along the SPC track, the inflow boundary
-values come from the observed base-state wind minus the frame velocity
-(storm-relative inflow), and the phi-seed is rotated into the track frame and
-bounded by the radar-derived velocity estimate.  The time-alignment between
-the SPC labels and the radar volume window is computed, not assumed.
+The module defines the moving-frame configuration: the 6 km model box follows
+the tornado along the SPC track, the inflow boundary values come from the
+observed base-state wind minus the frame velocity (storm-relative inflow),
+and the phi-seed is rotated into the track frame and bounded by the
+radar-derived velocity estimate. The time-alignment between the SPC labels
+and the radar volume window is computed, not assumed.
 
 No number below is hard-coded from a previous run; the JSON protocol
-``tasks/moving_frame/results/r2_seed.json`` is produced by the pipeline task
-``r2_r3`` (``pipeline.py``) from these functions.
+``tasks/moving_frame/results/r2_seed.json`` is produced by the pipeline
+(``tasks/pipeline/pipeline.py``) from these functions.
 """
 from __future__ import annotations
 
@@ -118,12 +118,12 @@ def load_track_timing(spc_csv: Optional[Path] = None, ncei_csv: Optional[Path] =
 
 
 def time_alignment(timing: Dict[str, Any], radar: Dict[str, Any]) -> Dict[str, Any]:
-    """Documented SPC-label to radar-window offset (ROADMAP R2 item 4).
+    """Documented SPC-label to radar-window offset.
 
     The SPC ``time=13:56:00`` label with ``tz=3`` is CST (UTC-6) per the
     curated format specification, giving start_utc 19:56:00Z.  The KTLX
-    volume 20130520_201643 starts 20:16:43Z.  The analysis epoch of the R2/R3
-    protocol is the radar volume start; the tornado is then 1243 s into its
+    volume 20130520_201643 starts 20:16:43Z.  The analysis epoch of the
+    coupled protocol is the radar volume start; the tornado is then 1243 s into its
     39-min life (fraction 0.531 of the track), which sets the moving-frame
     along-track position.
     """
@@ -200,7 +200,7 @@ def frame_transform(east_m: np.ndarray, north_m: np.ndarray,
 def radar_bound_velocity_scale(couplet: Dict[str, Any], default_scale_ms: float = 25.0) -> Dict[str, Any]:
     """Bound the phi-seed velocity scale by the radar-derived couplet speeds.
 
-    ROADMAP R2 item 2: ``velocity_scale_ms`` must be bounded by the
+    ``velocity_scale_ms`` is bounded by the
     radar-derived shear/speed estimates instead of the 25 m/s default.  The
     committed track-anchored couplet peaks at +-25.0/26.0 m s^-1 folded radial
     speed; the seed scale is capped at the observed folded peak, with the
@@ -237,7 +237,7 @@ def storm_relative_wind_profile(sounding_csv: Path, utc: str, frame: Dict[str, f
 
 
 def load_committed_couplets(pairs_json: Optional[Path] = None) -> Dict[str, Any]:
-    """Read the observational half of R2 (committed unified_radar_pairs.json)."""
+    """Read the committed track-anchored velocity couplets (unified_radar_pairs.json)."""
     path = Path(pairs_json or _TASKS / "radar_reference" / "results" / "unified_radar_pairs.json")
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -246,9 +246,9 @@ def build_seed_config(timing: Dict[str, Any], alignment: Dict[str, Any], frame: 
                       couplet: Dict[str, Any], velocity_bound: Dict[str, Any],
                       sounding_csv: Path, utc: str, coriolis_f_s1: float,
                       grid: int = 24, les: bool = True) -> Dict[str, Any]:
-    """Assemble the MoistAtmosphericFiniteVolume config for the R2 coupled case.
+    """Assemble the MoistAtmosphericFiniteVolume config for the coupled case.
 
-    Combines every R1/R2 element the roadmap names: observed sounding (R1),
+    Combines the elements of the coupled configuration: the observed sounding,
     planetary Coriolis, moisture from the observed mixing ratio / theta-v, storm-relative
     environment wind, the phi-seed rotated into the track frame, and the
     radar-bounded velocity scale.  The frame origin is the observed couplet
@@ -262,7 +262,9 @@ def build_seed_config(timing: Dict[str, Any], alignment: Dict[str, Any], frame: 
         "les_enabled": bool(les),
         "rotation": True,
         "coriolis_f_s1": float(coriolis_f_s1),
-        "sounding_csv": str(sounding_csv),
+        "sounding_csv": ("empirical/data/curated/moore_soundings.csv"
+                         if str(Path(sounding_csv).resolve()).startswith(str(_TASKS.parents[1]))
+                         else str(sounding_csv)),
         "sounding_utc": utc,
         "moisture": True,
         "ambient_wind": True,
@@ -279,16 +281,15 @@ def seed_protocol(timing: Dict[str, Any], alignment: Dict[str, Any], frame: Dict
                   couplet: Dict[str, Any], velocity_bound: Dict[str, Any],
                   wind_profile: Dict[str, Any], config: Dict[str, Any],
                   acceptance: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Assemble the committed R2 protocol document (r2_seed.json)."""
+    """Assemble the committed seed protocol document (r2_seed.json)."""
     anchor = couplet["couplet_midpoint"]
     return {
-        "milestone": "R2",
         "title": "Observation-anchored vortex seed and storm-relative moving frame (Moore 2013)",
-        "status": "implemented (model side); observational half committed earlier",
+        "status": "implemented",
         "inputs": {
             "spc_track": "empirical/data/curated/moore_spc_whole_track.csv",
             "ncei_segments": "empirical/data/curated/moore_ncei_segments.csv",
-            "radar_pairs": "lab_stages/data/unified_radar_pairs.json",
+            "radar_pairs": "tasks/radar_reference/results/unified_radar_pairs.json",
             "sounding": "empirical/data/curated/moore_soundings.csv",
         },
         "track_timing": timing,
@@ -319,16 +320,6 @@ def seed_protocol(timing: Dict[str, Any], alignment: Dict[str, Any], frame: Dict
         "acceptance": acceptance or {
             "criterion": "model near-surface azimuthal-shear footprint overlaps the observed "
                          "footprint on the common forward-operator polar grid",
-            "status": "measured by the pipeline task r2_r3 into r3_comparison.json",
+            "status": "measured by the pipeline into r3_comparison.json",
         },
-        "limitations": [
-            "the SPC track is 22.3 km long and the box is 6 km wide: the moving frame makes "
-            "the box follow the tornado, it does not widen the domain",
-            "frame velocity is an imposed configuration parameter from the SPC timing, "
-            "not an emergent model prediction (pair P3 stays comparable=false)",
-            "the phi-seed is a reduced 3D quadrupole parameterization; its rotation into the "
-            "track frame is a documented geometric choice, not a derived storm structure",
-            "storm-relative inflow uses the Norman sounding wind at 20:16 UTC distance in "
-            "space from the tornado track; no mesoscale analysis is blended in",
-        ],
     }

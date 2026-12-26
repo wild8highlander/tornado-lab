@@ -1,11 +1,8 @@
-# tasks/moving_frame/ — storm-relative moving frame (milestone R2)
+# tasks/moving_frame/ — storm-relative moving frame
 
 Anchors the 6 km model box to the SPC tornado track and computes the storm-relative inflow.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -23,7 +20,7 @@ no standalone CLI — runs inside the pipeline coupling blocks
 
 | File | Size | What it is |
 |---|---|---|
-| [`r2_seed.json`](results/r2_seed.json) | 7.2 KB | Observation-anchored vortex seed and storm-relative moving frame (Moore 2013) |
+| [`r2_seed.json`](results/r2_seed.json) | 6.6 KB | Observation-anchored vortex seed and storm-relative moving frame (Moore 2013) |
 
 ## Source
 

@@ -1,0 +1,89 @@
+{
+  "scope_note": "The 3D laboratory implements a genuine sparse matrix operator A ∈ R^{3N×3N} (scipy.sparse.csr_matrix + eigs) and the exact divergence-free hyperbolic field Psi_hyp = Lambda(z)*xy. The needle survival thresholds and the coupling to particle erosion are parameterized research hypotheses.",
+  "regime_A_amplification": {
+    "summary": {
+      "regime_label": "amplification_and_core_widening",
+      "mean_needle_survival": 0.922738434583858,
+      "min_needle_survival": 0.9044151918260296,
+      "inflow_into_pierce_ms": 3.677613769070831e-16,
+      "crosswind_drift_mag_ms": 1.5811388300841898,
+      "max_shear_at_pierce_ms": 1.7784610915409813,
+      "max_total_speed_ms": 23.888649804430734,
+      "counterflow_volume_fraction": 0.1425
+    },
+    "lattice_spectrum": {
+      "matrix_shape": [
+        2400,
+        2400
+      ],
+      "nonzeros": 11616,
+      "density": 0.0020166666666666666,
+      "leading_abscissa_s1": 0.13861618325128844,
+      "leading_imag_s1": 0.0,
+      "leading_eig_residual": 1.0390168591440298e-15,
+      "eigenvalues_real": [
+        0.13861618325128844,
+        0.12672001377286318,
+        0.07557402688999645,
+        0.07557402688999645,
+        0.07364781992853342,
+        0.07364781992853342,
+        0.06643017463885652,
+        0.06643017463885652
+      ],
+      "eigenvalues_imag": [
+        0.0,
+        0.0,
+        -0.07143840834928704,
+        0.07143840834928704,
+        -0.03721768421467978,
+        0.03721768421467978,
+        -0.02482113289757907,
+        0.02482113289757907
+      ]
+    }
+  },
+  "regime_B_lateral_drift_erosion": {
+    "summary": {
+      "regime_label": "lateral_drift_and_needle_erosion",
+      "mean_needle_survival": 0.26974280819169477,
+      "min_needle_survival": 0.08780971020587607,
+      "inflow_into_pierce_ms": 5.9396931817445875e-15,
+      "crosswind_drift_mag_ms": 24.596747752497688,
+      "max_shear_at_pierce_ms": 25.09818231576852,
+      "max_total_speed_ms": 31.64660059616423,
+      "counterflow_volume_fraction": 0.1225
+    },
+    "lattice_spectrum": {
+      "matrix_shape": [
+        2400,
+        2400
+      ],
+      "nonzeros": 11616,
+      "density": 0.0020166666666666666,
+      "leading_abscissa_s1": 0.09195619199261172,
+      "leading_imag_s1": 0.09170098858753085,
+      "leading_eig_residual": 2.7950313756282616e-15,
+      "eigenvalues_real": [
+        0.09195619199261172,
+        0.09195619199261172,
+        0.08323004502329717,
+        0.08323004502329717,
+        0.07366121989699742,
+        0.06710870151908097,
+        0.06710870151908097,
+        0.061083050234790465
+      ],
+      "eigenvalues_imag": [
+        0.09170098858753085,
+        -0.09170098858753085,
+        0.05552678309763924,
+        -0.05552678309763924,
+        0.0,
+        0.18229460798322633,
+        -0.18229460798322633,
+        0.23395374835177443
+      ]
+    }
+  }
+}

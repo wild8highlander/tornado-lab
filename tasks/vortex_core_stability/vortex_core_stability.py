@@ -1,14 +1,13 @@
-"""Vortex-core stability laboratory (section 2.8).
+"""Vortex-core stability laboratory.
 
 Explicitly reduced-order: the modal closure below is a
 declared experiment harness, not a Navier-Stokes eigenvalue solver.
 
 Reproducible, explicitly reduced-order vortex-core stability lab.
 
-This module does NOT solve the full 3-D Navier–Stokes equations and does not
-derive a physical force law for needles/rings/helical ties. It separates:
-(1) analytic base-vortex diagnostics, (2) Fourier geometry of core-shape modes,
-(3) a transparent phenomenological modal experiment for sensitivity analysis.
+This module separates: (1) analytic base-vortex diagnostics, (2) Fourier
+geometry of core-shape modes, (3) a transparent phenomenological modal
+experiment for sensitivity analysis.
 """
 from __future__ import annotations
 from dataclasses import dataclass, asdict

@@ -1,4 +1,4 @@
-"""v14: projected, fixed-density, two-velocity initial-value experiment."""
+"""Projected, fixed-density, two-velocity initial-value experiment."""
 import numpy as np
 from scipy.ndimage import map_coordinates
 from .mass_flow import MassGrid, flow, ControlVector, UTC

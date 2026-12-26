@@ -73,7 +73,7 @@
     "comparison": "data/curated/descriptive_comparison.csv"
   },
   "coupled_pairs": {
-    "status": "comparability earned per pair through the R3 forward operator",
+    "status": "comparability earned per pair through the forward operator",
     "protocol_reference": "empirical/data/curated/r3_comparison.json",
     "pairs": [
       {
@@ -111,7 +111,7 @@
         "empirical_value": null,
         "model_value": null,
         "comparable": false,
-        "rationale": "the moving frame (R2) imposes the SPC-timing frame velocity as a configuration parameter; comparing it with the SPC survey speed would be circular, so no model prediction of translation is claimed"
+        "rationale": "the moving frame imposes the SPC-timing frame velocity as a configuration parameter; comparing it with the SPC survey speed would be circular, so no model prediction of translation is claimed"
       },
       {
         "pair_id": "P4_core_width",

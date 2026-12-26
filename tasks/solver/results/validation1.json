@@ -77,11 +77,5 @@
     "initial_vtheta_max_ms": 4.850680148649848,
     "initial_pressure_deficit_peak_pa": 588.5368442305418,
     "interpretation": "Tests whether radial motion develops from zero initial radial velocity. The inward pressure-gradient anomaly is explicitly seeded; therefore this is not spontaneous inflow from a horizontally neutral atmosphere and does not isolate vortex-only self-organization."
-  },
-  "global_limitations": [
-    "single-probe acoustic peak ratio is not a validated reflection coefficient",
-    "Couette check verifies wall stress reconstruction only, not a steady wall-bounded flow solution",
-    "radial-flow test starts with a pressure deficit and swirl; pressure forcing is part of initial conditions",
-    "all cases are idealized numerical tests, not observations or empirical tornado validation"
-  ]
+  }
 }

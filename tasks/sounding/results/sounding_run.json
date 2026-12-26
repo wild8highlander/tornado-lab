@@ -11,7 +11,7 @@
         "height_min_m": 0.0,
         "n_levels": 111,
         "observation_utc": "2013-05-20T12:00:00Z",
-        "source": "/home/z/my-project/repo-user/empirical/data/curated/moore_soundings.csv",
+        "source": "empirical/data/curated/moore_soundings.csv",
         "station_id": "72357",
         "surface_pressure_pa": 96600.0,
         "surface_temperature_k": 294.75
@@ -27,7 +27,7 @@
         "height_min_m": 0.0,
         "n_levels": 117,
         "observation_utc": "2013-05-20T18:00:00Z",
-        "source": "/home/z/my-project/repo-user/empirical/data/curated/moore_soundings.csv",
+        "source": "empirical/data/curated/moore_soundings.csv",
         "station_id": "72357",
         "surface_pressure_pa": 96600.0,
         "surface_temperature_k": 300.54999999999995
@@ -38,7 +38,7 @@
       "surface_temperature_k": 300.54999999999995
     }
   },
-  "generated_at_utc": "2026-12-25T21:31:12Z",
+  "generated_at_utc": "2026-12-26T06:29:21Z",
   "environment": {
     "python": "3.12.16",
     "numpy": "2.1.3",

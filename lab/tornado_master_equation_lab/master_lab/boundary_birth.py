@@ -1,6 +1,6 @@
-"""v16: anelastic active-density perturbation and a neutral rough-wall stress.
+"""Anelastic active-density perturbation and a neutral rough-wall stress.
 
-The v15 tube classifier is a passive observer. Neither Q nor Pi enters the RHS.
+The tube classifier is a passive observer: neither Q nor Pi enters the RHS.
 """
 import numpy as np
 

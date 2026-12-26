@@ -47,7 +47,6 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <div class="chips">
     <span class="chip">observation coupling</span>
     <span class="chip">blocks: radial_fit</span>
-    <span class="chip acc">frozen task</span>
   </div>
 
   <div class="card"><h2>What this code computes</h2><p>Fits the generalized tangential profile V(r) = V_m·(1+α/β)·x^α / (1 + (α/β)·x^(α+β)) to a storm-centred radial envelope built from the radar polar field (sweep 1), then closes the chain: cyclostrophic pressure deficit at the centre and at R_m, the condensation-funnel radius from the dewpoint closure, and the comparison against the SPC EF catalog. The canonical committed protocol lives in lab/data/radial_fit.json (an anchor of the master equation).</p></div>
@@ -59,7 +58,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
 
   <div class="card"><h2>Tables</h2><div id="tables"></div></div>
 
-  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/radial_fit_demo.json">radial_fit_demo.json</a> (1054 B)</li></ul>
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/radial_fit.json">radial_fit.json</a> (6307 B)</li></ul>
     <p class="note">Protocols are immutable experimental records; a rerun reproduces
     their numeric payloads (timing/provenance fields reflect the current run).</p></div>
 
@@ -69,7 +68,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
   <a href="radial_fit.py">source radial_fit.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
 </div>
-<script type="application/json" id="data">{"title": "Generalized radial profile fit from the KTLX Doppler snapshot — demo run", "producer": "tasks/radial_fit/radial_fit.py", "inputs": {"radar_npz": "empirical/data/curated/ktlx_20130520_201643_low_sweeps.npz", "sweep": 1, "couplet_range_m": 12375.0, "couplet_azimuth_deg": 263.9945983886719}, "results": {"alpha": 1.9999999999997256, "beta": 0.31728728824679164, "V_m_ms": 19.146653564086556, "R_m_m": 100.00000000000041, "rho_surface_kg_m3": 1.1417361747317296, "delta_p_center_pa": 1208.1405290336807, "delta_p_at_R_m_pa": 832.0876885058789, "condensation_funnel_radius_m": 0.0, "phi_ratio_observed": 0.0, "ef_catalog_cases": 8}, "note": "canonical committed protocol of this block: lab/data/radial_fit.json", "generated_at_utc": "2026-12-25T21:31:15Z", "environment": {"python": "3.12.16", "numpy": "2.1.3", "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41", "kind": "demo run on committed repository inputs"}}</script>
+<script type="application/json" id="data">{"note": "radial_fit_demo.json is written by a run and is not committed"}</script>
 <script>
 function fmt(v){
   if (typeof v === "number"){

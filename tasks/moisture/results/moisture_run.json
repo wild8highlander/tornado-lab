@@ -10,7 +10,7 @@
       "lx_m": 6000.0,
       "ly_m": 6000.0,
       "lz_m": 3000.0,
-      "sounding_csv": "/home/z/my-project/repo-user/empirical/data/curated/moore_soundings.csv",
+      "sounding_csv": "empirical/data/curated/moore_soundings.csv",
       "sounding_utc": "2013-05-20T12:00:00Z"
     }
   },
@@ -23,9 +23,9 @@
     "observed_r_v_lowest_level_g_kg": 0.015054690721649486,
     "observed_r_v_top_level_g_kg": 0.002783445340501792,
     "r_v_profile_levels": 16,
-    "wall_seconds": 0.176
+    "wall_seconds": 0.179
   },
-  "generated_at_utc": "2026-12-25T21:31:13Z",
+  "generated_at_utc": "2026-12-26T06:29:22Z",
   "environment": {
     "python": "3.12.16",
     "numpy": "2.1.3",

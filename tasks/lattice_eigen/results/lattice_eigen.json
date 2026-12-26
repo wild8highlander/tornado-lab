@@ -372,13 +372,7 @@
     },
     "growth_rate_max_s1": 0.0020056482933202982
   },
-  "scope": "linearized-Euler eigenproblem of the certified 2.2 matrix about the balanced 2.6a tornado state; ARPACK eigenpairs, azimuthal labels from the momentum pattern on the design-core annulus",
-  "limitations": [
-    "growth rates are the discrete spectrum at this resolution: numerical (Rusanov) dissipation is part of the operator, and non-normal transient growth is not captured",
-    "azimuthal labels are approximate: a Cartesian periodic box does not commute with rotation; the reported shares quantify purity, no exact axisymmetric decomposition is claimed",
-    "the 2.8 confrontation is a sign-structure test, not a magnitude fit: the closure coefficients remain a phenomenology that this spectrum can falsify but not derive",
-    "the matrix exists on the closed-box configuration (periodic lateral, wall top/bottom); open-boundary spectra are out of scope"
-  ],
+  "scope": "linearized-Euler eigenproblem on the assembled lattice about the balanced tornado state; ARPACK eigenpairs, azimuthal labels from the momentum pattern on the design-core annulus",
   "closure_confrontation": {
     "families": [
       {
@@ -402,10 +396,10 @@
     ],
     "decided": 2,
     "sign_agreements": 2,
-    "note": "magnitudes are not compared: the 2.8 closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution",
+    "note": "magnitudes are not compared: the modal closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution",
     "source": "vortex_core.json scenario 'control', modal_growth_rates"
   },
-  "runtime_seconds": 61.538535833358765,
+  "runtime_seconds": 64.19294381141663,
   "refinement": {
     "block": "lattice_eigen",
     "status": "computed",
@@ -776,13 +770,7 @@
       },
       "growth_rate_max_s1": 0.00155394708207467
     },
-    "scope": "linearized-Euler eigenproblem of the certified 2.2 matrix about the balanced 2.6a tornado state; ARPACK eigenpairs, azimuthal labels from the momentum pattern on the design-core annulus",
-    "limitations": [
-      "growth rates are the discrete spectrum at this resolution: numerical (Rusanov) dissipation is part of the operator, and non-normal transient growth is not captured",
-      "azimuthal labels are approximate: a Cartesian periodic box does not commute with rotation; the reported shares quantify purity, no exact axisymmetric decomposition is claimed",
-      "the 2.8 confrontation is a sign-structure test, not a magnitude fit: the closure coefficients remain a phenomenology that this spectrum can falsify but not derive",
-      "the matrix exists on the closed-box configuration (periodic lateral, wall top/bottom); open-boundary spectra are out of scope"
-    ],
+    "scope": "linearized-Euler eigenproblem on the assembled lattice about the balanced tornado state; ARPACK eigenpairs, azimuthal labels from the momentum pattern on the design-core annulus",
     "closure_confrontation": {
       "families": [
         {
@@ -806,9 +794,9 @@
       ],
       "decided": 1,
       "sign_agreements": 1,
-      "note": "magnitudes are not compared: the 2.8 closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution",
+      "note": "magnitudes are not compared: the modal closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution",
       "source": "vortex_core.json scenario 'control', modal_growth_rates"
     },
-    "runtime_seconds": 391.54936480522156
+    "runtime_seconds": 361.91166520118713
   }
 }

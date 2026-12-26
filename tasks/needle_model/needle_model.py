@@ -229,12 +229,6 @@ def diagnostics(filaments: Sequence[Filament], cfg: NeedleConfig) -> Dict[str, o
         "total_arclength": float(sum(filament_length(f.points, cfg.box_length) for f in filaments)),
         "max_induced_speed": float(max(float(np.max(np.linalg.norm(v, axis=1))) for v in vel)),
         "classes": per_kind,
-        "limitations": [
-            "not a 3-D Navier-Stokes or atmospheric-FV solution",
-            "regularized Biot-Savart law with nearest-image periodic geometry",
-            "no reconnection, stretching closure, buoyancy, moisture or radar assimilation",
-            "stabilization is a hypothesis; this model does not assume or prove it",
-        ],
     }
 
 

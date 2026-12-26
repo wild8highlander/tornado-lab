@@ -217,8 +217,8 @@ def source_url_for(name: str) -> str:
 def loss_information(row: dict, source_name: str) -> dict:
     """Return raw loss, unit interpretation, and a screening-only USD value.
 
-    The old specification explicitly defines pre-1996 loss as categories and
-    1996+ legacy loss as millions of dollars.  The downloaded full dump has an
+    The SPC specification explicitly defines pre-1996 loss as categories and
+    1996+ loss as millions of dollars.  The downloaded full dump has an
     extended edat/etime schema from 2007 onward with whole-dollar-looking
     values.  That interpretation is labelled inferred, not presented as an
     official cross-year damage total.
@@ -250,7 +250,7 @@ def loss_information(row: dict, source_name: str) -> dict:
             "loss_unit_qc": "No reliable unit interpretation; USD value left blank",
             "loss_usd_interpreted": None,
         }
-    # Annual/decade files use the legacy million-USD convention before 2016;
+    # Annual/decade files use the million-USD convention before 2016;
     # the SPC change log says whole dollars begin with the 2016 data.
     if year is not None and year < 1996:
         return {"loss_category_code": integer(raw), "loss_unit_interpretation": "pre_1996_category_code", "loss_unit_qc": "Category code, not dollars", "loss_usd_interpreted": None}
@@ -615,92 +615,92 @@ def make_reports(actual: list[dict], cases: list[dict], summary: dict) -> None:
     top_inj = sorted([r for r in actual if r["injuries"] is not None], key=lambda r: r["injuries"], reverse=True)[:10]
     top_len = sorted([r for r in actual if r["length_km"] is not None], key=lambda r: r["length_km"], reverse=True)[:10]
     named = [r for r in cases if r.get("case_name")]
-    columns = [("date", "Дата"), ("time", "Время"), ("st", "Шт."), ("mag", "F/EF"), ("fatalities", "Жертвы"), ("injuries", "Травмы"), ("length_km", "Путь, км"), ("width_m", "Ширина, м")]
-    named_columns = [("case_name", "Случай"), ("date", "Дата"), ("st", "Шт."), ("mag_numeric", "F/EF"), ("fatalities", "Жертвы"), ("injuries", "Травмы"), ("length_km", "Путь, км"), ("width_m", "Ширина, м"), ("loss_usd_interpreted", "Ущерб*, USD")]
-    report = f"""# Расширенный обзор эмпирических торнадо (SPC 1950–2025)
+    columns = [("date", "Date"), ("time", "Time"), ("st", "State"), ("mag", "F/EF"), ("fatalities", "Fatalities"), ("injuries", "Injuries"), ("length_km", "Path, km"), ("width_m", "Width, m")]
+    named_columns = [("case_name", "Case"), ("date", "Date"), ("st", "State"), ("mag_numeric", "F/EF"), ("fatalities", "Fatalities"), ("injuries", "Injuries"), ("length_km", "Path, km"), ("width_m", "Width, m"), ("loss_usd_interpreted", "Damage*, USD")]
+    report = f"""# Extended overview of empirical tornadoes (SPC 1950–2025)
 
-## Объём и scope
+## Scope and coverage
 
-В каталог включены **{len(actual):,}** отдельные трассы из SPC `actual_tornadoes.csv` за 1950–2025 гг. Отдельно сохранён сырой дамп `all_tornadoes.csv` с **{summary['raw_segment_rows']:,}** строками, включая сегменты штатов и продолжающиеся коды округов. Сегменты не считаются новыми торнадо.
+The catalog includes **{len(actual):,}** single tracks from SPC `actual_tornadoes.csv` for 1950–2025. The raw dump `all_tornadoes.csv` is kept separately with **{summary['raw_segment_rows']:,}** rows, including state segments and continuing county codes. Segments are not counted as new tornadoes.
 
-Источники: [SPC WCM](https://www.spc.noaa.gov/wcm/) и [формат базы](https://www.spc.noaa.gov/wcm/data/SPC_severe_database_description.pdf). Данные являются Damage/Storm Data records, а не прямыми измерениями ветра.
+Sources: [SPC WCM](https://www.spc.noaa.gov/wcm/) and the [database format description](https://www.spc.noaa.gov/wcm/data/SPC_severe_database_description.pdf). The records are Damage/Storm Data records, not direct wind measurements.
 
-## Основные показатели
+## Headline indicators
 
-- Известный числовой рейтинг: {summary['mag_known_records']:,}; неизвестный (`mag=-9`): {summary['mag_unknown_records']:,}.
+- Known numeric rating: {summary['mag_known_records']:,}; unknown (`mag=-9`): {summary['mag_unknown_records']:,}.
 - `mag >= 3`: {summary['significant_records']:,}; `mag >= 4`: {summary['violent_records']:,}; `mag = 5`: {summary['mag5_records']:,}.
-- Суммы по записям каталога: жертвы {summary['fatalities_sum']:,.0f}, травмы {summary['injuries_sum']:,.0f}. Это суммы source records, а не независимая перепись людей.
-- Валидные координаты: {summary['coordinate_valid_records']:,}; записи с длительностью: {summary['duration_valid_records']:,}.
-- Ущерб не объединяется слепо: до 1996 года `loss` — категориальный код; в Legacy-формате с 1996 года — миллионы долларов; в extended-формате полного дампа интерпретация в долларах помечена как inferred. Ноль не обязательно означает `$0`.
+- Sums over catalog records: fatalities {summary['fatalities_sum']:,.0f}, injuries {summary['injuries_sum']:,.0f}. These are sums of source records, not an independent census of people.
+- Valid coordinates: {summary['coordinate_valid_records']:,}; records with duration: {summary['duration_valid_records']:,}.
+- Loss values are not merged blindly: before 1996, `loss` is a categorical code; in the SPC format used from 1996 onward it is millions of dollars; in the extended full-dump schema the whole-dollar interpretation is flagged as inferred. Zero does not necessarily mean `$0`.
 
-## Десять записей с наибольшим числом жертв
+## Ten records with the most fatalities
 
 {md_table(top_fatal, columns)}
 
-## Десять записей с наибольшим числом травм
+## Ten records with the most injuries
 
 {md_table(top_inj, columns)}
 
-## Десять самых длинных путей
+## Ten longest paths
 
 {md_table(top_len, columns)}
 
-## Именованные контекстные случаи
+## Named context cases
 
-Значения ниже взяты из указанной SPC-строки полного дампа. Официальные страницы могут содержать пересмотренные значения; они не подмешиваются автоматически.
+The values below come from the cited full-dump SPC row. Official pages may carry revised values; they are not merged automatically.
 
 {md_table(named, named_columns)}
 
-`*` Ущерб — screening-only интерпретация единиц, а не официальная сводная оценка в текущих долларах. Подробные альтернативные записи источника: `data/curated/case_source_comparisons.csv`.
+`*` Damage is a screening-only interpretation of units, not an official aggregated estimate in current dollars. Detailed alternative source records: `data/curated/case_source_comparisons.csv`.
 
-## Набор показателей
+## Indicator set
 
-Широкая таблица `data/curated/tornado_catalog.csv.gz` содержит исходные 31 поле и производные показатели: рейтинг и его неопределённость, жертвы/травмы/общие casualties, путь в милях и км, ширина в ярдах и метрах, отношение ширины к длине, координаты и haversine-расстояние, длительность, сезон, час source clock, county FIPS, роль сегмента, повторяемость `om`, QC координат/времени/единиц и флаги `mag>=3`, `mag>=4`, `mag=5`. Raw сегментный дамп сохранён в `data/curated/tornado_segment_catalog.csv.gz`.
+The wide table `data/curated/tornado_catalog.csv.gz` contains the original 31 fields plus derived indicators: rating and its uncertainty, fatalities/injuries/total casualties, path in miles and km, width in yards and meters, the width-to-path-length ratio, coordinates and the haversine distance, duration, season, source-clock hour, county FIPS, segment role, `om` repetition, coordinate/time/unit QC, and the `mag>=3`, `mag>=4`, `mag=5` flags. The raw segment dump is kept in `data/curated/tornado_segment_catalog.csv.gz`.
 
-Дополнительно созданы сводки по годам, десятилетиям, штатам, месяцам и рейтингам; длинный библиотечный файл показателей (event, NCEI aggregates, Moore soundings/radar и отдельные model diagnostics); матрица доступности данных; словарь показателей; фигура `figures/tornado_catalog_overview.png`.
+Additionally generated: summaries by year, decade, state, month, and rating; the long indicator library file (event indicators, NCEI aggregates, Moore soundings/radar, and separate model diagnostics); the data-availability matrix; the indicator dictionary; and the figure `figures/tornado_catalog_overview.png`.
 
-## Ограничения
+## Limitations
 
-1. F/EF-рейтинг — оценка по Damage, не прямое измерение ветра.
-2. `ns/sn/sg` описывают сегменты; `sg` не является флагом значительного торнадо.
-3. `om` — source-specific и уникален только внутри года; это не universal NCEI `EVENT_ID`.
-4. Координаты endpoints не заменяют детальную трассу Damage.
-5. Soundings/radar для других случаев не приобретались; их отсутствие явно отмечено в `indicator_coverage.csv`.
-6. Модельные diagnostics из Reduced lab не имеют физического mapping к этому каталогу.
-7. NCEI reconciliation ограничен девятью cross-check годами; остальные годы не загружены и не считаются согласованными.
+1. The F/EF rating is a damage-based estimate, not a direct wind measurement.
+2. `ns/sn/sg` describe segments; `sg` is not a significant-tornado flag.
+3. `om` is source-specific and unique only within a year; it is not a universal NCEI `EVENT_ID`.
+4. Endpoint coordinates do not replace the detailed damage track.
+5. Soundings/radar for other cases were not acquired; their absence is explicitly marked in `indicator_coverage.csv`.
+6. Model diagnostics are not physically comparable to this catalog without a forward mapping.
+7. The NCEI reconciliation is bounded to the nine cross-check years; other years are not downloaded and are not claimed as reconciled.
 
-Воспроизведение: `python scripts/build_tornado_catalog.py`, `python scripts/build_ncei_reconciliation.py`, затем `python scripts/build_indicator_library.py`.
+Reproduce: `python scripts/build_tornado_catalog.py`, `python scripts/build_ncei_reconciliation.py`, then `python scripts/build_indicator_library.py`.
 """
     ncei_path = CURATED / "ncei_reconciliation_summary.json"
     if ncei_path.exists():
         ncei = json.loads(ncei_path.read_text(encoding="utf-8"))
         ncei_section = f"""## NCEI cross-check (bounded, not a complete archive)
 
-Отдельно построен NCEI–SPC review для девяти годов: 1999, 2005–2008, 2011, 2013, 2016 и 2020. В `data/curated/ncei_tornado_segments.csv` — **{ncei['ncei_tornado_segments']:,}** NCEI tornado segment rows; location и aggregate fatality tables сохранены отдельно. Кандидатные связи в `ncei_spc_candidates.csv` не являются universal crosswalk и не меняют значения источников.
+A separate NCEI–SPC review covers nine years: 1999, 2005–2008, 2011, 2013, 2016, and 2020. `data/curated/ncei_tornado_segments.csv` contains **{ncei['ncei_tornado_segments']:,}** NCEI tornado segment rows; the location and aggregate fatality tables are stored separately. The candidate links in `ncei_spc_candidates.csv` are not a universal crosswalk and do not modify source values.
 
 """
-        report = report.replace("## Ограничения", ncei_section + "## Ограничения", 1)
+        report = report.replace("## Limitations", ncei_section + "## Limitations", 1)
     (ROOT / "CATALOG_REPORT.md").write_text(report, encoding="utf-8")
-    case_report = """# Обзоры отдельных эмпирических торнадо
+    case_report = """# Individual empirical tornado case overviews
 
-Каждый случай ниже ссылается на конкретную строку SPC. Значения F/EF, жертв, травм, пути и ширины — source records; официальные контекстные страницы не заменяют их.
+Each case below cites a specific SPC row. The F/EF rating, fatalities, injuries, path, and width values are source records; official context pages do not replace them.
 
 """
     for row in named:
-        duration_text = f"{row['duration_minutes']:.1f} мин." if row["duration_minutes"] is not None else "не доступна"
+        duration_text = f"{row['duration_minutes']:.1f} min" if row["duration_minutes"] is not None else "not available"
         case_report += f"""## {row['case_name']}
 
-- SPC: `{row['source_file']}`, строка {row['source_row_number']}, `om={row['om']}`.
-- Дата/время source clock: {row['date']} {row['time']} (`tz={row['tz']}`).
-- Рейтинг: {row['rating_scale']} {row['mag']}; жертвы {md_value('fatalities', row['fatalities'])}, травмы {md_value('injuries', row['injuries'])}.
-- Путь: {row['length_miles']} mi / {row['length_km']:.3f} km; максимальная ширина: {row['width_yards']} yd / {row['width_m']:.1f} m.
-- Координаты: ({row['start_latitude']}, {row['start_longitude']}) → ({row['end_latitude']}, {row['end_longitude']}); endpoint distance {row['endpoint_distance_km']:.3f} km.
-- Длительность: {duration_text}.
-- Ущерб: raw `{row['loss']}`, интерпретация `{row['loss_unit_interpretation']}`, screening USD `{row['loss_usd_interpreted']}`.
-- Контекст: {row['context_url']} — {row['context_note']}
+- SPC: `{row['source_file']}`, row {row['source_row_number']}, `om={row['om']}`.
+- Date/time (source clock): {row['date']} {row['time']} (`tz={row['tz']}`).
+- Rating: {row['rating_scale']} {row['mag']}; fatalities {md_value('fatalities', row['fatalities'])}, injuries {md_value('injuries', row['injuries'])}.
+- Path: {row['length_miles']} mi / {row['length_km']:.3f} km; maximum width: {row['width_yards']} yd / {row['width_m']:.1f} m.
+- Coordinates: ({row['start_latitude']}, {row['start_longitude']}) → ({row['end_latitude']}, {row['end_longitude']}); endpoint distance {row['endpoint_distance_km']:.3f} km.
+- Duration: {duration_text}.
+- Damage: raw `{row['loss']}`, interpretation `{row['loss_unit_interpretation']}`, screening USD `{row['loss_usd_interpreted']}`.
+- Context: {row['context_url']} — {row['context_note']}
 
 """
-    case_report += "\nПолный набор выбранных случаев и причин включения: `data/curated/tornado_case_overviews.csv`.\n"
+    case_report += "\nThe full set of selected cases and inclusion reasons: `data/curated/tornado_case_overviews.csv`.\n"
     (ROOT / "CASE_OVERVIEWS.md").write_text(case_report, encoding="utf-8")
 
 
@@ -713,11 +713,11 @@ def main() -> None:
     fields = ORIGINAL_FIELDS + DERIVED_FIELDS
     write_csv_gz(CURATED / "tornado_catalog.csv.gz", actual, fields)
     write_csv_gz(CURATED / "tornado_segment_catalog.csv.gz", raw_segments, fields)
-    # Remove only superseded outputs from the earlier uncompressed draft run.
-    for legacy_name in ("tornado_catalog.csv", "tornado_segment_catalog.csv"):
-        legacy = CURATED / legacy_name
-        if legacy.exists():
-            legacy.unlink()
+    # Remove superseded uncompressed CSV outputs if present.
+    for superseded_name in ("tornado_catalog.csv", "tornado_segment_catalog.csv"):
+        superseded = CURATED / superseded_name
+        if superseded.exists():
+            superseded.unlink()
     cases = select_cases(actual)
     case_fields = fields + ["selection_reasons", "case_name", "context_url", "context_note"]
     write_csv(CURATED / "tornado_case_overviews.csv", cases, case_fields)

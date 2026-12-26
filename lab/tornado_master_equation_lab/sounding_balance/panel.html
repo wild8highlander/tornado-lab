@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sounding_balance.py</title><style>
+:root{--bg:#0e1420;--card:#151d2e;--ink:#e8eef7;--mut:#8ea0bd;--acc:#5aa9ff;--ok:#37c882;--line:#22304a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 10px;color:var(--acc)}
+.sub{color:var(--mut);margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card b{display:block;font-size:20px;color:var(--acc)}
+.card span{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+code,pre{background:#0b111c;border-radius:6px;font:12.5px/1.5 ui-monospace,Consolas,monospace}
+code{padding:1px 6px}pre{padding:12px;overflow:auto}
+details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;color:var(--acc)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;background:var(--ok);color:#04220f;font-size:12px;font-weight:600}
+</style></head>
+<body><div class="wrap">
+<h1>sounding_balance.py</h1>
+<p class="sub">Solves the steady (r, z) momentum balance on a fixed wind field from the observed sounding for several pressure-deficit variants.</p>
+<p><span class="badge">offline panel · no build step</span>&nbsp;&nbsp;
+<span style="color:var(--mut)">Run: <code>python3 sounding_balance/sounding_balance.py</code></span></p>
+<h2>What this experiment computes</h2>
+<ul><li>steady (r, z) momentum balance per pressure variant</li><li>radial and vertical force decomposition on the Moore sounding wind</li><li>the sounding-balance protocol</li></ul>
+<h2>Key numbers <span style="color:var(--mut);font-size:12px">(from sounding_balance.json)</span></h2>
+<div class="cards" id="cards"></div>
+<h2>Tables</h2><div id="tables"></div>
+<details><summary>Raw protocol JSON</summary><pre id="raw"></pre></details>
+</div><script>
+function fmt(v){if(v===null||v===undefined)return"—";if(typeof v==="number"){if(Number.isInteger(v))return String(v);
+const a=Math.abs(v);return a>=1000?v.toFixed(0):a>=1?v.toFixed(3):a>=0.001?v.toFixed(6):v.toExponential(3)}
+if(typeof v==="boolean")return v?"yes":"no";return String(v)}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function metricCards(d){const out=[];
+(function walk(o,p,depth){if(o===null||typeof o!=="object"||depth>4)return;
+if(Array.isArray(o)){if(o.length&&typeof o[0]==="object"&&!Array.isArray(o[0]))walk(o[0],p+"[0]",depth+1);return}
+for(const[k,v]of Object.entries(o)){const q=p?p+" / "+k:k;
+if(typeof v==="number"&&isFinite(v)){out.push([q,v])}
+else if(v&&typeof v==="object"){walk(v,q,depth+1)}}})(d,"",0);
+return out.slice(0,14)}
+function flatRows(v){if(!Array.isArray(v)||!v.length)return null;const first=v.find(x=>x&&typeof x==="object"&&!Array.isArray(x));
+if(!first)return null;const keys=Object.keys(first).filter(k=>typeof first[k]!=="object").slice(0,8);
+if(!keys.length)return null;return keys.map(k=>({k,vals:v.slice(0,6).map(r=>r[k])}))}
+
+const DATA={"source": "empirical/data/curated/moore_soundings.csv", "station": "OUN 72357", "setup": "ControlVector defaults except nr,nz; no C_hold; fixed wind", "scope": "Steady (r, z) momentum balance on a fixed wind field; the module performs no time integration", "vertical_weight_default": 2, "cases": [{"utc": "2013-05-20T12:00:00Z", "nr": 80, "nz": 64, "original": {"radial_rms_pa_m": 0.46111678745413587, "vertical_rms_pa_m": 0.1979094459958138, "relative_joint": 0.4142525100533623, "centred_relative_joint": 0.42861688950809995}, "weight_1": {"radial_rms_pa_m": 0.07618936056262625, "vertical_rms_pa_m": 0.20589563202520883, "relative_joint": 0.18123979509602542, "centred_relative_joint": 0.18625131612058257, "min_dp_pa": -1281.2761186876196, "max_funnel_m": 0.0}, "weight_2": {"radial_rms_pa_m": 0.12293267243488167, "vertical_rms_pa_m": 0.18980556011069183, "relative_joint": 0.1866870752232837, "centred_relative_joint": 0.19078183118586609, "min_dp_pa": -1239.509365500548, "max_funnel_m": 0.0}, "rho_base_top_kg_m3": [1.1315007091121754, 0.9896379868265238], "lcl_drop_range_pa": [329.0788361974514, 21334.446804251547]}, {"utc": "2013-05-20T12:00:00Z", "nr": 159, "nz": 127, "original": {"radial_rms_pa_m": 0.46255510361435287, "vertical_rms_pa_m": 0.19823247885016226, "relative_joint": 0.4146976290228543, "centred_relative_joint": 0.421914579422593}, "weight_1": {"radial_rms_pa_m": 0.07616798165098226, "vertical_rms_pa_m": 0.20608735024420768, "relative_joint": 0.18105418427197395, "centred_relative_joint": 0.18355828320259301, "min_dp_pa": -1280.3182743830603, "max_funnel_m": 0.0}, "weight_2": {"radial_rms_pa_m": 0.12291513617458052, "vertical_rms_pa_m": 0.19001599754158124, "relative_joint": 0.1864872585710128, "centred_relative_joint": 0.18851742963225168, "min_dp_pa": -1238.9818950603187, "max_funnel_m": 0.0}, "rho_base_top_kg_m3": [1.1315007091121754, 0.9896379868265238], "lcl_drop_range_pa": [273.9175756069273, 21334.446804251547]}, {"utc": "2013-05-20T12:00:00Z", "nr": 317, "nz": 253, "original": {"radial_rms_pa_m": 0.4629185710261618, "vertical_rms_pa_m": 0.19831339699036288, "relative_joint": 0.4148108986912085, "centred_relative_joint": 0.41843121231866315}, "weight_1": {"radial_rms_pa_m": 0.07615061864793322, "vertical_rms_pa_m": 0.20613487891118867, "relative_joint": 0.18100381313707256, "centred_relative_joint": 0.1822728941722761, "min_dp_pa": -1279.7080335764058, "max_funnel_m": 0.0}, "weight_2": {"radial_rms_pa_m": 0.122902973225534, "vertical_rms_pa_m": 0.19006834248225285, "relative_joint": 0.1864334172273758, "centred_relative_joint": 0.18745918928358177, "min_dp_pa": -1238.6938782522645, "max_funnel_m": 0.0}, "rho_base_top_kg_m3": [1.1315007091121754, 0.9896379868265238], "lcl_drop_range_pa": [273.9175756069273, 21334.446804251547]}, {"utc": "2013-05-20T18:00:00Z", "nr": 80, "nz": 64, "original": {"radial_rms_pa_m": 0.4620521958060491, "vertical_rms_pa_m": 0.19907968334142132, "relative_joint": 0.41800578333390265, "centred_relative_joint": 0.43206828800422586}, "weight_1": {"radial_rms_pa_m": 0.07600615453482125, "vertical_rms_pa_m": 0.20498499778184698, "relative_joint": 0.18163917316780867, "centred_relative_joint": 0.18663768249105694, "min_dp_pa": -1256.0811699217109, "max_funnel_m": 0.0}, "weight_2": {"radial_rms_pa_m": 0.12250715068870081, "vertical_rms_pa_m": 0.18895406280962684, "relative_joint": 0.18709775113443156, "centred_relative_joint": 0.19118605067357014, "min_dp_pa": -1215.705319278818, "max_funnel_m": 0.0}, "rho_base_top_kg_m3": [1.1078505847011162, 1.0063117365388337], "lcl_drop_range_pa": [1422.1024078300306, 6789.374378372157]}, {"utc": "2013-05-20T18:00:00Z", "nr": 159, "nz": 127, "original": {"radial_rms_pa_m": 0.46340940107277057, "vertical_rms_pa_m": 0.19940292945595767, "relative_joint": 0.41838789806405036, "centred_relative_joint": 0.4255081294511365}, "weight_1": {"radial_rms_pa_m": 0.07598997883206739, "vertical_rms_pa_m": 0.2051782301537596, "relative_joint": 0.18145555374513656, "centred_relative_joint": 0.18395287357656867, "min_dp_pa": -1255.2178858570767, "max_funnel_m": 0.0}, "weight_2": {"radial_rms_pa_m": 0.12249460854185443, "vertical_rms_pa_m": 0.18916532880712353, "relative_joint": 0.18690000926259395, "centred_relative_joint": 0.18892701737621623, "min_dp_pa": -1215.2479321795859, "max_funnel_m": 0.0}, "rho_base_top_kg_m3": [1.1078505847011162, 1.0063117365388337], "lcl_drop_range_pa": [1422.1024078300306, 6789.374378372157]}, {"utc": "2013-05-20T18:00:00Z", "nr": 317, "nz": 253, "original": {"radial_rms_pa_m": 0.46375269721241263, "vertical_rms_pa_m": 0.1994840157138856, "relative_joint": 0.4184854095834546, "centred_relative_joint": 0.42207167009581986}, "weight_1": {"radial_rms_pa_m": 0.07597454663723464, "vertical_rms_pa_m": 0.20522629641713533, "relative_joint": 0.18140588048223114, "centred_relative_joint": 0.18267140993266526, "min_dp_pa": -1254.6435584717487, "max_funnel_m": 0.0}, "weight_2": {"radial_rms_pa_m": 0.12248414944658781, "vertical_rms_pa_m": 0.18921801990405504, "relative_joint": 0.18684688545262979, "centred_relative_joint": 0.18787101440048104, "min_dp_pa": -1214.9827921364679, "max_funnel_m": 0.0}, "rho_base_top_kg_m3": [1.1078505847011162, 1.0063117365388337], "lcl_drop_range_pa": [1422.1024078300306, 6789.374378372157]}]};
+const cards=metricCards(DATA);
+document.getElementById('cards').innerHTML=cards.map(([k,v])=>
+`<div class="card"><b>${fmt(v)}</b><span>${esc(k)}</span></div>`).join('');
+const tdiv=document.getElementById('tables');let html='';
+(function findTables(o,p){if(!o||typeof o!=="object")return;
+for(const[k,v]of Object.entries(o)){const q=p?p+"/"+k:k;
+const rows=flatRows(v);if(rows&&rows[0].vals.some(x=>typeof x==="number")){
+html+=`<h3 style="font-size:13px;color:var(--mut)">${esc(q)}</h3><table><tr>${rows.map(r=>`<th>${esc(r.k)}</th>`).join('')}</tr>`+
+rows[0].vals.map((_,i)=>`<tr>${rows.map(r=>`<td>${fmt(r.vals[i])}</td>`).join('')}</tr>`).join('')+"</table>";
+}else if(v&&typeof v==="object"){findTables(v,q)}}})(DATA,"");
+tdiv.innerHTML=html||'<p style="color:var(--mut)">No flat object arrays in this protocol.</p>';
+document.getElementById('raw').textContent=JSON.stringify(DATA,null,1);
+</script></body></html>

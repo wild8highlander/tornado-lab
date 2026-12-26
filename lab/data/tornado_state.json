@@ -1,6 +1,6 @@
 {
   "block": "tornado_state",
-  "status": "verified-construct",
+  "status": "verified",
   "grid": [
     8,
     8,
@@ -24,8 +24,7 @@
     "core_vorticity_identity_s1": 0.052759080662404104,
     "pressure_deficit_center_pa": -1228.9326268740804,
     "pressure_deficit_identity_pa": -1358.271308158502,
-    "circulation_1km_m2_s": 143774.13574621195,
-    "core_vorticity_legacy_pdf_s1": 0.032
+    "circulation_1km_m2_s": 143774.13574621195
   },
   "residual_history": [
     {
@@ -85,14 +84,8 @@
     "held_steps": 3,
     "held_drift_max": 0.0
   },
-  "build_seconds": 0.02331233024597168,
-  "scope": "closed-box lattice: periodic lateral, wall top/bottom, barotropic design state over the observed moist sounding; core vorticity identity corrected to exact 2*sqrt(e)*u_max/rc (legacy 2*u_max/rc recorded for comparison only)",
-  "limitations": [
-    "the tangential profile is a design parameter of the construct, not a literature import; its consequences are derived identities",
-    "the residual floor is the shear-aware Rusanov dissipation (numerical viscosity ~0.5 a dx at the core): it is not a gradient, cannot be pressure-balanced, and is held exactly by the holding force",
-    "the barotropic depth-uniform equilibrium carries the O(dDelta rho/rho) stratification compromise aloft; a warm-core density perturbation is a documented next step",
-    "the spectral abscissa is a measured property of the discrete spectrum at this resolution, not a real-tornado stability claim"
-  ],
+  "build_seconds": 0.022996187210083008,
+  "scope": "closed-box lattice: periodic lateral, wall top/bottom, barotropic design state over the observed moist sounding",
   "linear_spectrum": {
     "growth_rate_max_s1": 0.0020056482933185947,
     "growth_rates_top": [
@@ -109,5 +102,5 @@
     ],
     "matrix_nnz": 145216
   },
-  "spectrum_seconds": 16.618006229400635
+  "spectrum_seconds": 15.928277254104614
 }

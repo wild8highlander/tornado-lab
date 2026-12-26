@@ -1,7 +1,7 @@
 {
   "block": "needles-ladder",
   "title": "Needle antenna aperture ladder 48 -> 96",
-  "status": "diagnostic/anchoring layer (invented construct, documented); aperture weight matrix in the loop",
+  "status": "diagnostic and anchoring layer; aperture weight matrix in the loop",
   "geometry": {
     "torus_thickness": "pi/1200",
     "torus_length": "pi/30",
@@ -701,7 +701,7 @@
       "aperture_verdict": "aperture resolved at grid 48: interior-trunk bias 1.5e-03 of the signal rms (the antenna averages over its 50 m body)",
       "antenna_matrix": {
         "computed": false,
-        "skipped_reason": "memory guard: predicted assembly peak ~3.9 GB vs 3.1 GB available; the builder scales as n^3 nnz and does not fit this machine"
+        "skipped_reason": "memory guard: predicted assembly peak ~3.9 GB vs 3.0 GB available; the builder scales as n^3 nnz and does not fit this machine"
       },
       "feedback_diagnostic": {
         "gain": 0.0,
@@ -709,7 +709,7 @@
         "applied": false,
         "note": "the recentring force is reported only; it is never applied inside the verified dynamics"
       },
-      "wall_seconds": 15.065733909606934
+      "wall_seconds": 15.984321117401123
     },
     {
       "grid": 96,
@@ -1390,7 +1390,7 @@
         "applied": false,
         "note": "the recentring force is reported only; it is never applied inside the verified dynamics"
       },
-      "wall_seconds": 326.12907910346985
+      "wall_seconds": 353.9681046009064
     }
   ],
   "notes": [
@@ -1400,7 +1400,7 @@
   ],
   "inputs": {
     "sounding": "empirical/data/curated/moore_soundings.csv",
-    "radar_pairs": "lab_stages/data/unified_radar_pairs.json",
+    "radar_pairs": "tasks/radar_reference/results/unified_radar_pairs.json",
     "spc_track": "empirical/data/curated/moore_spc_whole_track.csv"
   }
 }

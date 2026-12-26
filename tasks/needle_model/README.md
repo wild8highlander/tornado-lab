@@ -2,10 +2,7 @@
 
 Three coexisting needle classes as regularized Biot–Savart filaments (dimensionless research model).
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -13,7 +10,7 @@ A Lagrangian regularized Biot–Savart research model for three needle classes (
 
 ## Where it runs
 
-Pipeline blocks: **needle_ensemble (2.3a) · needles (2.3b) · needle_derivation (2.3c)**.
+Pipeline blocks: **needle_ensemble · needles · needle_derivation**.
 
 ```bash
 no standalone CLI — consumed by the needle blocks
@@ -23,7 +20,7 @@ no standalone CLI — consumed by the needle blocks
 
 | File | Size | What it is |
 |---|---|---|
-| [`needle_ensemble.json`](results/needle_ensemble.json) | 15.4 KB | Mixed vortex-needle ensemble |
+| [`needle_ensemble.json`](results/needle_ensemble.json) | 12.6 KB | Mixed vortex-needle ensemble |
 
 ## Source
 

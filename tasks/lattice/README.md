@@ -1,11 +1,8 @@
-# tasks/lattice/ — RHS Jacobian lattice (2.2)
+# tasks/lattice/ — RHS Jacobian lattice
 
 Semi-discrete RHS Jacobian of the atmospheric branch with an exact directional finite-difference check.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
@@ -23,7 +20,7 @@ python tasks/pipeline/pipeline.py --only lattice
 
 | File | Size | What it is |
 |---|---|---|
-| [`lattice.json`](results/lattice.json) | 989 B | committed protocol |
+| [`lattice.json`](results/lattice.json) | 447 B | committed protocol |
 
 ## Source
 

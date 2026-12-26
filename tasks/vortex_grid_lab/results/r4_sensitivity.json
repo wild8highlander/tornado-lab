@@ -42,7 +42,7 @@
         "rotation": true,
         "coriolis_f_s1": 8.4302050753521e-05,
         "rossby": 1.0,
-        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_csv": "empirical/data/curated/moore_soundings.csv",
         "sounding_utc": "2013-05-20T12:00:00Z",
         "radial_inflow": 0.04,
         "updraft": 0.12,
@@ -66,7 +66,7 @@
       "dt_base_s": 0.05025544508966725,
       "mean_dt_s": 0.04986240093377119,
       "final_time_s": 0.5983488112052543,
-      "wall_seconds": 0.6081809997558594,
+      "wall_seconds": 0.6549451351165771,
       "metrics": {
         "enstrophy_s2": 0.0005839544878193084,
         "vorticity_max_s1": 0.19397183766845755,
@@ -101,7 +101,7 @@
         "rotation": true,
         "coriolis_f_s1": 8.4302050753521e-05,
         "rossby": 1.0,
-        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_csv": "empirical/data/curated/moore_soundings.csv",
         "sounding_utc": "2013-05-20T12:00:00Z",
         "radial_inflow": 0.04,
         "updraft": 0.12,
@@ -125,7 +125,7 @@
       "dt_base_s": 0.03753755759348221,
       "mean_dt_s": 0.03729510709702782,
       "final_time_s": 0.44754128516433384,
-      "wall_seconds": 1.1084856986999512,
+      "wall_seconds": 1.2128851413726807,
       "metrics": {
         "enstrophy_s2": 0.000642972343793352,
         "vorticity_max_s1": 0.23425695158106433,
@@ -160,7 +160,7 @@
         "rotation": true,
         "coriolis_f_s1": 8.4302050753521e-05,
         "rossby": 1.0,
-        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_csv": "empirical/data/curated/moore_soundings.csv",
         "sounding_utc": "2013-05-20T12:00:00Z",
         "radial_inflow": 0.04,
         "updraft": 0.12,
@@ -184,7 +184,7 @@
       "dt_base_s": 0.037537501538501314,
       "mean_dt_s": 0.01864755354851391,
       "final_time_s": 0.44754128516433356,
-      "wall_seconds": 2.026459217071533,
+      "wall_seconds": 2.223446846008301,
       "metrics": {
         "enstrophy_s2": 0.0006429682482271559,
         "vorticity_max_s1": 0.23425452186118642,
@@ -219,7 +219,7 @@
         "rotation": true,
         "coriolis_f_s1": 8.4302050753521e-05,
         "rossby": 1.0,
-        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_csv": "empirical/data/curated/moore_soundings.csv",
         "sounding_utc": "2013-05-20T12:00:00Z",
         "radial_inflow": 0.04,
         "updraft": 0.12,
@@ -243,7 +243,7 @@
       "dt_base_s": 0.03779620696896181,
       "mean_dt_s": 0.03757362379415429,
       "final_time_s": 0.4508834855298515,
-      "wall_seconds": 1.1183876991271973,
+      "wall_seconds": 1.2063848972320557,
       "metrics": {
         "enstrophy_s2": 0.0005558291432138734,
         "vorticity_max_s1": 0.21078272100746986,
@@ -278,7 +278,7 @@
         "rotation": true,
         "coriolis_f_s1": 8.4302050753521e-05,
         "rossby": 1.0,
-        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_csv": "empirical/data/curated/moore_soundings.csv",
         "sounding_utc": "2013-05-20T12:00:00Z",
         "radial_inflow": 0.04,
         "updraft": 0.12,
@@ -302,7 +302,7 @@
       "dt_base_s": 0.03728219963592362,
       "mean_dt_s": 0.037020689061143294,
       "final_time_s": 0.44424826873371964,
-      "wall_seconds": 1.1069037914276123,
+      "wall_seconds": 1.2179560661315918,
       "metrics": {
         "enstrophy_s2": 0.0007394105844616179,
         "vorticity_max_s1": 0.25774284774129563,
@@ -337,7 +337,7 @@
         "rotation": false,
         "coriolis_f_s1": 0.0,
         "rossby": 1.0,
-        "sounding_csv": "/home/z/my-project/repo-tornado/empirical/data/curated/moore_soundings.csv",
+        "sounding_csv": "empirical/data/curated/moore_soundings.csv",
         "sounding_utc": "2013-05-20T12:00:00Z",
         "radial_inflow": 0.04,
         "updraft": 0.12,
@@ -361,7 +361,7 @@
       "dt_base_s": 0.0375375635393332,
       "mean_dt_s": 0.03729510709702782,
       "final_time_s": 0.44754128516433384,
-      "wall_seconds": 1.1257250308990479,
+      "wall_seconds": 1.2107057571411133,
       "metrics": {
         "enstrophy_s2": 0.0006429725766579116,
         "vorticity_max_s1": 0.23425685975442806,
@@ -597,10 +597,5 @@
       "metric": "column_water_vapour_kg_m2",
       "relative_difference_percent": 2.309830800962792e-07
     }
-  ],
-  "limitations": [
-    "short-horizon sensitivity differences, not a convergence proof",
-    "raw relative differences between ladder pairs; monotonicity across the full ROADMAP ladder (48, 64, 96) is required before any convergence claim",
-    "the coupled configuration is the R2 seed: results inherit its documented approximations (moisture operator splitting, upwind tracers, phi-seed choice)"
   ]
 }

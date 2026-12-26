@@ -1,7 +1,7 @@
 <h1 align="center">Tornado Lab</h1>
 
 <p align="center">
-  <b>One master equation for the tornado · everything else is a task</b>
+  <b>One master equation for the tornado · one code, one task</b>
 </p>
 
 <p align="center">
@@ -9,56 +9,54 @@
   stated analytically and verified to machine precision
 </p>
 
-![Tornado Lab hero](docs/baku-hero.png)
+![Tornado Lab hero](../docs/baku-hero.png)
 
 ---
 
 ## What this repository is
 
 The repository is built around **one final result — the tornado master
-equation**. It lives in [`lab/`](lab/README.md):
+equation**. It lives in [`lab/`](lab/README.md) as **one code with one
+task**, `lab/master_equation.py`:
 
-- `lab/master_equation.py` — the master equation itself: one evolution
-  operator and one metric set that compose **all applied formulas** as a
-  single alphabet of 20 letters (φ, Φ, θ_b, …, 𝓣₂, 𝓦, 𝓚, 𝓗), written in
-  three equivalent forms, with every letter checked against committed
-  protocols;
-- `lab/two_cylinder.py` — the corkscrew deepening (2.12): the two-cylinder
-  system reduced to **one closed dynamical principle** — the system of five
-  objects «field — axes — cores — phase — envelope» — with 17 closed-form
-  identities verified to machine precision (no particle simulation, no RK4);
-- `lab/data/` — the anchor protocols the letters are verified against
-  (immutable experimental records);
-- `lab/tests/` — 33 tests covering the master equation and the corkscrew.
+- one evolution operator and one metric set that compose **all applied
+  formulas** as a single alphabet of 20 letters (φ, Φ, θ_b, …, 𝓣₂, 𝓦, 𝓚, 𝓗),
+  written in three equivalent forms;
+- the two-cylinder corkscrew closure: the two-cylinder system reduced to
+  **one closed dynamical principle** — five objects «field — axes — cores —
+  phase — envelope» — with 17 closed-form identities verified to machine
+  precision (no particle simulation, no RK4);
+- every letter checked against the committed anchor protocols in
+  [`lab/data/`](lab/data/README.md);
+- [`lab/tests/`](lab/tests/README.md) — 33 tests re-deriving every identity.
 
-Everything else the project accumulated is collected under
-[`tasks/`](tasks/README.md) as **independent, frozen tasks**, each in its own
-folder with its own README: the legacy numerical ensemble that produced the
-anchor protocols, the browser twin of the formulas, the empirical corpus, and
-five research packages. Tasks are self-contained; the canonical home of every
-formula is `lab/`.
+The conical research package that develops the master formula through a full
+3D pipeline is [`lab/tornado_master_equation_lab/`](lab/tornado_master_equation_lab/README.md)
+— one folder per experiment, each with a README, committed results and an
+offline panel.
 
 ## Repository map
 
 ```text
 tornado-lab/
-├── README.md                     this file (repository front page)
 ├── LICENSE                       research license (EN/RU)
 ├── SHA256SUMS.txt                seal over the master-equation artifacts
 ├── .github/                      CI workflow, issue and pull-request templates
 ├── docs/                         repository hero image
 ├── lab/                          THE CORE: the final master formula
-│   ├── master_equation.py        20-letter alphabet, three record forms (CLI: python -m lab.master_equation)
-│   ├── two_cylinder.py           corkscrew 2.12: five-object principle, 17 identities (CLI: python -m lab.two_cylinder)
-│   ├── data/                     6 anchor protocols + master_equation_assembly.json
-│   ├── docs/                     methodology: master_equation.md, two_cylinder.md
+│   ├── master_equation.py        one code, one task: 20-letter alphabet,
+│   │                             corkscrew closure, letter checks
+│   │                             (CLI: python -m lab.master_equation)
+│   ├── data/                     anchor protocols (immutable experimental records)
+│   ├── docs/                     methodology: master_equation.md
 │   ├── tests/                    33 tests
-│   ├── tornado_master_equation_lab/  frozen conical master-formula laboratory (kept by the author)
+│   ├── tornado_master_equation_lab/  conical master-formula research package
+│   │                             (one folder per experiment: README + results + panel)
 │   └── requirements.txt          numpy, scipy
 ├── app/                          cinematic browser console (Vite + React + three.js, formula twins)
 ├── empirical/                    Moore 2013 sample + SPC 1950–2025 catalog + NCEI cross-check
-├── ml-direction/                 planned R5 direction: ML on the curated datasets
-└── tasks/                        legacy numerical ensemble — one folder per code
+├── ml-direction/                 machine-learning usage guide for the curated datasets
+└── tasks/                        the ensemble — one folder per code
     ├── index.html                visual catalog of the code folders (offline panels)
     ├── pipeline/                 the 26-block ensemble orchestrator
     ├── console/                  zero-framework HTTP console with its static UI
@@ -76,11 +74,11 @@ tornado-lab/
 The master equation states the tornado as **one closed dynamical principle**:
 
 ```text
-Поле:       ∂u/∂t = P[ u×ω + 𝓑_b(u) + 𝓒(u;f) + 𝓝(u) + 𝓟_π(u;γ) ] − νΔu
-Оси:        dA₂/dt = u₁(A₂)          — Helmholtz: the tilted axis winds onto the trunk
-Ядра:       dR_ci²/dt = 4ν           — exact Lamb–Oseen core diffusion
-Фаза:       ψ(z,t) = k_h·z − Ω_p·t   — helical phase transport
-Огибающая:  R_env(z,t) = max(R₁, |A₂| + R_c2) — the cone is preserved
+Field:      ∂u/∂t = P[ u×ω + 𝓑_b(u) + 𝓒(u;f) + 𝓝(u) + 𝓟_π(u;γ) ] − νΔu
+Axes:       dA₂/dt = u₁(A₂)          — Helmholtz: the tilted axis winds onto the trunk
+Cores:      dR_ci²/dt = 4ν           — exact Lamb–Oseen core diffusion
+Phase:      ψ(z,t) = k_h·z − Ω_p·t   — helical phase transport
+Envelope:   R_env(z,t) = max(R₁, |A₂| + R_c2) — the cone is preserved
 ```
 
 with the alphabet of 20 letters φ, Φ, θ_b, T, R, k, β, γ, …, 𝓣₂, 𝓦, 𝓚, 𝓗 —
@@ -99,33 +97,28 @@ Requirements: Python **3.10+** (numpy, scipy).
 # from the repository root
 python -m pip install -r lab/requirements.txt
 
-python -m lab.two_cylinder      # corkscrew identities -> lab/data/two_cylinder_corkscrew.json
-python -m lab.master_equation   # assembly + letter checks -> lab/data/master_equation_assembly.json
+python -m lab.master_equation   # corkscrew identities + assembly + letter checks
+                                # -> lab/data/two_cylinder_corkscrew.json
+                                # -> lab/data/master_equation_assembly.json
 
 cd lab && PYTHONPATH=. python -m pytest tests -q    # 33 tests
 sha256sum -c SHA256SUMS.txt
 ```
 
-Both CLIs rewrite their committed protocols byte-identically — the protocols
-are immutable experimental records.
+The core CLI rewrites its committed protocols byte-identically — the
+protocols are immutable experimental records.
 
-## Tasks
+## The ensemble
 
-| Task | Folder | Status |
+| Part | Folder | What it holds |
 |---|---|---|
-| Legacy numerical ensemble — one folder per code (README + run artifacts + offline panel) | [`tasks/`](tasks/index.html) | frozen; its committed protocols are now the anchors of `lab/` |
-| Cinematic browser console (formula twins, `npm run selftest`) | [`app/`](app/README.md) | frozen |
-| Empirical corpus (SPC/NCEI/NEXRAD, Moore 2013) | [`empirical/`](empirical/README.md) | frozen |
-| Analytical addendum 2.11 | [`tasks/analytical_study/`](tasks/analytical_study/README.md) | frozen |
-| Two-cylinder RK4 animation (historical record) | [`tasks/two_cylinder_tornado/`](tasks/two_cylinder_tornado/README.md) | frozen |
-| Conical master-formula laboratory | [`tasks/tornado_master_equation_lab/`](tasks/tornado_master_equation_lab/README.md) | frozen |
-| Tornado assembly (φ-funnel, needles, screws, rivets) | [`tasks/tornado_assembly/`](tasks/tornado_assembly/README.md) | frozen |
-| Independent φ point-vortex audit | [`tasks/phi_point_vortex/`](tasks/phi_point_vortex/README.md) | frozen |
+| The ensemble — one folder per code (README + run artifacts + offline panel) | [`tasks/`](tasks/index.html) | 24 code folders; its committed protocols are the anchors of `lab/` |
+| Cinematic browser console (formula twins, `npm run selftest`) | [`app/`](app/README.md) | the cross-language certificate of the formulas |
+| Empirical corpus (SPC/NCEI/NEXRAD, Moore 2013) | [`empirical/`](empirical/README.md) | the observational layer |
+| Conical master-formula research package | [`lab/tornado_master_equation_lab/`](lab/tornado_master_equation_lab/README.md) | 21 experiment folders with READMEs, panels and committed results |
 
-Per the restructuring decision, the pytest/unittest suites of the frozen
-tasks were removed; the only active test suite is the core one in `lab/tests/`
-(33 tests). The browser console keeps its embedded `npm run selftest` chain
-(part of the console source, a cross-language certificate of the formulas).
+The browser console keeps its embedded `npm run selftest` chain (part of the
+console source, a cross-language certificate of the formulas).
 
 ## Documentation map
 
@@ -133,7 +126,7 @@ tasks were removed; the only active test suite is the core one in `lab/tests/`
 |---|---|
 | [`lab/README.md`](lab/README.md) | The core: master equation, corkscrew, protocols, tests |
 | [`lab/docs/master_equation.md`](lab/docs/master_equation.md) | Master-equation methodology |
-| [`lab/docs/two_cylinder.md`](lab/docs/two_cylinder.md) | Corkscrew 2.12 methodology |
+| [`lab/tornado_master_equation_lab/README.md`](lab/tornado_master_equation_lab/README.md) | The research package: 21 experiments |
 | [`tasks/index.html`](tasks/index.html) | Visual catalog of the code folders (offline panels) |
 | [`tasks/README.md`](tasks/README.md) | Folder-per-code policy and the ensemble run commands |
 
@@ -141,9 +134,8 @@ tasks were removed; the only active test suite is the core one in `lab/tests/`
 
 - `SHA256SUMS.txt` (repository root) seals the master-equation and corkscrew
   artifacts. Verify with `sha256sum -c SHA256SUMS.txt`.
-- `lab/data/` protocols are immutable experimental records: both core CLIs
-  reproduce them byte-identically.
-- `tasks/tornado_assembly/SHA256SUMS.txt` covers the frozen assembly package.
+- `lab/data/` protocols are immutable experimental records: the core CLI
+  reproduces them byte-identically.
 
 ## License
 

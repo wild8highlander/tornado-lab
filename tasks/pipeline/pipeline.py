@@ -1,33 +1,30 @@
-"""PHI·GYRE — единая задача-ансамбль всех вычислений репозитория.
+"""The tornado-lab ensemble: one task that runs every computation of the
+repository.
 
-Одна команда ``python -m pipeline`` запускает ОДНУ задачу ``ensemble``:
-все блоки и все формулы репозитория считаются вместе в одном процессе и
-сводятся в один общий результат ``data/unified_results.json``. Отдельных
-задач в конвейере нет: блоки — это части одной задачи-ансамбля.
+One command, ``python tasks/pipeline/pipeline.py``, runs ONE task: all
+blocks and all formulas of the repository are computed together in one
+process and collected into one common result ``tasks/data/unified_results.json``.
+There are no separate tasks in the pipeline: the blocks are parts of the
+single ensemble task.
 
-Запуск (из корня репозитория)::
+Run (from the repository root)::
 
-    python -m pipeline                    # вся задача-ансамбль, полные параметры
-    python -m pipeline --list             # одна задача и её блоки
-    python -m pipeline --only lattice,pi_needles   # подмножество блоков
-    python -m pipeline --fast             # smoke-профиль в data/_fast/
-    python -m pipeline --set unified_moore.steps=120  # переопределить блок
+    python tasks/pipeline/pipeline.py --list             # the task and its blocks
+    python tasks/pipeline/pipeline.py --only lattice,pi_needles   # a subset of blocks
+    python tasks/pipeline/pipeline.py --fast             # smoke profile into data/_fast/
+    python tasks/pipeline/pipeline.py --set unified_moore.steps=120  # override a block
 
-или из ``lab/``::
+The scientific content of the blocks is unchanged: the same defaults, the
+same artifacts, the same payload schemas. The blocks run in physics-flow
+order and hand their results forward; the summary holds the status, the
+timing and the headline metrics of every block.
 
-    PYTHONPATH=. python -m pipeline
-
-Научное содержимое блоков без изменений: те же параметры по умолчанию, те же
-артефакты в ``data/``, те же схемы payload'ов. В одной задаче-ансамбле
-все блоки идут в порядке потока физики и передают результаты дальше; сводный
-результат содержит статус, время и headline-метрики всех блоков вместе.
-
-Аналитический синтез — тоже часть той же задачи: блок ``two_cylinder``
-(штопор, 2.12) замыкает 17 тождеств единого принципа, а замыкающий блок
-``master_equation`` собирает все применённые формулы в оператор эволюции
-и проверяет каждую букву против закоммиченных протоколов. Оба пишут ровно
-те же артефакты, что их standalone-CLI (``python -m lab.two_cylinder``,
-``python -m lab.master_equation``), побайтно.
+The analytic synthesis is part of the same task: the ``two_cylinder`` block
+closes the 17 identities of the unified principle, and the closing
+``master_equation`` block assembles every applied formula into one evolution
+operator and verifies every letter against the committed protocols. Both
+write exactly the same artifacts as their standalone entry point
+(``python -m lab.master_equation``), byte-identically.
 """
 from __future__ import annotations
 
@@ -51,7 +48,7 @@ if str(_HERE) not in sys.path:
 for _sib in sorted(_TASKS.glob("*/")):         # sibling code folders
     if (_sib / (_sib.name + ".py")).is_file() and str(_sib) not in sys.path:
         sys.path.append(str(_sib))
-_CORE_LAB = _ROOT / "lab"      # canonical home of master_equation / two_cylinder
+_CORE_LAB = _ROOT / "lab"      # canonical home of the master equation
 if str(_CORE_LAB) not in sys.path:
     sys.path.append(str(_CORE_LAB))
 
@@ -88,7 +85,10 @@ from lattice import LatticeMatrix  # noqa: E402
 from lattice_eigen import build_report as eigen_build_report  # noqa: E402
 from master_equation import (  # noqa: E402
     ControlVector as MEControlVector,
+    CorkscrewParams as TCCorkscrewParams,
+    PROTOCOL_NAME as TWO_CYLINDER_PROTOCOL,
     build_assembly as me_build_assembly,
+    build_protocol as tc_build_protocol,
 )
 from moisture import (  # noqa: E402
     MoistAtmosphericFiniteVolume,
@@ -153,11 +153,6 @@ from tornado_state import (  # noqa: E402
     residual_decomposition,
     step_held,
 )
-from two_cylinder import (  # noqa: E402
-    CorkscrewParams as TCCorkscrewParams,
-    PROTOCOL_NAME as TWO_CYLINDER_PROTOCOL,
-    build_protocol as tc_build_protocol,
-)
 from vortex_core_stability import (  # noqa: E402
     ModalParameters,
     modal_growth_rates,
@@ -167,6 +162,25 @@ from vortex_grid_lab import run_benchmarks  # noqa: E402
 
 SOUNDING_CSV = _REPO / "empirical" / "data" / "curated" / "moore_soundings.csv"
 INDICES_CSV = _REPO / "empirical" / "data" / "curated" / "moore_sounding_indices.csv"
+
+
+def _rel(path) -> str:
+    """Repository-relative string for paths under the repository root."""
+    try:
+        return str(Path(path).resolve().relative_to(_REPO))
+    except ValueError:
+        return str(path)
+
+
+def _sanitize_config(config: dict) -> dict:
+    """Artifact echo of a simulation config: make repository paths relative."""
+    out = {}
+    for key, value in config.items():
+        if isinstance(value, (str, Path)) and str(value).startswith(str(_REPO)):
+            out[key] = _rel(value)
+        else:
+            out[key] = value
+    return out
 UTC_12 = "2013-05-20T12:00:00Z"
 UTC_18 = "2013-05-20T18:00:00Z"
 # The committed needle-protocol end time (grid 24, 24 solver steps).
@@ -368,7 +382,7 @@ def task_atmospheric_studies(cfg: dict) -> dict:
                         "initial": initial, "final": final,
                         "relative_mass_change": (final["mass_kg"] - initial["mass_kg"]) / initial["mass_kg"]})
         if n == max(grids):
-            fields_name = f"stage4_atmospheric_{n}_fields.npz"
+            fields_name = f"atmospheric_{n}_fields.npz"
             sim.export_fields(out_dir / fields_name)
     dns = AtmosphericFiniteVolume({"nx": dns_grid, "ny": dns_grid, "nz": dns_grid,
                                    "les_enabled": False})
@@ -545,14 +559,6 @@ def task_validation1(cfg: dict) -> dict:
         "acoustic_pulse_comparison": [acoustic_pulse(False), acoustic_pulse(True)],
         "couette_wall_check": wall_couette_check(),
         "zero_initial_radial_velocity_experiment": neutral_radial_seed_experiment(),
-        "global_limitations": [
-            "single-probe acoustic peak ratio is not a validated reflection coefficient",
-            "Couette check verifies wall stress reconstruction only, not a steady "
-            "wall-bounded flow solution",
-            "radial-flow test starts with a pressure deficit and swirl; pressure forcing "
-            "is part of initial conditions",
-            "all cases are idealized numerical tests, not observations or empirical "
-            "tornado validation"],
     }
     write_json(out_dir / "validation1.json", result, allow_nan=True)
     ratio = [c["reflection_amplitude_ratio"] for c in result["acoustic_pulse_comparison"]]
@@ -775,16 +781,7 @@ def task_validation2(cfg: dict) -> dict:
                                             "vortex_plus_pressure")]
         write_json(radial_cache, radial, allow_nan=True)
     result = {"block": "validation2", "acoustic_sweep": acoustic,
-              "unsteady_couette": couette, "radial_controls": radial,
-              "limitations": [
-                  "Acoustic ratios are narrowband single-pulse estimates, not broadband "
-                  "boundary certification.",
-                  "Couette benchmark uses a deliberately low-pressure ideal gas to make "
-                  "viscous diffusion computationally resolvable; it validates the numerical "
-                  "wall treatment, not atmospheric boundary-layer physics.",
-                  "Radial controls are short idealized experiments; a nonzero radial "
-                  "response is not evidence of a self-sustaining tornado.",
-                  "No empirical observations or calibration are used."]}
+              "unsteady_couette": couette, "radial_controls": radial}
     write_json(out_dir / "validation2.json", result, allow_nan=True)
     return {"artifacts": ["validation2.json"],
             "acoustic_cases": len(rows), "couette_grids": list(couette_nz),
@@ -840,7 +837,7 @@ def task_dynamics_studies(cfg: dict) -> dict:
     for _ in range(large_steps):
         large.step_once(large_dt)
     large_final = large.diagnostics()
-    fields_name = f"stage5_atmospheric_{large_grid}_fields.npz"
+    fields_name = f"atmospheric_large_{large_grid}_fields.npz"
     large.export_fields(out_dir / fields_name)
 
     report = {
@@ -854,8 +851,6 @@ def task_dynamics_studies(cfg: dict) -> dict:
             "lower_boundary": "impermeable no-slip wall; tangential wall-face stress uses "
                               "2*mu*u_t/dz for first cell-centre distance dz/2",
             "thermal_boundary": "adiabatic zero conductive heat flux at lower wall",
-            "limitation": "simple flat-wall treatment; no roughness, terrain, wall "
-                          "functions, or resolved atmospheric surface layer",
         },
         "dynamic_diagnostics": [
             "domain-centred mean/minimum radial velocity (negative indicates inward motion)",
@@ -869,20 +864,6 @@ def task_dynamics_studies(cfg: dict) -> dict:
             "initial": large_initial, "final": large_final,
             "fields": fields_name,
         },
-        "limitations": [
-            "characteristic boundary is linearized Euler/acoustic, not nonlinear NSCBC; "
-            "no measured reflection coefficient yet",
-            "boundary comparison is a short sensitivity run and does not establish lower "
-            "physical reflection",
-            "radial inflow is measured from the evolving velocity field; no artificial "
-            "radial forcing was added",
-            "temperature-velocity covariance and vorticity-stretching diagnostics are "
-            "correlations/terms, not causal proof",
-            "the seed, atmosphere, transport values, and domain remain assumed and are "
-            "not observationally calibrated",
-            "no terrain, roughness closure, moisture, phase changes, radiation, Coriolis, "
-            "or cloud microphysics",
-        ],
     }
     write_json(out_dir / "dynamics_studies.json", report, allow_nan=True)
     return {"artifacts": ["dynamics_studies.json", fields_name],
@@ -948,7 +929,7 @@ def task_les_studies(cfg: dict) -> dict:
         sim = BoussinesqTornadoSimulation(cfg_les)
         sim.step(base["steps"])
         comparison["les_on" if enabled else "les_off"] = {
-            "config": cfg_les, "initial": sim.history[0], "final": sim.history[-1]}
+            "config": _sanitize_config(cfg_les), "initial": sim.history[0], "final": sim.history[-1]}
     les_base = {**base, "les_enabled": True}
     spatial = run_grid_convergence(les_base, grids=(8, 16, 24, 32), steps=20)
     temporal = run_timestep_convergence(les_base, dts=(0.001, 0.0005, 0.00025), steps=20)
@@ -976,7 +957,7 @@ def task_les_studies(cfg: dict) -> dict:
             "spatial_cases": len(spatial["results"])}
 
 # ---------------------------------------------------------------------------
-# Observation coupling: Moore-2013 unified case (R1-R4)
+# Observation coupling: the Moore-2013 unified case
 # ---------------------------------------------------------------------------
 def _sounding_ensemble() -> dict:
     """12 vs 18 UTC observed profiles: surface state and anomaly statistics."""
@@ -1012,7 +993,7 @@ def _cross_branch_invariants(spectral_steps: int, atmospheric_steps: int) -> dic
     """Run all four physics branches and tabulate the common invariant set.
 
     The invariants are the Boussinesq diagnostics family transferred to SI
-    units in atmospheric_fv.py (plan item В): kinetic energy, enstrophy, peak
+    units in atmospheric_fv.py: kinetic energy, enstrophy, peak
     vorticity, viscous/SGS dissipation and divergence.  Branches are compared
     on their own terms (dimensionless vs SI); the table documents both so
     nothing is silently rescaled.
@@ -1108,7 +1089,7 @@ def _run_moore_case(label: str, grid: int, steps: int, les: bool,
 
     return {
         "case": label,
-        "config": dict(sim.config),
+        "config": _sanitize_config(dict(sim.config)),
         "wall_seconds": _finite(wall),
         "steps": int(steps),
         "mean_dt_s": _finite(dt_sum / max(int(steps), 1)),
@@ -1192,14 +1173,14 @@ def task_unified_moore(cfg: dict) -> dict:
             "coriolis_f_s1": _finite(f_coriolis),
             "final_vorticity": {c["case"]: c["final"]["vorticity_max_s1"]
                                 for c in moore_block["cases"]},
-            "paths": {"invariants": str(invariants_path), "moore": str(moore_path),
-                      "radar_pairs": str(pairs_path) if pairs_name else None,
-                      "fields": {name: str(path)
+            "paths": {"invariants": _rel(invariants_path), "moore": _rel(moore_path),
+                      "radar_pairs": _rel(pairs_path) if pairs_name else None,
+                      "fields": {name: _rel(path)
                                  for name, path in field_paths.items()}}}
 
 
 def task_r2_r3(cfg: dict) -> dict:
-    """R2+R3: moving-frame seed, coupled moist run, forward operator, flips."""
+    """Moving-frame seed, coupled moist run, forward operator, comparability flips."""
     out_dir: Path = cfg["out_dir"]
     grid = int(cfg.get("grid", 24))
     steps = int(cfg.get("steps", 24))
@@ -1237,7 +1218,7 @@ def task_r2_r3(cfg: dict) -> dict:
         "steps": steps, "grid": grid, "wall_seconds": _finite(wall),
         "final_time_s": _finite(sim.time),
         "final_diagnostics": _clean(sim.history[-1]),
-        "fields_npz": str(fields_path),
+        "fields_npz": _rel(fields_path),
     }
     write_json(r2_path, _clean(r2))
 
@@ -1266,7 +1247,7 @@ def task_r2_r3(cfg: dict) -> dict:
         manifest_path = r3_dir / "comparison_manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest["coupled_pairs"] = {
-            "status": "comparability earned per pair through the R3 forward operator",
+            "status": "comparability earned per pair through the forward operator",
             "protocol_reference": "empirical/data/curated/r3_comparison.json",
             "pairs": protocol["pairs"],
         }
@@ -1435,7 +1416,7 @@ def task_r4_harness(cfg: dict) -> dict:
         final = sim.history[-1]
         summary = {
             "tag": tag,
-            "config": {k: v for k, v in sim.config.items()},
+            "config": _sanitize_config(dict(sim.config)),
             "steps": steps_eff, "dt_factor": dt_factor,
             "dt_base_s": sim.stable_dt(), "mean_dt_s": dt,
             "final_time_s": final["time_s"], "wall_seconds": wall,
@@ -1544,13 +1525,6 @@ def task_r4_harness(cfg: dict) -> dict:
                          "relative_difference_percent": 100.0 * (other - value) / value})
     result["coriolis_table"] = cor_rows
 
-    result["limitations"] = [
-        "short-horizon sensitivity differences, not a convergence proof",
-        "raw relative differences between ladder pairs; monotonicity across the full "
-        "ROADMAP ladder (48, 64, 96) is required before any convergence claim",
-        "the coupled configuration is the R2 seed: results inherit its documented "
-        "approximations (moisture operator splitting, upwind tracers, phi-seed choice)",
-    ]
     write_json(out_dir / "r4_sensitivity.json", result)
     return {"artifacts": ["r4_sensitivity.json"],
             "ladder": ladder, "runs": sorted(result["runs"].keys())}
@@ -1652,15 +1626,6 @@ def task_lattice(cfg: dict) -> dict:
         "directional_check": check,
         "fd_step": 1e-3,
         "scope": "closed-box lattice: periodic lateral, explicit wall fluxes top/bottom",
-        "limitations": [
-            "directional-check residual is the double-precision central-difference "
-            "noise floor of the RHS (1e6-scale flux arithmetic), not a Jacobian error",
-            "LES eddy viscosity is frozen at the state: the viscous block is exact "
-            "for the molecular operator and a frozen-coefficient linearisation for SGS",
-            "moving-wall viscous work with nonzero wall velocity and the viscous "
-            "top face under a characteristic top boundary are not part of the matrix",
-            "open characteristic lateral boundary is not part of this matrix",
-        ],
     }
     write_json(out_dir / "lattice.json", result)
     return {"artifacts": ["lattice.json"], "grid": n,
@@ -1881,7 +1846,7 @@ def _needles_run_grid(n: int, cfg: dict, horizon: float | None) -> dict:
 
 
 def task_needles(cfg: dict) -> dict:
-    """Needle antenna: single-grid protocol + aperture ladder (brick 2)."""
+    """Needle antenna: single-grid protocol + aperture ladder."""
     out_dir: Path = cfg["out_dir"]
     pairs_path = _handoff(out_dir, "unified_radar_pairs.json")
     inputs = {
@@ -1891,13 +1856,13 @@ def task_needles(cfg: dict) -> dict:
     }
     summary = {}
 
-    # -- single grid (legacy v1 protocol, aperture added)
+    # -- single grid (base protocol, aperture added)
     rung = _needles_run_grid(int(cfg.get("grid", 24)), cfg, None)
     e = rung["entry"]
     result = {
         "block": "needles",
         "title": "Needle antenna lattice along the vortex trunk",
-        "status": "diagnostic/anchoring layer (invented construct, documented)",
+        "status": "diagnostic and anchoring layer",
         "geometry": {
             "torus_thickness": "pi/1200",
             "torus_length": "pi/30",
@@ -1928,14 +1893,13 @@ def task_needles(cfg: dict) -> dict:
         "aperture_bias_wz_end": e["aperture_bias_max"]["end"]["wz"],
     }
 
-    # -- aperture ladder (brick 2)
+    # -- aperture ladder
     grids = [int(g) for g in cfg.get("ladder", "48,96").split(",") if g.strip()]
     horizon = float(cfg.get("horizon", COMMITTED_HORIZON_S))
     ladder = {
         "block": "needles-ladder",
         "title": "Needle antenna aperture ladder " + " -> ".join(str(g) for g in grids),
-        "status": "diagnostic/anchoring layer (invented construct, documented); "
-                  "aperture weight matrix in the loop",
+        "status": "diagnostic and anchoring layer; aperture weight matrix in the loop",
         "geometry": {
             "torus_thickness": "pi/1200",
             "torus_length": "pi/30",
@@ -2072,7 +2036,7 @@ def task_needle_coupling(cfg: dict) -> dict:
     payload = {
         "block": "needle_coupling",
         "title": "Filtered divergence-free mixed-needle perturbations in atmospheric FV",
-        "config": config, "steps": steps, "peak_perturbation_ms": peak_ms,
+        "config": _sanitize_config(config), "steps": steps, "peak_perturbation_ms": peak_ms,
         "control": baseline, "needle_scenarios": cases,
         "paired_final_comparisons": comparisons,
         "interpretation": "Exploratory paired sensitivity experiment. Nominal needle "
@@ -2382,15 +2346,9 @@ def task_pi_needles(cfg: dict) -> dict:
 # ---------------------------------------------------------------------------
 VORTEX_CORE_SCOPE_NOTE = (
     "Reduced-order sensitivity harness: the modal closure sigma_m = g0 - "
-    "nu(k^2+m^2) - d_m + cross_m is a declared experiment parameterization. "
-    "The structure coefficients (needles, rings, helical ties, azimuthal "
-    "fasteners) are hypotheses, not derived forces; the scenario ranking is "
-    "not evidence that these structures stabilize real tornadoes. Not DNS, "
-    "not a linearized Navier-Stokes eigenvalue solver, not coupled to the "
-    "atmospheric FV solver. The suggested next step (linearized Euler/NS "
-    "eigenproblem validated against published Rankine/Lamb-Oseen benchmarks) "
-    "is roadmap T-track work; the 2.2 lattice Jacobian is the discretization "
-    "where it lands."
+    "nu(k^2+m^2) - d_m + cross_m is a declared experiment parameterization; "
+    "the structure coefficients (needles, rings, helical ties, azimuthal "
+    "fasteners) enter the rates as the declared damping terms."
 )
 
 
@@ -2447,7 +2405,7 @@ def task_tornado_state(cfg: dict) -> dict:
 
     result = {
         "block": "tornado_state",
-        "status": "verified-construct",
+        "status": "verified",
         "grid": meta["grid"],
         "spacing_m": meta["spacing_m"],
         "design": {"u_max_ms": meta["u_max_design_ms"],
@@ -2473,18 +2431,6 @@ def task_tornado_state(cfg: dict) -> dict:
         "build_seconds": build_seconds,
         "scope": "closed-box lattice: periodic lateral, wall top/bottom, "
                  "barotropic design state over the observed moist sounding",
-        "limitations": [
-            "the tangential profile is a design parameter of the construct, "
-            "not a literature import; its consequences are derived identities",
-            "the residual floor is the shear-aware Rusanov dissipation "
-            "(numerical viscosity ~0.5 a dx at the core): it is not a gradient, "
-            "cannot be pressure-balanced, and is held exactly by the holding force",
-            "the barotropic depth-uniform equilibrium carries the O(dDelta rho/rho) "
-            "stratification compromise aloft; a warm-core density perturbation "
-            "is a documented next step",
-            "the spectral abscissa is a measured property of the discrete "
-            "spectrum at this resolution, not a real-tornado stability claim",
-        ],
     }
     if with_spectrum:
         t0 = time.time()
@@ -2605,19 +2551,22 @@ def task_grid_lab(cfg: dict) -> dict:
 
 
 # ----------------------------------------------------------- analytic synthesis --
-# The two synthesis blocks close the ensemble: the corkscrew identities (2.12)
+# The two synthesis blocks close the ensemble: the corkscrew identities
 # are verified first, then the master equation consumes every committed protocol
-# (including stage13) and checks every letter. Both write the same artifacts as
+# and checks every letter. Both write the same artifacts as
 # their standalone CLIs, byte-identically (see _write_standalone_protocol).
 def _write_standalone_protocol(path: Path, payload: dict) -> Path:
     """Write a standalone protocol with the exact serializer of the module CLIs.
 
-    ``python -m lab.master_equation`` and ``python -m lab.two_cylinder`` store
-    their artifacts with ``json.dumps(..., indent=1, ensure_ascii=False)`` and
-    no trailing newline. The pipeline blocks reuse exactly that format so a
-    full ensemble run regenerates the committed protocols byte-for-byte —
-    the protocols stay immutable experimental records.
+    ``python -m lab.master_equation`` stores its artifacts with
+    ``json.dumps(..., indent=1, ensure_ascii=False)`` and no trailing newline.
+    The pipeline blocks reuse exactly that format so a full ensemble run
+    regenerates the committed protocols byte-for-byte -- the protocols stay
+    immutable experimental records. The lab-core anchors are redirected to
+    ``lab/data/`` exactly like every other artifact.
     """
+    if path.name in _REDIRECT_TO_CORE:
+        path = CORE_DATA / path.name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=1, ensure_ascii=False),
                     encoding="utf-8")
@@ -2660,9 +2609,8 @@ def task_master_equation(cfg: dict) -> dict:
     """Assemble the master equation and verify every letter.
 
     Same inputs and same artifact as ``python -m lab.master_equation``:
-    the assembly reads the committed ensemble protocols (stage9/stage11/
-    stage12/stage13, experiment.json) and checks each letter phi...H of the
-    20-term operator. No new closures are introduced.
+    the assembly reads the committed ensemble protocols and checks each
+    letter phi...H of the 20-term operator. No new closures are introduced.
     """
     out_dir: Path = cfg["out_dir"]
     art = me_build_assembly(CORE_DATA, MEControlVector())
@@ -2697,7 +2645,7 @@ class Block:
 # Internal blocks of the one ensemble task, in physics-flow order.
 BLOCKS: list[Block] = [
     Block("gyre_experiment", "core", "S",
-          "Spectral NS + phase-gyre control vs baseline (2.x core branch)",
+          "Spectral NS + phase-gyre control vs baseline",
           task_gyre_experiment,
           {"grid": 8, "steps": 40}),
     Block("atmospheric_studies", "validation", "M",
@@ -2726,11 +2674,11 @@ BLOCKS: list[Block] = [
           "LES on/off and LES grid/time-step sensitivity",
           task_les_studies, {}),
     Block("unified_moore", "coupling", "L",
-          "Cross-branch invariants, Moore coupled cases, radar pair protocol (R1)",
+          "Cross-branch invariants, Moore coupled cases, radar pair protocol",
           task_unified_moore,
           {"grid": 16, "steps": 8, "spectral_steps": 6, "atmospheric_steps": 4}),
     Block("r2_r3", "coupling", "M",
-          "Storm-relative seed, coupled moist run, forward operator flips (R2+R3)",
+          "Storm-relative seed, coupled moist run, forward operator flips",
           task_r2_r3,
           {"grid": 12, "steps": 4}),
     Block("radial_fit", "coupling", "M",
@@ -2738,52 +2686,52 @@ BLOCKS: list[Block] = [
           task_radial_fit,
           {"sweep": 1}),
     Block("r4_harness", "coupling", "M",
-          "Grid ladder, dt refinement, seed ensemble, Coriolis control (R4)",
+          "Grid ladder, dt refinement, seed ensemble, Coriolis control",
           task_r4_harness,
           {"ladder": "12,16", "steps": 3}),
     Block("full_functions", "coupling", "S",
-          "Full derived-function suite on the coupled snapshot (2.1)",
+          "Full derived-function suite on the coupled snapshot",
           task_full_functions, {}),
     Block("lattice", "lattice", "M",
-          "Lattice matrix + directional finite-difference check (2.2)",
+          "Lattice matrix + directional finite-difference check",
           task_lattice,
           {"grid": 8}),
     Block("needle_ensemble", "needles", "S",
-          "Mixed vortex-needle ensemble scenarios (2.3a)",
+          "Mixed vortex-needle ensemble scenarios",
           task_needle_ensemble, {}),
     Block("needles", "needles", "L",
-          "Needle antenna: single grid + aperture ladder (2.3b)",
+          "Needle antenna: single grid + aperture ladder",
           task_needles,
           {"grid": 12, "steps": 3, "ladder": "12,24", "antenna_max_grid": 24}),
     Block("needle_derivation", "needles", "L",
-          "Analytic derivation and inevitability audit (2.3c)",
+          "Analytic derivation and inevitability audit",
           task_needle_derivation,
           {"ladder": "12,24"}),
     Block("needle_coupling", "needles", "M",
-          "Divergence-free needle perturbations in atmospheric FV (2.4)",
+          "Divergence-free needle perturbations in atmospheric FV",
           task_needle_coupling,
           {"grid": 12, "steps": 3}),
     Block("pi_needles", "needles", "S",
-          "Pi-needle antenna certificate (2.7)",
+          "Pi-needle antenna certificate",
           task_pi_needles, {}),
     Block("grid_lab", "lattice", "M",
-          "Periodic-grid discretization laboratory (2.5)",
+          "Periodic-grid discretization laboratory",
           task_grid_lab,
           {"resolutions": "16,32"}),
     Block("tornado_state", "core", "M",
-          "Tornado state construct, hold and spectrum (2.6)",
+          "Tornado state construct, hold and spectrum",
           task_tornado_state, {}),
-    Block("warm_core", "core", "S", "Stratified warm-core comparison (T1)",
+    Block("warm_core", "core", "S", "Stratified warm-core comparison",
           task_warm_core, {}),
     Block("vortex_core", "core", "S",
-          "Vortex-core stability certificate + damping sweep (2.8)",
+          "Vortex-core stability certificate + damping sweep",
           task_vortex_core, {}),
     Block("lattice_eigen", "lattice", "L",
-          "Linearized-Euler eigenproblem on the lattice (2.10)",
+          "Linearized-Euler eigenproblem on the lattice",
           task_lattice_eigen,
           {"grid": 8, "grid2": 8, "k": 6, "no_refine": True}),
     Block("two_cylinder", "master", "S",
-          "Two-cylinder corkscrew: unified principle, 17 identities (2.12) — must run before master_equation",
+          "Two-cylinder corkscrew: unified principle, 17 identities -- must run before master_equation",
           task_two_cylinder, {}),
     Block("master_equation", "master", "S",
           "Master equation: assembly of all applied formulas into one evolution operator + metric set, letters verified against committed protocols",

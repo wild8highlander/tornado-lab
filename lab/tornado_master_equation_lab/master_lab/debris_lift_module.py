@@ -1,14 +1,14 @@
-"""Модуль подъёма частиц, вязкости, силы и давления иглами-«заклёпками и винтами».
+"""Particle-lift, viscosity, force and pressure module driven by the "rivet and screw" needles.
 
-Физическая концепция пользователя:
-Параболические иглы («заклёпки и винты»), тянущиеся по стволу снизу вверх:
-1. Подбирают частицы пыли, грунта и влаги у земли и поднимают их в атмосферу,
-   формируя пылевое облако вокруг торнадо (с реальным центробежным выбросом
-   наружу от оси — сигнатурой «глаза слабого эха», WEH).
-2. Повышают эффективную вязкость смеси ν_eff(r, z) (аналог суспензионной поправки
-   по концентрации частиц) и создают направленную вверх подъёмную силу F_lift(r, z).
-3. Перераспределяют давление вверх δp_lift(r, z) и утончают нижнюю часть ствола
-   r_c_thinned(z) у земли за счёт оттока массы и импульса вверх.
+Physical concept:
+Parabolic needles ("rivets and screws") running up the trunk from bottom to top:
+1. Pick up dust, soil and moisture particles near the ground and lift them into the
+   atmosphere, forming a dust cloud around the tornado (with a real centrifugal ejection
+   outward from the axis — the weak-echo-hole signature, WEH).
+2. Increase the effective mixture viscosity nu_eff(r, z) (a concentration-based
+   suspension correction) and create a directed upward lift force F_lift(r, z).
+3. Redistribute pressure upward delta_p_lift(r, z) and thin the lower part of the
+   trunk r_c_thinned(z) near the ground through the upward flux of mass and momentum.
 """
 
 from __future__ import annotations
@@ -22,17 +22,17 @@ from .cone_profile import r_c_profile
 
 @dataclass(frozen=True)
 class DebrisLiftConfig:
-    """Параметры подъёма частиц, вязкости и утончения ствола."""
+    """Parameters of particle lift, viscosity and trunk thinning."""
 
-    nu_air_m2s: float = 1.5e-5            # кинематическая вязкость чистого воздуха (м²/с)
-    nu_turb_base_m2s: float = 12.0        # базовая турбулентная вязкость (м²/с)
-    einstein_viscosity_coeff: float = 2.5 # классический множитель Эйнштейна для суспензий
-    dust_loading_scale: float = 0.35      # характерная объёмная/массовая загрузка пылью
-    lift_force_max_ms2: float = 1.8       # макс. подъёмное ускорение от игл-винтов (м/с²)
-    pressure_lift_pa: float = 260.0       # масштаб перераспределения давления вверх (Па)
-    throat_thinning_frac: float = 0.28    # доля утончения ствола у земли ∈ [0, 0.6)
-    throat_thinning_h_m: float = 220.0    # высота, на которой проявляется утончение (м)
-    weh_inner_clear_frac: float = 0.55    # доля радиуса ядра с центробежным «глазом» WEH
+    nu_air_m2s: float = 1.5e-5            # kinematic viscosity of clean air (m^2/s)
+    nu_turb_base_m2s: float = 12.0        # base turbulent viscosity (m^2/s)
+    einstein_viscosity_coeff: float = 2.5 # classical Einstein multiplier for suspensions
+    dust_loading_scale: float = 0.35      # characteristic volumetric/mass dust loading
+    lift_force_max_ms2: float = 1.8       # max lift acceleration from the screw needles (m/s^2)
+    pressure_lift_pa: float = 260.0       # upward pressure-redistribution scale (Pa)
+    throat_thinning_frac: float = 0.28    # trunk-thinning fraction at the ground in [0, 0.6)
+    throat_thinning_h_m: float = 220.0    # height at which the thinning manifests (m)
+    weh_inner_clear_frac: float = 0.55    # core-radius fraction with the centrifugal WEH "eye"
 
 
 def compute_rivet_lift_profiles(
@@ -41,53 +41,53 @@ def compute_rivet_lift_profiles(
     cfg: ControlVector,
     dcfg: DebrisLiftConfig | None = None,
 ) -> dict:
-    """Вычисляет 2D-поля пылевого облака, вязкости, подъёмной силы, давления и утончения ствола."""
+    """Computes the 2D fields of the dust cloud, viscosity, lift force, pressure and trunk thinning."""
     if dcfg is None:
         dcfg = DebrisLiftConfig()
 
     R, Z = np.meshgrid(r_1d, z_1d)
     rc_orig = r_c_profile(z_1d, cfg)
 
-    # 1. Утончение ствола внизу: сильнее всего у земли, сходит на нет к верху конуса
+    # 1. Trunk thinning at the bottom: strongest at the ground, vanishing toward the cone top
     thin_factor = 1.0 - dcfg.throat_thinning_frac * np.exp(-np.maximum(z_1d, 0.0) / max(dcfg.throat_thinning_h_m, 1.0))
     rc_thinned = rc_orig * thin_factor
     RC_THIN = np.broadcast_to(rc_thinned[:, None], R.shape)
 
-    # 2. Активность игл-«заклёпок/винтов» по высоте: подъём снизу вверх
+    # 2. Needle ("rivet/screw") activity over height: lift from bottom to top
     z_norm = np.clip(z_1d / max(cfg.z_top_m, 1.0), 0.0, 1.0)
     rivet_activity_z = (0.45 + 0.55 * np.exp(-z_norm / 0.55)) * np.sin(math.pi * np.clip(0.15 + 0.8 * z_norm, 0.0, 1.0))
     rivet_activity_z = np.clip(rivet_activity_z, 0.0, 1.0)
 
-    # 3. Пылевое облако C_dust(r, z):
-    # - у земли подбор частиц начинается на кромке тонкого ствола
-    # - по мере подъёма облако расширяется наружу
-    # - в самом центре (r < weh_inner_clear_frac * r_c) центробежная сила очищает ось (WEH)
+    # 3. Dust cloud C_dust(r, z):
+    # - near the ground particle pickup starts at the edge of the thin trunk
+    # - as height grows the cloud spreads outward
+    # - at the very center (r < weh_inner_clear_frac * r_c) centrifugal force clears the axis (WEH)
     r_ring = RC_THIN * (1.15 + 0.55 * (Z / max(cfg.z_top_m, 1.0)))
     ring_width = np.maximum(0.45 * RC_THIN, 16.0)
     radial_ring = np.exp(-0.5 * ((R - r_ring) / ring_width) ** 2)
-    # Центробежное прояснение в самом центре («глаз слабого эха», WEH)
+    # Centrifugal clearing at the very center ("weak echo hole", WEH)
     weh_clear = 1.0 - 0.82 * np.exp(-0.5 * (R / np.maximum(dcfg.weh_inner_clear_frac * RC_THIN, 8.0)) ** 2)
-    # Подъём вверх с сохранением пылевого шлейфа в атмосфере
+    # Upward transport preserving the dust plume in the atmosphere
     vertical_plume = 0.35 + 0.65 * np.exp(-Z / (0.85 * max(cfg.z_top_m, 1.0)))
     c_dust = dcfg.dust_loading_scale * radial_ring * weh_clear * vertical_plume
 
-    # 4. Эффективная вязкость смеси ν_eff(r, z): растёт там, где подняты частицы
+    # 4. Effective mixture viscosity nu_eff(r, z): grows where particles are lifted
     nu_eff = (dcfg.nu_air_m2s + dcfg.nu_turb_base_m2s) * (1.0 + dcfg.einstein_viscosity_coeff * c_dust)
 
-    # 5. Направленная вверх подъёмная сила (ускорение) от винтов-заклёпок
+    # 5. Directed upward lift force (acceleration) from the screw needles
     F_lift = dcfg.lift_force_max_ms2 * rivet_activity_z[:, None] * np.exp(
         -0.5 * ((R - RC_THIN) / np.maximum(0.7 * RC_THIN, 15.0)) ** 2
     )
 
-    # 6. Перераспределение давления вверх δp_lift(r, z):
-    # - у земли (утончение горла) давление дополнительно проседает (< 0)
-    # - выше по стволу (подъём массы и импульса) формируется компенсирующий подъём (> 0)
+    # 6. Upward pressure redistribution delta_p_lift(r, z):
+    # - near the ground (throat thinning) the pressure dips further (< 0)
+    # - higher up the trunk (mass and momentum lift) a compensating rise forms (> 0)
     vertical_dipole = np.tanh((z_norm - 0.38) / 0.25)
     dp_lift = dcfg.pressure_lift_pa * vertical_dipole[:, None] * np.exp(
         -((R / np.maximum(1.3 * RC_THIN, 20.0)) ** 2)
     )
 
-    # Диагностика «глаза слабого эха» (WEH) на средней высоте z ~ 0.3 * z_top
+    # "Weak echo hole" (WEH) diagnostics at the mid height z ~ 0.3 * z_top
     k_mid = int(0.3 * (len(z_1d) - 1))
     dust_axis = float(c_dust[k_mid, 0])
     dust_ring_peak = float(np.max(c_dust[k_mid, :]))

@@ -3,7 +3,7 @@
 Everything here reads the committed ``empirical/`` products and derives SI
 quantities on the radar's own polar geometry or the SPC track geometry.  No
 model data are used, so this module is the observational half of the
-comparability protocol (docs/ROADMAP.md, milestone R3).
+comparability protocol.
 
 Physical caveats inherited from the empirical layer (empirical/README.md,
 "Measurement and curation boundaries") and restated wherever they matter:
@@ -203,7 +203,7 @@ def _gate_positions(radar: Dict[str, Any], sweep: int, max_range_m: float,
 def observed_tornado_couplets(radar: Dict[str, Any], track: Dict[str, Any], sweep: int = 1,
                               max_range_m: float = 60000.0, search_radius_m: float = 3000.0,
                               window_m: float = 2500.0, min_speed_ms: float = 15.0) -> Dict[str, Any]:
-    """Velocity couplet anchored to the SPC track geometry (ROADMAP milestone R2).
+    """Velocity couplet anchored to the SPC track geometry.
 
     Strong gates (|v| >= ``min_speed_ms``, matching the repository's own
     screening threshold) are restricted to ``search_radius_m`` of the SPC
@@ -277,7 +277,7 @@ def model_vortex_reference(npz_path: Path, z_below_m: float = 600.0) -> Dict[str
     azimuthal-shear proxy d(v_theta)/dr.  These are the same *kinds* of
     quantity as the radar couplet, which is exactly why the pair protocol
     below keeps ``comparable=false`` until the forward operator (beam
-    geometry, folding, storm motion) is defined in a later milestone.
+    geometry, folding, storm motion) is defined.
     """
     fields = np.load(npz_path, allow_pickle=False)
     x, y, z = fields["x"], fields["y"], fields["z"]
@@ -337,8 +337,8 @@ def comparability_pairs(observed: Dict[str, Any], model: Dict[str, Any],
 
     By the comparability protocol, every pair stays ``comparable=false``
     here.  Each record carries the concrete
-    reason, so a later milestone can flip a pair only by replacing its
-    rationale with a documented forward operator.
+    reason, so a pair flips to ``comparable=true`` only when its
+    rationale is replaced by a documented forward operator.
     """
     pairs: List[Dict[str, Any]] = [
         {
@@ -352,8 +352,8 @@ def comparability_pairs(observed: Dict[str, Any], model: Dict[str, Any],
                          "(gate-to-gate separation tens of metres); model side is d(v_theta)/dr "
                          "about the vorticity centroid on the model grid (spacing hundreds of "
                          "metres). Same units, different sampling operators and smoothing "
-                         "lengths - the beam-geometry forward operator is defined in a later "
-                         "Stage-6 milestone.",
+                         "lengths - the beam-geometry forward operator is "
+                         "defined in tasks/forward_operator/forward_operator.py.",
         },
         {
             "pair_id": "P2_peak_gate_speed",
@@ -376,8 +376,9 @@ def comparability_pairs(observed: Dict[str, Any], model: Dict[str, Any],
             "comparable": False,
             "rationale": "the SPC track gives an end-to-end survey speed and the "
                          "run is a fixed-frame experiment; a moving-frame "
-                         "(storm-following) configuration is milestone R2 of "
-                         "docs/ROADMAP.md and is intentionally not improvised here.",
+                         "(storm-following) configuration is defined in "
+                         "tasks/moving_frame/moving_frame.py and is intentionally not "
+                         "improvised here.",
         },
         {
             "pair_id": "P4_core_width",
@@ -411,7 +412,7 @@ def comparability_pairs(observed: Dict[str, Any], model: Dict[str, Any],
     ]
     return {
         "case_id": case_id,
-        "protocol": "docs/ROADMAP.md milestone R3; flags flip only with a documented "
-                    "forward operator and written rationale (CONTRIBUTING.md rule 5)",
+        "protocol": "flags flip only with a documented "
+                    "forward operator and written rationale",
         "pairs": pairs,
     }

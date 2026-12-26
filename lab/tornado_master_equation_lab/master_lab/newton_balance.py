@@ -1,16 +1,16 @@
-"""Проверка всех трёх законов Ньютона на 3D решёточном матричном операторе.
+"""Verification of all three Newton laws on the 3D lattice matrix operator.
 
-Реализует:
-1. 1-й закон (инерция): ||A_int · 1_α||_∞ = 0 по осям α ∈ {x, y, z}
-   в однородном свободном потоке без внешних сил и градиентов.
-2. 2-й закон (F = m a): явная декомпозиция нагрузок по осям (x, y, z)
-   на физические вклады (адвекция/гиперболы, давление, вязкость, Кориолис, иглы/пыль).
-3. 3-й закон (действие = противодействие): сопряжённая 6N-блочная матрица
-   в импульсных переменных «воздух ↔ частицы/иглы»:
+Implements:
+1. 1st law (inertia): ||A_int · 1_alpha||_inf = 0 along the axes alpha ∈ {x, y, z}
+   in a uniform free flow without external forces or gradients.
+2. 2nd law (F = m a): explicit decomposition of the axis loads (x, y, z)
+   into physical contributions (advection/hyperbolas, pressure, viscosity, Coriolis, needles/dust).
+3. 3rd law (action = reaction): the conjugate 6N block matrix in the momentum variables
+   "air <-> particles/needles":
        M_6N = [[A_air - K,     +K    ],
                [   +K,      A_deb - K]]
-   где внутренний обмен K имеет строго нулевую сумму столбцов 1ᵀ K_pair = 0,
-   то есть суммарный импульс системы «воздух + частицы» строго сохраняется.
+   where the internal exchange K has strictly zero column sums, 1^T K_pair = 0,
+   that is, the total momentum of the "air + particles" system is strictly conserved.
 """
 
 from __future__ import annotations
@@ -29,12 +29,12 @@ def build_coupling_pair_matrix_6n(
     k_z: np.ndarray | float,
     n_nodes: int,
 ) -> sparse.csr_matrix:
-    """Строит строго консервативный внутренний блок обмена K_pair ∈ ℝ^{6N×6N}.
+    """Builds the strictly conservative internal exchange block K_pair ∈ R^{6N×6N}.
 
-    Блочная структура для каждой оси α ∈ {x, y, z}:
-        [ -k_α  +k_α ]
-        [ +k_α  -k_α ]
-    Гарантирует точное выполнение 3-го закона Ньютона: 1ᵀ · K_pair = 0.
+    Block structure for each axis alpha ∈ {x, y, z}:
+        [ -k_a  +k_a ]
+        [ +k_a  -k_a ]
+    Guarantees the exact Newton third law: 1^T · K_pair = 0.
     """
     ks = []
     for k_val in (k_x, k_y, k_z):
@@ -42,7 +42,7 @@ def build_coupling_pair_matrix_6n(
             ks.append(np.full(n_nodes, float(k_val), dtype=float))
         else:
             ks.append(np.asarray(k_val, dtype=float).ravel())
-    diag_k = np.concatenate(ks)  # длина 3N
+    diag_k = np.concatenate(ks)  # length 3N
     K = sparse.diags(diag_k, offsets=0, format="csr")
     return sparse.bmat([[-K, K], [K, -K]], format="csr")
 
@@ -55,7 +55,7 @@ def build_coupled_air_debris_matrix_6n(
     k_xy_base: float = 0.04,
     k_z_base: float = 0.08,
 ) -> dict:
-    """Собирает полную сопряжённую 6N×6N матрицу «воздух + частицы/иглы»."""
+    """Assembles the full conjugate 6N×6N "air + particles/needles" matrix."""
     ux0 = state_3d["ux_total"]
     uy0 = state_3d["uy_total"]
     uz0 = state_3d["uz_total"]
@@ -63,7 +63,7 @@ def build_coupled_air_debris_matrix_6n(
     nx, ny, nz = ux0.shape
     n_nodes = nx * ny * nz
 
-    # Базовые транспортные операторы фаз (без одностороннего стока — он заменён на парный обмен K_pair!)
+    # Base transport operators of the phases (without a one-way sink -- it is replaced by the pairwise exchange K_pair)
     A_air = build_lattice_operator_3d(
         ux0, uy0, uz0, xs, ys, zs,
         nu_eff=nu_air, coriolis_f=cfg.coriolis_f, needle_damping_s1=0.0,
@@ -93,12 +93,12 @@ def build_coupled_air_debris_matrix_6n(
 
 
 def audit_newton_first_law(nx: int = 6, ny: int = 6, nz: int = 5) -> dict:
-    """1-й закон Ньютона: однородный поток без внешних сил даёт нулевое ускорение."""
+    """Newton first law: a uniform flow without external forces gives zero acceleration."""
     xs = np.linspace(0.0, 100.0, nx)
     ys = np.linspace(0.0, 100.0, ny)
     zs = np.linspace(0.0, 100.0, nz)
 
-    # Постоянный равномерный поток (∇u0 = 0), нулевые внешние силы и вязкость
+    # Constant uniform flow (grad u0 = 0), zero external forces and viscosity
     ux0 = np.full((nx, ny, nz), 10.0)
     uy0 = np.full((nx, ny, nz), -5.0)
     uz0 = np.full((nx, ny, nz), 2.0)
@@ -108,7 +108,7 @@ def audit_newton_first_law(nx: int = 6, ny: int = 6, nz: int = 5) -> dict:
         nu_eff=0.0, coriolis_f=0.0, needle_damping_s1=0.0,
     )
 
-    # Маска внутренних узлов (исключаем границу Дирихле)
+    # Mask of the interior nodes (the Dirichlet boundary is excluded)
     interior_mask = np.zeros(3 * nx * ny * nz, dtype=bool)
     for i in range(1, nx - 1):
         for j in range(1, ny - 1):
@@ -134,7 +134,7 @@ def audit_newton_first_law(nx: int = 6, ny: int = 6, nz: int = 5) -> dict:
 
 
 def audit_newton_second_law_axis_loads(state_3d: dict, cfg: ControlVector, nu_eff: float = 18.0) -> dict:
-    """2-й закон Ньютона: декомпозиция RMS-нагрузок (ускорений, м/с²) по осям x, y, z."""
+    """Newton second law: decomposition of the RMS loads (accelerations, m/s^2) over the x, y, z axes."""
     ux = state_3d["ux_total"]
     uy = state_3d["uy_total"]
     uz = state_3d["uz_total"]
@@ -144,7 +144,7 @@ def audit_newton_second_law_axis_loads(state_3d: dict, cfg: ControlVector, nu_ef
     def rms(arr: np.ndarray) -> float:
         return float(np.sqrt(np.mean(arr**2)))
 
-    # 1. Адвекция + сдвиг гипербол: -(u · ∇) u
+    # 1. Advection + hyperbola shear: -(u · ∇) u
     dux_dx, dux_dy, dux_dz = np.gradient(ux, dx, dy, dz)
     duy_dx, duy_dy, duy_dz = np.gradient(uy, dx, dy, dz)
     duz_dx, duz_dy, duz_dz = np.gradient(uz, dx, dy, dz)
@@ -152,12 +152,12 @@ def audit_newton_second_law_axis_loads(state_3d: dict, cfg: ControlVector, nu_ef
     adv_y = -(ux * duy_dx + uy * duy_dy + uz * duy_dz)
     adv_z = -(ux * duz_dx + uy * duz_dy + uz * duz_dz)
 
-    # 2. Градиент давления: -(1/ρ) ∇Δp
+    # 2. Pressure gradient: -(1/rho) grad(Delta_p)
     dp = state_3d["cone"]["delta_p"]
     dp_dx, dp_dy, dp_dz = np.gradient(dp, dx, dy, dz)
     p_x, p_y, p_z = -dp_dx / cfg.rho_s, -dp_dy / cfg.rho_s, -dp_dz / cfg.rho_s
 
-    # 3. Вязкая/турбулентная диффузия: ν Δu
+    # 3. Viscous/turbulent diffusion: nu * Laplacian(u)
     def lap(f: np.ndarray) -> np.ndarray:
         return (
             np.gradient(np.gradient(f, dx, axis=0), dx, axis=0)
@@ -167,12 +167,12 @@ def audit_newton_second_law_axis_loads(state_3d: dict, cfg: ControlVector, nu_ef
 
     visc_x, visc_y, visc_z = nu_eff * lap(ux), nu_eff * lap(uy), nu_eff * lap(uz)
 
-    # 4. Кориолис: -f ẑ × u = (+f uy, -f ux, 0)
+    # 4. Coriolis: -f z_hat × u = (+f uy, -f ux, 0)
     cor_x = cfg.coriolis_f * uy
     cor_y = -cfg.coriolis_f * ux
     cor_z = np.zeros_like(uz)
 
-    # 5. Сопротивление / подъём игл-частиц (нагрузка на воздух)
+    # 5. Drag / lift of the needle particles (load on the air)
     damp = state_3d["needle_damp_3d"]
     nd_x, nd_y, nd_z = -damp * ux, -damp * uy, -damp * uz
 
@@ -194,13 +194,13 @@ def audit_newton_second_law_axis_loads(state_3d: dict, cfg: ControlVector, nu_ef
 
 
 def audit_newton_third_law(K_pair: sparse.csr_matrix, n_nodes: int) -> dict:
-    """3-й закон Ньютона: проверка точного баланса внутренних сил действие = противодействие."""
+    """Newton third law: checks the exact internal-force balance action = reaction."""
     ones = np.ones(K_pair.shape[0], dtype=float)
-    # Сумма столбцов K_pair: 1ᵀ · K_pair
+    # Column sums of K_pair: 1^T · K_pair
     col_sums = np.asarray(ones @ K_pair).ravel()
     max_col_sum = float(np.max(np.abs(col_sums)))
 
-    # Прямой тест на случайном векторе импульсов (δp_air, δp_debris)
+    # Direct test on a random momentum vector (delta_p_air, delta_p_debris)
     rng = np.random.default_rng(123)
     p = rng.normal(0.0, 10.0, size=K_pair.shape[0])
     f_all = K_pair.dot(p)
@@ -222,7 +222,7 @@ def audit_newton_third_law(K_pair: sparse.csr_matrix, n_nodes: int) -> dict:
 
 
 def compute_coupled_spectrum(M_6n: sparse.csr_matrix, k_eigs: int = 8) -> dict:
-    """Ведущие собственные значения сопряжённой 6N-матрицы."""
+    """Leading eigenvalues of the conjugate 6N matrix."""
     vals, vecs = eigs(M_6n, k=k_eigs, which="LR", tol=1e-6, maxiter=2500)
     order = np.argsort(np.real(vals))[::-1]
     vals, vecs = vals[order], vecs[:, order]

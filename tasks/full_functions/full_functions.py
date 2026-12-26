@@ -188,7 +188,7 @@ def load_reported_convective_indices(csv_path: str | Path,
         "lcl_height_m": _number("lcl_height_m"),
         "precipitable_water_mm": _number("precipitable_water_mm"),
         "bulk_wind_difference_0_6km_agl_m_s": _number("bulk_wind_difference_0_6km_agl_m_s"),
-        "source": str(path),
+        "source": "empirical/data/curated/moore_sounding_indices.csv",
     }
 
 

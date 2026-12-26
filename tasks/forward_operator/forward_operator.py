@@ -1,4 +1,4 @@
-"""Milestone R3: the radar forward operator and the comparability flips.
+"""The radar forward operator and the comparability flips.
 
 The observational half of the pair protocol (``unified/radar_reference.py``)
 kept every model-observation pair ``comparable=false`` because the beam-geometry
@@ -340,7 +340,7 @@ def observed_common_grid(radar: Dict[str, Any], sweep: int) -> Dict[str, Any]:
 def comparability_pairs_v2(observed_committed: Dict[str, Any], observed_grid: Dict[str, Any],
                            model_forward: Dict[str, Any], model_dx_m: float,
                            case_id: str = "r3_moore_forward") -> Dict[str, Any]:
-    """Per-pair protocol after the forward operator exists (ROADMAP R3).
+    """Per-pair protocol after the forward operator exists.
 
     P1/P2/P5 flip to ``comparable=true``: the forward operator makes both
     sides the same SI quantity on the same polar grid.  P3/P4 stay false with
@@ -396,7 +396,7 @@ def comparability_pairs_v2(observed_committed: Dict[str, Any], observed_grid: Di
             "empirical_value": None,
             "model_value": None,
             "comparable": False,
-            "rationale": "the moving frame (R2) imposes the SPC-timing frame velocity as a "
+            "rationale": "the moving frame imposes the SPC-timing frame velocity as a "
                          "configuration parameter; comparing it with the SPC survey speed "
                          "would be circular, so no model prediction of translation is claimed",
         },
@@ -430,9 +430,9 @@ def comparability_pairs_v2(observed_committed: Dict[str, Any], observed_grid: Di
     ]
     return {
         "case_id": case_id,
-        "protocol": "docs/ROADMAP.md milestone R3; flips carry a documented forward operator "
-                    "and written rationale (CONTRIBUTING.md rule 5)",
-        "forward_operator_module": "lab/forward_operator.py",
+        "protocol": "flips carry a documented forward operator "
+                    "and written rationale",
+        "forward_operator_module": "tasks/forward_operator/forward_operator.py",
         "model_grid_spacing_m": model_dx_m,
         "centroid_tolerance_m": tolerance_m,
         "pairs": pairs,

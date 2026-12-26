@@ -1,6 +1,6 @@
 {
   "case_id": "unified_moore",
-  "protocol": "docs/ROADMAP.md milestone R3; flags flip only with a documented forward operator and written rationale (CONTRIBUTING.md rule 5)",
+  "protocol": "flags flip only with a documented forward operator and written rationale",
   "pairs": [
     {
       "pair_id": "P1_azimuthal_shear",
@@ -9,7 +9,7 @@
       "empirical_value": 0.43307248367349316,
       "model_value": 0.027721400521030344,
       "comparable": false,
-      "rationale": "radar side is a folded radial-velocity gate pair on beam geometry (gate-to-gate separation tens of metres); model side is d(v_theta)/dr about the vorticity centroid on the model grid (spacing hundreds of metres). Same units, different sampling operators and smoothing lengths - the beam-geometry forward operator is defined in a later coupling milestone."
+      "rationale": "radar side is a folded radial-velocity gate pair on beam geometry (gate-to-gate separation tens of metres); model side is d(v_theta)/dr about the vorticity centroid on the model grid (spacing hundreds of metres). Same units, different sampling operators and smoothing lengths - the beam-geometry forward operator is defined in tasks/forward_operator/forward_operator.py."
     },
     {
       "pair_id": "P2_peak_gate_speed",
@@ -27,7 +27,7 @@
       "empirical_value": null,
       "model_value": null,
       "comparable": false,
-      "rationale": "the SPC track gives an end-to-end survey speed and the run is a fixed-frame experiment; a moving-frame (storm-following) configuration is milestone R2 of docs/ROADMAP.md and is intentionally not improvised here."
+      "rationale": "the SPC track gives an end-to-end survey speed and the run is a fixed-frame experiment; a moving-frame (storm-following) configuration is defined in tasks/moving_frame/moving_frame.py and is intentionally not improvised here."
     },
     {
       "pair_id": "P4_core_width",

@@ -47,7 +47,6 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <div class="chips">
     <span class="chip">observation coupling</span>
     <span class="chip">blocks: used by unified_moore, r2_r3, radial_fit and the console (moore preset)</span>
-    <span class="chip acc">frozen task</span>
   </div>
 
   <div class="card"><h2>What this code computes</h2><p>Fixes the repository paths and the two observation times committed in empirical/data/curated/moore_soundings.csv and returns the observed profile dicts (height, pressure, temperature and the curated thermodynamic columns). The profile loading itself lives in atmospheric_fv.load_sounding_profile — solver and study scripts share one implementation. No synthetic profile exists in the archive.</p></div>
@@ -59,7 +58,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
 
   <div class="card"><h2>Tables</h2><div id="tables"></div></div>
 
-  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/sounding_run.json">sounding_run.json</a> (1562 B)</li></ul>
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/sounding_run.json">sounding_run.json</a> (1504 B)</li></ul>
     <p class="note">Protocols are immutable experimental records; a rerun reproduces
     their numeric payloads (timing/provenance fields reflect the current run).</p></div>
 
@@ -69,7 +68,7 @@ footer{color:var(--dim);font-size:13px;margin-top:26px}
   <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
   <a href="sounding.py">source sounding.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
 </div>
-<script type="application/json" id="data">{"title": "Observed Moore-2013 soundings (Norman OUN 72357) — demo run", "producer": "tasks/sounding/sounding.py", "inputs": {"csv": "empirical/data/curated/moore_soundings.csv"}, "profiles": {"2013-05-20T12:00:00Z": {"meta": {"height_max_m": 28122.0, "height_min_m": 0.0, "n_levels": 111, "observation_utc": "2013-05-20T12:00:00Z", "source": "/home/z/my-project/repo-user/empirical/data/curated/moore_soundings.csv", "station_id": "72357", "surface_pressure_pa": 96600.0, "surface_temperature_k": 294.75}, "levels": 111, "height_max_m": 28122.0, "surface_pressure_pa": 96600.0, "surface_temperature_k": 294.75}, "2013-05-20T18:00:00Z": {"meta": {"height_max_m": 30712.0, "height_min_m": 0.0, "n_levels": 117, "observation_utc": "2013-05-20T18:00:00Z", "source": "/home/z/my-project/repo-user/empirical/data/curated/moore_soundings.csv", "station_id": "72357", "surface_pressure_pa": 96600.0, "surface_temperature_k": 300.54999999999995}, "levels": 117, "height_max_m": 30712.0, "surface_pressure_pa": 96600.0, "surface_temperature_k": 300.54999999999995}}, "generated_at_utc": "2026-12-25T21:31:12Z", "environment": {"python": "3.12.16", "numpy": "2.1.3", "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41", "kind": "demo run on committed repository inputs"}}</script>
+<script type="application/json" id="data">{"title": "Observed Moore-2013 soundings (Norman OUN 72357) — demo run", "producer": "tasks/sounding/sounding.py", "inputs": {"csv": "empirical/data/curated/moore_soundings.csv"}, "profiles": {"2013-05-20T12:00:00Z": {"meta": {"height_max_m": 28122.0, "height_min_m": 0.0, "n_levels": 111, "observation_utc": "2013-05-20T12:00:00Z", "source": "empirical/data/curated/moore_soundings.csv", "station_id": "72357", "surface_pressure_pa": 96600.0, "surface_temperature_k": 294.75}, "levels": 111, "height_max_m": 28122.0, "surface_pressure_pa": 96600.0, "surface_temperature_k": 294.75}, "2013-05-20T18:00:00Z": {"meta": {"height_max_m": 30712.0, "height_min_m": 0.0, "n_levels": 117, "observation_utc": "2013-05-20T18:00:00Z", "source": "empirical/data/curated/moore_soundings.csv", "station_id": "72357", "surface_pressure_pa": 96600.0, "surface_temperature_k": 300.54999999999995}, "levels": 117, "height_max_m": 30712.0, "surface_pressure_pa": 96600.0, "surface_temperature_k": 300.54999999999995}}, "generated_at_utc": "2026-12-26T06:29:21Z", "environment": {"python": "3.12.16", "numpy": "2.1.3", "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41", "kind": "demo run on committed repository inputs"}}</script>
 <script>
 function fmt(v){
   if (typeof v === "number"){

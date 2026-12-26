@@ -15,16 +15,16 @@
   const view = { yaw: 0.72, pitch: 0.34, zoom: 1.0, dragging: false, lastX: 0, lastY: 0 };
 
   const modeHelp = {
-    gyre: 'Поворот скорости вокруг локальной оси завихренности.',
-    control: 'Базовый DNS-прогон без фазового управления.',
-    pulsed: 'Гиря включается в окне t ∈ [0.75, 2.15].'
+    gyre: 'Rotate velocity around the local vorticity axis.',
+    control: 'Baseline DNS run without phase control.',
+    pulsed: 'Gyre activates within the window t ∈ [0.75, 2.15].'
   };
 
   const branchHelp = {
-    ns: 'Все ветки растут из одного φ-seed; метрики нормированы на общий набор инвариантов.',
-    boussinesq: 'Плавучесть b и фоновая стратификация N² — безразмерные.',
-    compressible: 'Консервативный сжимаемый идеальный газ, периодический бокс, безразмерный.',
-    atmospheric_fv: 'SI-ветка: конечные объёмы, зондирование OUN 72357, влага из точки росы, скрытая теплота, шторм-относительный фрейм Moore-2013.'
+    ns: 'All branches grow from a single φ-seed; metrics are normalized to a shared invariant set.',
+    boussinesq: 'Buoyancy b and background stratification N² are dimensionless.',
+    compressible: 'Conservative compressible ideal gas in a periodic box, dimensionless.',
+    atmospheric_fv: 'SI branch: finite volumes, OUN 72357 sounding, dewpoint-derived moisture, latent heat, storm-relative Moore-2013 frame.'
   };
 
   function fmt(value, digits = 4) {
@@ -42,7 +42,7 @@
   async function api(url, options = {}) {
     const response = await fetch(url, options);
     let payload;
-    try { payload = await response.json(); } catch (_) { payload = { error: 'Некорректный ответ сервера' }; }
+    try { payload = await response.json(); } catch (_) { payload = { error: 'Invalid server response' }; }
     if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
     return payload;
   }
@@ -51,7 +51,7 @@
     const banner = $('errorBanner');
     banner.hidden = false;
     banner.textContent = message;
-    $('engineStatus').textContent = 'Ошибка ядра';
+    $('engineStatus').textContent = 'Engine error';
   }
 
   function clearError() {
@@ -69,11 +69,11 @@
     const m = data.metrics || {};
     const branchLabel = (data.branch || 'ns').toUpperCase();
     const isAtm = data.branch === 'atmospheric_fv';
-    $('modelTime').textContent = `t = ${fmt(m.time || 0, 3)}${isAtm ? ' с' : ''}`;
-    $('engineStatus').textContent = `${branchLabel} ${data.scheme.grid} · шаг ${m.step || 0}`;
+    $('modelTime').textContent = `t = ${fmt(m.time || 0, 3)}${isAtm ? ' s' : ''}`;
+    $('engineStatus').textContent = `${branchLabel} ${data.scheme.grid} · step ${m.step || 0}`;
     $('gridBadge').textContent = data.scheme.grid;
     $('schemeBadge').textContent = (data.scheme.units === 'SI' ? 'SI · ' : '') + String(data.scheme.time_integrator || '').replace('Heun ', '');
-    $('particleCount').textContent = `${(data.particles || []).length} трассеров`;
+    $('particleCount').textContent = `${(data.particles || []).length} tracers`;
     $('energyMetric').textContent = fmt(m.energy, 5);
     $('enstrophyMetric').textContent = fmt(m.enstrophy, 5);
     $('vorticityMetric').textContent = fmt(m.vorticity_max, 4);
@@ -182,7 +182,7 @@
     playing = true;
     $('playButton').classList.add('paused');
     $('playIcon').textContent = 'Ⅱ';
-    $('playLabel').textContent = 'Пауза';
+    $('playLabel').textContent = 'Pause';
     timer = window.setInterval(() => advance(), 120);
   }
 
@@ -192,7 +192,7 @@
     timer = null;
     $('playButton').classList.remove('paused');
     $('playIcon').textContent = '▶';
-    $('playLabel').textContent = 'Запустить';
+    $('playLabel').textContent = 'Run';
   }
 
   function togglePlay() { playing ? pause() : play(); }
@@ -355,7 +355,7 @@
       ctx.fillText((1 - i / 4).toFixed(1), 4, y + 3);
     }
     if (!data || !data.history || data.history.length < 2) {
-      ctx.fillStyle = COLORS.faint; ctx.font = '11px sans-serif'; ctx.fillText('Запустите расчёт для кривых', pad.l + 15, h / 2); return;
+      ctx.fillStyle = COLORS.faint; ctx.font = '11px sans-serif'; ctx.fillText('Run the simulation to plot curves', pad.l + 15, h / 2); return;
     }
     const history = data.history;
     const series = [
@@ -456,7 +456,7 @@
   async function init() {
     bindControls(); bindViewport();
     try { setData(await api('/api/state')); }
-    catch (error) { showError(`Не удалось подключиться к Python-ядру: ${error.message}`); }
+    catch (error) { showError(`Failed to connect to the Python engine: ${error.message}`); }
     requestAnimationFrame(frame);
   }
 

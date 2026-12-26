@@ -1,11 +1,8 @@
-# tasks/needle_derivation/ — analytic derivation and inevitability audit (2.3c)
+# tasks/needle_derivation/ — analytic derivation and inevitability audit
 
 Derives the needle construction analytically and audits its inevitability on the aperture ladder.
 
-> **Frozen task** of the legacy ensemble. The canonical home of the final
-> formulas is [`../../lab/`](../../lab/README.md); this folder is reference
-> material kept runnable. The tasks-wide policy lives in
-> [`../README.md`](../README.md).
+Part of the ensemble of [`tasks/`](../README.md); the canonical home of the final formulas is [`../../lab/`](../../lab/README.md).
 
 ## What this code is and what it computes
 
