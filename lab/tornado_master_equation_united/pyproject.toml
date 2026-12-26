@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tornado-master-equation-united"
+version = "2.0"
+description = "Tor - LAB: interactive shell, cinematic HTML report and sensitivity sweep over the tornado master equation lab"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "wild8highlander" }]
+keywords = ["tornado", "master-equation", "navier-stokes", "sculta", "laboratory"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+tornadolab = "tor_lab_cli:main"
+
+[tool.setuptools]
+packages = ["tor_lab"]
+py-modules = ["master_equation", "tor_lab_cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

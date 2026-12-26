@@ -1,5 +1,9 @@
 @echo off
-rem Tornado master equation lab v3 -- double-click launcher (opens the menu)
+rem Tor - LAB -- double-click launcher (opens the interactive menu)
 cd /d "%~dp0"
-python master_equation.py %*
+if exist tor_lab_cli.py (
+  python tor_lab_cli.py %*
+) else (
+  python master_equation.py %*
+)
 pause

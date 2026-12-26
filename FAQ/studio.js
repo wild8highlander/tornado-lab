@@ -464,7 +464,7 @@
         floorRadar(ctx, view, P.straightAxisOffset(p.H, p) * 1.15 + p.R1, '120,170,215', 0.18);
         envelopeWire(ctx, view, p, 0, { rings: 9, profiles: 12, alpha: 0.2 });
         drawTrunk(ctx, view, p.R1, p.H, { alpha: 0.55 });
-        for (let n = 0; n < 4; n++) {
+        for (let n = 0; n < 8; n++) {
           const z = (ph + TAU * n) / kh;
           if (z < 0.03 * p.H || z > 0.97 * p.H) continue;
           const a = P.screwAxis(z, t, p);
@@ -544,7 +544,7 @@
         floorRadar(ctx, view, rTop * 1.08, '120,170,215', 0.2);
         envelopeWire(ctx, view, p, tc, { rings: 11, profiles: 14, alpha: 0.3 });
         drawTrunk(ctx, view, p.R1, p.H, { alpha: 0.6 });
-        for (let n = 0; n < 4; n++) {
+        for (let n = 0; n < 8; n++) {
           const z = (ph + TAU * n) / kh;
           if (z < 0.04 * p.H || z > 0.96 * p.H) continue;
           const a = P.screwAxis(z, tp, p);
@@ -666,6 +666,10 @@
         { key: 'mode', type: 'seg', label: 'Мода k', value: '2', options: [{ value: '1', label: 'k = 1' }, { value: '2', label: 'k = 2' }, { value: '3', label: 'k = 3' }, { value: '4', label: 'k = 4' }] },
       ],
       camera: function () { return { yaw: -0.85, pitch: 0.15, dist: 3050, zc: 565, xy: 1.7 }; },
+      motion: function (prm, time) {
+        const p = mkParams(prm), k = +prm.mode;
+        return { wave: { a: P.A_SNAKE * 2 * P.tanAlpha(p), ks: Math.PI * k / p.H, om: P.flexuralWaveFrequency(p) * 5, t: time } };
+      },
       draw: function (ctx, view, w, h, prm, time) {
         const p = mkParams(prm), k = +prm.mode, ta = P.tanAlpha(p);
         const ks = Math.PI * k / p.H, omW = P.flexuralWaveFrequency(p) * 5;
@@ -718,6 +722,10 @@
         { key: 'sigma', type: 'seg', label: 'Рука винта σ', value: '1', options: [{ value: '1', label: '+1 — вверх' }, { value: '-1', label: '−1 — вниз' }] },
       ],
       camera: function () { return { yaw: -0.85, pitch: 0.15, dist: 3050, zc: 565, xy: 1.7 }; },
+      motion: function (prm, time) {
+        const p = mkParams(prm);
+        return { spin: -p.handedness * P.precessionOmega(p) * time * 1.2 };
+      },
       draw: function (ctx, view, w, h, prm, time) {
         const p = mkParams(prm), t = time * 1.2;
         floorRadar(ctx, view, P.straightAxisOffset(p.H, p) * 1.15 + p.R1, '120,170,215', 0.16);
@@ -778,19 +786,29 @@
       '<div><div class="studio-kicker">3D-конструктор модуля</div><h2>' + spec.title + '</h2></div>' +
       '<div class="studio-badge"><i></i>LIVE · 3D</div>');
     const wrap = el('div', 'studio-canvas-wrap');
+    const stage = el('div', 'studio-stage');
+    const cvBg = document.createElement('canvas');
+    cvBg.className = 'studio-layer studio-bg';
+    cvBg.setAttribute('aria-hidden', 'true');
+    const cvGl = document.createElement('canvas');
+    cvGl.className = 'studio-layer studio-gl';
+    cvGl.setAttribute('aria-hidden', 'true');
     const cv = document.createElement('canvas');
     cv.className = 'studio-canvas';
     cv.setAttribute('aria-label', 'Живой 3D-конструктор: ' + spec.title);
-    wrap.appendChild(cv);
+    stage.appendChild(cvBg); stage.appendChild(cvGl); stage.appendChild(cv);
+    wrap.appendChild(stage);
     wrap.appendChild(el('div', 'studio-hint', 'тяните — поворот · колесо — зум · двойной клик — сброс'));
+    const ppEl = el('div', 'studio-passport', '');
     const roEl = el('div', 'studio-readouts');
     const ctl = el('div', 'studio-controls');
-    root.appendChild(head); root.appendChild(wrap); root.appendChild(roEl); root.appendChild(ctl);
+    root.appendChild(head); root.appendChild(wrap); root.appendChild(ppEl); root.appendChild(roEl); root.appendChild(ctl);
     if (spec.caption) root.appendChild(el('div', 'studio-cap', spec.caption));
     host.appendChild(root);
 
     const prm = {};
     (spec.controls || []).forEach(function (c) { prm[c.key] = c.value; });
+    const bgCtx = cvBg.getContext('2d');
     const ctx = cv.getContext('2d');
     const reduced = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -799,6 +817,69 @@
     let time = 0, lastTs = 0, raf = 0, visible = true, dragging = false, auto = !reduced, destroyed = false;
     let roTimer = 0;
 
+    /* ---- Sculta solids layer: live WASM bodies under the vector scheme ---- */
+    const solidDefs = !!(global.FBSolids && global.FBMesh3D && global.FBBridge && global.FBSolids.has(id));
+    let glr = null, solidParts = null, solidKey = '', solidWant = '', solidStamp = 0, solidStats = null, solidErr = null;
+    let solidFade = 1, engineState = solidDefs ? global.FBBridge.state() : 'none';
+    if (solidDefs) {
+      try { glr = global.FBMesh3D.create(cvGl); } catch (err) { console.warn('mesh3d: ' + err.message); glr = null; }
+      if (!glr) cvGl.style.display = 'none';
+      global.FBBridge.onState(function (s) { engineState = s; updatePassport(); });
+    }
+
+    function fmtNum(v) { return Math.round(v).toLocaleString('ru-RU'); }
+    function plural(k, one, few, many) {
+      const m10 = k % 10, m100 = k % 100;
+      if (m10 === 1 && m100 !== 11) return one;
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+      return many;
+    }
+    function updatePassport() {
+      if (!ppEl) return;
+      if (!solidDefs) { ppEl.innerHTML = ''; return; }
+      if (!glr) {
+        ppEl.innerHTML = '<span class="pp-chip err">WebGL недоступен</span><span class="pp-note">объёмные тела не рисуются — схема работает линиями.</span>';
+        return;
+      }
+      if (solidErr) {
+        ppEl.innerHTML = '<span class="pp-chip err">Sculta</span><span class="pp-note">тело не собрано: ' + String(solidErr.message || solidErr).replace(/[<>]/g, '').slice(0, 120) + '</span>';
+        return;
+      }
+      if (solidStats) {
+        const st = solidStats;
+        const ok = st.closed === st.total;
+        ppEl.title = 'Тела собраны движком Sculta (WASM) из замкнутых форм: ' + st.parts.join(', ');
+        ppEl.innerHTML = '<span class="pp-chip on">Sculta WASM</span>' +
+          '<span class="pp-txt"><b>' + st.total + '</b> ' + plural(st.total, 'тело', 'тела', 'тел') + ' · <b>' + fmtNum(st.tris) + '</b> тр · ' +
+          (ok ? 'все замкнуты (watertight)' : 'замкнуты ' + st.closed + '/' + st.total) + ' · сборка <b>' + st.ms + '</b> мс</span>';
+        return;
+      }
+      if (engineState === 'failed') {
+        ppEl.innerHTML = '<span class="pp-chip err">Sculta: без WASM</span><span class="pp-note">откройте страницу через http-сервер (python3 -m http.server) — тогда появятся объёмные тела; схема работает и так.</span>';
+        return;
+      }
+      ppEl.innerHTML = '<span class="pp-chip">Sculta WASM</span><span class="pp-note">загрузка движка и сборка тел…</span>';
+    }
+    function startBuild(k) {
+      if (k === solidKey || !solidDefs || !glr) return;
+      let script = '';
+      try { script = global.FBSolids.script(id, prm); } catch (err) { console.warn(err); return; }
+      if (!script) return;
+      solidKey = k;
+      global.FBBridge.build(script, k).then(function (res) {
+        if (destroyed || solidKey !== k) return;
+        solidParts = res.parts; solidStats = res.stats; solidErr = null; solidFade = 0;
+        glr.set(res.parts);
+        updatePassport();
+      }).catch(function (err) {
+        if (destroyed) return;
+        engineState = global.FBBridge.state();
+        if (engineState !== 'failed') solidErr = err;
+        console.warn('sculta build failed: ' + (err && err.message));
+        updatePassport();
+      });
+    }
+
     function resetCam() {
       const c = spec.camera(prm);
       yaw = c.yaw; pitch = c.pitch; zoom = 1; auto = !reduced;
@@ -806,21 +887,34 @@
     resetCam();
 
     function resize() {
-      const rc = wrap.getBoundingClientRect();
-      const w = Math.max(260, rc.width), h = Math.max(220, rc.height);
+      const rc = stage.getBoundingClientRect();
+      const w = Math.max(260, rc.width), h = Math.max(200, rc.height);
       dpr = Math.min(global.devicePixelRatio || 1, 2);
       if (W !== w || H !== h) {
         W = w; H = h;
-        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        [cvBg, cvGl, cv].forEach(function (c) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); });
       }
     }
 
     function paint() {
       if (W < 10) return;
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bgCtx.clearRect(0, 0, W, H);
+      backdrop(bgCtx, W, H, time);
+      const c = spec.camera(prm);
+      if (glr) {
+        if (solidParts && solidParts.length) {
+          const mo = spec.motion ? spec.motion(prm, time) : null;
+          glr.draw({
+            w: W, h: H, yaw: yaw, pitch: pitch, zoom: zoom, dist: c.dist, zc: c.zc, xy: c.xy || 1,
+            spin: mo && mo.spin ? mo.spin : 0, wave: mo && mo.wave ? mo.wave : null, fade: solidFade,
+          });
+        } else {
+          glr.clear();
+        }
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      backdrop(ctx, W, H, time);
-      const c = spec.camera(prm);
       const view = makeView(W, H, { yaw: yaw, pitch: pitch, dist: c.dist, zc: c.zc, xy: c.xy || 1, zoom: zoom });
       try { spec.draw(ctx, view, W, H, prm, time); } catch (err) { console.error('studio ' + id + ' failed', err); }
       glass(ctx, W, H);
@@ -840,6 +934,13 @@
       resize();
       time += dt;
       if (auto && !dragging) yaw += dt * 0.055;
+      if (solidDefs && glr && engineState !== 'failed' && !solidErr) {
+        let k = '';
+        try { k = global.FBSolids.key(id, prm); } catch (err) { k = ''; }
+        if (k && k !== solidKey && k !== solidWant) { solidWant = k; solidStamp = time; }
+        if (solidWant && time - solidStamp >= 0.12) { const kk = solidWant; solidWant = ''; startBuild(kk); }
+      }
+      if (solidFade < 1) solidFade = Math.min(1, solidFade + dt / 0.28);
       paint();
       roTimer += dt;
       if (roTimer > 0.3) { roTimer = 0; refreshReadouts(); }
@@ -916,6 +1017,10 @@
     }
     resize();
     refreshReadouts();
+    if (solidDefs) {
+      updatePassport();
+      if (glr) global.FBBridge.load().catch(function () { /* passport shows the state */ });
+    }
     raf = global.requestAnimationFrame(loop);
 
     return {
@@ -926,6 +1031,8 @@
         global.cancelAnimationFrame(raf);
         if (ro) ro.disconnect();
         if (io) io.disconnect();
+        if (glr) glr.destroy();
+        glr = null;
       },
     };
   }

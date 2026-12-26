@@ -1,6 +1,6 @@
-"""Tests of the v3 lab: precise solvers, scaling console, 3D scene generation.
+"""Tests of the precise solver layer: solvers, scaling console, 3D scenes.
 
-The v3 layer embeds the dimensional SI (r, z) solver, high-precision numerical
+This layer embeds the dimensional SI (r, z) solver, high-precision numerical
 verifiers (quad, DOP853, brentq/Newton, eigensolver), the unlimited scaling
 console and the Sculta-Pipe scene generators into the single master-equation
 file. The Sculta engine itself is optional: scene scripts are always written,
@@ -178,7 +178,9 @@ def test_scaling_profile_si_config_override():
 # 3D scene generators (scripts always; engine optional)
 # ---------------------------------------------------------------------------
 def test_scene_builders_registry_complete():
-    assert set(SCENE_BUILDERS) == {"full", "corkscrew", "kelvin", "needles", "si_field"}
+    # The five physics scenes of the lab are mandatory; the Tor - LAB shell
+    # may register extra scenes (storm_cinematic) on top of this baseline.
+    assert {"full", "corkscrew", "kelvin", "needles", "si_field"} <= set(SCENE_BUILDERS)
 
 
 @pytest.mark.parametrize("name", ["full", "corkscrew", "kelvin", "si_field"])
