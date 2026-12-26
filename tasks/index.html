@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornado Lab · tasks/ catalog</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#c9d1d9;--dim:#8b949e;
+--acc:#f0883e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.crumb{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 6px;color:#e6edf3}
+.lead{color:var(--dim);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:3px 12px;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.chip.acc{color:var(--acc);border-color:#6e3b17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;
+color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric .k{color:var(--dim);font-size:12px;word-break:break-word}
+.metric .v{font-family:var(--mono);font-size:16px;color:#e6edf3;word-break:break-all;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+th{color:var(--dim);font-weight:600;background:var(--bg)}
+td.num{font-family:var(--mono)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;color:#e6edf3}
+details summary{cursor:pointer;color:var(--dim)}
+.files{columns:2;gap:24px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.files li{margin-bottom:4px;break-inside:avoid}
+footer{color:var(--dim);font-size:13px;margin-top:26px}
+.note{color:var(--dim);font-size:13px}
+
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:26px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card .code{font-family:var(--mono);color:var(--acc);font-size:15px;margin-bottom:6px}
+.card .one{font-size:14px;color:#e6edf3;margin-bottom:8px}
+.card .meta{font-size:12px;color:var(--dim);font-family:var(--mono);margin-bottom:10px}
+.card .links{font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb">tornado-lab / tasks/</div>
+  <h1>tasks/ — the legacy numerical ensemble</h1>
+  <p class="lead">One folder per code: the module, its committed run artifacts
+  (<code>results/</code>), a README, and an offline panel showing what the code
+  computes. Frozen reference material — the final formulas live in
+  <a href="../lab/README.md">lab/</a>; the browser twin is
+  <a href="../app/README.md">app/</a>.</p>
+  <div class="chips">
+    <span class="chip">24 code folders</span>
+    <span class="chip">26 pipeline blocks</span>
+    <span class="chip acc">protocols live next to their producers</span>
+  </div>
+  <div class="card">
+    <h2>Run the ensemble</h2>
+    <pre>python tasks/pipeline/pipeline.py --list
+python tasks/pipeline/pipeline.py --only lattice,needle_ensemble
+python tasks/console/app.py --host 127.0.0.1 --port 8000</pre>
+    <p class="note">Panels are self-contained: they open offline, straight from the
+    cloned repository or GitHub Pages. Shared model fields (npz) stay in
+    <a href="data/">tasks/data/</a>.</p>
+  </div>
+  <div id="catalog"></div>
+  <footer><a href="README.md">tasks/README.md</a> ·
+  <a href="../lab/README.md">lab/ — master formula</a> ·
+  <a href="../app/README.md">app/ — browser console</a></footer>
+</div>
+<script type="application/json" id="catalog-data">[{"code": "pipeline", "section": "orchestration", "title": "pipeline.py — the single 26-block ensemble task", "one_liner": "One task that runs all 26 blocks in physics order and writes each protocol next to the code that computes it.", "blocks": "all 26 blocks · ensemble task", "results": 1}, {"code": "console", "section": "orchestration", "title": "app.py — zero-framework HTTP console", "one_liner": "One API, four physics branches: the interactive NumPy server behind the original tornado console UI.", "blocks": "interactive server over the four branches", "results": 1}, {"code": "solver", "section": "solver branches", "title": "solver.py — pseudo-spectral Navier–Stokes with the Phase-Gyre control", "one_liner": "The core solver branch: a φ-seed tornado on a periodic box driven by the Phase-Gyre Bθ control.", "blocks": "gyre_experiment · validation1 · validation2 · dynamics_studies", "results": 17}, {"code": "boussinesq", "section": "solver branches", "title": "boussinesq.py — buoyancy extension with Smagorinsky LES", "one_liner": "Boussinesq buoyancy branch of the tornado solver with a constant-Cs Smagorinsky LES closure.", "blocks": "boussinesq_studies · les_studies", "results": 6}, {"code": "compressible", "section": "solver branches", "title": "compressible.py — conservative compressible ideal gas", "one_liner": "Compressible DNS/LES branch: conservative ideal-gas equations on the same box.", "blocks": "compressible_studies", "results": 3}, {"code": "atmospheric_fv", "section": "solver branches", "title": "atmospheric_fv.py — SI finite-volume atmosphere", "one_liner": "SI finite-volume atmospheric branch with well-balanced hydrostatics and the observed sounding.", "blocks": "atmospheric_studies · (substrate for needle_coupling, tornado_state, lattice, moisture, needles)", "results": 1}, {"code": "sounding", "section": "observation coupling", "title": "sounding.py — observed Moore-2013 soundings (Norman OUN 72357)", "one_liner": "Access layer for the two committed observed soundings (12 and 18 UTC, 20 May 2013).", "blocks": "used by unified_moore, r2_r3, radial_fit and the console (moore preset)", "results": 1}, {"code": "moisture", "section": "observation coupling", "title": "moisture.py — observed-moisture extension of the SI branch", "one_liner": "Conserved vapour tracer, saturation diagnostics and storm-relative ambient wind from the committed columns.", "blocks": "r2_r3 (coupled moist run) · unified_moore (moist branch) · console moist lane", "results": 1}, {"code": "moving_frame", "section": "observation coupling", "title": "moving_frame.py — storm-relative moving frame (milestone R2)", "one_liner": "Anchors the 6 km model box to the SPC tornado track and computes the storm-relative inflow.", "blocks": "r2_r3 (r2_seed.json) · unified_moore (frame transform)", "results": 1}, {"code": "radar_reference", "section": "observation coupling", "title": "radar_reference.py — observed radar/track reference quantities", "one_liner": "The observational half of the comparability protocol: SI quantities on the radar's own polar geometry.", "blocks": "unified_moore (radar pair protocol R1) · r2_r3 · radial_fit · r4_harness", "results": 1}, {"code": "forward_operator", "section": "observation coupling", "title": "forward_operator.py — radar forward operator and comparability flips (R3)", "one_liner": "Makes model and observation the same SI quantity on the same grid: beam geometry, radial projection, Nyquist folding.", "blocks": "unified_moore · r2_r3 (flips) · r4_harness · needle/coupling blocks (pair protocol)", "results": 2}, {"code": "radial_fit", "section": "observation coupling", "title": "radial_fit.py — generalized radial profile fit", "one_liner": "Fits the generalized profile (α, β, modes) to the storm-centred Doppler envelope; cyclostrophic Δp; funnel radius; EF catalog.", "blocks": "radial_fit", "results": 1}, {"code": "operators", "section": "derived layer", "title": "operators.py — sparse matrix operator layer", "one_liner": "Assembles the repository's difference coefficients into sparse matrices: face gradient/divergence pair, Kronecker Laplacian, pinned Poisson.", "blocks": "full_functions (2.1) · lattice (2.2)", "results": 1}, {"code": "full_functions", "section": "derived layer", "title": "full_functions.py — full derived-function suite (2.1)", "one_liner": "Every derived diagnostic of the coupled snapshot, computed once and archived with its fields.", "blocks": "full_functions", "results": 1}, {"code": "lattice", "section": "lattice layer", "title": "lattice.py — RHS Jacobian lattice (2.2)", "one_liner": "Semi-discrete RHS Jacobian of the atmospheric branch with an exact directional finite-difference check.", "blocks": "lattice · (Jacobian reused by lattice_eigen and tornado_state)", "results": 1}, {"code": "lattice_eigen", "section": "lattice layer", "title": "lattice_eigen.py — linearized-Euler eigenproblem (2.10)", "one_liner": "Linearized-Euler eigenproblem on the assembled lattice with the vortex-core closure rates.", "blocks": "lattice_eigen (2.10)", "results": 1}, {"code": "needle_model", "section": "needle layer", "title": "needle_model.py — reduced-order vortex-filament model", "one_liner": "Three coexisting needle classes as regularized Biot–Savart filaments (dimensionless research model).", "blocks": "needle_ensemble (2.3a) · needles (2.3b) · needle_derivation (2.3c)", "results": 1}, {"code": "needles", "section": "needle layer", "title": "needles.py — needle antenna: grid runs and aperture ladder (2.3b)", "one_liner": "Single-grid needle runs plus the aperture ladder: how needle signatures scale with the grid.", "blocks": "needles (2.3b) · needle_preflight", "results": 3}, {"code": "needle_derivation", "section": "needle layer", "title": "needle_derivation.py — analytic derivation and inevitability audit (2.3c)", "one_liner": "Derives the needle construction analytically and audits its inevitability on the aperture ladder.", "blocks": "needle_derivation", "results": 1}, {"code": "needle_coupling", "section": "needle layer", "title": "needle_coupling.py — divergence-free needle coupling to the FV branch (2.4)", "one_liner": "Grid-filtered, divergence-free needle perturbations injected into the atmospheric branch.", "blocks": "needle_coupling (2.4)", "results": 1}, {"code": "vortex_grid_lab", "section": "lattice layer", "title": "vortex_grid_lab.py — periodic-grid discretization laboratory (2.5) and the R4 harness", "one_liner": "FD2/FD4/Fourier benchmark laboratory, MAC projection, stretch identity — plus the R4 convergence/sensitivity policy.", "blocks": "grid_lab (2.5) · r4_harness (R4)", "results": 8}, {"code": "tornado_state", "section": "core states", "title": "tornado_state.py — tornado state construct, hold and spectrum (2.6)", "one_liner": "Builds the balanced tornado state, holds it, and takes its linear spectrum; plus the stratified warm-core comparison.", "blocks": "tornado_state (2.6) · warm_core (T1)", "results": 2}, {"code": "pi_needles", "section": "core states", "title": "pi_needles.py — Π-needle stabilizer certificate (2.7)", "one_liner": "Deterministic identity suite for the Π-needle Goldstone-mode stabilizer.", "blocks": "pi_needles (2.7)", "results": 2}, {"code": "vortex_core_stability", "section": "core states", "title": "vortex_core_stability.py — vortex-core stability certificate (2.8)", "one_liner": "Rayleigh discriminant and modal closure rates for the vortex core, with the damping sweep.", "blocks": "vortex_core (2.8) · (closure rates reused by lattice_eigen)", "results": 2}]</script>
+<script>const DATA = JSON.parse(document.getElementById("catalog-data").textContent);
+
+function esc(s){const d=document.createElement("div");d.textContent=String(s);return d.innerHTML;}
+const groups = {};
+for (const c of DATA){ (groups[c.section] = groups[c.section] || []).push(c); }
+const host = document.getElementById("catalog");
+for (const [section, codes] of Object.entries(groups)){
+  const h = document.createElement("h2");
+  h.textContent = section;
+  host.appendChild(h);
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  for (const c of codes){
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML =
+      '<div class="code">'+esc(c.code)+'</div>'+
+      '<div class="one">'+esc(c.one_liner)+'</div>'+
+      '<div class="meta">'+esc(c.blocks)+'</div>'+
+      '<div class="links"><a href="'+c.code+'/panel.html">panel</a>'+
+      ' · <a href="'+c.code+'/README.md">README</a>'+
+      ' · <a href="'+c.code+'/">folder ('+c.results+')</a></div>';
+    grid.appendChild(card);
+  }
+  host.appendChild(grid);
+}
+</script>
+</body>
+</html>

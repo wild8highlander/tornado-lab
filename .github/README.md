@@ -42,28 +42,33 @@ formula is `lab/`.
 
 ```text
 tornado-lab/
-├── README.md                     this file
+├── README.md                     this file (repository front page)
 ├── LICENSE                       research license (EN/RU)
 ├── SHA256SUMS.txt                seal over the master-equation artifacts
 ├── .github/                      CI workflow, issue and pull-request templates
-├── docs/                         doc index + repository hero image
+├── docs/                         repository hero image
 ├── lab/                          THE CORE: the final master formula
 │   ├── master_equation.py        20-letter alphabet, three record forms (CLI: python -m lab.master_equation)
 │   ├── two_cylinder.py           corkscrew 2.12: five-object principle, 17 identities (CLI: python -m lab.two_cylinder)
 │   ├── data/                     6 anchor protocols + master_equation_assembly.json
 │   ├── docs/                     methodology: master_equation.md, two_cylinder.md
 │   ├── tests/                    33 tests
+│   ├── tornado_master_equation_lab/  frozen conical master-formula laboratory (kept by the author)
 │   └── requirements.txt          numpy, scipy
-└── tasks/                        everything else, as separate frozen tasks
-    ├── lab_stages/               legacy numerical ensemble (22 modules, 26-block pipeline, HTTP app, protocols)
-    ├── app/                      cinematic browser console (Vite + React + three.js, formula twins)
-    ├── empirical/                Moore 2013 sample + SPC 1950–2025 catalog + NCEI cross-check
-    ├── analytical_study/         analytical addendum 2.11
-    ├── two_cylinder_tornado/     two-cylinder RK4 animation (historical record)
-    ├── tornado_master_equation_lab/  conical master-formula laboratory
-    ├── tornado_assembly/         φ-funnel, needles, b-correction, screws, rivets
-    ├── phi_point_vortex/         independent φ point-vortex audit
-    └── ml-direction/             planned R5 direction: ML on the curated datasets
+├── app/                          cinematic browser console (Vite + React + three.js, formula twins)
+├── empirical/                    Moore 2013 sample + SPC 1950–2025 catalog + NCEI cross-check
+├── ml-direction/                 planned R5 direction: ML on the curated datasets
+└── tasks/                        legacy numerical ensemble — one folder per code
+    ├── index.html                visual catalog of the code folders (offline panels)
+    ├── pipeline/                 the 26-block ensemble orchestrator
+    ├── console/                  zero-framework HTTP console with its static UI
+    ├── solver/ · boussinesq/ · compressible/ · atmospheric_fv/
+    ├── sounding/ · moisture/ · moving_frame/ · radar_reference/
+    ├── forward_operator/ · radial_fit/
+    ├── operators/ · full_functions/ · lattice/ · lattice_eigen/
+    ├── needle_model/ · needles/ · needle_derivation/ · needle_coupling/
+    ├── vortex_grid_lab/ · tornado_state/ · pi_needles/ · vortex_core_stability/
+    └── data/                     shared model fields (npz) exchanged by the blocks
 ```
 
 ## The master formula in one minute
@@ -108,15 +113,14 @@ are immutable experimental records.
 
 | Task | Folder | Status |
 |---|---|---|
-| Legacy numerical ensemble (solver branches, validation, coupling, extension layer 2.1–2.11, pipeline, HTTP console) | [`tasks/lab_stages/`](tasks/lab_stages/README.md) | frozen; its committed protocols are now the anchors of `lab/` |
-| Cinematic browser console (formula twins, `npm run selftest`) | [`tasks/app/`](tasks/app/README.md) | frozen |
-| Empirical corpus (SPC/NCEI/NEXRAD, Moore 2013) | [`tasks/empirical/`](tasks/empirical/README.md) | frozen |
+| Legacy numerical ensemble — one folder per code (README + run artifacts + offline panel) | [`tasks/`](tasks/index.html) | frozen; its committed protocols are now the anchors of `lab/` |
+| Cinematic browser console (formula twins, `npm run selftest`) | [`app/`](app/README.md) | frozen |
+| Empirical corpus (SPC/NCEI/NEXRAD, Moore 2013) | [`empirical/`](empirical/README.md) | frozen |
 | Analytical addendum 2.11 | [`tasks/analytical_study/`](tasks/analytical_study/README.md) | frozen |
 | Two-cylinder RK4 animation (historical record) | [`tasks/two_cylinder_tornado/`](tasks/two_cylinder_tornado/README.md) | frozen |
 | Conical master-formula laboratory | [`tasks/tornado_master_equation_lab/`](tasks/tornado_master_equation_lab/README.md) | frozen |
 | Tornado assembly (φ-funnel, needles, screws, rivets) | [`tasks/tornado_assembly/`](tasks/tornado_assembly/README.md) | frozen |
 | Independent φ point-vortex audit | [`tasks/phi_point_vortex/`](tasks/phi_point_vortex/README.md) | frozen |
-| ML direction (R5): datasets → feature/target tasks | [`tasks/ml-direction/`](tasks/ml-direction/README.md) | planned |
 
 Per the restructuring decision, the pytest/unittest suites of the frozen
 tasks were removed; the only active test suite is the core one in `lab/tests/`
@@ -127,11 +131,11 @@ tasks were removed; the only active test suite is the core one in `lab/tests/`
 
 | Document | Contents |
 |---|---|
-| [`docs/README.md`](docs/README.md) | Index of repository-level documents |
 | [`lab/README.md`](lab/README.md) | The core: master equation, corkscrew, protocols, tests |
 | [`lab/docs/master_equation.md`](lab/docs/master_equation.md) | Master-equation methodology |
 | [`lab/docs/two_cylinder.md`](lab/docs/two_cylinder.md) | Corkscrew 2.12 methodology |
-| [`tasks/README.md`](tasks/README.md) | Task index and the frozen-task policy |
+| [`tasks/index.html`](tasks/index.html) | Visual catalog of the code folders (offline panels) |
+| [`tasks/README.md`](tasks/README.md) | Folder-per-code policy and the ensemble run commands |
 
 ## Integrity
 

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornado Lab · tasks/lattice_eigen</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#c9d1d9;--dim:#8b949e;
+--acc:#f0883e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.crumb{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 6px;color:#e6edf3}
+.lead{color:var(--dim);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:3px 12px;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.chip.acc{color:var(--acc);border-color:#6e3b17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;
+color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric .k{color:var(--dim);font-size:12px;word-break:break-word}
+.metric .v{font-family:var(--mono);font-size:16px;color:#e6edf3;word-break:break-all;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+th{color:var(--dim);font-weight:600;background:var(--bg)}
+td.num{font-family:var(--mono)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;color:#e6edf3}
+details summary{cursor:pointer;color:var(--dim)}
+.files{columns:2;gap:24px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.files li{margin-bottom:4px;break-inside:avoid}
+footer{color:var(--dim);font-size:13px;margin-top:26px}
+.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">tasks/ catalog</a> / lattice_eigen</div>
+  <h1>lattice_eigen.py — linearized-Euler eigenproblem (2.10)</h1>
+  <p class="lead">Linearized-Euler eigenproblem on the assembled lattice with the vortex-core closure rates.</p>
+  <div class="chips">
+    <span class="chip">lattice layer</span>
+    <span class="chip">blocks: lattice_eigen (2.10)</span>
+    <span class="chip acc">frozen task</span>
+  </div>
+
+  <div class="card"><h2>What this code computes</h2><p>Solves the linearized-Euler eigenproblem on the LatticeMatrix operator: abscissa (max real eigenvalue), control norms and the decided agreements, with closure rates handed over from the vortex-core certificate (or its committed protocol on isolated --only runs). This is the last numerical block before the master assembly.</p></div>
+
+  <div class="card"><h2>How to run</h2><pre>python tasks/pipeline/pipeline.py --only lattice_eigen</pre></div>
+
+  <div class="card"><h2>Key numbers — lattice_eigen.json</h2>
+    <div id="metrics" class="grid"></div></div>
+
+  <div class="card"><h2>Tables</h2><div id="tables"></div></div>
+
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/lattice_eigen.json">lattice_eigen.json</a> (23704 B)</li></ul>
+    <p class="note">Protocols are immutable experimental records; a rerun reproduces
+    their numeric payloads (timing/provenance fields reflect the current run).</p></div>
+
+  <div class="card"><h2>Raw results</h2>
+    <details><summary>expand raw JSON</summary><pre id="raw"></pre></details></div>
+
+  <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
+  <a href="lattice_eigen.py">source lattice_eigen.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
+</div>
+<script type="application/json" id="data">{"block": "lattice_eigen", "status": "computed", "grid": [8, 8, 8], "spacing_m": [750.0, 750.0, 375.0], "design": {"u_max_ms": 30.0, "core_radius_m": 1875.0}, "residual_after": {"mass_rms": 0.0015152974080195611, "u_momentum_rms": 0.7928508530832546, "v_momentum_rms": 0.7928534590347038, "w_momentum_rms": 1.0634745363825932e-11, "energy_rms": 813.9774391056912, "momentum_rms": 0.6473610746042067, "tracer_rms": 1.4328211652468066e-05}, "control_resting": {"matrix_shape": [3072, 3072], "matrix_nnz": 119296, "growth_rate_max_s1": 5.409006575973763e-13, "eigenvalues": [[5.409006575973763e-13, 6.1999709846001824e-09], [5.409006575973763e-13, -6.1999709846001824e-09], [-3.956879268685043e-11, -1.2620376903445203e-10], [-3.956879268685043e-11, 1.2620376903445203e-10], [-5.225992971702453e-10, -1.2599615507978293e-10], [-5.225992971702453e-10, 1.2599615507978293e-10]], "m_table": {"1": {"count": 6, "max_growth_s1": 5.409006575973763e-13}}, "labels": [{"dominant_m": 1, "dominant_share": 0.5677159151485967, "fit_fraction": 0.07997551586826004, "shares": {"0": 0.026731551723437944, "1": 0.5677159151485967, "2": 0.3553784192144473, "3": 0.010472352965110482, "4": 0.003949681069887035, "5": 0.005463870869982637, "6": 0.030288209008536612}}, {"dominant_m": 1, "dominant_share": 0.5677159151485967, "fit_fraction": 0.07997551586826004, "shares": {"0": 0.026731551723437944, "1": 0.5677159151485967, "2": 0.3553784192144473, "3": 0.010472352965110482, "4": 0.003949681069887035, "5": 0.005463870869982637, "6": 0.030288209008536612}}, {"dominant_m": 1, "dominant_share": 0.49967663842341853, "fit_fraction": 0.10499374620944028, "shares": {"0": 0.07544159293021362, "1": 0.49967663842341853, "2": 0.3272855363531724, "3": 0.00752171245800106, "4": 0.001946375103161325, "5": 0.0021640440386517094, "6": 0.08596410069338127}}, {"dominant_m": 1, "dominant_share": 0.49967663842341853, "fit_fraction": 0.10499374620944028, "shares": {"0": 0.07544159293021362, "1": 0.49967663842341853, "2": 0.3272855363531724, "3": 0.00752171245800106, "4": 0.001946375103161325, "5": 0.0021640440386517094, "6": 0.08596410069338127}}, {"dominant_m": 1, "dominant_share": 0.5083791637437804, "fit_fraction": 0.028341123355779346, "shares": {"0": 0.08177433246062116, "1": 0.5083791637437804, "2": 0.3230782507125539, "3": 0.03162365465045228, "4": 0.0067914468795376905, "5": 0.03529229426509357, "6": 0.013060857287961093}}, {"dominant_m": 1, "dominant_share": 0.5083791637437804, "fit_fraction": 0.028341123355779346, "shares": {"0": 0.08177433246062116, "1": 0.5083791637437804, "2": 0.3230782507125539, "3": 0.03162365465045228, "4": 0.0067914468795376905, "5": 0.03529229426509357, "6": 0.013060857287961093}}], "eigenvector_residuals": [4.6963135579277986e-05, 4.6963135579277986e-05, 0.002201515791126224, 0.002201515791126224, 0.0005416379329682677, 0.0005416379329682677]}, "tornado_spectrum": {"matrix_shape": [3072, 3072], "matrix_nnz": 145216, "eigenvalues": [[0.0020056482933202982, 0.0013770675625900193], [0.0020056482933202982, -0.0013770675625900193], [0.0016936130596569572, -0.0010472641522201408], [0.0016936130596569572, 0.0010472641522201408], [0.0010630672118296454, -0.0006181553039346036], [0.0010630672118296454, 0.0006181553039346036], [0.0009625452138233601, 0.0], [0.0008759118174356421, 0.0], [0.0008540450364690172, -0.000461849024994302], [0.0008540450364690172, 0.000461849024994302]], "eigenvector_residuals": [2.1462008754750383e-11, 2.1462008754750383e-11, 3.4222400292252606e-11, 3.4222400292252606e-11, 4.571045250726976e-11, 4.571045250726976e-11, 5.685828200793029e-11, 8.358837001254196e-10, 6.410596363052676e-11, 6.410596363052676e-11], "labels": [{"dominant_m": 1, "dominant_share": 0.8700333707350799, "fit_fraction": 0.0028409210606039647, "shares": {"0": 1.0545022217955684e-07, "1": 0.8700333707350799, "2": 6.681843705975827e-08, "3": 0.07872253111846596, "4": 2.142184726364111e-09, "5": 0.05124390813442722, "6": 1.560118286485103e-08}}, {"dominant_m": 1, "dominant_share": 0.8700333707350799, "fit_fraction": 0.0028409210606039647, "shares": {"0": 1.0545022217955684e-07, "1": 0.8700333707350799, "2": 6.681843705975827e-08, "3": 0.07872253111846596, "4": 2.142184726364111e-09, "5": 0.05124390813442722, "6": 1.560118286485103e-08}}, {"dominant_m": 1, "dominant_share": 0.8778545516168553, "fit_fraction": 2.8616696939222786e-05, "shares": {"0": 7.598658280046845e-08, "1": 0.8778545516168553, "2": 1.3667368732296826e-07, "3": 0.07643313545488231, "4": 4.7934374679877994e-08, "5": 0.04571202879038364, "6": 2.3543234022060308e-08}}, {"dominant_m": 1, "dominant_share": 0.8778545516168553, "fit_fraction": 2.8616696939222786e-05, "shares": {"0": 7.598658280046845e-08, "1": 0.8778545516168553, "2": 1.3667368732296826e-07, "3": 0.07643313545488231, "4": 4.7934374679877994e-08, "5": 0.04571202879038364, "6": 2.3543234022060308e-08}}, {"dominant_m": 1, "dominant_share": 0.8646653212104672, "fit_fraction": 0.001144858883655936, "shares": {"0": 9.64968784025888e-08, "1": 0.8646653212104672, "2": 1.0094236512707517e-07, "3": 0.08004044749507137, "4": 2.4468792780388555e-09, "5": 0.05529402372898178, "6": 7.679356805718091e-09}}, {"dominant_m": 1, "dominant_share": 0.8646653212104672, "fit_fraction": 0.001144858883655936, "shares": {"0": 9.64968784025888e-08, "1": 0.8646653212104672, "2": 1.0094236512707517e-07, "3": 0.08004044749507137, "4": 2.4468792780388555e-09, "5": 0.05529402372898178, "6": 7.679356805718091e-09}}, {"dominant_m": 2, "dominant_share": 0.9972662495844442, "fit_fraction": 0.003918481209133721, "shares": {"0": 1.530446643467662e-08, "1": 2.2993971689416004e-05, "2": 0.9972662495844442, "3": 8.567846379064042e-07, "4": 6.623311602076003e-10, "5": 4.0273359674895863e-07, "6": 0.002709480958834133}}, {"dominant_m": 2, "dominant_share": 0.9968855598096148, "fit_fraction": 0.00017990624106290076, "shares": {"0": 1.8408235957487597e-10, "1": 1.8387212040531025e-06, "2": 0.9968855598096148, "3": 1.2270724994998435e-08, "4": 3.983639001591491e-09, "5": 1.6514328645128903e-07, "6": 0.003112419887448538}}, {"dominant_m": 1, "dominant_share": 0.8388966810210863, "fit_fraction": 5.48264163532014e-07, "shares": {"0": 2.0167488085020217e-06, "1": 0.8388966810210863, "2": 1.1709425902358964e-05, "3": 0.08559517055528577, "4": 8.395847607853348e-07, "5": 0.07549245465550591, "6": 1.1280086503656615e-06}}, {"dominant_m": 1, "dominant_share": 0.8388966810210863, "fit_fraction": 5.48264163532014e-07, "shares": {"0": 2.0167488085020217e-06, "1": 0.8388966810210863, "2": 1.1709425902358964e-05, "3": 0.08559517055528577, "4": 8.395847607853348e-07, "5": 0.07549245465550591, "6": 1.1280086503656615e-06}}], "m_table": {"1": {"count": 8, "max_growth_s1": 0.0020056482933202982}, "2": {"count": 2, "max_growth_s1": 0.0009625452138233601}}, "growth_rate_max_s1": 0.0020056482933202982}, "scope": "linearized-Euler eigenproblem of the certified 2.2 matrix about the balanced 2.6a tornado state; ARPACK eigenpairs, azimuthal labels from the momentum pattern on the design-core annulus", "limitations": ["growth rates are the discrete spectrum at this resolution: numerical (Rusanov) dissipation is part of the operator, and non-normal transient growth is not captured", "azimuthal labels are approximate: a Cartesian periodic box does not commute with rotation; the reported shares quantify purity, no exact axisymmetric decomposition is claimed", "the 2.8 confrontation is a sign-structure test, not a magnitude fit: the closure coefficients remain a phenomenology that this spectrum can falsify but not derive", "the matrix exists on the closed-box configuration (periodic lateral, wall top/bottom); open-boundary spectra are out of scope"], "closure_confrontation": {"families": [{"m": 0, "lattice_max_growth_s1": null, "closure_sigma": 0.148, "verdict": "undecided"}, {"m": 1, "lattice_max_growth_s1": 0.0020056482933202982, "closure_sigma": 0.136, "verdict": "both-growing"}, {"m": 2, "lattice_max_growth_s1": 0.0009625452138233601, "closure_sigma": 0.1, "verdict": "both-growing"}], "decided": 2, "sign_agreements": 2, "note": "magnitudes are not compared: the 2.8 closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution", "source": "vortex_core.json scenario 'control', modal_growth_rates"}, "runtime_seconds": 61.538535833358765, "refinement": {"block": "lattice_eigen", "status": "computed", "grid": [12, 12, 12], "spacing_m": [500.0, 500.0, 250.0], "design": {"u_max_ms": 30.0, "core_radius_m": 1250.0}, "residual_after": {"mass_rms": 0.0005295827888195333, "u_momentum_rms": 0.6541891115574011, "v_momentum_rms": 0.6541891092890036, "w_momentum_rms": 4.653840218778175e-12, "energy_rms": 252.77452734360332, "momentum_rms": 0.5341431719406954, "tracer_rms": 5.078175163463477e-06}, "control_resting": {"matrix_shape": [10368, 10368], "matrix_nnz": 413856, "growth_rate_max_s1": 4.486806481907024e-10, "eigenvalues": [[4.486806481907024e-10, -8.007327565233633e-10], [4.486806481907024e-10, 8.007327565233633e-10], [-2.0450308113595383e-13, 1.217015146198824e-08], [-2.0450308113595383e-13, -1.217015146198824e-08], [-1.5712497969389005e-09, -7.955184961572724e-10], [-1.5712497969389005e-09, 7.955184961572724e-10]], "m_table": {"1": {"count": 6, "max_growth_s1": 4.486806481907024e-10}}, "labels": [{"dominant_m": 1, "dominant_share": 0.516116691709494, "fit_fraction": 0.03550266206628177, "shares": {"0": 0.18901275795917288, "1": 0.516116691709494, "2": 0.0012146010631829303, "3": 0.0833732916967564, "4": 0.05456933157338043, "5": 0.04469824394506379, "6": 0.11101508205294953}}, {"dominant_m": 1, "dominant_share": 0.516116691709494, "fit_fraction": 0.03550266206628177, "shares": {"0": 0.18901275795917288, "1": 0.516116691709494, "2": 0.0012146010631829303, "3": 0.0833732916967564, "4": 0.05456933157338043, "5": 0.04469824394506379, "6": 0.11101508205294953}}, {"dominant_m": 1, "dominant_share": 0.539886384940308, "fit_fraction": 0.025280746230494734, "shares": {"0": 0.09905181272035393, "1": 0.539886384940308, "2": 0.0023890326011846374, "3": 0.08173423327648191, "4": 0.09258963945902929, "5": 0.08756177751636096, "6": 0.09678711948624566}}, {"dominant_m": 1, "dominant_share": 0.539886384940308, "fit_fraction": 0.025280746230494734, "shares": {"0": 0.09905181272035393, "1": 0.539886384940308, "2": 0.0023890326011846374, "3": 0.08173423327648191, "4": 0.09258963945902929, "5": 0.08756177751636096, "6": 0.09678711948624566}}, {"dominant_m": 1, "dominant_share": 0.6180629246532987, "fit_fraction": 0.0229472615198868, "shares": {"0": 0.08232883690733636, "1": 0.6180629246532987, "2": 0.0018394029487162748, "3": 0.06240230894135008, "4": 0.08505868220550312, "5": 0.06603779075930416, "6": 0.08427005358449065}}, {"dominant_m": 1, "dominant_share": 0.6180629246532987, "fit_fraction": 0.0229472615198868, "shares": {"0": 0.08232883690733636, "1": 0.6180629246532987, "2": 0.0018394029487162748, "3": 0.06240230894135008, "4": 0.08505868220550312, "5": 0.06603779075930416, "6": 0.08427005358449065}}], "eigenvector_residuals": [0.0007012103307591787, 0.0007012103307591787, 1.8461932606263362e-05, 1.8461932606263362e-05, 0.00037054100081323186, 0.00037054100081323186]}, "tornado_spectrum": {"matrix_shape": [10368, 10368], "matrix_nnz": 507560, "eigenvalues": [[0.00155394708207467, 0.0009057465924661537], [0.00155394708207467, -0.0009057465924661537], [0.0014405749437716932, -0.0007301928307726148], [0.0014405749437716932, 0.0007301928307726148], [0.0009097762630879692, -0.00042624783500045955], [0.0009097762630879692, 0.00042624783500045955], [0.0008574372395312408, -0.0003353144438855039], [0.0008574372395312408, 0.0003353144438855039], [0.0007212540031295695, 0.0002569279207406635], [0.0007212540031295695, -0.0002569279207406635]], "eigenvector_residuals": [7.798182317539129e-11, 7.798182317539129e-11, 8.590602405001095e-11, 8.590602405001095e-11, 1.610886362458877e-10, 1.610886362458877e-10, 1.4325296309895826e-10, 1.4325296309895826e-10, 5.59333972235512e-10, 5.59333972235512e-10], "labels": [{"dominant_m": 1, "dominant_share": 0.8778695369242218, "fit_fraction": 0.002329581400789329, "shares": {"0": 5.0105114504808566e-09, "1": 0.8778695369242218, "2": 1.0785919332375393e-08, "3": 0.10696953977898117, "4": 1.3769168694165174e-08, "5": 0.01516088989975161, "6": 3.831445858487538e-09}}, {"dominant_m": 1, "dominant_share": 0.8778695369242218, "fit_fraction": 0.002329581400789329, "shares": {"0": 5.0105114504808566e-09, "1": 0.8778695369242218, "2": 1.0785919332375393e-08, "3": 0.10696953977898117, "4": 1.3769168694165174e-08, "5": 0.01516088989975161, "6": 3.831445858487538e-09}}, {"dominant_m": 1, "dominant_share": 0.8870912301819894, "fit_fraction": 8.310734743906919e-05, "shares": {"0": 2.6625692939621176e-09, "1": 0.8870912301819894, "2": 2.6466574498661953e-09, "3": 0.08473205780859319, "4": 6.580092024322965e-10, "5": 0.028176705890326472, "6": 1.5185496544796562e-10}}, {"dominant_m": 1, "dominant_share": 0.8870912301819894, "fit_fraction": 8.310734743906919e-05, "shares": {"0": 2.6625692939621176e-09, "1": 0.8870912301819894, "2": 2.6466574498661953e-09, "3": 0.08473205780859319, "4": 6.580092024322965e-10, "5": 0.028176705890326472, "6": 1.5185496544796562e-10}}, {"dominant_m": 1, "dominant_share": 0.8521818926311722, "fit_fraction": 0.002111385027199736, "shares": {"0": 3.4642457627051176e-09, "1": 0.8521818926311722, "2": 4.271071591951997e-09, "3": 0.13057488247639226, "4": 2.3465819488352236e-09, "5": 0.017243214305010923, "6": 5.055253395145855e-10}}, {"dominant_m": 1, "dominant_share": 0.8521818926311722, "fit_fraction": 0.002111385027199736, "shares": {"0": 3.4642457627051176e-09, "1": 0.8521818926311722, "2": 4.271071591951997e-09, "3": 0.13057488247639226, "4": 2.3465819488352236e-09, "5": 0.017243214305010923, "6": 5.055253395145855e-10}}, {"dominant_m": 1, "dominant_share": 0.8137184372022243, "fit_fraction": 4.837347715942547e-06, "shares": {"0": 1.576106920142215e-08, "1": 0.8137184372022243, "2": 1.8461930058748463e-08, "3": 0.17421714929257678, "4": 1.0412899904528804e-08, "5": 0.012064366280845194, "6": 2.5884545092849443e-09}}, {"dominant_m": 1, "dominant_share": 0.8137184372022243, "fit_fraction": 4.837347715942547e-06, "shares": {"0": 1.576106920142215e-08, "1": 0.8137184372022243, "2": 1.8461930058748463e-08, "3": 0.17421714929257678, "4": 1.0412899904528804e-08, "5": 0.012064366280845194, "6": 2.5884545092849443e-09}}, {"dominant_m": 1, "dominant_share": 0.8441357511896328, "fit_fraction": 0.00035605233577670043, "shares": {"0": 3.6079189864478506e-09, "1": 0.8441357511896328, "2": 2.962863989997847e-09, "3": 0.13747985015701644, "4": 1.0635469843387787e-09, "5": 0.018384390839909722, "6": 1.791110437650071e-10}}, {"dominant_m": 1, "dominant_share": 0.8441357511896328, "fit_fraction": 0.00035605233577670043, "shares": {"0": 3.6079189864478506e-09, "1": 0.8441357511896328, "2": 2.962863989997847e-09, "3": 0.13747985015701644, "4": 1.0635469843387787e-09, "5": 0.018384390839909722, "6": 1.791110437650071e-10}}], "m_table": {"1": {"count": 10, "max_growth_s1": 0.00155394708207467}}, "growth_rate_max_s1": 0.00155394708207467}, "scope": "linearized-Euler eigenproblem of the certified 2.2 matrix about the balanced 2.6a tornado state; ARPACK eigenpairs, azimuthal labels from the momentum pattern on the design-core annulus", "limitations": ["growth rates are the discrete spectrum at this resolution: numerical (Rusanov) dissipation is part of the operator, and non-normal transient growth is not captured", "azimuthal labels are approximate: a Cartesian periodic box does not commute with rotation; the reported shares quantify purity, no exact axisymmetric decomposition is claimed", "the 2.8 confrontation is a sign-structure test, not a magnitude fit: the closure coefficients remain a phenomenology that this spectrum can falsify but not derive", "the matrix exists on the closed-box configuration (periodic lateral, wall top/bottom); open-boundary spectra are out of scope"], "closure_confrontation": {"families": [{"m": 0, "lattice_max_growth_s1": null, "closure_sigma": 0.148, "verdict": "undecided"}, {"m": 1, "lattice_max_growth_s1": 0.00155394708207467, "closure_sigma": 0.136, "verdict": "both-growing"}, {"m": 2, "lattice_max_growth_s1": null, "closure_sigma": 0.1, "verdict": "undecided"}], "decided": 1, "sign_agreements": 1, "note": "magnitudes are not compared: the 2.8 closure is a dimensional phenomenology, the lattice spectrum is the discrete linearized-Euler answer at this resolution", "source": "vortex_core.json scenario 'control', modal_growth_rates"}, "runtime_seconds": 391.54936480522156}}</script>
+<script>
+function fmt(v){
+  if (typeof v === "number"){
+    if (!isFinite(v)) return String(v);
+    if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+    const a = Math.abs(v);
+    if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(4);
+    return String(parseFloat(v.toPrecision(7)));
+  }
+  if (typeof v === "boolean") return v ? "true" : "false";
+  return String(v);
+}
+function flatScalars(node, path, out, depth){
+  if (out.length >= 14 || depth > 3) return;
+  if (node === null || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)){
+    const p = path ? path + "." + k : k;
+    if (v === null) continue;
+    if (typeof v === "number" || typeof v === "boolean"){
+      if (p.toLowerCase().includes("seconds") && typeof v === "number" && v > 1e4) continue;
+      out.push([p, v]);
+    } else if (typeof v === "string" && v.length <= 60 && depth <= 1){
+      out.push([p, v]);
+    } else if (typeof v === "object" && !Array.isArray(v)){
+      flatScalars(v, p, out, depth + 1);
+    }
+  }
+}
+function esc(s){const d=document.createElement("div");d.textContent=String(s);return d.innerHTML;}
+function render(){
+  let data;
+  try { data = JSON.parse(document.getElementById("data").textContent); }
+  catch(e){ return; }
+  const m = [];
+  flatScalars(data, "", m, 0);
+  const gm = document.getElementById("metrics");
+  if (m.length){
+    gm.innerHTML = m.slice(0,14).map(([k,v]) =>
+      '<div class="metric"><div class="k">'+esc(k)+'</div><div class="v">'+esc(fmt(v))+'</div></div>').join("");
+  } else {
+    gm.innerHTML = '<div class="note">No scalar metrics in this artifact — see the raw JSON below.</div>';
+  }
+  // tables: arrays of flat objects
+  const tables = [];
+  (function find(node, path, depth){
+    if (tables.length >= 3 || depth > 3 || node === null || typeof node !== "object") return;
+    for (const [k, v] of Object.entries(node)){
+      const p = path ? path + "." + k : k;
+      if (Array.isArray(v) && v.length >= 2 && v.length <= 400 &&
+          v.every(x => x && typeof x === "object" && !Array.isArray(x))){
+        tables.push([p, v]);
+      } else if (v && typeof v === "object" && !Array.isArray(v)){
+        find(v, p, depth + 1);
+      }
+    }
+  })(data, "", 0);
+  const gt = document.getElementById("tables");
+  if (tables.length){
+    gt.innerHTML = tables.map(([p, rows]) => {
+      const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].slice(0, 6);
+      const body = rows.slice(0, 12).map(r => "<tr>" + keys.map(k => {
+        const v = r[k];
+        const cls = (typeof v === "number") ? " class='num'" : "";
+        return "<td"+cls+">"+esc(v === undefined ? "" : (typeof v === "object" ? "…" : fmt(v)))+"</td>";
+      }).join("") + "</tr>").join("");
+      return "<h3 style='font-size:13px;color:var(--dim);margin:14px 0 6px'>"+esc(p)+
+        " ("+rows.length+" rows"+(rows.length>12?", first 12":"")+")</h3>"+
+        "<table><thead><tr>"+keys.map(k=>"<th>"+esc(k)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
+    }).join("");
+  } else {
+    gt.innerHTML = '<div class="note">No tabular arrays in this artifact.</div>';
+  }
+  document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+}
+render();
+</script>
+</body>
+</html>

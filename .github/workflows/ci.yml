@@ -57,16 +57,16 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: tasks/app/package-lock.json
+          cache-dependency-path: app/package-lock.json
 
       - name: Install app dependencies
-        working-directory: tasks/app
+        working-directory: app
         run: npm ci
 
       - name: Run browser physics selftests
-        working-directory: tasks/app
+        working-directory: app
         run: npm run selftest
 
       - name: Build production bundle
-        working-directory: tasks/app
+        working-directory: app
         run: npm run build

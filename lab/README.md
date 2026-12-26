@@ -10,7 +10,7 @@ against committed anchor protocols.
 > applied in this repository, verified analytically. It is not a proof of
 > Navier–Stokes regularity and not a forecast of a real tornado. The numerical
 > ensemble that produced the anchor protocols is frozen in
-> [`../tasks/lab_stages/`](../tasks/lab_stages/README.md).
+> [`tasks/`](../tasks/README.md).
 
 ## Contents
 
@@ -72,12 +72,12 @@ closure, whose check item (g) verifies the 𝓣₂/𝓦/𝓚/𝓗 letters agains
 | `master_equation_assembly.json` | `lab/master_equation.py` | the assembly artifact itself (12 check groups) |
 
 The producers of the five block anchors live in the frozen task
-[`../tasks/lab_stages/`](../tasks/lab_stages/README.md). Rerunning those
+[`tasks/`](../tasks/README.md). Rerunning those
 blocks reproduces `vortex_core.json`, `pi_antenna.json`, `radial_fit.json`
 and `experiment.json` byte-identically; `tornado_state.json` additionally
 records the wall-times and the scope note of its original commit, so a rerun
 reproduces the numeric payload with fresh timing fields. The remaining
-committed protocols of the ensemble stay in `tasks/lab_stages/data/`.
+committed protocols of the ensemble stay in the owning `tasks/<code>/results/` folders.
 
 ## Key closed identities (no free parameters)
 

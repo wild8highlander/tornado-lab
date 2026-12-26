@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornado Lab · tasks/pi_needles</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#c9d1d9;--dim:#8b949e;
+--acc:#f0883e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.crumb{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 6px;color:#e6edf3}
+.lead{color:var(--dim);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:3px 12px;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.chip.acc{color:var(--acc);border-color:#6e3b17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;
+color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric .k{color:var(--dim);font-size:12px;word-break:break-word}
+.metric .v{font-family:var(--mono);font-size:16px;color:#e6edf3;word-break:break-all;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+th{color:var(--dim);font-weight:600;background:var(--bg)}
+td.num{font-family:var(--mono)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;color:#e6edf3}
+details summary{cursor:pointer;color:var(--dim)}
+.files{columns:2;gap:24px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.files li{margin-bottom:4px;break-inside:avoid}
+footer{color:var(--dim);font-size:13px;margin-top:26px}
+.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">tasks/ catalog</a> / pi_needles</div>
+  <h1>pi_needles.py — Π-needle stabilizer certificate (2.7)</h1>
+  <p class="lead">Deterministic identity suite for the Π-needle Goldstone-mode stabilizer.</p>
+  <div class="chips">
+    <span class="chip">core states</span>
+    <span class="chip">blocks: pi_needles (2.7)</span>
+    <span class="chip acc">frozen task</span>
+  </div>
+
+  <div class="card"><h2>What this code computes</h2><p>The Π-needle antenna certificate: a deterministic identity suite built from r2_seed.json and the unified protocols (the acoustic n48/n96 sweep cases live here in results/). The canonical committed protocol is lab/data/pi_antenna.json (an anchor of the master equation); the sources listed inside the committed protocol keep their historical pre-restructure paths on purpose.</p></div>
+
+  <div class="card"><h2>How to run</h2><pre>python tasks/pipeline/pipeline.py --only pi_needles</pre></div>
+
+  <div class="card"><h2>Key numbers — pi_antenna.json</h2>
+    <div id="metrics" class="grid"></div></div>
+
+  <div class="card"><h2>Tables</h2><div id="tables"></div></div>
+
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/pi_antenna.json">pi_antenna.json</a> (3705 B)</li><li><a href="results/pi_antenna_report.md">pi_antenna_report.md</a> (9584 B)</li></ul>
+    <p class="note">Protocols are immutable experimental records; a rerun reproduces
+    their numeric payloads (timing/provenance fields reflect the current run).</p></div>
+
+  <div class="card"><h2>Raw results</h2>
+    <details><summary>expand raw JSON</summary><pre id="raw"></pre></details></div>
+
+  <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
+  <a href="pi_needles.py">source pi_needles.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
+</div>
+<script type="application/json" id="data">{"block": "pi_needles", "name": "pi-needle-antenna", "status": "experimental, repository-original, identities tested", "gauge": {"pi_a": 0.002617993877991494, "pi_l": 0.10471975511965977, "aspect": 40, "collar": 1200, "trunk_height_over_Rc": 3.141592653589793, "n_stations": 30, "golden_collar_step": 458, "phi": 1.618033988749895}, "anchors": {"event": "Newcastle-Moore 2013-05-20", "couplet_separation_m": 107.3723262340948, "azimuthal_shear_s": 0.43307248367349316, "couplet_inbound_ms": -21.5, "couplet_outbound_ms": 25.0, "model_folded_peak_ms": 26.091, "duration_s": 2340.0, "storm_speed_ms": 9.52539076923077, "storm_east_ms": 9.107894022311257, "storm_north_ms": 2.7891460673284247, "bearing_deg": 72.97363511176708, "spc_length_m": 22289.4144, "subgrid_yardstick_m": 250.0, "sources": ["lab_stages/data/r2_seed.json", "lab_stages/data/unified_moore.json", "lab_stages/docs/numerics.md"]}, "closures": {"C_n": 1.0, "rho_ref_kg_m3": 1.15, "note": "gamma does not depend on rho; rho is used only for newtons"}, "identities": {"antenna_tensor_row0": [2.0, 1.224646799147353e-16], "antenna_tensor_equals_n_over_2_I": true, "director_norm": 2.8818119592750155e-16, "anisotropy": 5.233411111360752e-13, "structure_zz": 0.0, "ridge_helix": 0.01966179843761147, "ridge_stacked": 1.0, "shear_identity_residual": 0.0}, "scales": {"R_c_m": 53.6861631170474, "V_max_ms": 23.25, "needle_length_m": 5.622001854931313, "needle_radius_m": 0.14055004637328283, "trunk_height_m": 168.66005564793943, "n_stations": 30.0, "n_theta": 4.0, "n_needles": 120.0, "gamma_s": 0.0013728838912813, "tau_s": 728.39371657767, "e_folds_over_moore": 3.212548305598242, "survival_over_moore": 0.040253903212396004, "beta_dim_m2_s": 3710.500818891504, "beta_matrix_s": 117.39526017167778, "volume_fraction": 2.7415567780803758e-05, "subgrid_ratio": 0.022488007419725252, "mu_per_needle_N_per_ms": 40.1853027316851, "station_drag_N_per_ms": 80.3706054633702, "trunk_drag_N_per_ms": 2411.118163901106, "column_mass_kg": 1756243.3205118545, "aspect": 40.0, "collar": 1200.0}, "scales_at_folded_peak": {"V_max_ms": 26.091, "gamma_s": 0.0015406414454804472, "tau_s": 649.080292454518, "e_folds_over_moore": 3.605100982424246, "survival_over_moore": 0.027184699497583675}, "collar_limit": {"n_theta": 1200, "gamma_s": 0.41186516738438994, "tau_s": 2.4279790552589007, "note": "packing limit, not the invisible antenna; force scales with the needles that are actually there"}, "spectrum": {"basis_error": 4.3899178667127195e-14, "subspace_residual": 1.329369568492739e-12, "omega_translate": 0.0, "omega_first_bend": 1.2862070369784493, "omega_max": 468.2948336497326, "gamma": 0.0013728838912813}, "nonlinear": {"surface_storm_relative_ms": 10.356201071955818, "n_theta_default": {"relative_error": 1.0409401652273114e-08, "tip_swirl_ms": 21.046061584624812, "wind_speed_ms": 10.812191345912675, "no_reversal": true}, "n_theta_3": {"relative_error": 0.12224646594317909, "tip_swirl_ms": 21.046061584624812, "wind_speed_ms": 10.812191345912675, "no_reversal": true}}, "probe_w0_3ms": {"offset_live_m": 2097.2190792301058, "offset_ghost_m": 7020.0, "speed_live_ms": 0.12076170963718802}, "t_sample_s": [0.0, 585.0, 1170.0, 1755.0, 2340.0]}</script>
+<script>
+function fmt(v){
+  if (typeof v === "number"){
+    if (!isFinite(v)) return String(v);
+    if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+    const a = Math.abs(v);
+    if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(4);
+    return String(parseFloat(v.toPrecision(7)));
+  }
+  if (typeof v === "boolean") return v ? "true" : "false";
+  return String(v);
+}
+function flatScalars(node, path, out, depth){
+  if (out.length >= 14 || depth > 3) return;
+  if (node === null || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)){
+    const p = path ? path + "." + k : k;
+    if (v === null) continue;
+    if (typeof v === "number" || typeof v === "boolean"){
+      if (p.toLowerCase().includes("seconds") && typeof v === "number" && v > 1e4) continue;
+      out.push([p, v]);
+    } else if (typeof v === "string" && v.length <= 60 && depth <= 1){
+      out.push([p, v]);
+    } else if (typeof v === "object" && !Array.isArray(v)){
+      flatScalars(v, p, out, depth + 1);
+    }
+  }
+}
+function esc(s){const d=document.createElement("div");d.textContent=String(s);return d.innerHTML;}
+function render(){
+  let data;
+  try { data = JSON.parse(document.getElementById("data").textContent); }
+  catch(e){ return; }
+  const m = [];
+  flatScalars(data, "", m, 0);
+  const gm = document.getElementById("metrics");
+  if (m.length){
+    gm.innerHTML = m.slice(0,14).map(([k,v]) =>
+      '<div class="metric"><div class="k">'+esc(k)+'</div><div class="v">'+esc(fmt(v))+'</div></div>').join("");
+  } else {
+    gm.innerHTML = '<div class="note">No scalar metrics in this artifact — see the raw JSON below.</div>';
+  }
+  // tables: arrays of flat objects
+  const tables = [];
+  (function find(node, path, depth){
+    if (tables.length >= 3 || depth > 3 || node === null || typeof node !== "object") return;
+    for (const [k, v] of Object.entries(node)){
+      const p = path ? path + "." + k : k;
+      if (Array.isArray(v) && v.length >= 2 && v.length <= 400 &&
+          v.every(x => x && typeof x === "object" && !Array.isArray(x))){
+        tables.push([p, v]);
+      } else if (v && typeof v === "object" && !Array.isArray(v)){
+        find(v, p, depth + 1);
+      }
+    }
+  })(data, "", 0);
+  const gt = document.getElementById("tables");
+  if (tables.length){
+    gt.innerHTML = tables.map(([p, rows]) => {
+      const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].slice(0, 6);
+      const body = rows.slice(0, 12).map(r => "<tr>" + keys.map(k => {
+        const v = r[k];
+        const cls = (typeof v === "number") ? " class='num'" : "";
+        return "<td"+cls+">"+esc(v === undefined ? "" : (typeof v === "object" ? "…" : fmt(v)))+"</td>";
+      }).join("") + "</tr>").join("");
+      return "<h3 style='font-size:13px;color:var(--dim);margin:14px 0 6px'>"+esc(p)+
+        " ("+rows.length+" rows"+(rows.length>12?", first 12":"")+")</h3>"+
+        "<table><thead><tr>"+keys.map(k=>"<th>"+esc(k)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
+    }).join("");
+  } else {
+    gt.innerHTML = '<div class="note">No tabular arrays in this artifact.</div>';
+  }
+  document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+}
+render();
+</script>
+</body>
+</html>

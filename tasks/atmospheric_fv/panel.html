@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornado Lab · tasks/atmospheric_fv</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#c9d1d9;--dim:#8b949e;
+--acc:#f0883e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.crumb{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 6px;color:#e6edf3}
+.lead{color:var(--dim);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:3px 12px;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.chip.acc{color:var(--acc);border-color:#6e3b17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;
+color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric .k{color:var(--dim);font-size:12px;word-break:break-word}
+.metric .v{font-family:var(--mono);font-size:16px;color:#e6edf3;word-break:break-all;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+th{color:var(--dim);font-weight:600;background:var(--bg)}
+td.num{font-family:var(--mono)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;color:#e6edf3}
+details summary{cursor:pointer;color:var(--dim)}
+.files{columns:2;gap:24px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.files li{margin-bottom:4px;break-inside:avoid}
+footer{color:var(--dim);font-size:13px;margin-top:26px}
+.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">tasks/ catalog</a> / atmospheric_fv</div>
+  <h1>atmospheric_fv.py — SI finite-volume atmosphere</h1>
+  <p class="lead">SI finite-volume atmospheric branch with well-balanced hydrostatics and the observed sounding.</p>
+  <div class="chips">
+    <span class="chip">solver branches</span>
+    <span class="chip">blocks: atmospheric_studies · (substrate for needle_coupling, tornado_state, lattice, moisture, needles)</span>
+    <span class="chip acc">frozen task</span>
+  </div>
+
+  <div class="card"><h2>What this code computes</h2><p>A finite-volume atmospheric branch in true SI units: cell-centred (nx, ny, nz) grid, hydrostatic well-balanced base state (p = ρRT, dp/dz = −ρg), Rusanov face fluxes, characteristic top boundary, Coriolis, and the observed Moore-2013 sounding as the environment (load_sounding_profile). It is the substrate for the moisture, needle-coupling, lattice and tornado-state modules — everything that needs a physical atmosphere instead of a spectral toy box.</p></div>
+
+  <div class="card"><h2>How to run</h2><pre>python tasks/pipeline/pipeline.py --only atmospheric_studies</pre></div>
+
+  <div class="card"><h2>Key numbers — atmospheric_studies.json</h2>
+    <div id="metrics" class="grid"></div></div>
+
+  <div class="card"><h2>Tables</h2><div id="tables"></div></div>
+
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/atmospheric_studies.json">atmospheric_studies.json</a> (11472 B)</li></ul>
+    <p class="note">Protocols are immutable experimental records; a rerun reproduces
+    their numeric payloads (timing/provenance fields reflect the current run).</p></div>
+
+  <div class="card"><h2>Raw results</h2>
+    <details><summary>expand raw JSON</summary><pre id="raw"></pre></details></div>
+
+  <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
+  <a href="atmospheric_fv.py">source atmospheric_fv.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
+</div>
+<script type="application/json" id="data">{"block": "atmospheric_studies", "model": "finite-volume compressible ideal-gas atmospheric prototype", "units": "SI", "reference_state": {"surface_pressure_pa": 101325.0, "temperature_k": 288.15, "gas_constant_j_kg_k": 287.05, "gravity_m_s2": 9.80665, "profile": "isothermal hydrostatic; assumed, not observed"}, "grid_study": {"common_dt_s": 0.012, "steps": 2, "results": [{"grid": [48, 48, 48], "spacing_m": [125.0, 125.0, 62.5], "dt_s": 0.012, "steps": 2, "final_time_s": 0.024, "cfl_last": 0.14311942731191557, "initial": {"time_s": 0.0, "mass_kg": 111330471278.86783, "mass_mean_density_kg_m3": 1.030837697026554, "rho_min_kg_m3": 0.8615439084723798, "rho_max_kg_m3": 1.2204819273595688, "pressure_min_pa": 71261.27545781407, "pressure_max_pa": 100950.28002817377, "temperature_min_k": 288.14999999999986, "temperature_max_k": 288.15000000000003, "speed_max_ms": 49.13310080862635, "vorticity_max_s1": 0.29320550263344863, "enstrophy_s2": 0.0005346867145350083, "vertical_vorticity_rms_s1": 0.02025527834811246, "vertical_vorticity_stretching_mean_s2": -6.0955469372265214e-09, "vortex_stretching_mean_s2": 2.7696434183332217e-07, "vortex_stretching_max_s2": 0.0022494549966292944, "viscous_dissipation_w_m3": 1.9758304462451734e-08, "sgs_dissipation_w_m3": 0.0, "eddy_viscosity_mean_pa_s": 0.0, "eddy_viscosity_max_pa_s": 0.0, "rotation_enabled": false, "coriolis_f_s1": 0.0, "background_atmosphere": "isothermal_hydrostatic", "radial_velocity_mean_ms": 0.000681927212670855, "radial_velocity_min_ms": -32.95514619336043, "vertical_velocity_temperature_covariance_k_ms": -3.1736428274506296e-16, "temperature_anomaly_rms_k": 4.26370185114595e-14, "divergence_rms_s1": 0.004072100071149171, "kinetic_energy_density_j_m3": 76.34774682751203, "total_energy_density_j_m3": 213236.72285283695, "les_enabled": false}, "final": {"time_s": 0.024, "mass_kg": 111330470828.6322, "mass_mean_density_kg_m3": 1.0308376928577057, "rho_min_kg_m3": 0.8611750962687525, "rho_max_kg_m3": 1.2209605475917604, "pressure_min_pa": 71218.62403405736, "pressure_max_pa": 101005.7737226742, "temperature_min_k": 287.77789407689386, "temperature_max_k": 288.52957654122844, "speed_max_ms": 48.985608543756655, "vorticity_max_s1": 0.2919627875885829, "enstrophy_s2": 0.000533775319590685, "vertical_vorticity_rms_s1": 0.02022724260943514, "vertical_vorticity_stretching_mean_s2": -7.90474325660948e-10, "vortex_stretching_mean_s2": 2.861626469335625e-07, "vortex_stretching_max_s2": 0.002224082502838692, "viscous_dissipation_w_m3": 1.9692177702660452e-08, "sgs_dissipation_w_m3": 0.0, "eddy_viscosity_mean_pa_s": 0.0, "eddy_viscosity_max_pa_s": 0.0, "rotation_enabled": false, "coriolis_f_s1": 0.0, "background_atmosphere": "isothermal_hydrostatic", "radial_velocity_mean_ms": 0.003980316647128483, "radial_velocity_min_ms": -32.905546704615205, "vertical_velocity_temperature_covariance_k_ms": -0.00020541142893228803, "temperature_anomaly_rms_k": 0.013713950437326969, "divergence_rms_s1": 0.0039009206589410944, "kinetic_energy_density_j_m3": 76.28655339240439, "total_energy_density_j_m3": 213236.69243450096, "les_enabled": false}, "relative_mass_change": -4.0441365337700184e-09}, {"grid": [64, 64, 64], "spacing_m": [93.75, 93.75, 46.875], "dt_s": 0.012, "steps": 2, "final_time_s": 0.024, "cfl_last": 0.19088892039378905, "initial": {"time_s": 0.0, "mass_kg": 111330582715.96884, "mass_mean_density_kg_m3": 1.0308387288515635, "rho_min_kg_m3": 0.8607462613056786, "rho_max_kg_m3": 1.2216129388958745, "pressure_min_pa": 71195.29930279113, "pressure_max_pa": 101043.829902814, "temperature_min_k": 288.14999999999986, "temperature_max_k": 288.15000000000003, "speed_max_ms": 49.91701679976094, "vorticity_max_s1": 0.3022362644301184, "enstrophy_s2": 0.0005656753672244396, "vertical_vorticity_rms_s1": 0.02061266817455475, "vertical_vorticity_stretching_mean_s2": -4.084787134093291e-09, "vortex_stretching_mean_s2": 3.093640083336316e-07, "vortex_stretching_max_s2": 0.0023759012980576933, "viscous_dissipation_w_m3": 2.091713977832106e-08, "sgs_dissipation_w_m3": 0.0, "eddy_viscosity_mean_pa_s": 0.0, "eddy_viscosity_max_pa_s": 0.0, "rotation_enabled": false, "coriolis_f_s1": 0.0, "background_atmosphere": "isothermal_hydrostatic", "radial_velocity_mean_ms": 0.0008739392228364375, "radial_velocity_min_ms": -31.847063539015338, "vertical_velocity_temperature_covariance_k_ms": 6.847642219116017e-16, "temperature_anomaly_rms_k": 3.408927096686081e-14, "divergence_rms_s1": 0.004261132668747451, "kinetic_energy_density_j_m3": 76.542951948113, "total_energy_density_j_m3": 213237.13142249273, "les_enabled": false}, "final": {"time_s": 0.024, "mass_kg": 111330582378.39452, "mass_mean_density_kg_m3": 1.030838725725875, "rho_min_kg_m3": 0.8603119895354744, "rho_max_kg_m3": 1.222187767425136, "pressure_min_pa": 71145.05985385556, "pressure_max_pa": 101110.45943736752, "temperature_min_k": 287.72049773696807, "temperature_max_k": 288.58653597521396, "speed_max_ms": 49.802099921333685, "vorticity_max_s1": 0.30120074155919235, "enstrophy_s2": 0.000564934252082629, "vertical_vorticity_rms_s1": 0.020590290087103846, "vertical_vorticity_stretching_mean_s2": 3.839539026673528e-11, "vortex_stretching_mean_s2": 3.192437797183868e-07, "vortex_stretching_max_s2": 0.00234501073573844, "viscous_dissipation_w_m3": 2.084791364055308e-08, "sgs_dissipation_w_m3": 0.0, "eddy_viscosity_mean_pa_s": 0.0, "eddy_viscosity_max_pa_s": 0.0, "rotation_enabled": false, "coriolis_f_s1": 0.0, "background_atmosphere": "isothermal_hydrostatic", "radial_velocity_mean_ms": 0.00420392994031187, "radial_velocity_min_ms": -31.771218565911926, "vertical_velocity_temperature_covariance_k_ms": -0.00023735699972258012, "temperature_anomaly_rms_k": 0.014165190581789165, "divergence_rms_s1": 0.004050826610960415, "kinetic_energy_density_j_m3": 76.49561291052007, "total_energy_density_j_m3": 213237.10132288444, "les_enabled": false}, "relative_mass_change": -3.0321796340791365e-09}]}, "dns_les_comparison": {"grid": [48, 48, 48], "dt_s": 0.012, "steps": 2, "final_time_s": 0.024, "initial_state_linf_difference": 0.0, "dns": {"time_s": 0.024, "mass_kg": 111330470828.6322, "mass_mean_density_kg_m3": 1.0308376928577057, "rho_min_kg_m3": 0.8611750962687525, "rho_max_kg_m3": 1.2209605475917604, "pressure_min_pa": 71218.62403405736, "pressure_max_pa": 101005.7737226742, "temperature_min_k": 287.77789407689386, "temperature_max_k": 288.52957654122844, "speed_max_ms": 48.985608543756655, "vorticity_max_s1": 0.2919627875885829, "enstrophy_s2": 0.000533775319590685, "vertical_vorticity_rms_s1": 0.02022724260943514, "vertical_vorticity_stretching_mean_s2": -7.90474325660948e-10, "vortex_stretching_mean_s2": 2.861626469335625e-07, "vortex_stretching_max_s2": 0.002224082502838692, "viscous_dissipation_w_m3": 1.9692177702660452e-08, "sgs_dissipation_w_m3": 0.0, "eddy_viscosity_mean_pa_s": 0.0, "eddy_viscosity_max_pa_s": 0.0, "rotation_enabled": false, "coriolis_f_s1": 0.0, "background_atmosphere": "isothermal_hydrostatic", "radial_velocity_mean_ms": 0.003980316647128483, "radial_velocity_min_ms": -32.905546704615205, "vertical_velocity_temperature_covariance_k_ms": -0.00020541142893228803, "temperature_anomaly_rms_k": 0.013713950437326969, "divergence_rms_s1": 0.0039009206589410944, "kinetic_energy_density_j_m3": 76.28655339240439, "total_energy_density_j_m3": 213236.69243450096, "les_enabled": false}, "les": {"time_s": 0.024, "mass_kg": 111330470828.63158, "mass_mean_density_kg_m3": 1.0308376928576999, "rho_min_kg_m3": 0.8611750986679466, "rho_max_kg_m3": 1.220960549272311, "pressure_min_pa": 71218.624389278, "pressure_max_pa": 101005.77828708211, "temperature_min_k": 287.7779119999906, "temperature_max_k": 288.52957256516373, "speed_max_ms": 48.98531085243066, "vorticity_max_s1": 0.29196092795679435, "enstrophy_s2": 0.0005337940704288524, "vertical_vorticity_rms_s1": 0.02022713997279392, "vertical_vorticity_stretching_mean_s2": -3.704696856421049e-10, "vortex_stretching_mean_s2": 2.861849090715907e-07, "vortex_stretching_max_s2": 0.002224042071137414, "viscous_dissipation_w_m3": 1.9692812331875962e-08, "sgs_dissipation_w_m3": 0.011565960988205922, "eddy_viscosity_mean_pa_s": 3.515973645040699, "eddy_viscosity_max_pa_s": 34.8837780251246, "rotation_enabled": false, "coriolis_f_s1": 0.0, "background_atmosphere": "isothermal_hydrostatic", "radial_velocity_mean_ms": 0.0039802916508694846, "radial_velocity_min_ms": -32.90539908763557, "vertical_velocity_temperature_covariance_k_ms": -0.0002047989702165323, "temperature_anomaly_rms_k": 0.013713151154132904, "divergence_rms_s1": 0.0039006859583776096, "kinetic_energy_density_j_m3": 76.28612834758863, "total_energy_density_j_m3": 213236.69238641852, "les_enabled": true}}, "well_balanced_rest_test": {"rhs_linf": 3.425871036620546e-20, "mass_rhs_linf": 0.0, "momentum_rhs_linf": 0.0}, "interpretation": ["48^3 and 64^3 runs use the same physical final time and common dt; differences are resolution sensitivity, not proof of convergence", "DNS means no SGS closure; neither grid is demonstrated to resolve all turbulent scales", "LES uses a simple Smagorinsky eddy-viscosity addition", "no empirical wind/thermodynamic profiles are included or fitted", "open boundaries are fixed ambient-reservoir approximations, not characteristic non-reflecting boundaries"]}</script>
+<script>
+function fmt(v){
+  if (typeof v === "number"){
+    if (!isFinite(v)) return String(v);
+    if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+    const a = Math.abs(v);
+    if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(4);
+    return String(parseFloat(v.toPrecision(7)));
+  }
+  if (typeof v === "boolean") return v ? "true" : "false";
+  return String(v);
+}
+function flatScalars(node, path, out, depth){
+  if (out.length >= 14 || depth > 3) return;
+  if (node === null || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)){
+    const p = path ? path + "." + k : k;
+    if (v === null) continue;
+    if (typeof v === "number" || typeof v === "boolean"){
+      if (p.toLowerCase().includes("seconds") && typeof v === "number" && v > 1e4) continue;
+      out.push([p, v]);
+    } else if (typeof v === "string" && v.length <= 60 && depth <= 1){
+      out.push([p, v]);
+    } else if (typeof v === "object" && !Array.isArray(v)){
+      flatScalars(v, p, out, depth + 1);
+    }
+  }
+}
+function esc(s){const d=document.createElement("div");d.textContent=String(s);return d.innerHTML;}
+function render(){
+  let data;
+  try { data = JSON.parse(document.getElementById("data").textContent); }
+  catch(e){ return; }
+  const m = [];
+  flatScalars(data, "", m, 0);
+  const gm = document.getElementById("metrics");
+  if (m.length){
+    gm.innerHTML = m.slice(0,14).map(([k,v]) =>
+      '<div class="metric"><div class="k">'+esc(k)+'</div><div class="v">'+esc(fmt(v))+'</div></div>').join("");
+  } else {
+    gm.innerHTML = '<div class="note">No scalar metrics in this artifact — see the raw JSON below.</div>';
+  }
+  // tables: arrays of flat objects
+  const tables = [];
+  (function find(node, path, depth){
+    if (tables.length >= 3 || depth > 3 || node === null || typeof node !== "object") return;
+    for (const [k, v] of Object.entries(node)){
+      const p = path ? path + "." + k : k;
+      if (Array.isArray(v) && v.length >= 2 && v.length <= 400 &&
+          v.every(x => x && typeof x === "object" && !Array.isArray(x))){
+        tables.push([p, v]);
+      } else if (v && typeof v === "object" && !Array.isArray(v)){
+        find(v, p, depth + 1);
+      }
+    }
+  })(data, "", 0);
+  const gt = document.getElementById("tables");
+  if (tables.length){
+    gt.innerHTML = tables.map(([p, rows]) => {
+      const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].slice(0, 6);
+      const body = rows.slice(0, 12).map(r => "<tr>" + keys.map(k => {
+        const v = r[k];
+        const cls = (typeof v === "number") ? " class='num'" : "";
+        return "<td"+cls+">"+esc(v === undefined ? "" : (typeof v === "object" ? "…" : fmt(v)))+"</td>";
+      }).join("") + "</tr>").join("");
+      return "<h3 style='font-size:13px;color:var(--dim);margin:14px 0 6px'>"+esc(p)+
+        " ("+rows.length+" rows"+(rows.length>12?", first 12":"")+")</h3>"+
+        "<table><thead><tr>"+keys.map(k=>"<th>"+esc(k)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
+    }).join("");
+  } else {
+    gt.innerHTML = '<div class="note">No tabular arrays in this artifact.</div>';
+  }
+  document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+}
+render();
+</script>
+</body>
+</html>

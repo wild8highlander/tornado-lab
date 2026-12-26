@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornado Lab · tasks/moving_frame</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#c9d1d9;--dim:#8b949e;
+--acc:#f0883e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.crumb{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 6px;color:#e6edf3}
+.lead{color:var(--dim);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:3px 12px;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.chip.acc{color:var(--acc);border-color:#6e3b17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;
+color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric .k{color:var(--dim);font-size:12px;word-break:break-word}
+.metric .v{font-family:var(--mono);font-size:16px;color:#e6edf3;word-break:break-all;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+th{color:var(--dim);font-weight:600;background:var(--bg)}
+td.num{font-family:var(--mono)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;color:#e6edf3}
+details summary{cursor:pointer;color:var(--dim)}
+.files{columns:2;gap:24px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.files li{margin-bottom:4px;break-inside:avoid}
+footer{color:var(--dim);font-size:13px;margin-top:26px}
+.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">tasks/ catalog</a> / moving_frame</div>
+  <h1>moving_frame.py — storm-relative moving frame (milestone R2)</h1>
+  <p class="lead">Anchors the 6 km model box to the SPC tornado track and computes the storm-relative inflow.</p>
+  <div class="chips">
+    <span class="chip">observation coupling</span>
+    <span class="chip">blocks: r2_r3 (r2_seed.json) · unified_moore (frame transform)</span>
+    <span class="chip acc">frozen task</span>
+  </div>
+
+  <div class="card"><h2>What this code computes</h2><p>Everything consumes committed files only: the SPC whole-track geometry and timing, the two NCEI county segments (event end time), the track-anchored KTLX velocity couplet and the observed environment wind. The module computes the frame velocity vector, the time alignment between SPC labels and the radar volume window (computed, not assumed), and the radar-anchored vortex seed rotated into the track frame and bounded by the radar-derived velocity estimate.</p></div>
+
+  <div class="card"><h2>How to run</h2><pre>no standalone CLI — runs inside the pipeline coupling blocks</pre></div>
+
+  <div class="card"><h2>Key numbers — r2_seed.json</h2>
+    <div id="metrics" class="grid"></div></div>
+
+  <div class="card"><h2>Tables</h2><div id="tables"></div></div>
+
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/r2_seed.json">r2_seed.json</a> (7413 B)</li></ul>
+    <p class="note">Protocols are immutable experimental records; a rerun reproduces
+    their numeric payloads (timing/provenance fields reflect the current run).</p></div>
+
+  <div class="card"><h2>Raw results</h2>
+    <details><summary>expand raw JSON</summary><pre id="raw"></pre></details></div>
+
+  <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
+  <a href="moving_frame.py">source moving_frame.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
+</div>
+<script type="application/json" id="data">{"milestone": "R2", "title": "Observation-anchored vortex seed and storm-relative moving frame (Moore 2013)", "status": "implemented (model side); observational half committed earlier", "inputs": {"spc_track": "empirical/data/curated/moore_spc_whole_track.csv", "ncei_segments": "empirical/data/curated/moore_ncei_segments.csv", "radar_pairs": "lab_stages/data/unified_radar_pairs.json", "sounding": "empirical/data/curated/moore_soundings.csv"}, "track_timing": {"start_utc": "2013-05-20T19:56:00Z", "start_local_label": "13:56:00", "start_local_tz_note": "SPC tz=3=CST per format specification; fixed UTC-6 interpretation", "end_utc": "2013-05-20T20:35:00Z", "duration_s": 2340.0, "spc_length_m": 22289.4144, "geometry_length_m": 21670.034148641516, "survey_speed_spc_ms": 9.52539076923077, "survey_speed_geometry_ms": 9.260698354120306, "track_bearing_deg": 72.97363511176708, "track_start_deg": {"lat": 35.284, "lon": -97.628}, "track_end_deg": {"lat": 35.341, "lon": -97.3999}, "segments_used": ["451537", "451572"]}, "time_alignment": {"spc_label_local": "13:56:00", "spc_label_tz_note": "SPC tz=3=CST per format specification; fixed UTC-6 interpretation", "tornado_start_utc": "2013-05-20T19:56:00Z", "radar_volume_start_utc": "2013-05-20T20:16:43Z", "radar_volume_end_utc": "2013-05-20T20:20:50Z", "volume_duration_s": 247.0, "tornado_to_volume_offset_s": 1243.0, "track_fraction_at_volume_start": 0.5311965811965812, "note": "offset is computed from committed records, not assumed; the volume sits ~21 min after tornado start (SPC) and ~4 min before the NCEI segment end"}, "frame_velocity": {"east_ms": 9.107894022311257, "north_ms": 2.7891460673284247, "speed_ms": 9.52539076923077, "bearing_deg": 72.97363511176708, "speed_geometry_ms": 9.260698354120306}, "frame_origin_criterion": "observed couplet midpoint; the model frame origin coincides with the radar anchor at the volume epoch", "frame_origin_deg": {"latitude": 35.321427078225106, "longitude": -97.41299755771762}, "observed_couplet": {"azimuthal_shear_s1": 0.43307248367349316, "separation_m": 107.3723262340948, "inbound_speed_ms": -21.5, "outbound_speed_ms": 25.0, "gate_to_track_distance_m": [1787.640041858202, 1682.2494122904598]}, "velocity_bound": {"default_scale_ms": 25.0, "radar_folded_peak_ms": 25.0, "bounded_velocity_scale_ms": 25.0, "nyquist_folded": false, "nyquist_limit_ms": 26.1200008392334, "caveat": "bound uses folded radial speeds; no dealiasing was applied"}, "storm_relative_wind_profile": {"observation_utc": "2013-05-20T12:00:00Z", "surface_u_storm_relative_ms": -10.339166538283665, "surface_v_storm_relative_ms": 0.5937473675008453, "bulk_shear_0_6km_storm_relative_ms": 13.740822130571361, "note": "0-6 km bulk shear of the storm-relative profile on the sounding's own levels"}, "seed_config": {"nx": 24, "ny": 24, "nz": 24, "les_enabled": true, "rotation": true, "coriolis_f_s1": 8.4302050753521e-05, "sounding_csv": "empirical/data/curated/moore_soundings.csv", "sounding_utc": "2013-05-20T12:00:00Z", "moisture": true, "ambient_wind": true, "frame_velocity_east_ms": 9.107894022311257, "frame_velocity_north_ms": 2.7891460673284247, "frame_bearing_deg": 72.97363511176708, "seed_cyclonic": true, "velocity_scale_ms": 25.0, "seed": 424242}, "acceptance": {"criterion": "model near-surface azimuthal-shear footprint overlaps the observed footprint on the common forward-operator polar grid", "status": "measured by the pipeline task r2_r3 into r3_comparison.json"}, "limitations": ["the SPC track is 22.3 km long and the box is 6 km wide: the moving frame makes the box follow the tornado, it does not widen the domain", "frame velocity is an imposed configuration parameter from the SPC timing, not an emergent model prediction (pair P3 stays comparable=false)", "the phi-seed is a reduced 3D quadrupole parameterization; its rotation into the track frame is a documented geometric choice, not a derived storm structure", "storm-relative inflow uses the Norman sounding wind at 20:16 UTC distance in space from the tornado track; no mesoscale analysis is blended in"], "run": {"steps": 24, "grid": 24, "wall_seconds": 1.0480315685272217, "final_time_s": 1.2056217548314163, "final_diagnostics": {"time_s": 1.2056217548314163, "mass_kg": 105018198394.68143, "mass_mean_density_kg_m3": 0.97239072587668, "rho_min_kg_m3": 0.8444724979377823, "rho_max_kg_m3": 1.1339364046154714, "pressure_min_pa": 67844.96806608928, "pressure_max_pa": 97016.05950353194, "temperature_min_k": 279.8804715104666, "temperature_max_k": 300.13611575904247, "speed_max_ms": 48.957465394184595, "vorticity_max_s1": 0.17581118823843112, "enstrophy_s2": 0.0005605706944712882, "vertical_vorticity_rms_s1": 0.017223724343155885, "vertical_vorticity_stretching_mean_s2": 2.2883449191277367e-07, "vortex_stretching_mean_s2": -4.497673526106387e-08, "vortex_stretching_max_s2": 0.0004009510474802822, "viscous_dissipation_w_m3": 2.002787013036742e-08, "sgs_dissipation_w_m3": 0.03596985077684868, "eddy_viscosity_mean_pa_s": 15.200058278692197, "eddy_viscosity_max_pa_s": 91.14276159259076, "rotation_enabled": true, "coriolis_f_s1": 8.4302050753521e-05, "background_atmosphere": "observed_sounding:2013-05-20T12:00:00Z", "radial_velocity_mean_ms": 0.28903080784527496, "radial_velocity_min_ms": -24.700239983780722, "vertical_velocity_temperature_covariance_k_ms": -0.03396439956169355, "temperature_anomaly_rms_k": 0.37415616723137657, "divergence_rms_s1": 0.0021662459458087345, "kinetic_energy_density_j_m3": 98.07027957109347, "total_energy_density_j_m3": 204006.68874137232, "les_enabled": true, "moisture_enabled": true, "surface_mixing_ratio_g_kg": 15.05285758524336, "mixing_ratio_min_g_kg": 2.7425117021776293, "mixing_ratio_max_g_kg": 16.94584215029263, "column_water_vapour_kg_m2": 21.601213025943032, "relative_humidity_surface_percent": 89.85446156458056, "saturation_ratio_max": 0.9814130434782611, "virtual_temperature_surface_k": 297.0655722467413, "wind_profile": {"observation_utc": "2013-05-20T12:00:00Z", "n_levels": 110, "surface_wind_speed_ms": 3.6, "surface_wind_direction_deg": 160.0, "source": "empirical/data/curated/moore_soundings.csv", "frame_velocity_east_ms": 9.107894022311257, "frame_velocity_north_ms": 2.7891460673284247}, "moisture_profile": {"observation_utc": "2013-05-20T12:00:00Z", "n_levels": 111, "surface_mixing_ratio_g_kg": 15.11, "surface_relative_humidity_percent": 89.0, "source": "empirical/data/curated/moore_soundings.csv"}, "dt_s": 0.05061901536970288, "cfl_estimate": 0.29984224420479844}, "fields_npz": "lab_stages/data/r2_moore_moist_fields.npz"}}</script>
+<script>
+function fmt(v){
+  if (typeof v === "number"){
+    if (!isFinite(v)) return String(v);
+    if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+    const a = Math.abs(v);
+    if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(4);
+    return String(parseFloat(v.toPrecision(7)));
+  }
+  if (typeof v === "boolean") return v ? "true" : "false";
+  return String(v);
+}
+function flatScalars(node, path, out, depth){
+  if (out.length >= 14 || depth > 3) return;
+  if (node === null || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)){
+    const p = path ? path + "." + k : k;
+    if (v === null) continue;
+    if (typeof v === "number" || typeof v === "boolean"){
+      if (p.toLowerCase().includes("seconds") && typeof v === "number" && v > 1e4) continue;
+      out.push([p, v]);
+    } else if (typeof v === "string" && v.length <= 60 && depth <= 1){
+      out.push([p, v]);
+    } else if (typeof v === "object" && !Array.isArray(v)){
+      flatScalars(v, p, out, depth + 1);
+    }
+  }
+}
+function esc(s){const d=document.createElement("div");d.textContent=String(s);return d.innerHTML;}
+function render(){
+  let data;
+  try { data = JSON.parse(document.getElementById("data").textContent); }
+  catch(e){ return; }
+  const m = [];
+  flatScalars(data, "", m, 0);
+  const gm = document.getElementById("metrics");
+  if (m.length){
+    gm.innerHTML = m.slice(0,14).map(([k,v]) =>
+      '<div class="metric"><div class="k">'+esc(k)+'</div><div class="v">'+esc(fmt(v))+'</div></div>').join("");
+  } else {
+    gm.innerHTML = '<div class="note">No scalar metrics in this artifact — see the raw JSON below.</div>';
+  }
+  // tables: arrays of flat objects
+  const tables = [];
+  (function find(node, path, depth){
+    if (tables.length >= 3 || depth > 3 || node === null || typeof node !== "object") return;
+    for (const [k, v] of Object.entries(node)){
+      const p = path ? path + "." + k : k;
+      if (Array.isArray(v) && v.length >= 2 && v.length <= 400 &&
+          v.every(x => x && typeof x === "object" && !Array.isArray(x))){
+        tables.push([p, v]);
+      } else if (v && typeof v === "object" && !Array.isArray(v)){
+        find(v, p, depth + 1);
+      }
+    }
+  })(data, "", 0);
+  const gt = document.getElementById("tables");
+  if (tables.length){
+    gt.innerHTML = tables.map(([p, rows]) => {
+      const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].slice(0, 6);
+      const body = rows.slice(0, 12).map(r => "<tr>" + keys.map(k => {
+        const v = r[k];
+        const cls = (typeof v === "number") ? " class='num'" : "";
+        return "<td"+cls+">"+esc(v === undefined ? "" : (typeof v === "object" ? "…" : fmt(v)))+"</td>";
+      }).join("") + "</tr>").join("");
+      return "<h3 style='font-size:13px;color:var(--dim);margin:14px 0 6px'>"+esc(p)+
+        " ("+rows.length+" rows"+(rows.length>12?", first 12":"")+")</h3>"+
+        "<table><thead><tr>"+keys.map(k=>"<th>"+esc(k)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
+    }).join("");
+  } else {
+    gt.innerHTML = '<div class="note">No tabular arrays in this artifact.</div>';
+  }
+  document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+}
+render();
+</script>
+</body>
+</html>

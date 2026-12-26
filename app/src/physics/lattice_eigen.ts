@@ -6,7 +6,7 @@
  * (m-table maxima must match the eigenvalue list; the confrontation must
  * cover the declared families).
  */
-import protocol from "../../../../tasks/lab_stages/data/lattice_eigen.json" with { type: "json" };
+import protocol from "../../../tasks/lattice_eigen/results/lattice_eigen.json" with { type: "json" };
 
 export interface EigenLabel {
   dominant_m: number;

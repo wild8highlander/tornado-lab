@@ -10,7 +10,7 @@ core, atmospheric branches, observation coupling, extension layer 2.1–2.11:
 `overview.md`, `numerics.md`, `lattice.md`, `needles.md`, `tornado.md`,
 `vortex_core.md`, `grid_lab.md`, `pi_needles.md`, `needle_model.md`,
 `needle_coupling.md`) lives in
-[`../../tasks/lab_stages/docs/`](../../tasks/lab_stages/docs/).
+the per-code READMEs of [`../../tasks/`](../../tasks/index.html).
 
 The full derivation of the corkscrew formulas (Fresnel–Serret, chirality,
 thrust ratio, Bragg sync) is in

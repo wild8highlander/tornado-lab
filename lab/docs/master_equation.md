@@ -3,7 +3,7 @@
 Модуль [`lab/master_equation.py`](../master_equation.py) аналитически
 собирает **все алгебраические функции, применённые в исторической задаче-
 ансамбле `ensemble`** — конвейер теперь заморожен в
-[`../../tasks/lab_stages/pipeline.py`](../../tasks/lab_stages/pipeline.py) —
+[`../../tasks/pipeline/pipeline.py`](../../tasks/pipeline/pipeline.py) —
 в один оператор эволюции
 `M(q; k)` и один набор функционалов-метрик. Каждая буква мастер-уравнения —
 это уже существующая функция репозитория с её точными коэффициентами; новых
@@ -47,9 +47,9 @@ q = (ρ, ρu, ρe_tot) — пять консервативных компоне�
 τ = 2(μ_mol + μ_t)·S_dev ,  μ_t = ρ(Cs Δ)²|S_dev| .
 ```
 
-`tasks/lab_stages/atmospheric_fv.py` решает сухое ядро из **пяти** компонент и прямо
+`tasks/atmospheric_fv/atmospheric_fv.py` решает сухое ядро из **пяти** компонент и прямо
 указывает «no terrain, moisture, phase changes or radiation».  Водяной пар
-не входит в `q`: влажная ветка `tasks/lab_stages/moisture.py` расширяет состояние до
+не входит в `q`: влажная ветка `tasks/moisture/moisture.py` расширяет состояние до
 `q_m = (q, ρ r_v)` (шестой трассер `ρr_v`) и подменяет неподвижный сухой фон
 наблюдаемым фоном.  Буква `𝓜` в таблице ниже относится именно к этому
 необязательному расширению, а не к ядру `atmospheric_fv.py`.
@@ -141,12 +141,12 @@ RK4-среда родителя не воспроизводится: все бы
 
 - **Водяной пар.** В ранней редакции этого документа и в строке
   `MASTER_EQUATION_SI` состояние было записано как `q = (ρ, ρu, ρe_tot, ρr_v)`.
-  Это противоречило исполняемому `tasks/lab_stages/atmospheric_fv.py`, где пять компонент
+  Это противоречило исполняемому `tasks/atmospheric_fv/atmospheric_fv.py`, где пять компонент
   `q[0..4]` и нет влаги.  Исправлено: основная форма — `q = (ρ, ρu, ρe_tot)`;
   `q_m = (q, ρr_v)` — только необязательная влажная ветка
-  `tasks/lab_stages/moisture.py`.
+  `tasks/moisture/moisture.py`.
   В приложении влага не используется как физическая зависимость.
-- **Осевая завихренность.** `tasks/lab_stages/tornado_state.py` и
+- **Осевая завихренность.** `tasks/tornado_state/tornado_state.py` и
   `lab/master_equation.py`
   теперь используют точную `ζ(0) = 2√e·u_max/rc`; старая `2·u_max/rc`
   доступна как `core_vorticity_legacy` / `design_core_vorticity_legacy` и

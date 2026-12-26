@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornado Lab · tasks/needles</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#c9d1d9;--dim:#8b949e;
+--acc:#f0883e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.crumb{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 6px;color:#e6edf3}
+.lead{color:var(--dim);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:3px 12px;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.chip.acc{color:var(--acc);border-color:#6e3b17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;
+color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric .k{color:var(--dim);font-size:12px;word-break:break-word}
+.metric .v{font-family:var(--mono);font-size:16px;color:#e6edf3;word-break:break-all;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+th{color:var(--dim);font-weight:600;background:var(--bg)}
+td.num{font-family:var(--mono)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;color:#e6edf3}
+details summary{cursor:pointer;color:var(--dim)}
+.files{columns:2;gap:24px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.files li{margin-bottom:4px;break-inside:avoid}
+footer{color:var(--dim);font-size:13px;margin-top:26px}
+.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">tasks/ catalog</a> / needles</div>
+  <h1>needles.py — needle antenna: grid runs and aperture ladder (2.3b)</h1>
+  <p class="lead">Single-grid needle runs plus the aperture ladder: how needle signatures scale with the grid.</p>
+  <div class="chips">
+    <span class="chip">needle layer</span>
+    <span class="chip">blocks: needles (2.3b) · needle_preflight</span>
+    <span class="chip acc">frozen task</span>
+  </div>
+
+  <div class="card"><h2>What this code computes</h2><p>Couples the needle model to the atmospheric FV branch (trilinear weights), runs the single-grid needle experiment and the aperture ladder (12/24): aperture significance statistics, preflight checks and the bias/aperture verdicts. Arrays are archived as npz next to the protocols.</p></div>
+
+  <div class="card"><h2>How to run</h2><pre>python tasks/pipeline/pipeline.py --only needles</pre></div>
+
+  <div class="card"><h2>Key numbers — needles.json</h2>
+    <div id="metrics" class="grid"></div></div>
+
+  <div class="card"><h2>Tables</h2><div id="tables"></div></div>
+
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/needle_ladder.json">needle_ladder.json</a> (31736 B)</li><li><a href="results/needle_preflight.json">needle_preflight.json</a> (831 B)</li><li><a href="results/needles.json">needles.json</a> (13403 B)</li></ul>
+    <p class="note">Protocols are immutable experimental records; a rerun reproduces
+    their numeric payloads (timing/provenance fields reflect the current run).</p></div>
+
+  <div class="card"><h2>Raw results</h2>
+    <details><summary>expand raw JSON</summary><pre id="raw"></pre></details></div>
+
+  <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
+  <a href="needles.py">source needles.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
+</div>
+<script type="application/json" id="data">{"block": "needles", "title": "Needle antenna lattice along the vortex trunk", "status": "diagnostic/anchoring layer (invented construct, documented)", "geometry": {"torus_thickness": "pi/1200", "torus_length": "pi/30", "radius_m": 2.4999999999999996, "length_m": 50.0, "count": 60, "axis_xy_m": [0.0, 0.0], "aperture_note": "the aperture weight matrix W_ap is in the loop; point readout kept for comparison"}, "aperture": {"quadrature": {"rings": 3, "azimuths": 6, "length_slabs": 4}, "points_per_needle": 72, "matrix_shape": [60, 13824], "matrix_nnz": 568, "row_sum_max_error": 2.220446049250313e-16, "radius_m": 2.4999999999999996, "length_m": 50.0}, "run": {"grid": 24, "steps": 24, "final_time_s": 1.2056217548314163, "wall_seconds": 2.519198417663574}, "trunk_start": {"needles_with_core": 60, "tilt_deg": 0.9546119116174739, "wander_max_m": 413.7814314187616, "wander_mean_m": 259.8436839731589, "centerline": [[53.77092179892176, 134.98593210029858], [38.96933808407577, 85.43686725996027], [38.96933808407577, 85.43686725996027], [38.96933808407577, 85.43686725996027], [26.319990593675932, 33.016003201909754], [26.319990593675932, 33.016003201909754], [15.329406030048247, -21.076058654039574], [15.329406030048247, -21.076058654039574], [15.329406030048247, -21.076058654039574], [5.875881474007644, -78.30466043009987], [5.875881474007644, -78.30466043009987], [-1.3345908975995, -133.45319587928512], [-1.3345908975995, -133.45319587928512], [-1.3345908975995, -133.45319587928512], [-7.449103846158228, -191.39434492992712], [-7.449103846158228, -191.39434492992712], [-12.242057177981202, -250.3928219813364], [-12.242057177981202, -250.3928219813364], [-12.242057177981202, -250.3928219813364], [-16.34594662634855, -309.67276187330424], [-16.34594662634855, -309.67276187330424], [-14.275679956598738, -374.6719024181702], [-14.275679956598738, -374.6719024181702], [-14.275679956598738, -374.6719024181702], [2.0851262640405093, -413.77617770410893], [2.0851262640405093, -413.77617770410893], [38.915168246674504, -391.76556385530125], [38.915168246674504, -391.76556385530125], [38.915168246674504, -391.76556385530125], [110.02984838970963, -258.5098899296872], [110.02984838970963, -258.5098899296872], [191.36308317645984, -33.52585865341609], [191.36308317645984, -33.52585865341609], [191.36308317645984, -33.52585865341609], [238.6096426021192, 209.30843118055802], [238.6096426021192, 209.30843118055802], [236.40808057290516, 325.42275403438595], [236.40808057290516, 325.42275403438595], [236.40808057290516, 325.42275403438595], [216.10655554504245, 345.3229880574038], [216.10655554504245, 345.3229880574038], [192.70900444236636, 347.1020503088801], [192.70900444236636, 347.1020503088801], [192.70900444236636, 347.1020503088801], [170.16321739413502, 337.892944191393], [170.16321739413502, 337.892944191393], [148.79114648362835, 319.8746248793446], [148.79114648362835, 319.8746248793446], [148.79114648362835, 319.8746248793446], [127.17504521220927, 293.779681029372], [127.17504521220927, 293.779681029372], [106.9288532359399, 261.2920355441963], [106.9288532359399, 261.2920355441963], [106.9288532359399, 261.2920355441963], [88.0224172960936, 224.77039735285206], [88.0224172960936, 224.77039735285206], [70.05797220177537, 181.3640711132856], [70.05797220177537, 181.3640711132856], [70.05797220177537, 181.3640711132856], [70.05797220177537, 181.3640711132856]], "z_points_m": [25.0, 75.0, 125.0, 175.0, 225.0, 275.0, 325.0, 375.0, 425.0, 475.0, 525.0, 575.0, 625.0, 675.0, 725.0, 775.0, 825.0, 875.0, 925.0, 975.0, 1025.0, 1075.0, 1125.0, 1175.0, 1225.0, 1275.0, 1325.0, 1375.0, 1425.0, 1475.0, 1525.0, 1575.0, 1625.0, 1675.0, 1725.0, 1775.0, 1825.0, 1875.0, 1925.0, 1975.0, 2025.0, 2075.0, 2125.0, 2175.0, 2225.0, 2275.0, 2325.0, 2375.0, 2425.0, 2475.0, 2525.0, 2575.0, 2625.0, 2675.0, 2725.0, 2775.0, 2825.0, 2875.0, 2925.0, 2975.0], "axis_xy_m": [0.0, 0.0]}, "trunk_end": {"needles_with_core": 60, "tilt_deg": 0.9701228905280742, "wander_max_m": 405.6301546906008, "wander_mean_m": 251.74567653133857, "centerline": [[50.105716234761054, 149.04331952602772], [38.636825163054624, 100.08122983585176], [38.636825163054624, 100.08122983585176], [38.636825163054624, 100.08122983585176], [27.992634944584456, 55.81264755420156], [27.992634944584456, 55.81264755420156], [19.237361856626784, 4.486595937872094], [19.237361856626784, 4.486595937872094], [19.237361856626784, 4.486595937872094], [11.963680751755433, -51.9614432225326], [11.963680751755433, -51.9614432225326], [4.464781497038383, -106.03250684794494], [4.464781497038383, -106.03250684794494], [4.464781497038383, -106.03250684794494], [-2.402207511811679, -163.27204685845558], [-2.402207511811679, -163.27204685845558], [-8.677719014123252, -219.90169411049197], [-8.677719014123252, -219.90169411049197], [-8.677719014123252, -219.90169411049197], [-14.725676681911294, -275.2551936228707], [-14.725676681911294, -275.2551936228707], [-13.704507156585676, -337.3895096722826], [-13.704507156585676, -337.3895096722826], [-13.704507156585676, -337.3895096722826], [2.932386835174414, -375.7129747898799], [2.932386835174414, -375.7129747898799], [41.64524371301248, -358.34677502092205], [41.64524371301248, -358.34677502092205], [41.64524371301248, -358.34677502092205], [115.01529119196562, -240.00106331127532], [115.01529119196562, -240.00106331127532], [196.7019323503529, -31.6928558605845], [196.7019323503529, -31.6928558605845], [196.7019323503529, -31.6928558605845], [241.85786230718017, 203.2243424551955], [241.85786230718017, 203.2243424551955], [237.25827187409897, 320.36237645108685], [237.25827187409897, 320.36237645108685], [237.25827187409897, 320.36237645108685], [215.5866180102524, 343.5960310149439], [215.5866180102524, 343.5960310149439], [191.39739325661873, 347.50613186296636], [191.39739325661873, 347.50613186296636], [191.39739325661873, 347.50613186296636], [168.91661218737218, 339.6080937132525], [168.91661218737218, 339.6080937132525], [148.5084032844784, 322.77678253514915], [148.5084032844784, 322.77678253514915], [148.5084032844784, 322.77678253514915], [128.4117755918869, 298.38609544518727], [128.4117755918869, 298.38609544518727], [109.55695455712929, 267.9415786996992], [109.55695455712929, 267.9415786996992], [109.55695455712929, 267.9415786996992], [91.76368111717406, 234.24133635908493], [91.76368111717406, 234.24133635908493], [73.58492063634002, 193.13525605434154], [73.58492063634002, 193.13525605434154], [73.58492063634002, 193.13525605434154], [73.58492063634002, 193.13525605434154]], "z_points_m": [25.0, 75.0, 125.0, 175.0, 225.0, 275.0, 325.0, 375.0, 425.0, 475.0, 525.0, 575.0, 625.0, 675.0, 725.0, 775.0, 825.0, 875.0, 925.0, 975.0, 1025.0, 1075.0, 1125.0, 1175.0, 1225.0, 1275.0, 1325.0, 1375.0, 1425.0, 1475.0, 1525.0, 1575.0, 1625.0, 1675.0, 1725.0, 1775.0, 1825.0, 1875.0, 1925.0, 1975.0, 2025.0, 2075.0, 2125.0, 2175.0, 2225.0, 2275.0, 2325.0, 2375.0, 2425.0, 2475.0, 2525.0, 2575.0, 2625.0, 2675.0, 2725.0, 2775.0, 2825.0, 2875.0, 2925.0, 2975.0], "axis_xy_m": [0.0, 0.0]}, "wander_m": {"start": 413.7814314187616, "end": 405.6301546906008}, "tilt_deg": {"start": 0.9546119116174739, "end": 0.9701228905280742}, "needle_signal_rms": {"wz_point_end": 0.09081033922287984, "wz_aperture_end": 0.09079575240991651, "w_point_max_end": 8.390099043773155, "w_aperture_max_end": 8.381346084448118}, "aperture_bias_max": {"start": {"u": 0.07168320421135022, "v": 0.10601324470026785, "w": 0.0646926793636613, "wz": 0.0006162351489422957}, "end": {"u": 0.06394961363123208, "v": 0.10171747303255785, "w": 0.02382442624995562, "wz": 0.0005613883740109293}}, "aperture_bias_wz_interior": {"note": "needles 6..53, clear of the clamped ground/top needles", "start": 0.00022571370230833887, "end": 0.00017960798559651936}, "aperture_verdict": "aperture resolved at grid 24: interior-trunk bias 2.0e-03 of the signal rms (the antenna averages over its 50 m body)", "antenna_matrix": {"computed": true, "shape": [180, 180], "assembly_seconds": 1.0630390644073486, "eigenvalue_min": -1.2377453519722625, "eigenvalue_max": 0.03262610738934266, "frobenius_norm": 4.915134755709438, "sampler": "aperture weight matrix"}, "feedback_diagnostic": {"gain": 0.0, "force_max_n_m3": 0.0, "applied": false, "note": "the recentring force is reported only; it is never applied inside the verified dynamics"}, "inputs": {"sounding": "empirical/data/curated/moore_soundings.csv", "radar_pairs": "lab_stages/data/unified_radar_pairs.json", "spc_track": "empirical/data/curated/moore_spc_whole_track.csv"}}</script>
+<script>
+function fmt(v){
+  if (typeof v === "number"){
+    if (!isFinite(v)) return String(v);
+    if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+    const a = Math.abs(v);
+    if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(4);
+    return String(parseFloat(v.toPrecision(7)));
+  }
+  if (typeof v === "boolean") return v ? "true" : "false";
+  return String(v);
+}
+function flatScalars(node, path, out, depth){
+  if (out.length >= 14 || depth > 3) return;
+  if (node === null || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)){
+    const p = path ? path + "." + k : k;
+    if (v === null) continue;
+    if (typeof v === "number" || typeof v === "boolean"){
+      if (p.toLowerCase().includes("seconds") && typeof v === "number" && v > 1e4) continue;
+      out.push([p, v]);
+    } else if (typeof v === "string" && v.length <= 60 && depth <= 1){
+      out.push([p, v]);
+    } else if (typeof v === "object" && !Array.isArray(v)){
+      flatScalars(v, p, out, depth + 1);
+    }
+  }
+}
+function esc(s){const d=document.createElement("div");d.textContent=String(s);return d.innerHTML;}
+function render(){
+  let data;
+  try { data = JSON.parse(document.getElementById("data").textContent); }
+  catch(e){ return; }
+  const m = [];
+  flatScalars(data, "", m, 0);
+  const gm = document.getElementById("metrics");
+  if (m.length){
+    gm.innerHTML = m.slice(0,14).map(([k,v]) =>
+      '<div class="metric"><div class="k">'+esc(k)+'</div><div class="v">'+esc(fmt(v))+'</div></div>').join("");
+  } else {
+    gm.innerHTML = '<div class="note">No scalar metrics in this artifact — see the raw JSON below.</div>';
+  }
+  // tables: arrays of flat objects
+  const tables = [];
+  (function find(node, path, depth){
+    if (tables.length >= 3 || depth > 3 || node === null || typeof node !== "object") return;
+    for (const [k, v] of Object.entries(node)){
+      const p = path ? path + "." + k : k;
+      if (Array.isArray(v) && v.length >= 2 && v.length <= 400 &&
+          v.every(x => x && typeof x === "object" && !Array.isArray(x))){
+        tables.push([p, v]);
+      } else if (v && typeof v === "object" && !Array.isArray(v)){
+        find(v, p, depth + 1);
+      }
+    }
+  })(data, "", 0);
+  const gt = document.getElementById("tables");
+  if (tables.length){
+    gt.innerHTML = tables.map(([p, rows]) => {
+      const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].slice(0, 6);
+      const body = rows.slice(0, 12).map(r => "<tr>" + keys.map(k => {
+        const v = r[k];
+        const cls = (typeof v === "number") ? " class='num'" : "";
+        return "<td"+cls+">"+esc(v === undefined ? "" : (typeof v === "object" ? "…" : fmt(v)))+"</td>";
+      }).join("") + "</tr>").join("");
+      return "<h3 style='font-size:13px;color:var(--dim);margin:14px 0 6px'>"+esc(p)+
+        " ("+rows.length+" rows"+(rows.length>12?", first 12":"")+")</h3>"+
+        "<table><thead><tr>"+keys.map(k=>"<th>"+esc(k)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
+    }).join("");
+  } else {
+    gt.innerHTML = '<div class="note">No tabular arrays in this artifact.</div>';
+  }
+  document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+}
+render();
+</script>
+</body>
+</html>

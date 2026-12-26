@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tornado Lab · tasks/needle_model</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#21262d;--fg:#c9d1d9;--dim:#8b949e;
+--acc:#f0883e;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:15px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.crumb{color:var(--dim);font-family:var(--mono);font-size:13px;margin-bottom:14px}
+h1{font-size:24px;margin:0 0 6px;color:#e6edf3}
+.lead{color:var(--dim);margin:0 0 14px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:3px 12px;font-size:12.5px;color:var(--dim);font-family:var(--mono)}
+.chip.acc{color:var(--acc);border-color:#6e3b17}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;
+color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.metric .k{color:var(--dim);font-size:12px;word-break:break-word}
+.metric .v{font-family:var(--mono);font-size:16px;color:#e6edf3;word-break:break-all;margin-top:2px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+th{color:var(--dim);font-weight:600;background:var(--bg)}
+td.num{font-family:var(--mono)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;overflow:auto;font-family:var(--mono);font-size:13px;color:#e6edf3}
+details summary{cursor:pointer;color:var(--dim)}
+.files{columns:2;gap:24px;font-family:var(--mono);font-size:13px;color:var(--dim)}
+.files li{margin-bottom:4px;break-inside:avoid}
+footer{color:var(--dim);font-size:13px;margin-top:26px}
+.note{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb"><a href="../index.html">tasks/ catalog</a> / needle_model</div>
+  <h1>needle_model.py — reduced-order vortex-filament model</h1>
+  <p class="lead">Three coexisting needle classes as regularized Biot–Savart filaments (dimensionless research model).</p>
+  <div class="chips">
+    <span class="chip">needle layer</span>
+    <span class="chip">blocks: needle_ensemble (2.3a) · needles (2.3b) · needle_derivation (2.3c)</span>
+    <span class="chip acc">frozen task</span>
+  </div>
+
+  <div class="card"><h2>What this code computes</h2><p>A Lagrangian regularized Biot–Savart research model for three needle classes (axial, transverse, Kelvin-modulated loops): NeedleConfig geometry, circulation parameters, filament/loop discretisation and the velocity-field machinery the needle blocks consume. Dimensionless unless an explicit SI mapping is supplied — explicitly not a replacement for the Navier–Stokes solvers.</p></div>
+
+  <div class="card"><h2>How to run</h2><pre>no standalone CLI — consumed by the needle blocks</pre></div>
+
+  <div class="card"><h2>Key numbers — needle_ensemble.json</h2>
+    <div id="metrics" class="grid"></div></div>
+
+  <div class="card"><h2>Tables</h2><div id="tables"></div></div>
+
+  <div class="card"><h2>Committed artifacts (results/)</h2><ul class="files"><li><a href="results/needle_ensemble.json">needle_ensemble.json</a> (15719 B)</li></ul>
+    <p class="note">Protocols are immutable experimental records; a rerun reproduces
+    their numeric payloads (timing/provenance fields reflect the current run).</p></div>
+
+  <div class="card"><h2>Raw results</h2>
+    <details><summary>expand raw JSON</summary><pre id="raw"></pre></details></div>
+
+  <footer><a href="README.md">README</a> · <a href="../index.html">tasks/ catalog</a> ·
+  <a href="needle_model.py">source needle_model.py</a> · <a href="../../lab/README.md">lab/ — master formula</a></footer>
+</div>
+<script type="application/json" id="data">{"block": "needle_ensemble", "title": "Mixed vortex-needle ensemble", "config": {"box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "viscosity": 2e-06, "axial_count_per_class": 6, "points_per_loop": 64, "kelvin_points": 768}, "scenarios": [{"scenario": "balanced", "mix": {"filament": 1.0, "subvortex": 1.0, "kelvin": 1.0}, "dt": 0.001, "before": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121679666434, "max_induced_speed": 0.005298518268712832, "classes": {"filament": {"count": 6, "circulation_sum": 0.0006000000000000001, "total_arclength": 1.305905849913553, "mean_arclength": 0.21765097498559216, "max_curvature": 763.9437268621995, "max_induced_speed": 0.04648115003198395}, "subvortex": {"count": 6, "circulation_sum": 0.00048000000000000007, "total_arclength": 0.6280662313909506, "mean_arclength": 0.10467770523182511, "max_curvature": 60.000000000552404, "max_induced_speed": 0.010022884112802298}, "kelvin": {"count": 1, "circulation_sum": 0.0001, "total_arclength": 6.302149598361931, "mean_arclength": 6.302149598361931, "max_curvature": 4.590767989495142, "max_induced_speed": 0.0005651834702132396}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "after_one_rk2_step": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121711063566, "max_induced_speed": 0.005298515305603429, "classes": {"filament": {"count": 6, "circulation_sum": 0.0006000000000000001, "total_arclength": 1.3059058813188573, "mean_arclength": 0.21765098021980953, "max_curvature": 763.9442500253122, "max_induced_speed": 0.046481148583129794}, "subvortex": {"count": 6, "circulation_sum": 0.00048000000000000007, "total_arclength": 0.628066231382778, "mean_arclength": 0.10467770523046299, "max_curvature": 60.00000417989602, "max_induced_speed": 0.010022883625997958}, "kelvin": {"count": 1, "circulation_sum": 0.0001, "total_arclength": 6.302149598361931, "mean_arclength": 6.302149598361931, "max_curvature": 4.590768036283748, "max_induced_speed": 0.0005651834488109318}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589}, {"scenario": "filament_dominant", "mix": {"filament": 1.8, "subvortex": 0.8, "kelvin": 0.7}, "dt": 0.001, "before": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121679666434, "max_induced_speed": 0.009525717666420663, "classes": {"filament": {"count": 6, "circulation_sum": 0.00108, "total_arclength": 1.305905849913553, "mean_arclength": 0.21765097498559216, "max_curvature": 763.9437268621995, "max_induced_speed": 0.08355258831912908}, "subvortex": {"count": 6, "circulation_sum": 0.00038400000000000006, "total_arclength": 0.6280662313909506, "mean_arclength": 0.10467770523182511, "max_curvature": 60.000000000552404, "max_induced_speed": 0.008018255725138106}, "kelvin": {"count": 1, "circulation_sum": 7e-05, "total_arclength": 6.302149598361931, "mean_arclength": 6.302149598361931, "max_curvature": 4.590767989495142, "max_induced_speed": 0.00039562795230703863}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "after_one_rk2_step": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121781412262, "max_induced_speed": 0.009525700367127486, "classes": {"filament": {"count": 6, "circulation_sum": 0.00108, "total_arclength": 1.3059059516752378, "mean_arclength": 0.21765099194587292, "max_curvature": 763.945421857644, "max_induced_speed": 0.08355257987711703}, "subvortex": {"count": 6, "circulation_sum": 0.00038400000000000006, "total_arclength": 0.6280662313750927, "mean_arclength": 0.10467770522918211, "max_curvature": 60.00000294850036, "max_induced_speed": 0.008018255238292993}, "kelvin": {"count": 1, "circulation_sum": 7e-05, "total_arclength": 6.302149598361931, "mean_arclength": 6.302149598361931, "max_curvature": 4.590768073687488, "max_induced_speed": 0.000395627935188111}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589}, {"scenario": "subvortex_dominant", "mix": {"filament": 0.8, "subvortex": 1.8, "kelvin": 0.7}, "dt": 0.001, "before": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121679666434, "max_induced_speed": 0.004237767535524862, "classes": {"filament": {"count": 6, "circulation_sum": 0.00048000000000000007, "total_arclength": 1.305905849913553, "mean_arclength": 0.21765097498559216, "max_curvature": 763.9437268621995, "max_induced_speed": 0.037174650850619086}, "subvortex": {"count": 6, "circulation_sum": 0.000864, "total_arclength": 0.6280662313909506, "mean_arclength": 0.10467770523182511, "max_curvature": 60.000000000552404, "max_induced_speed": 0.01804063407567428}, "kelvin": {"count": 1, "circulation_sum": 7e-05, "total_arclength": 6.302149598361931, "mean_arclength": 6.302149598361931, "max_curvature": 4.590767989495142, "max_induced_speed": 0.0003956231740826119}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "after_one_rk2_step": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121699753461, "max_induced_speed": 0.00423776602418331, "classes": {"filament": {"count": 6, "circulation_sum": 0.00048000000000000007, "total_arclength": 1.3059058700089563, "mean_arclength": 0.21765097833482602, "max_curvature": 763.9440617052924, "max_induced_speed": 0.03717465011092438}, "subvortex": {"count": 6, "circulation_sum": 0.000864, "total_arclength": 0.6280662313825743, "mean_arclength": 0.10467770523042903, "max_curvature": 60.00000324593279, "max_induced_speed": 0.018040633910146257}, "kelvin": {"count": 1, "circulation_sum": 7e-05, "total_arclength": 6.30214959836193, "mean_arclength": 6.30214959836193, "max_curvature": 4.5907680269319915, "max_induced_speed": 0.0003956231355638786}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589}, {"scenario": "wave_dominant", "mix": {"filament": 0.8, "subvortex": 0.7, "kelvin": 1.8}, "dt": 0.001, "before": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121679666434, "max_induced_speed": 0.0042493657177201044, "classes": {"filament": {"count": 6, "circulation_sum": 0.00048000000000000007, "total_arclength": 1.305905849913553, "mean_arclength": 0.21765097498559216, "max_curvature": 763.9437268621995, "max_induced_speed": 0.037288041999546155}, "subvortex": {"count": 6, "circulation_sum": 0.000336, "total_arclength": 0.6280662313909506, "mean_arclength": 0.10467770523182511, "max_curvature": 60.000000000552404, "max_induced_speed": 0.007017414833790888}, "kelvin": {"count": 1, "circulation_sum": 0.00018, "total_arclength": 6.302149598361931, "mean_arclength": 6.302149598361931, "max_curvature": 4.590767989495142, "max_induced_speed": 0.0010173355215617427}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "after_one_rk2_step": {"model": "regularized_biot_savart_vortex_filament", "units": "dimensionless", "box_length": 6.283185307179586, "transverse_diameter": 0.002617993877991494, "needle_length": 0.10471975511965977, "core_radius": 0.001308996938995747, "length_to_diameter": 40.0, "filament_count": 13, "total_arclength": 8.236121699760831, "max_induced_speed": 0.004249364199586714, "classes": {"filament": {"count": 6, "circulation_sum": 0.00048000000000000007, "total_arclength": 1.3059058700127382, "mean_arclength": 0.21765097833545635, "max_curvature": 763.9440616910509, "max_induced_speed": 0.03728804125583793}, "subvortex": {"count": 6, "circulation_sum": 0.000336, "total_arclength": 0.6280662313861631, "mean_arclength": 0.1046777052310272, "max_curvature": 60.000003943983856, "max_induced_speed": 0.007017414251401113}, "kelvin": {"count": 1, "circulation_sum": 0.00018, "total_arclength": 6.30214959836193, "mean_arclength": 6.30214959836193, "max_curvature": 4.590768026910027, "max_induced_speed": 0.0010173355065756773}}, "limitations": ["not a 3-D Navier-Stokes or atmospheric-FV solution", "regularized Biot-Savart law with nearest-image periodic geometry", "no reconnection, stretching closure, buoyancy, moisture or radar assimilation", "stabilization is a hypothesis; this model does not assume or prove it"]}, "core_radius_after_viscous_diffusion_at_dt": 0.001312049155443589}], "interpretation": "All scenarios contain all three classes; mix changes relative circulation only."}</script>
+<script>
+function fmt(v){
+  if (typeof v === "number"){
+    if (!isFinite(v)) return String(v);
+    if (Number.isInteger(v) && Math.abs(v) < 1e15) return String(v);
+    const a = Math.abs(v);
+    if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(4);
+    return String(parseFloat(v.toPrecision(7)));
+  }
+  if (typeof v === "boolean") return v ? "true" : "false";
+  return String(v);
+}
+function flatScalars(node, path, out, depth){
+  if (out.length >= 14 || depth > 3) return;
+  if (node === null || typeof node !== "object") return;
+  for (const [k, v] of Object.entries(node)){
+    const p = path ? path + "." + k : k;
+    if (v === null) continue;
+    if (typeof v === "number" || typeof v === "boolean"){
+      if (p.toLowerCase().includes("seconds") && typeof v === "number" && v > 1e4) continue;
+      out.push([p, v]);
+    } else if (typeof v === "string" && v.length <= 60 && depth <= 1){
+      out.push([p, v]);
+    } else if (typeof v === "object" && !Array.isArray(v)){
+      flatScalars(v, p, out, depth + 1);
+    }
+  }
+}
+function esc(s){const d=document.createElement("div");d.textContent=String(s);return d.innerHTML;}
+function render(){
+  let data;
+  try { data = JSON.parse(document.getElementById("data").textContent); }
+  catch(e){ return; }
+  const m = [];
+  flatScalars(data, "", m, 0);
+  const gm = document.getElementById("metrics");
+  if (m.length){
+    gm.innerHTML = m.slice(0,14).map(([k,v]) =>
+      '<div class="metric"><div class="k">'+esc(k)+'</div><div class="v">'+esc(fmt(v))+'</div></div>').join("");
+  } else {
+    gm.innerHTML = '<div class="note">No scalar metrics in this artifact — see the raw JSON below.</div>';
+  }
+  // tables: arrays of flat objects
+  const tables = [];
+  (function find(node, path, depth){
+    if (tables.length >= 3 || depth > 3 || node === null || typeof node !== "object") return;
+    for (const [k, v] of Object.entries(node)){
+      const p = path ? path + "." + k : k;
+      if (Array.isArray(v) && v.length >= 2 && v.length <= 400 &&
+          v.every(x => x && typeof x === "object" && !Array.isArray(x))){
+        tables.push([p, v]);
+      } else if (v && typeof v === "object" && !Array.isArray(v)){
+        find(v, p, depth + 1);
+      }
+    }
+  })(data, "", 0);
+  const gt = document.getElementById("tables");
+  if (tables.length){
+    gt.innerHTML = tables.map(([p, rows]) => {
+      const keys = [...new Set(rows.flatMap(r => Object.keys(r)))].slice(0, 6);
+      const body = rows.slice(0, 12).map(r => "<tr>" + keys.map(k => {
+        const v = r[k];
+        const cls = (typeof v === "number") ? " class='num'" : "";
+        return "<td"+cls+">"+esc(v === undefined ? "" : (typeof v === "object" ? "…" : fmt(v)))+"</td>";
+      }).join("") + "</tr>").join("");
+      return "<h3 style='font-size:13px;color:var(--dim);margin:14px 0 6px'>"+esc(p)+
+        " ("+rows.length+" rows"+(rows.length>12?", first 12":"")+")</h3>"+
+        "<table><thead><tr>"+keys.map(k=>"<th>"+esc(k)+"</th>").join("")+"</tr></thead><tbody>"+body+"</tbody></table>";
+    }).join("");
+  } else {
+    gt.innerHTML = '<div class="note">No tabular arrays in this artifact.</div>';
+  }
+  document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+}
+render();
+</script>
+</body>
+</html>

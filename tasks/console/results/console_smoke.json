@@ -1,0 +1,73 @@
+{
+  "title": "HTTP console — smoke run (zero-framework server, four branches)",
+  "producer": "tasks/console/app.py",
+  "inputs": {
+    "host": "127.0.0.1",
+    "port": 8123
+  },
+  "results": {
+    "checks": [
+      {
+        "route": "GET /api/health",
+        "status": 200,
+        "body": {
+          "ok": true,
+          "solver": "numpy-unified",
+          "branch": "ns",
+          "branches": [
+            "ns",
+            "boussinesq",
+            "compressible",
+            "atmospheric_fv"
+          ]
+        }
+      },
+      {
+        "route": "GET / (console UI)",
+        "status": 200,
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 11970
+      },
+      {
+        "route": "GET /static/styles.css",
+        "status": 200,
+        "content_type": "text/css; charset=utf-8",
+        "bytes": 12552
+      },
+      {
+        "route": "GET /api/state",
+        "status": 200,
+        "branch": "ns",
+        "keys": [
+          "branch",
+          "config",
+          "fibonacci",
+          "fields",
+          "geometry",
+          "history",
+          "metrics",
+          "particles",
+          "scheme"
+        ]
+      },
+      {
+        "route": "POST /api/reset (branch=ns)",
+        "status": 200
+      },
+      {
+        "route": "GET /api/export.json",
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "bytes": 1662
+      }
+    ],
+    "all_ok": true
+  },
+  "generated_at_utc": "2026-12-25T21:31:15Z",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.1.3",
+    "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+    "kind": "demo run on committed repository inputs"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Observed-moisture SI finite volume — demo run",
+  "producer": "tasks/moisture/moisture.py",
+  "inputs": {
+    "config": {
+      "moisture": true,
+      "nx": 16,
+      "ny": 16,
+      "nz": 16,
+      "lx_m": 6000.0,
+      "ly_m": 6000.0,
+      "lz_m": 3000.0,
+      "sounding_csv": "/home/z/my-project/repo-user/empirical/data/curated/moore_soundings.csv",
+      "sounding_utc": "2013-05-20T12:00:00Z"
+    }
+  },
+  "results": {
+    "stable_dt_s": 0.07511535106552007,
+    "steps": 3,
+    "vapour_tracer_total_before": 29.57132117092717,
+    "vapour_tracer_total_after": 29.57128387800431,
+    "tracer_relative_change": 1.2611179137465572e-06,
+    "observed_r_v_lowest_level_g_kg": 0.015054690721649486,
+    "observed_r_v_top_level_g_kg": 0.002783445340501792,
+    "r_v_profile_levels": 16,
+    "wall_seconds": 0.176
+  },
+  "generated_at_utc": "2026-12-25T21:31:13Z",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.1.3",
+    "platform": "Linux-5.10.134-013.16.2.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+    "kind": "demo run on committed repository inputs"
+  }
+}

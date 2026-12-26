@@ -12,7 +12,7 @@ import { eigen, mTableConsistent, maxResidual, declaredFamilies } from "./lattic
 
 const here = dirname(fileURLToPath(import.meta.url));
 // the protocol file must be exactly the committed one
-const protocolPath = join(here, "..", "..", "..", "..", "tasks", "lab_stages", "data", "lattice_eigen.json");
+const protocolPath = join(here, "..", "..", "..", "tasks", "lattice_eigen", "results", "lattice_eigen.json");
 const committed = JSON.parse(readFileSync(protocolPath, "utf8"));
 
 assert.equal(eigen.block, "lattice_eigen");
@@ -28,7 +28,7 @@ assert.ok(maxResidual(eigen.tornado_spectrum) < 1e-7, "ARPACK residuals are mach
 
 // 2. the abscissa matches the committed 2.6a protocol at the same design
 const tornadoState = JSON.parse(
-  readFileSync(join(here, "..", "..", "..", "..", "lab", "data", "tornado_state.json"), "utf8"));
+  readFileSync(join(here, "..", "..", "..", "lab", "data", "tornado_state.json"), "utf8"));
 assert.ok(
   Math.abs(eigen.tornado_spectrum.growth_rate_max_s1
     - tornadoState.linear_spectrum.growth_rate_max_s1) < 1e-6,
@@ -40,7 +40,7 @@ assert.ok(
 const fams = declaredFamilies();
 assert.equal(fams.length, 3);
 const control = JSON.parse(
-  readFileSync(join(here, "..", "..", "..", "..", "lab", "data", "vortex_core.json"), "utf8"));
+  readFileSync(join(here, "..", "..", "..", "lab", "data", "vortex_core.json"), "utf8"));
 for (const f of fams) {
   assert.equal(f.closure, control.scenarios.control.growth_rates[String(f.m)]);
   if (f.lattice !== null && f.closure !== null) {

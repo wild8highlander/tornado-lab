@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { runExperiment, modalGrowthRates, VortexProfile } from "./vortex_core.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const protocolPath = join(here, "..", "..", "..", "..", "lab", "data", "vortex_core.json");
+const protocolPath = join(here, "..", "..", "..", "lab", "data", "vortex_core.json");
 const protocol = JSON.parse(readFileSync(protocolPath, "utf8"));
 
 // 1. profile reports (Rayleigh diagnostics) must match the Python run

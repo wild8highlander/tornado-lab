@@ -4,7 +4,7 @@ Immutable experimental records. Every file here is reproduced **byte-identically
 by a committed CLI (`python -m lab.two_cylinder`, `python -m lab.master_equation`):
 same serializer, same values, no run-to-run drift. Nothing else is stored in
 this folder — the rest of the ensemble's committed protocols live in
-[`../../tasks/lab_stages/data/`](../../tasks/lab_stages/data/).
+the owning `tasks/<code>/results/` folders (see [`../../tasks/README.md`](../../tasks/README.md)).
 
 | File | Written by | Contents |
 |---|---|---|
@@ -18,7 +18,7 @@ this folder — the rest of the ensemble's committed protocols live in
 
 Generated Markdown report companions of the legacy blocks (e.g.
 `pi_antenna_report.md`) live with their producers in
-[`../../tasks/lab_stages/data/`](../../tasks/lab_stages/data/) and are
+the owning `tasks/<code>/results/` folders (see [`../../tasks/README.md`](../../tasks/README.md)) and are
 gitignored there.
 
 Verify the seal: `sha256sum -c SHA256SUMS.txt` from the repository root.
