@@ -25,7 +25,7 @@ import {
   fmtInt,
 } from "../ui/kit";
 
-export type Mode = "field" | "cinema" | "corkscrew" | "certificate";
+export type Mode = "field" | "chase" | "cinema" | "corkscrew" | "certificate";
 
 export function Inspector({ mode, lang }: { mode: Mode; lang: "ru" | "en" }) {
   const state = useEngineThrottled(140);
@@ -42,6 +42,27 @@ export function Inspector({ mode, lang }: { mode: Mode; lang: "ru" | "en" }) {
     setCfg(next);
     engine.setConfig(patch);
   };
+
+  if (mode === "chase") {
+    return (
+      <div className="inspector-body">
+        <Panel title={lang === "ru" ? "Погоня" : "Chase"}>
+          <Note>
+            {lang === "ru"
+              ? "Игровой прогон вокруг вихря, который рисует решатель. Ветер и дефицит давления берутся из профиля модели: u(r) и dp(r) считаются по ранкину с r_c и u_θ на уровне земли."
+              : "A playable run around the funnel the solver draws. The wind and the pressure deficit come from the model profile: u(r) and dp(r) follow the Rankine shape with the ground-level r_c and u_θ."}
+          </Note>
+        </Panel>
+        <Panel title={lang === "ru" ? "Управление" : "Controls"}>
+          <Note>
+            {lang === "ru"
+              ? "WASD -- ехать, Space -- запустить зонд, R -- начать заново. Зонд поднимается в вихре и записывает профиль, пока он внутри ядра: чем ближе к оси, тем точнее отсчёт."
+              : "WASD -- drive, Space -- launch the sonde, R -- restart. The sonde climbs into the vortex and records the profile while it is inside the core: the closer to the axis, the better the reading."}
+          </Note>
+        </Panel>
+      </div>
+    );
+  }
 
   if (mode === "cinema") {
     return (

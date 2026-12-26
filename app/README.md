@@ -118,7 +118,7 @@ protocols are immutable experimental records.
 | Conical master-formula research package | [`lab/tornado_master_equation_lab/`](lab/tornado_master_equation_lab/README.md) | 21 experiment folders with READMEs, panels and committed results |
 
 The browser console keeps its embedded `npm run selftest` chain (part of the
-console source, a cross-language certificate of the formulas): 23 checks -- the FFT
+console source, a cross-language certificate of the formulas): 34 checks -- the FFT
 against a naive DFT, the 18 corkscrew identities to machine precision, the
 3-D solver normalisation and divergence-free projection, and the cyclostrophic
 balance of the design state.
@@ -130,7 +130,7 @@ cd app
 npm ci
 npm run dev        # http://localhost:5173 -- the live console
 npm run build      # production bundle in app/dist
-npm run selftest   # 23 physics checks
+npm run selftest   # 34 physics checks
 ```
 
 A ready-to-run bundle ships with the archive: `app/start-console.py`
@@ -146,6 +146,21 @@ adaptive metric grid, and a camera with inertia. The frame is then graded like
 a film -- linear-light HDR target, bright pass, bloom, an anamorphic streak,
 ACES tonemap, colour grade, chromatic aberration, grain, vignette and a
 letterbox sized to the shape of the screen.
+
+### The chase
+
+The console adds a playable run around the funnel the solver draws. The
+vehicle is pushed by the model's own ground-level profile: the tangential
+wind and the pressure deficit follow the Rankine shape function with the
+r_c and u_θ the engine reports at the surface, so the core is where the
+physics puts it and the deficit is what breaks the vehicle. A radiosonde
+(Space) is launched into the inflow, is dragged by the vortex and records
+r_c, u_θ and Δp while it is inside the core -- the closer to the axis it
+launches, the smaller the reading error, and the closer it flies the worse
+the vehicle fares.
+
+Nothing in the chase changes the engine: the physics modules, the
+certificate and the selftests stay exactly as they were.
 
 ### The storm layer
 

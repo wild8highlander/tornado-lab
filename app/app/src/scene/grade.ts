@@ -32,8 +32,8 @@ export function createHorizonGlow() {
 void main(){
   float h=(vP.y+22.0)/44.0;
   float side=max(dot(normalize(vP.xz),normalize(vec2(-8.2,-12.5))),0.0);
-  float a=exp(-pow((h-0.5)*7.0,2.0))*pow(side,3.0);
-  gl_FragColor=vec4(vec3(1.0,0.60,0.28)*a,1.0);
+  float a=exp(-pow((h-0.5)*12.0,2.0))*pow(side,3.0);
+  gl_FragColor=vec4(vec3(1.0,0.60,0.28)*a*0.62,1.0);
 }`,
     transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
   });

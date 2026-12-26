@@ -15,6 +15,8 @@ import { createDust } from "./dust";
 import { createWorld } from "./world";
 import { createRain, createLightning } from "./weather";
 import { createGradePass, createHorizonGlow } from "./grade";
+import { createAtmosphere } from "./atmosphere";
+import { createGodRaysPass, createStreakPass, sunUv } from "./post";
 import { clock, sample, ui, DURATION } from "./data";
 import { createExtras } from "./extras";
 import { createArt } from "./art";
@@ -47,9 +49,10 @@ export function createScene(host: HTMLDivElement) {
   const env = createEnvironment(perlin), swirl = createGroundSwirl(perlin, 3.4), volume = createVolume();
   const wall = createWall(), flow = createFlow(), dust = createDust(), world = createWorld();
   const rain = createRain(), lightning = createLightning(), glow = createHorizonGlow();
+  const air = createAtmosphere();
   const storm = new THREE.Group(), extras = createExtras();
   storm.add(swirl.mesh, volume.mesh, wall.lines, flow.points, dust.points, extras.ring);
-  scene.add(env.group, storm, extras.track, world.group, rain.points, lightning.light, glow.mesh);
+  scene.add(env.group, storm, extras.track, world.group, rain.points, lightning.light, glow.mesh, air.group);
   swirl.mesh.position.y = 0.015;
   const art = createArt(), eng = createEng();
   storm.add(art.storm, eng.mesh);
@@ -86,13 +89,18 @@ export function createScene(host: HTMLDivElement) {
   const composer = new EffectComposer(renderer);
   composer.renderTarget1.samples = composer.renderTarget2.samples = 4;
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.55, 0.72);
+  const streak = createStreakPass();
+  const rays = createGodRaysPass();
   const grade = createGradePass();
-  for (const p of [new RenderPass(scene, camera), bloom, new OutputPass(), grade]) composer.addPass(p);
+  for (const p of [new RenderPass(scene, camera), bloom, streak, rays, new OutputPass(), grade]) composer.addPass(p);
+  const sunPos = new THREE.Vector3().copy(sun.position);
+  const uvs = new THREE.Vector2();
   const resize = () => {
     const w = host.clientWidth || 1, h = host.clientHeight || 1;
     camera.aspect = w / h;
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
+    streak.uniforms.uTexel.value.set(1 / Math.max(1, w * renderer.getPixelRatio()), 1 / Math.max(1, h * renderer.getPixelRatio()));
   };
   const observer = new ResizeObserver(resize);
   observer.observe(host);
@@ -175,6 +183,12 @@ export function createScene(host: HTMLDivElement) {
     controls.update();
     const w = host.clientWidth, h = host.clientHeight;
     camera.setViewOffset(w, h, !cinema && !director.playing() && w > 980 ? 170 : 0, 0, w, h);
+    air.follow(drive.x, drive.z);
+    air.update(elapsed, dt, lightning.value, sunPos, camera);
+    streak.uniforms.uStrength.value = 0.12 + lightning.value * 0.2;
+    sunUv(sunPos, camera, uvs);
+    rays.uniforms.uSun.value.copy(uvs);
+    rays.uniforms.uOn.value = uvs.x > -0.6 && uvs.x < 1.6 && uvs.y > -0.6 && uvs.y < 1.6 ? 1 : 0;
     bloom.strength = 0.6 + lightning.value * 0.9;
     grade.uniforms.uTime.value = elapsed;
     grade.uniforms.uFade.value = fade;
@@ -187,7 +201,7 @@ export function createScene(host: HTMLDivElement) {
   return () => {
     cancelAnimationFrame(raf);
     observer.disconnect();
-    for (const o of [controls, env, swirl, volume, wall, flow, extras, art, eng, dust, world, rain, lightning, glow, grade, perlin, composer, renderer]) o.dispose();
+    for (const o of [controls, env, swirl, volume, wall, flow, extras, art, eng, dust, world, rain, lightning, glow, air, grade, streak, rays, perlin, composer, renderer]) o.dispose();
     renderer.domElement.remove();
   };
 }

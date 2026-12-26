@@ -31,6 +31,7 @@ export interface StormPreset {
 export const STORM_PRESETS: Record<string, StormPreset> = {
   field: { ceiling: true, bolts: true, rain: 0.5, horizon: true },
   cinema: { ceiling: false, bolts: false, rain: 0.85, horizon: false },
+  chase: { ceiling: false, bolts: false, rain: 0.8, horizon: false },
   corkscrew: { ceiling: true, bolts: true, rain: 0.35, horizon: true },
   certificate: { ceiling: true, bolts: true, rain: 0.35, horizon: true },
 };

@@ -113,7 +113,7 @@ protocols are immutable experimental records.
 | Part | Folder | What it holds |
 |---|---|---|
 | The ensemble — one folder per code (README + run artifacts + offline panel) | [`tasks/`](tasks/index.html) | 24 code folders; its committed protocols are the anchors of `lab/` |
-| Cinematic browser console (formula twins, `npm run selftest`) | [`app/`](app/README.md) | the cross-language certificate of the formulas |
+| Browser console: live solver, cinematic frame, formula twins and a playable chase (formula twins, `npm run selftest`) | [`app/`](app/README.md) | the cross-language certificate of the formulas |
 | Empirical corpus (SPC/NCEI/NEXRAD, Moore 2013) | [`empirical/`](empirical/README.md) | the observational layer |
 | Conical master-formula research package | [`lab/tornado_master_equation_lab/`](lab/tornado_master_equation_lab/README.md) | 21 experiment folders with READMEs, panels and committed results |
 

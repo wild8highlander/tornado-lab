@@ -1,7 +1,7 @@
 /** Raymarched funnel: radius profile from solver data; 3D noise and self-shadowing are visual. */
 import * as THREE from "three";
 
-export function createVolume() {
+export function createVolume(steps = 64) {
   const data = new Uint8Array(32 ** 3).map(() => Math.random() * 256);
   const noise = new THREE.Data3DTexture(data, 32, 32, 32);
   noise.format = THREE.RedFormat;
@@ -15,7 +15,8 @@ export function createVolume() {
     transparent: true, depthWrite: false, side: THREE.BackSide,
     vertexShader: `varying vec3 vO; varying vec3 vP;
 void main(){ vO=(inverse(modelMatrix)*vec4(cameraPosition,1.0)).xyz; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform highp sampler3D uN; uniform float uTime, uFlash, uR[24]; varying vec3 vO; varying vec3 vP;
+    fragmentShader: `#define STEPS ${steps}
+uniform highp sampler3D uN; uniform float uTime, uFlash, uR[24]; varying vec3 vO; varying vec3 vP;
 float density(vec3 p){
   float h=p.y; if(h<0.0||h>1.0) return 0.0;
   p.xz-=vec2(sin(h*4.0+uTime*0.7),cos(h*3.0+uTime*0.5))*0.05*h;
@@ -33,12 +34,12 @@ void main(){
   vec3 a=min(t0,t1), b=max(t0,t1);
   float near=max(max(a.x,max(a.y,a.z)),0.0), far=min(b.x,min(b.y,b.z));
   if(far<=near) discard;
-  float ds=(far-near)/64.0;
+  float ds=(far-near)/float(STEPS);
   vec3 p=vO+rd*(near+ds*fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453));
   vec3 L=normalize(vec3(-0.8,0.35,-0.5));
   float g=0.55, hg=(1.0-g*g)/pow(1.0+g*g-2.0*g*dot(rd,L),1.5);
   vec4 acc=vec4(0.0);
-  for(int i=0;i<64;i++){
+  for(int i=0;i<STEPS;i++){
     float d=density(p);
     if(d>0.01){
       float s=density(p+L*0.02)+density(p+L*0.055)+density(p+L*0.11);

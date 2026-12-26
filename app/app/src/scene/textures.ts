@@ -139,3 +139,35 @@ export function makeGroundTexture(size = 512): THREE.Texture {
   tex.anisotropy = 8;
   return tex;
 }
+
+/** Soft puddle mask for the wet ground: white where water stands. */
+export function makePuddleTexture(size = 512): THREE.Texture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, size, size);
+  let seed = 17;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let i = 0; i < 320; i += 1) {
+    const x = rnd() * size;
+    const y = rnd() * size;
+    const r = 6 + rnd() * 64;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, "rgba(255,255,255,0.95)");
+    grad.addColorStop(0.6, "rgba(255,255,255,0.45)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * (0.35 + rnd() * 0.55), rnd() * Math.PI, 0, 6.28318);
+    ctx.fill();
+  }
+  const out = new THREE.CanvasTexture(canvas);
+  out.wrapS = out.wrapT = THREE.RepeatWrapping;
+  out.repeat.set(46, 46);
+  out.colorSpace = THREE.NoColorSpace;
+  return out;
+}

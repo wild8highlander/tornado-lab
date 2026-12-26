@@ -10,7 +10,7 @@ master equation, кинематографический слой и сверка
     npm ci
     npm run dev          # консоль на http://localhost:5173
     npm run build        # production-сборка
-    npm run selftest     # сертификат движка (23 проверки)
+    npm run selftest     # сертификат движка (34 проверки)
     npm run engine -- --mode field --steps 200 --out protocol.json
 
 ## Что внутри

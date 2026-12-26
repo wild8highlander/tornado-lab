@@ -13,6 +13,7 @@ import { FieldView } from "./views/FieldView";
 import { CinemaView } from "./views/CinemaView";
 import { CorkscrewView } from "./views/CorkscrewView";
 import { CertificateStage } from "./views/CertificateStage";
+import { ChaseView } from "./views/ChaseView";
 import { Inspector, type Mode } from "./views/Inspector";
 import { CommandPalette, type Command } from "./ui/CommandPalette";
 import { Badge, KeyHint, fmt } from "./ui/kit";
@@ -20,6 +21,7 @@ import { StormOverlay } from "./visuals/StormOverlay";
 
 const MODES: { id: Mode; label: string; sub: string }[] = [
   { id: "field", label: "Field", sub: "живой решатель" },
+  { id: "chase", label: "Chase", sub: "погоня за вихрем" },
   { id: "cinema", label: "Cinema", sub: "кинематограф" },
   { id: "corkscrew", label: "Corkscrew", sub: "аналитика" },
   { id: "certificate", label: "Certificate", sub: "сверка" },
@@ -49,6 +51,12 @@ export function App() {
         setPalette((v) => !v);
         return;
       }
+      // the chase owns its keys, but the modes stay on the digits
+      if (mode === "chase") {
+        const chaseDigit = /^Digit([1-5])$/.exec(e.code);
+        if (chaseDigit) setMode(MODES[Number(chaseDigit[1]) - 1].id);
+        return;
+      }
       if (mode === "cinema") return;
       if (e.code === "Space") {
         e.preventDefault();
@@ -56,7 +64,7 @@ export function App() {
       }
       if (e.key.toLowerCase() === "r") engine.reset();
       if (e.key.toLowerCase() === "l") setLang((v) => (v === "ru" ? "en" : "ru"));
-      const digit = /^Digit([1-4])$/.exec(e.code);
+      const digit = /^Digit([1-5])$/.exec(e.code);
       if (digit) setMode(MODES[Number(digit[1]) - 1].id);
     };
     window.addEventListener("keydown", onKey);
@@ -185,6 +193,7 @@ export function App() {
 
       <main className="stage">
         {mode === "field" ? <FieldView /> : null}
+        {mode === "chase" ? <ChaseView /> : null}
         {mode === "cinema" ? <CinemaView /> : null}
         {mode === "corkscrew" ? <CorkscrewView /> : null}
         {mode === "certificate" ? <CertificateStage lang={lang} /> : null}

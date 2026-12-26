@@ -1383,3 +1383,307 @@ select {
   border-color: rgba(255, 177, 74, 0.42);
   background: rgba(255, 177, 74, 0.12);
 }
+
+/* ---------------------------------------------------------------- */
+/* Chase -- the playable run                                         */
+/* ---------------------------------------------------------------- */
+
+.chase-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chase-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.chase-top {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(8, 11, 16, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.chase-top span {
+  font-variant-numeric: tabular-nums;
+}
+
+.chase-timer {
+  font-size: 17px;
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+
+.chase-timer.is-low {
+  color: var(--rose);
+}
+
+.chase-score {
+  color: var(--accent);
+}
+
+.chase-left,
+.chase-right {
+  position: absolute;
+  bottom: 46px;
+  display: grid;
+  gap: 5px;
+}
+
+.chase-left {
+  left: 16px;
+}
+
+.chase-right {
+  right: 16px;
+  justify-items: end;
+}
+
+.chase-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: rgba(8, 11, 16, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.chase-readout span {
+  min-width: 118px;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.chase-readout b {
+  min-width: 52px;
+  text-align: right;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.chase-readout i {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-faint);
+}
+
+.chase-load {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: rgba(8, 11, 16, 0.62);
+}
+
+.chase-load span {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.chase-bar {
+  width: 92px;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.chase-bar i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  transition: width 0.12s linear;
+}
+
+.chase-load.is-warn .chase-bar i {
+  background: var(--accent);
+}
+
+.chase-load.is-hot .chase-bar i {
+  background: var(--rose);
+}
+
+.chase-load em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-faint);
+}
+
+.chase-load.is-hot em {
+  color: var(--rose);
+}
+
+.chase-radar {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 16, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.chase-chart {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(8, 11, 16, 0.66);
+  backdrop-filter: blur(6px);
+}
+
+.chase-sonde {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: rgba(8, 11, 16, 0.62);
+}
+
+.chase-sonde span {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.chase-sonde b {
+  font-weight: 500;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.chase-sonde i {
+  font-style: normal;
+  font-size: 9.5px;
+}
+
+.chase-sonde em {
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--text-faint);
+}
+
+.chase-sonde em.ok {
+  color: var(--green);
+}
+
+.chase-sonde em.warn {
+  color: var(--accent);
+}
+
+.chase-hint {
+  margin: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+}
+
+.chase-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 6, 9, 0.74);
+  backdrop-filter: blur(5px);
+  pointer-events: auto;
+}
+
+.chase-over-card {
+  width: 320px;
+  padding: 20px 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: rgba(12, 16, 22, 0.92);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.chase-over-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.chase-over-card p {
+  margin: 0 0 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.chase-over-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.chase-over-stats b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.chase-over-card .chase-chart {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.chase-over-card button {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #ffc266, var(--accent));
+  color: #0a0c10;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.chase-audio {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.chase-audio:hover {
+  color: var(--accent);
+  border-color: rgba(255, 177, 74, 0.4);
+}

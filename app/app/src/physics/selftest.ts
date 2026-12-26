@@ -10,10 +10,11 @@
 import { corkscrewSelfTest } from "./corkscrew.selftest";
 import { fftSelfTest } from "./fft.selftest";
 import { fieldSelfTest } from "./field2d.selftest";
+import { chaseSelfTest } from "../game/rules.selftest";
 import { nsSelfTest } from "./ns3d.selftest";
 import type { SelfTest } from "./selftest.types";
 
-const TESTS: SelfTest[] = [fftSelfTest, corkscrewSelfTest, nsSelfTest, fieldSelfTest];
+const TESTS: SelfTest[] = [fftSelfTest, corkscrewSelfTest, nsSelfTest, fieldSelfTest, chaseSelfTest];
 
 const GREEN = "\u001b[32m";
 const RED = "\u001b[31m";
