@@ -1,0 +1,125 @@
+{
+  "block": "pi_needles",
+  "name": "pi-needle-antenna",
+  "status": "identities tested",
+  "gauge": {
+    "pi_a": 0.002617993877991494,
+    "pi_l": 0.10471975511965977,
+    "aspect": 40,
+    "collar": 1200,
+    "trunk_height_over_Rc": 3.141592653589793,
+    "n_stations": 30,
+    "golden_collar_step": 458,
+    "phi": 1.618033988749895
+  },
+  "anchors": {
+    "event": "Newcastle-Moore 2013-05-20",
+    "couplet_separation_m": 107.3723262340948,
+    "azimuthal_shear_s": 0.43307248367349316,
+    "couplet_inbound_ms": -21.5,
+    "couplet_outbound_ms": 25.0,
+    "model_folded_peak_ms": 26.091,
+    "duration_s": 2340.0,
+    "storm_speed_ms": 9.52539076923077,
+    "storm_east_ms": 9.107894022311257,
+    "storm_north_ms": 2.7891460673284247,
+    "bearing_deg": 72.97363511176708,
+    "spc_length_m": 22289.4144,
+    "subgrid_yardstick_m": 250.0,
+    "sources": [
+      "tasks/moving_frame/results/r2_seed.json",
+      "tasks/forward_operator/results/unified_moore.json",
+      "lab/docs/master_equation.md"
+    ]
+  },
+  "closures": {
+    "C_n": 1.0,
+    "rho_ref_kg_m3": 1.15,
+    "note": "gamma does not depend on rho; rho is used only for newtons"
+  },
+  "identities": {
+    "antenna_tensor_row0": [
+      2.0,
+      1.224646799147353e-16
+    ],
+    "antenna_tensor_equals_n_over_2_I": true,
+    "director_norm": 2.8818119592750155e-16,
+    "anisotropy": 5.233411111360752e-13,
+    "structure_zz": 0.0,
+    "ridge_helix": 0.01966179843761147,
+    "ridge_stacked": 1.0,
+    "shear_identity_residual": 0.0
+  },
+  "scales": {
+    "R_c_m": 53.6861631170474,
+    "V_max_ms": 23.25,
+    "needle_length_m": 5.622001854931313,
+    "needle_radius_m": 0.14055004637328283,
+    "trunk_height_m": 168.66005564793943,
+    "n_stations": 30.0,
+    "n_theta": 4.0,
+    "n_needles": 120.0,
+    "gamma_s": 0.0013728838912813,
+    "tau_s": 728.39371657767,
+    "e_folds_over_moore": 3.212548305598242,
+    "survival_over_moore": 0.040253903212396004,
+    "beta_dim_m2_s": 3710.500818891504,
+    "beta_matrix_s": 117.39526017167778,
+    "volume_fraction": 2.7415567780803758e-05,
+    "subgrid_ratio": 0.022488007419725252,
+    "mu_per_needle_N_per_ms": 40.1853027316851,
+    "station_drag_N_per_ms": 80.3706054633702,
+    "trunk_drag_N_per_ms": 2411.118163901106,
+    "column_mass_kg": 1756243.3205118545,
+    "aspect": 40.0,
+    "collar": 1200.0
+  },
+  "scales_at_folded_peak": {
+    "V_max_ms": 26.091,
+    "gamma_s": 0.0015406414454804472,
+    "tau_s": 649.080292454518,
+    "e_folds_over_moore": 3.605100982424246,
+    "survival_over_moore": 0.027184699497583675
+  },
+  "collar_limit": {
+    "n_theta": 1200,
+    "gamma_s": 0.41186516738438994,
+    "tau_s": 2.4279790552589007,
+    "note": "packing limit of the collar; the force scales with the needles that are actually installed"
+  },
+  "spectrum": {
+    "basis_error": 4.3899178667127195e-14,
+    "subspace_residual": 1.329369568492739e-12,
+    "omega_translate": 0.0,
+    "omega_first_bend": 1.2862070369784493,
+    "omega_max": 468.2948336497326,
+    "gamma": 0.0013728838912813
+  },
+  "nonlinear": {
+    "surface_storm_relative_ms": 10.356201071955818,
+    "n_theta_default": {
+      "relative_error": 1.0409401652273114e-08,
+      "tip_swirl_ms": 21.046061584624812,
+      "wind_speed_ms": 10.812191345912675,
+      "no_reversal": true
+    },
+    "n_theta_3": {
+      "relative_error": 0.12224646594317909,
+      "tip_swirl_ms": 21.046061584624812,
+      "wind_speed_ms": 10.812191345912675,
+      "no_reversal": true
+    }
+  },
+  "probe_w0_3ms": {
+    "offset_live_m": 2097.2190792301058,
+    "offset_ghost_m": 7020.0,
+    "speed_live_ms": 0.12076170963718802
+  },
+  "t_sample_s": [
+    0.0,
+    585.0,
+    1170.0,
+    1755.0,
+    2340.0
+  ]
+}

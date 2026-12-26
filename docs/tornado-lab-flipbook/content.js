@@ -1,0 +1,606 @@
+/*
+ * Texts and committed protocol values for the Tornado Lab flipbook page.
+ * Sources: README, lab/README.md, lab/docs/master_equation.md,
+ * lab/data/master_equation_assembly.json, lab/data/two_cylinder_corkscrew.json,
+ * lab/tornado_master_equation_lab/README.md.
+ */
+window.FBC = {
+  pinLabels: {
+    field: 'Поле',
+    axes: 'Оси · шнек',
+    cores: 'Ядра',
+    phase: 'Фаза',
+    envelope: 'Конверт',
+  },
+
+  /* The 20 letters of the master operator (lab/data/master_equation_assembly.json). */
+  letters: [
+    { term: 'N_rot', family: 'spectral_ns_phase_gyre', famRu: 'Спектральное NS-ядро · Phase-Gyre',
+      formula: 'P[u × ω] — ротационная форма переноса',
+      controls: 'grid, dt', modules: 'tasks/solver/solver.py',
+      what: 'Нестационарный перенос скорости в форме завихренности. P — проекция Лере: она убирает градиент давления и держит div u = 0.' },
+    { term: 'B_b (b-коррекция)', family: 'spectral_ns_phase_gyre', famRu: 'Спектральное NS-ядро · Phase-Gyre',
+      formula: 'sin(θ_eff)(n × u⊥) − (1 − cos θ_eff) u⊥;\nθ_eff = θ·gain·gate·|ω|/√(|ω|²+δ²), n = ω/√(|ω|²+δ²)',
+      controls: 'mode, theta, gain, gate, delta, kick_every, rossby', modules: 'tasks/solver/solver.py · tasks/console/static/index.html',
+      what: 'Гир-кик Bθ: поворачивает скорость вокруг завихренности только там, где |ω| выше порога gate. Множитель s_mode(t) включает кик: control → 0, gyre → 1, pulsed → окно 0.75–2.15 с.' },
+    { term: 'C(f)', family: 'spectral_ns_phase_gyre', famRu: 'Спектральное NS-ядро · Phase-Gyre',
+      formula: 'f(v, −u, 0), f = 1/Ro',
+      controls: 'rotation, rossby', modules: 'tasks/solver/solver.py',
+      what: 'Сила Кориолиса во вращающейся системе отсчёта; включается кнопкой rotation.' },
+    { term: 'phi-seed', family: 'spectral_ns_phase_gyre', famRu: 'Спектральное NS-ядро · Phase-Gyre',
+      formula: 'r = (R_branch − a) + a t², z = z₀ + h t, t = ±1;\nΓ = (13, 13, 21, 21)·scale; R₁/R₂ = φ',
+      controls: 'circulation_scale, tornado_seed, seed', modules: 'tasks/solver/solver.py',
+      what: 'Начальное φ-семя: геометрия формы и фибоначчиева четвёрка циркуляций (13, 13, 21, 21). Здесь рождается золотое сечение R₁/R₂ = φ.' },
+    { term: 'L_visc', family: 'spectral_ns_phase_gyre', famRu: 'Спектральное NS-ядро · Phase-Gyre',
+      formula: 'νΔu, ν = 1/Re',
+      controls: 're', modules: 'tasks/solver/solver.py',
+      what: 'Вязкая диссипация. В шнеке то же ν даёт точный закон диффузии ядра R_c²(t) = R_c0² + 4νt.' },
+
+    { term: 'G(Cs)', family: 'boussinesq_les', famRu: 'Boussinesq + Smagorinsky LES',
+      formula: 'μ_t = ρ(Cs·Δ)²|S_dev|, Δ = (dx·dy·dz)^(1/3)',
+      controls: 'les_enabled, smagorinsky_cs', modules: 'tasks/boussinesq/boussinesq.py · tasks/atmospheric_fv/atmospheric_fv.py',
+      what: 'Турбулентная вязкость Смагоринского: модель замыкает подсеточный перенос.' },
+    { term: 'F_FV', family: 'atmospheric_fv_si', famRu: 'SI-ветка конечного объёма',
+      formula: 'face = ½(f_L + f_R) − ½·a·jump (Roe + vortical jump)',
+      controls: 'grid', modules: 'tasks/atmospheric_fv/atmospheric_fv.py',
+      what: 'Консервативный поток через грань: среднее плюс стабилизирующий скачок. Схема well-balanced: покой сохраняется точно.' },
+    { term: 'M', family: 'atmospheric_fv_si', famRu: 'SI-ветка конечного объёма',
+      formula: 'q_m = (q, ρ·r_v), r_v из зондирования;\nr_vs = r_v/RH; T_v = T·θ_v/θ (сухое ядро — 5 компонент)',
+      controls: 'moisture, sounding_utc', modules: 'tasks/moisture/moisture.py',
+      what: 'Влажная ветка: к пяти сухим компонентам добавляется водяной пар. Данные — зондирование OUN 72357.' },
+    { term: 'C(f) SI', family: 'atmospheric_fv_si', famRu: 'SI-ветка конечного объёма',
+      formula: '−f ẑ × u, f = 8.43e−5 1/с',
+      controls: 'coriolis_f_s1', modules: 'tasks/atmospheric_fv/atmospheric_fv.py',
+      what: 'Кориолис для широты трека SPC: f = 8.43·10⁻⁵ с⁻¹.' },
+
+    { term: 'U_hold', family: 'tornado_state', famRu: 'Сбалансированное состояние торнадо',
+      formula: 'C(q*) = −rhs(q*) — точная удерживающая сила баланса',
+      controls: '—', modules: 'tasks/tornado_state/tornado_state.py',
+      what: 'Сила, которая держит сбалансированное состояние на решётке неподвижным.' },
+    { term: 'q* (balance)', family: 'tornado_state', famRu: 'Сбалансированное состояние торнадо',
+      formula: 'G+G Δp = −G+ R_h;\nu_θ(r), Δp(r) — проектные тождества',
+      controls: 'velocity_scale_ms', modules: 'tasks/tornado_state/tornado_state.py',
+      what: 'Проектные профили: циклострофическое тождество dΔp/dr = ρu_θ²/r, Δp(r) = −½e·ρ_s·u_max²·exp(−r²/r_c²), ζ(0) = 2√e·u_max/r_c.' },
+
+    { term: 'N_needles', family: 'needle_models + needle_coupling', famRu: 'Игольные модели',
+      formula: 'δu = curl A; A += t̂·w·c·ds·exp(−r²/(2σ²));\na²(t) = a₀² + 4νt; u_swirl = γ/(2π(r⊥² + a²))',
+      controls: 'mix_weights(w_f, w_s, w_k), filter_sigma_cells', modules: 'tasks/needle_model · tasks/needles · tasks/needle_derivation · tasks/needle_coupling',
+      what: 'Иглы-заклёпки: гауссово осаждение векторного потенциала, затем δu = curl A (без дивергенции). Ядро иглы растёт по тому же закону 4νt.' },
+    { term: 'P_pi', family: 'pi_needles', famRu: 'π-иглы-стабилизатор',
+      formula: 'γ = n_θ·C_n·V·Π_a·ln(1+Π_l)/(π·R·Π_l)',
+      controls: 'n_theta', modules: 'tasks/pi_needles/pi_needles.py',
+      what: 'Стабилизатор нейтральной моды ствола. На паре Мура: γ = 1.3728838912813·10⁻³ с⁻¹, Q₁ = 936.87.' },
+    { term: 'R_radial', family: 'radial_fit', famRu: 'Радиальный профиль по Doppler',
+      formula: 'Φ(x; α, β) = V_m(1+α/β)x^α / (1+(α/β)x^(α+β));\nΔp_cyclo; R_funnel',
+      controls: '—', modules: 'tasks/radial_fit/radial_fit.py',
+      what: 'Обобщённый профиль скорости по доплеровскому снимку; из него — дефицит давления и радиус воронки.' },
+    { term: 'S_core', family: 'vortex_core', famRu: 'Устойчивость ядра вихря',
+      formula: 'Φ_R = 2Ωζ;\nσ_m = g0 − ν(k²+m²) − d_m + cross_m',
+      controls: '—', modules: 'tasks/vortex_core_stability/vortex_core_stability.py',
+      what: 'Знак центробежной устойчивости (критерий Рэлея) и модальные скорости роста ядра.' },
+    { term: 'A_lattice', family: 'lattice_jacobian + lattice_eigen', famRu: 'Решётка: якобиан и спектр',
+      formula: 'd(δq)/dt = A(q)·δq;\nспектральная абсцисса = линейная скорость роста',
+      controls: '—', modules: 'tasks/lattice/lattice.py · tasks/lattice_eigen/lattice_eigen.py',
+      what: 'Полудискретный якобиан собственной схемы (3072×3072) и задача на собственные значения линеаризованных уравнений Эйлера.' },
+
+    { term: 'T2 (конверт шнека)', family: 'two_cylinder_corkscrew', famRu: 'Двухцилиндровый шнек', key: true,
+      formula: 'R_env(z,t) = max(R₁, |A₂| + R_c2(z,t));\n|A₂| = z·tanα — наклон конверта инвариантен на φ-лестнице',
+      controls: 'alpha, H, R1, R2', modules: 'lab/master_equation.py',
+      what: 'Конверт двух цилиндров. Намотка не меняет модуль |A₂| = z·tanα: она перераспределяет, а не добавляет. Поэтому конус сохраняется.' },
+    { term: 'W (прецессия · вобблинг)', family: 'two_cylinder_corkscrew', famRu: 'Двухцилиндровый шнек', key: true,
+      formula: 'Ω_p = κ_w·Γ₁/(2πR₁²); ψ(t) = Ω_p·t;\nω_t = 6Ω_p (тремор); T_wobble = 23.9263 с',
+      controls: 'kappa_w, Gamma1, R1', modules: 'lab/master_equation.py',
+      what: 'Наклонная ось прецессирует вокруг ствола с частотой Ω_p = 0.2626056561 рад/с. Период вобблинга T_w = 23.9263 с; на φ-лестнице он растёт как ×φ.' },
+    { term: 'K (изгибные волны Кельвина)', family: 'two_cylinder_corkscrew', famRu: 'Двухцилиндровый шнек', key: true,
+      formula: 'η(z,t) = A_s·d₀(z)·sin(k_s z − ω_w t);\nω_k = (2S_θ/π_L²)·ln(1/Π_a)·sin²(πk/(2N)); ω₁ = 1.2862 рад/с; Q₁ = 936.87',
+      controls: 'A_snake, omega_w_rel', modules: 'lab/master_equation.py · tasks/pi_needles/pi_needles.py',
+      what: 'Змеиные изгибные волны ствола. Спектр локального индукционного приближения; Bragg-синхронизм n_res = 2/(π tanα) = 3.6104 лежит между модами 3 и 4.' },
+    { term: 'H (хиральная связь шнека)', family: 'two_cylinder_corkscrew', famRu: 'Двухцилиндровый шнек', key: true,
+      formula: 'ψ(z,t) = k_h z − σΩ_p t;\nχ(z) = sinβ·cosβ = 2Hz/(4z²+H²); ⟨χ⟩ = ln5/4;\n|F_z|/|F_θ| = cotβ = 2z/H; w_cs = σχu_θ2;\nk_h = 2/(H tanα); n_res = 2/(π tanα)',
+      controls: 'handedness, alpha', modules: 'lab/master_equation.py',
+      what: 'Ядро замыкания: намотка оси в коническую спираль. Хирость максимальна (χ = ½ при β = 45°) точно на середине высоты; тяга/снос растут линейно: 0 у земли → 2 у облачной базы.' },
+  ],
+
+  /* 17 checks of two_cylinder_corkscrew.json (all ok = true). */
+  checksCorkscrew: [
+    { letter: 'H', text: 'χ(H/2) = 1/2 — β* = 45°, максимум хирости', note: 'β(H/2) = 45.000000°' },
+    { letter: 'H', text: 'χ(z) = sinβ·cosβ = 2Hz/(4z²+H²) по всей высоте', note: 'max |Δ| = 2.2e−16' },
+    { letter: 'H', text: '⟨χ⟩ = (1/H)∫₀ᴴ χ dz = ln 5 / 4', note: '0.402359478109 (квадратура)' },
+    { letter: 'H', text: '|F_z|/|F_θ| = χ/sin²β = cotβ = 2z/H', note: 'паритет сил при z = H/2; ⟨cotβ⟩ = 1' },
+    { letter: 'H', text: 'Френе–Серре: κ — замкнутая форма = геометрия по конечным разностям', note: 'κ = 0.004900919 м⁻¹' },
+    { letter: 'H', text: 'Френе–Серре: τ — замкнутая форма = геометрия', note: 'τ = 0.004978880 м⁻¹; τ/κ = 1.015907' },
+    { letter: 'T2', text: 'L_helix: замкнутая форма (asinh) = квадратура', note: '1788.133 м против 1218.512 м прямой оси' },
+    { letter: 'T2', text: '|A₂(z,t)| = z·tanα при любом t — конверт шнека равен базовому', note: 'max |Δ| = 2.8e−14' },
+    { letter: 'NS', text: 'r_peak/R_c = √x*, e^x = 1 + 2x (Бюргерс–Ротт)', note: '1.1209064227785341; x* = 1.256431208626170' },
+    { letter: 'NS', text: 'R_c²(t) = R_c0² + 4νt — вязкая диффузия ядра', note: 'точное тождество' },
+    { letter: 'W', text: 'Ω_p = κ_w·Γ₁/(2πR₁²) = 0.2626056561016273 рад/с', note: 'T_wobble = 23.9263 с' },
+    { letter: 'φ', text: 'Γ₂/Γ₁ = 1/φ', note: '0.6180339887498948' },
+    { letter: 'φ', text: 'χ, cotβ, k_hH, tanα, Γ₂/Γ₁, n_res инвариантны на масштабе {1, φ, φ²}', note: 'период вобблинга ×φ: 23.93 → 38.71 → 62.64 с' },
+    { letter: 'K', text: 'ω₁ = (2S_θ/π_L²)·ln(1/Π_a)·sin²(π/(2N)) = 1.2862070369784493 рад/с', note: 'N = 30' },
+    { letter: 'K', text: 'γ_π = n_θ·C_n·V·Π_a·ln(1+Π_l)/(πRΠ_l) = 1.3728838912813e−3 с⁻¹', note: 'Q₁ = ω₁/γ = 936.8651' },
+    { letter: 'K', text: 'n_res = k_hH/π = 2/(π tanα) ∈ (3, 4) — вне резонанса с n = 1', note: 'n_res = 3.610450' },
+    { letter: 'H', text: '0 < w_cs(z) ≤ ½·u_θ2(0) — точная оценка', note: 'max 33.726 м/с при z/H = 0.420; оценка 41.430 м/с' },
+  ],
+
+  /* 12 checks of master_equation_assembly.json (verification.all_ok = true). */
+  checksAssembly: [
+    { letter: 'phi-seed', text: 'R₁/R₂ = φ', result: '1.618033988749895' },
+    { letter: 'theta_b', text: 'θ_b = asin(1/(4π + 2√3))', result: '3.5765013142837216°' },
+    { letter: 'Δp identity', text: 'dΔp/dr = ρu_θ²/r (циклострофическое, любое ρ)', result: 'ошибка 4.4e−16' },
+    { letter: 'rho_s', text: 'Δp(0) = −½·e·ρ_s·u_max² → ρ_s из протокола', result: '1.110400 кг/м³' },
+    { letter: 'zeta(0)', text: 'ζ(0) = 2√e·u_max/r_c — предел ядра', result: '0.052759080662404104' },
+    { letter: 'u_theta(r)', text: 'argmax u_θ = r_c', result: '1875.0 м' },
+    { letter: 'Gamma(1 km)', text: 'Γ(R) = 2πR·u_θ(R)', result: '143774.13574621195 м²/с' },
+    { letter: 'sigma_m', text: 'σ_m = g0 − ν(k²+m²) − d_m + cross_m', result: 'все m = 0..5' },
+    { letter: 'gamma_pi', text: 'γ = n_θ·C_n·V·Π_a·ln(1+Π_l)/(πRΠ_l)', result: 'ok — сверено с pi_antenna.json' },
+    { letter: 'Phi(x; alpha, beta)', text: 'max Φ = Φ(R_m) = V_m (x = 1)', result: '19.146653564086556' },
+    { letter: 'B_b trace', text: 'ΔE_gyre ≠ 0 при s_mode = 1', result: 'ΔE = −0.0005856546815525832' },
+    { letter: 'T2/W/K/H', text: '17 тождеств шнека (χ = ln5/4, cotβ = 2z/H, Ω_p, n_res, φ-инварианты)', result: 'all_ok = true' },
+  ],
+
+  /* Anchor protocols of lab/data/. */
+  anchors: [
+    { file: 'two_cylinder_corkscrew.json', producer: 'lab/master_equation.py', what: '17 тождеств шнека T2/W/K/H, all_ok = true' },
+    { file: 'master_equation_assembly.json', producer: 'lab/master_equation.py', what: '20 букв, 3 формы записи, 12 проверок, all_ok = true' },
+    { file: 'tornado_state.json', producer: 'tasks/tornado_state/', what: 'проектные тождества сбалансированного состояния' },
+    { file: 'vortex_core.json', producer: 'tasks/vortex_core_stability/', what: 'модальные скорости ядра' },
+    { file: 'pi_antenna.json', producer: 'tasks/pi_needles/', what: 'сертификат стабилизатора Π-игл, γ = 1.3729e−3 с⁻¹' },
+    { file: 'radial_fit.json', producer: 'tasks/radial_fit/', what: 'обобщённый профиль Φ, Δp, R_funnel' },
+    { file: 'experiment.json', producer: 'tasks/solver/', what: 'численный след Bθ-кика Phase-Gyre' },
+  ],
+
+  /* ---------------- FAQ ---------------- */
+  faq: [
+    { group: 'Главное', q: 'Что такое мастер-уравнение торнадо?', page: 'corkscrew',
+      a: `Это один замкнутый динамический принцип, который описывает торнадо через пять объектов: <b>поле, оси, ядра, фаза, конверт</b>. Он живёт в одном коде с одной задачей — <code>lab/master_equation.py</code>. Уравнение собирает все прикладные формулы репозитория в один оператор эволюции <code>M(q; k)</code> над алфавитом из 20 букв, записывает его в трёх эквивалентных формах и сверяет каждую букву с закоммиченными протоколами-якорями в <code>lab/data/</code>.` },
+    { group: 'Главное', q: 'Почему «одно уравнение», если строк пять?', page: 'letters',
+      a: `Пять строк — это пять частей одной системы. Поле задаёт скорость <code>u</code>. Оси движутся вместе с полем (теорема Гельмгольца: силовые линии вихря материальны). Ядра растут по точному закону Навье–Стокса. Фаза переносится вдоль спирали. Конверт удерживает конус. В замыкании шнека <code>dA₂/dt = u₁(A₂)</code>, <code>dR_ci²/dt = 4ν</code>, <code>ψ = k_h z − σΩ_p t</code>, <code>R_env = max(R₁, |A₂| + R_c2)</code> — это одна связная система, а не четыре независимых правила.` },
+    { group: 'Главное', q: 'Что такое 20 букв и вектор управления k?', page: 'letters',
+      a: `Оператор <code>M(q; k)</code> составлен из 20 слагаемых-«букв». Каждая буква — это формула из конкретного модуля репозитория (от <code>N_rot</code> в <code>tasks/solver/solver.py</code> до <code>H</code> в <code>lab/master_equation.py</code>). Вектор управления <code>k</code> хранит каждый параметр этих формул: одно поле на элемент панели <code>tasks/console/static/index.html</code> и на ключ <code>DEFAULT_CONFIG</code>. Вне <code>k</code> в оператор ничего не входит.` },
+    { group: 'Главное', q: 'Какие три формы записи закоммичены?', page: 'letters',
+      a: `<code>dimensionless_ns</code> — ротационная спектральная форма спектрального NS-ядра: <code>du/dt = P[u×ω + s·B_b(u) + C(u;f) + N + P_π] − νΔu</code>. <code>si_finite_volume</code> — консервативная SI-форма атмосферной ветки. <code>corkscrew_unified_principle</code> — пятиобъектная система, которая замыкает буквы T2/W/K/H. В том же артефакте лежат <code>balanced_state</code> и <code>metric_functionals</code>.` },
+    { group: 'Главное', q: 'Откуда φ, четвёрка (13, 13, 21, 21) и угол θ_b?', page: 'field',
+      a: `<code>φ = (1+√5)/2 = 1.6180339887…</code> — геометрия φ-семени: <code>R₁/R₂ = φ</code>. Циркуляции <code>(13, 13, 21, 21)</code> — фибоначчиева четвёрка с общим масштабом <code>circulation_scale</code>. Балансный угол <code>θ_b = asin(1/(4π + 2√3)) = 3.5765°</code> — значение по умолчанию ползунка <code>theta</code>. В шнеке золотое сечение задаёт связь циркуляций: <code>Γ₂ = Γ₁/φ</code>.` },
+
+    { group: 'Пять объектов', q: 'Поле: что в нём главное?', page: 'field',
+      a: `Эволюция скорости: <code>∂u/∂t = P[u×ω + s_mode·B_b(u) + C(u;f) + N(u) + P_π(u;γ)] − νΔu</code>, где <code>ω = curl u</code>, <code>ν = 1/Re</code>, <code>div u = 0</code>. <code>P</code> — проекция Лере. Члены: перенос <code>u×ω</code>, гир-кик <code>B_b</code> (Phase-Gyre/Bθ), Кориолис <code>C(f)</code>, иглы <code>N</code>, стабилизатор <code>P_π</code>, вязкость. В конструкторе на сцене каждый член включается отдельно.` },
+    { group: 'Пять объектов', q: 'Оси: почему наклонная ось становится спиралью?', page: 'axes',
+      a: `Оси — материальные линии (Гельмгольц): <code>dA₂/dt = u₁(A₂)</code>. Ствол вращается дифференциально: <code>Ω₁(r) = Γ/(2πr²)(1 − e^(−r²/R_c²))</code>. Ближние к ядру точки идут быстрее, поэтому наклонная ось бокового цилиндра накручивается на ствол и становится конической спиралью <code>A₂(z,t) = (ρ·cosψ, ρ·sinψ, z)</code>, где <code>ρ = z·tanα</code>.` },
+    { group: 'Пять объектов', q: 'Ядра: что с ними происходит?', page: 'cores',
+      a: `Ядра диффундируют по точному закону Навье–Стокса: <code>dR_ci²/dt = 4ν</code>, то есть <code>R_c²(t) = R_c0² + 4νt</code>. На проектном времени вобблинга <code>T_w = 23.926 с</code>: <code>R_c1 = 41.18 м</code>, <code>R_c2(H/2) = 32.75 м</code>. Важно: <code>ν = 1 м²/с</code> — эффективная турбулентная вязкость, а не молекулярная.` },
+    { group: 'Пять объектов', q: 'Фаза: что переносит ψ?', page: 'phase',
+      a: `<code>ψ(z,t) = k_h z − σΩ_p t</code> — фаза винтовой намотки. Частота прецессии <code>Ω_p = κ_wΓ₁/(2πR₁²) = 0.2626056561 рад/с</code>, период <code>T_wobble = 23.9263 с</code>. Скорость завинчивания <code>Ω_p/k_h = 27.78 м/с</code> — фазовая скорость, а не скорость жидкости. <code>σ = ±1</code> — рука винта; правый винт (σ = +1) при циклонном вращении даёт подъём.` },
+    { group: 'Пять объектов', q: 'Конверт: почему max(R₁, |A₂| + R_c2)?', page: 'envelope',
+      a: `<code>R_env(z,t) = max(R₁, |A₂(z,t)| + R_c2(z,t))</code> — внешняя граница двух цилиндров. Модуль <code>|A₂| = z·tanα</code> не зависит от намотки: шнек <b>перераспределяет</b> смещение, а не добавляет новое. Поэтому конус сохраняется, а наклон <code>tanα = 0.17633</code> остаётся инвариантом на φ-лестнице. Длина спиральной оси 1788.13 м против 1218.51 м у прямой наклонной оси.` },
+
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Что такое шнек из двух цилиндров?', page: 'corkscrew',
+      a: `Два вихря Ламба–Озена: ствол (<code>R₁ = 40 м</code>, <code>Γ₁ = 33 000 м²/с</code>) на вертикальной оси и боковой цилиндр (<code>R₂ = 25 м</code>, <code>Γ₂ = Γ₁/φ</code>) на наклонной оси под углом <code>α = 10°</code>. Пять объектов замыкают систему: поле — суперпозиция двух Lamb–Oseen, оси — материальные линии, ядра диффундируют, фаза <code>ψ = k_h z − σΩ_p t</code>, конверт <code>max(R₁, |A₂| + R_c2)</code>. Это аналитический слой над точными примитивами Навье–Стокса: без частиц и без RK4.` },
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Почему β = 45° на середине высоты?', page: 'h',
+      a: `Хирость <code>χ = sinβ·cosβ</code> максимальна при <code>β = 45°</code> и равна <code>½</code>. Замыкание «оптимум хирости на <code>z = H/2</code>» даёт <code>tanβ(H/2) = 1</code>, то есть <code>k_h·ρ(H/2) = 1</code>, откуда <code>k_h = 2/(H·tanα)</code>. Обратная формула: <code>tanβ(z) = H/(2z)</code>.` },
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Откуда χ(z) = 2Hz/(4z²+H²) и ⟨χ⟩ = ln(5)/4?', page: 'h',
+      a: `Подставьте <code>tanβ = H/(2z)</code> в <code>sinβ·cosβ = tanβ/(1+tan²β)</code> — получите <code>χ(z) = 2Hz/(4z²+H²)</code>. Максимум <code>χ = ½</code> точно при <code>z = H/2</code>. Первообразная: <code>∫2Hz/(4z²+H²)dz = (H/4)·ln(4z²+H²)</code>, поэтому <code>⟨χ⟩ = ¼(ln 5H² − ln H²) = ln 5 / 4 = 0.4023594781…</code>.` },
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Что даёт отношение тяги к сносу cot β = 2z/H?', page: 'h',
+      a: `Проектор нормального сопротивления <code>P⊥(β)</code> переводит азимутальный поток в вертикальную силу с отношением <code>|F_z^ind|/|F_θ| = χ/sin²β = cotβ = 2z/H</code>: 0 у земли (чистый снос), 2 у облачной базы, паритет точно на <code>z = H/2</code>, <code>⟨cotβ⟩ = 1</code>. Насос <code>w_cs(z) = σ·χ(z)·u_θ2(z)</code> достигает максимума 33.726 м/с при <code>z/H = 0.420</code> и ограничен сверху <code>½u_θ2(0) = 41.43 м/с</code>.` },
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Что делает буква T2?', page: 't2',
+      a: `<b>T2</b> — конверт двух цилиндров: <code>R_env(z,t) = max(R₁, |A₂| + R_c2(z,t))</code>. Боковое ядро расширяется с высотой (до 1.5·R₂ на облачной базе) и растёт по закону <code>√(R_c0² + 4νt)</code>. Тождества: <code>|A₂| = z·tanα</code> при любом <code>t</code>; длина спирали по замкнутой форме asinh = квадратуре (1788.13 м); наклон конверта <code>tanα</code> инвариантен на φ-лестнице.` },
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Что делает буква W?', page: 'w',
+      a: `<b>W</b> — прецессия (вобблинг) наклонной оси: <code>Ω_p = κ_wΓ₁/(2πR₁²)</code>; при проектных числах <code>Ω_p = 0.2626056561 рад/с</code>, <code>T_wobble = 2π/Ω_p = 23.9263 с</code>. Тремор: <code>ω_t = 6Ω_p</code> (0.2508 Гц). Изгибная волна: <code>ω_w = 0.8Ω_p</code> (0.0334 Гц). На φ-лестнице периоды растут как ×φ: 23.93 → 38.71 → 62.64 с.` },
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Что делает буква K?', page: 'k',
+      a: `<b>K</b> — изгибные волны Кельвина: <code>η(z,t) = A_s·d₀(z)·sin(k_s z − ω_w t)</code>, <code>A_s = 0.1</code>. Спектр локального индукционного приближения: <code>ω_k = (2S_θ/π_L²)·ln(1/Π_a)·sin²(πk/(2N))</code>, <code>N = 30</code>; <code>ω₁ = 1.2862070369784488 рад/с</code>. Сертификат Π-игл: <code>γ_π = 1.3728838912813·10⁻³ с⁻¹</code>, добротность <code>Q₁ = ω₁/γ_π = 936.87</code>. Bragg: <code>n_res = 2/(π tanα) = 3.6104</code> — между модами 3 и 4, вне резонанса с основной модой.` },
+    { group: 'Буквы шнека T2 · W · K · H', q: 'Что такое φ-лестница?', page: 'w',
+      a: `Три масштаба <code>S ∈ {1, φ, φ²}</code>: все длины ×S, циркуляции ×S (число витков сохраняется), время ×S, вязкость ×S. Безразмерные величины не меняются: <code>χ(z/H)</code>, <code>cotβ(z/H)</code>, <code>k_h·H = 2/tanα</code>, наклон конверта <code>tanα</code>, <code>Γ₂/Γ₁ = 1/φ</code>, <code>n_res</code>, пиковые скорости <code>V_peak1</code> и <code>V_peak2</code>. Меняются только размерные: период вобблинга 23.93 → 38.71 → 62.64 с.` },
+
+    { group: 'Проверка и код', q: 'Что именно проверяется?', page: 'verify',
+      a: `<b>17</b> замкнутых тождеств шнека в <code>two_cylinder_corkscrew.json</code> (<code>all_ok = true</code>). <b>12</b> проверок сборки в <code>master_equation_assembly.json</code> (<code>all_ok = true</code>). <b>33</b> теста в <code>lab/tests/test_master_equation.py</code> заново выводят каждое тождество. Браузерный двойник <code>app/</code> проходит <b>34</b> проверки <code>npm run selftest</code>. Протоколы воспроизводятся побайтово, а <code>SHA256SUMS.txt</code> в корне запечатывает артефакты мастер-уравнения.` },
+    { group: 'Проверка и код', q: 'Где в коде что лежит?', page: 'scripts',
+      a: `<code>lab/master_equation.py</code> — ядро (20 букв, шнек, проверки). <code>lab/data/</code> — неизменяемые протоколы-якоря. <code>lab/tests/</code> — 33 теста. <code>tasks/</code> — ансамбль: по папке на каждый код (solver, boussinesq, atmospheric_fv, moisture, tornado_state, needles, pi_needles, radial_fit, vortex_core_stability, lattice, lattice_eigen, console…). <code>app/</code> — браузерный двойник формул (Vite + React + three.js + WebGL2). <code>lab/tornado_master_equation_lab/</code> — исследовательский пакет: 21 эксперимент, у каждого README и офлайн-панель <code>panel.html</code>. <code>empirical/</code> — наблюдательный слой (SPC / NCEI / NEXRAD, событие Мур-2013).` },
+    { group: 'Проверка и код', q: 'Как запустить ядро и тесты?', page: 'scripts',
+      a: `Из корня репозитория: <code>python -m lab.master_equation</code> — построить тождества шнека, собрать буквы, проверить их и переписать два протокола. <code>python -m lab.master_equation --no-write</code> — только проверить и напечатать. Тесты: <code>cd lab &amp;&amp; PYTHONPATH=. python -m pytest tests -q</code>. Нужны Python 3.10+, numpy и scipy (<code>lab/requirements.txt</code>). Браузерная консоль: <code>cd app &amp;&amp; npm ci &amp;&amp; npm run dev</code> или готовый лаунчер <code>app/start-console.py</code>.` },
+    { group: 'Проверка и код', q: 'Чего мастер-уравнение не делает?', page: 'about',
+      a: `Это исследовательский прототип, а не прогноз торнадо. В <code>lab/</code> нет решателей и симуляции частиц: каждое количественное утверждение — замкнутое тождество, сверенное с протоколом. Вязкость в шнеке эффективная турбулентная (<code>ν = 1 м²/с</code>). Наблюдательная эмпирика лежит отдельным слоем в <code>empirical/</code>. Анимация и частицы на этой странице — <b>схема для наглядности</b>, они не меняют формулы и не являются расчётом погоды.` },
+    { group: 'Проверка и код', q: 'Что это за страница и при чём тут flipbook.page?', page: 'about',
+      a: `У <a href="https://flipbook.page/" target="_blank" rel="noopener">flipbook.page</a> каждая «страница» — это изображение, а клик по любому его элементу открывает новое изображение, которое исследует этот элемент глубже. Здесь тот же приём перенесён на репозиторий: главный экран — живая сцена шнека, кликабельные точки на ней («Поле», «Оси», «Ядра», «Фаза», «Конверт») открывают страницы-объяснения, а конструктор сцены собирает уравнение и геометрию из букв. Страница статична, без внешних библиотек и без ИИ-генерации: все картинки рисует canvas из замкнутых формул <code>lab/master_equation.py</code>.` },
+  ],
+
+  /* ---------------- Flipbook pages ---------------- */
+  pages: {
+    field: {
+      kicker: 'Пять объектов · 1 из 5',
+      title: 'Поле: скорость и завихренность',
+      lead: 'Скорость эволюционирует по одному оператору. Проекция Лере держит div u = 0, а пять слагаемых отвечают за перенос, гир-кик, Кориолис, иглы и стабилизатор. Вязкость замыкает картину.',
+      hero: {
+        visual: 'field',
+        caption: 'Точный профиль Ламба–Озена u_θ(r) = Γ/(2πr)(1 − e^(−r²/R_c²)). Пик — по Бюргерсу–Ротту: r_peak/R_c = √x*, e^x = 1 + 2x.',
+        controls: [
+          { key: 'gamma1', label: 'Γ₁ — циркуляция ствола, м²/с', min: 15000, max: 45000, step: 500, value: 33000 },
+          { key: 'r1', label: 'R₁ — радиус ядра, м', min: 20, max: 80, step: 1, value: 40 },
+          { key: 'mode', type: 'seg', label: 'Кривая', value: 'u', options: [{ value: 'u', label: 'u_θ(r) — скорость' }, { value: 'omega', label: 'Ω₁(r) — вращение' }] },
+        ],
+      },
+      blocks: [
+        { h: 'Уравнение поля', formula: '∂u/∂t = P[ u×ω + s_mode·B_b(u) + C(u;f) + N(u) + P_π(u;γ) ] − νΔu\nω = curl u ,   ν = 1/Re ,   div u = 0' },
+        { h: 'Что означает каждый член', p: '<b>u×ω</b> — перенос завихренности (форма Навье–Стокса без давления). <b>B_b</b> — гир-кик Bθ: поворачивает скорость вокруг завихренности, когда |ω| выше порога; множитель <code>s_mode(t)</code> равен 0 в <code>control</code>, 1 в <code>gyre</code> и 1 в окне 0.75–2.15 с в <code>pulsed</code>. <b>C(u;f)</b> — Кориолис, <code>f = 1/Ro</code>. <b>N(u)</b> — иглы-заклёпки. <b>P_π(u;γ)</b> — стабилизатор из 30 ярусов Π-игл. <b>−νΔu</b> — вязкость.' },
+        { h: 'Почему пик не на R_c', p: 'Профиль Ламба–Озена <code>u_θ(r) = Γ/(2πr)(1 − e^(−r²/R_c²))</code> достигает максимума при <code>r_peak = 1.120906·R_c</code>. Число 1.1209 — корень уравнения <code>e^x = 1 + 2x</code> (<code>x* = 1.256431</code>), тот же, что в тождествах протокола. При Γ₁ = 33 000 и R₁ = 40: <code>V_peak = 83.79 м/с</code>, <code>r_peak = 44.84 м</code>.' },
+        { h: 'Вращение — причина спирали', p: 'На второй кривой — угловая скорость <code>Ω₁(r) = u_θ/r</code>. У ядра она больше, дальше — меньше. Именно это дифференциальное вращение накручивает наклонную ось бокового цилиндра на ствол. Откройте страницу «Оси».' },
+      ],
+      faq: [
+        { q: 'Почему в операторе стоит P, а не градиент давления?', a: 'Проекция Лере <code>P</code> ортогонально убирает градиентную часть: <code>P[∇p] = 0</code> и <code>div P[u] = 0</code>. Давление исчезает из уравнения, а не считается отдельно.' },
+        { q: 'Что такое Bθ-кик?', a: 'Это поворот скорости в плоскости, перпендикулярной завихренности, на угол <code>θ_eff</code>. Порог <code>gate</code> включает кик только в зонах сильной завихренности. В протоколе <code>experiment.json</code> при <code>s_mode = 1</code> след кика: <code>ΔE = −5.8565·10⁻⁴</code>, <code>ΔBKM = 0.02939</code>.' },
+        { q: 'Почему ν в шнеке равно 1 м²/с?', a: 'Это эффективная турбулентная вязкость из проектного дизайна (как и в <code>CorkscrewParams</code>), а не молекулярная вязкость воздуха. Молекулярная была бы на много порядков меньше.' },
+      ],
+      links: [{ to: 'axes', label: 'Оси: как поле накручивает спираль' }, { to: 'cores', label: 'Ядра: закон 4νt' }, { to: 'letters', label: 'Все 20 букв оператора' }],
+      source: 'tasks/solver/solver.py · lab/master_equation.py · lab/data/two_cylinder_corkscrew.json',
+    },
+
+    axes: {
+      kicker: 'Пять объектов · 2 из 5',
+      title: 'Оси: наклонная ось накручивается на ствол',
+      lead: 'Силовые линии вихря материальны: ось движется вместе с жидкостью. Дифференциальное вращение ствола превращает наклонную ось бокового цилиндра в коническую спираль.',
+      hero: {
+        visual: 'axes',
+        caption: 'Слева — угловая скорость Ω₁(r) падает с радиусом. Справа — топ-вид: ось бокового цилиндра прецессирует по окружности радиуса ρ(z) = z·tanα.',
+        controls: [
+          { key: 'gamma1', label: 'Γ₁ — циркуляция ствола, м²/с', min: 15000, max: 45000, step: 500, value: 33000 },
+          { key: 'r1', label: 'R₁ — радиус ядра, м', min: 20, max: 80, step: 1, value: 40 },
+          { key: 'phase', label: 'Фаза Ω_p·t, °', min: 0, max: 720, step: 5, value: 0 },
+        ],
+      },
+      blocks: [
+        { h: 'Уравнение оси', formula: 'dA₂/dt = u₁(A₂)          — Гельмгольц: вихревые линии материальны\nA₂(z,t) = ( ρ(z)·cos ψ ,  ρ(z)·sin ψ ,  z ) ,   ρ(z) = z·tan α ,   ψ = k_h z − σΩ_p t' },
+        { h: 'Почему возникает спираль', p: 'Скорость жидкости на оси <code>u₁</code> — это вращение ствола с угловой скоростью <code>Ω₁(r) = Γ₁/(2πr²)(1 − e^(−r²/R_c1²))</code>. Точка оси на радиусе <code>ρ</code> уносится по азимуту. Поскольку <code>ρ(z) = z·tanα</code> растёт с высотой, разные этажи оси идут с разной скоростью, и прямая наклонная ось закручивается в коническую спираль. В проекте <code>α = 10°</code>, <code>k_h = 2/(H·tanα) = 0.0094521 рад/м</code>.' },
+        { h: 'Сколько оборотов', p: 'Полный набег фазы по высоте: <code>k_h·H = 2/tanα = 11.3426 рад ≈ 1.8 оборота</code>. Это инвариант φ-лестницы: при масштабировании высоты и смещения спираль самоподобна.' },
+        { h: 'Что сохраняется', p: 'Модуль смещения <code>|A₂(z,t)| = z·tanα</code> не зависит от времени и от намотки — спираль лежит на том же конусе, что и прямая наклонная ось. Это тождество T2 из протокола: «конверт шнека равен базовому».' },
+      ],
+      faq: [
+        { q: 'Что такое теорема Гельмгольца простыми словами?', a: 'Вихревые линии в идеальной жидкости движутся вместе с жидкостью: если отметить точки на линии вихря и отпустить, они останутся на той же линии. В шнеке это записано как <code>dA₂/dt = u₁(A₂)</code>.' },
+        { q: 'Почему Ω₁ считают по стволу, а не по боковому цилиндру?', a: 'Боковой цилиндр маленький и живёт в поле основного вихря: его ось переносится скоростью ствола <code>u₁</code>. Собственное поле цилиндра даёт замыкание конверта и хирость — буквы T2 и H.' },
+      ],
+      links: [{ to: 'field', label: 'Поле и профиль Ламба–Озена' }, { to: 'phase', label: 'Фаза ψ и прецессия' }, { to: 'envelope', label: 'Конверт: max(R₁, |A₂| + R_c2)' }],
+      source: 'lab/master_equation.py § 8 · lab/data/two_cylinder_corkscrew.json → design.axes',
+    },
+
+    cores: {
+      kicker: 'Пять объектов · 3 из 5',
+      title: 'Ядра: точный закон диффузии 4νt',
+      lead: 'Ядро вихря не задаётся вручную: оно растёт по точному решению уравнений Навье–Стокса. R_c²(t) = R_c0² + 4νt — линейная функция времени.',
+      hero: {
+        visual: 'cores',
+        caption: 'Рост радиусов ядер: ствол R_c1(t) от R₁ = 40 м и боковое ядро R_c2(H/2, t) от 1.25·R₂ = 31.25 м. Вертикальная линия — выбранное время t.',
+        controls: [
+          { key: 't', label: 'Время t, с', min: 0, max: 60, step: 0.5, value: 23.93 },
+          { key: 'nu', label: 'ν_eff — эффективная вязкость, м²/с', min: 0.2, max: 3, step: 0.1, value: 1 },
+        ],
+      },
+      blocks: [
+        { h: 'Уравнение ядер', formula: 'dR_ci²/dt = 4ν      ⇒      R_c²(t) = R_c0² + 4νt\nR_c1(0) = R₁ = 40 м ,   R_c2(H/2, 0) = 1.25·R₂ = 31.25 м ,   ν = 1 м²/с' },
+        { h: 'Числа на времени вобблинга', p: 'При <code>T_w = 2π/Ω_p = 23.9263 с</code>: <code>R_c1(T_w) = √(40² + 4·23.9263) = 41.1789 м</code>, <code>R_c2(H/2, T_w) = √(31.25² + 4·23.9263) = 32.7455 м</code>. Оба числа закоммичены в протоколе шнека.' },
+        { h: 'Боковое ядро расширяется с высотой', p: 'По букве T2 боковое ядро линейно растёт к облачной базе: <code>R_c2(z, 0) = R₂·(1 + 0.5·z/H)</code>, от 25 м у земли до 37.5 м на <code>z = H</code>. Затем сверху добавляется вязкий рост <code>√(R_c0² + 4νt)</code>.' },
+        { h: 'Тот же закон у игл', p: 'В игольных моделях ядро нити растёт по тому же закону <code>a²(t) = a₀² + 4νt</code> — одна формула на ядра вихрей и на ядра игл.' },
+      ],
+      faq: [
+        { q: 'Почему рост корня, а не радиуса?', a: 'Уравнение диффузии завихренности даёт линейный рост <b>квадрата</b> радиуса: <code>∂ω/∂t = νΔω</code> для вихря Ламба–Озена. Поэтому <code>d(R_c²)/dt = 4ν</code> и <code>R_c(t) = √(R_c0² + 4νt)</code>.' },
+        { q: 'Чему равна вязкость ν?', a: '<code>ν = 1 м²/с</code> — проектное значение <code>NU_BASE</code> из <code>master_equation.py</code> и <code>constants.ts</code>. Это эффективная турбулентная вязкость; она же входит в закон роста ядер.' },
+        { q: 'Почему боковое ядро растёт до 1.5·R₂?', a: 'В протоколе <code>lateral_core_radius</code> боковое ядро линейно расширяется с высотой до коэффициента 1.5 на облачной базе: воронка расширяется кверху вместе с конвертом.' },
+      ],
+      links: [{ to: 'field', label: 'Поле и профиль скорости' }, { to: 'envelope', label: 'Конверт R_env(z,t)' }, { to: 'verify', label: 'Таблица проверок протокола' }],
+      source: 'lab/master_equation.py § 5 · lab/data/two_cylinder_corkscrew.json → design.cores',
+    },
+
+    phase: {
+      kicker: 'Пять объектов · 4 из 5',
+      title: 'Фаза: спираль переносится со временем',
+      lead: 'Фаза ψ(z,t) = k_h·z − σΩ_p·t описывает, где сейчас находится винтовая намотка. Она движется снизу вверх с фазовой скоростью Ω_p/k_h — это не скорость жидкости.',
+      hero: {
+        visual: 'phase',
+        caption: 'Топ-вид на высоте z = 0.72·H: штриховая окружность — конверт R_env, оранжевая точка — ось бокового цилиндра A₂(z,t), след — прецессия вокруг ствола.',
+        controls: [
+          { key: 'phase', label: 'Время Ω_p·t, °', min: 0, max: 720, step: 5, value: 0 },
+          { key: 'kappaW', label: 'κ_w — доля прецессии', min: 0.03, max: 0.2, step: 0.01, value: 0.08 },
+          { key: 'gamma1', label: 'Γ₁ — циркуляция ствола, м²/с', min: 15000, max: 45000, step: 500, value: 33000 },
+          { key: 'sigma', type: 'seg', label: 'Рука винта σ', value: '1', options: [{ value: '1', label: '+1 — правый винт' }, { value: '-1', label: '−1 — левый винт' }] },
+        ],
+      },
+      blocks: [
+        { h: 'Уравнение фазы', formula: 'ψ(z,t) = k_h·z − σ·Ω_p·t\nΩ_p = κ_w·Γ₁ / (2π·R₁²) = 0.2626056561 рад/с\nT_wobble = 2π/Ω_p = 23.9263 с ,   dz/dt = Ω_p / k_h = 27.78 м/с' },
+        { h: 'Что движется', p: 'Фаза задаёт азимут оси бокового цилиндра на каждой высоте. При росте <code>t</code> вся спираль поворачивается вокруг ствола в сторону, заданную <code>σ</code> (для σ = +1 — по часовой стрелке при взгляде сверху, знак «−σΩ_p t»), и одновременно «завинчивается» вверх как бегущая волна. Волновая скорость <code>dz/dt = Ω_p/k_h = 27.78 м/с</code> — фазовая.' },
+        { h: 'Почему прецессия — доля κ_w', p: 'В проекте <code>κ_w = 0.08</code>: частота прецессии составляет 8% от характерной угловой скорости на кромке ядра <code>Γ₁/(2πR₁²) = 3.2826 рад/с</code>. Отсюда <code>Ω_p = 0.08 · 3.2826 = 0.2626 рад/с</code>.' },
+        { h: 'Связанные частоты', p: 'Тремор: <code>ω_t = 6Ω_p = 1.5756 рад/с</code> (0.2508 Гц). Изгибная волна Кельвина: <code>ω_w = 0.8Ω_p = 0.2101 рад/с</code> (0.03344 Гц). Все они кратны одной Ω_p.' },
+      ],
+      faq: [
+        { q: 'Чем фазовая скорость отличается от скорости жидкости?', a: 'Гребень спирали бежит вверх со скоростью <code>Ω_p/k_h = 27.78 м/с</code>, но частицы воздуха так вверх не летят: они движутся по азимуту со скоростью <code>u_θ</code>. Фазу переносит поворот всей картины, а не поток вверх.' },
+        { q: 'Почему σ меняет направление?', a: '<code>σ = ±1</code> — рука винта (<code>handedness</code>). Правый винт при циклонном вращении даёт подъём (<code>w_cs &gt; 0</code>); левый — меняет знак вертикальной накачки.' },
+      ],
+      links: [{ to: 'axes', label: 'Оси: откуда берётся спираль' }, { to: 'w', label: 'Буква W: прецессия и φ-лестница' }, { to: 'h', label: 'Буква H: хирость и насос w_cs' }],
+      source: 'lab/master_equation.py § 6, 8 · lab/data/two_cylinder_corkscrew.json → design.phase',
+    },
+
+    envelope: {
+      kicker: 'Пять объектов · 5 из 5',
+      title: 'Конверт: конус сохраняется при намотке',
+      lead: 'Внешняя граница двух цилиндров — максимум из радиуса ствола и суммы смещения оси с радиусом бокового ядра. Намотка не раздувает конус: наклон tan α остаётся инвариантом.',
+      hero: {
+        visual: 'envelope',
+        caption: 'Радиус конверта R_env(z,t) = max(R₁, z·tanα + R_c2(z,t)) как функция высоты z. Пунктир — R₁; тонкая линия — ρ + R_c2; толстая — конверт.',
+        controls: [
+          { key: 'alphaDeg', label: 'α — наклон боковой оси, °', min: 4, max: 20, step: 0.5, value: 10 },
+          { key: 't', label: 'Время t, с', min: 0, max: 40, step: 1, value: 0 },
+          { key: 'nu', label: 'ν_eff — вязкость, м²/с', min: 0.2, max: 3, step: 0.1, value: 1 },
+        ],
+      },
+      blocks: [
+        { h: 'Уравнение конверта', formula: 'R_env(z,t) = max( R₁ ,  |A₂(z,t)| + R_c2(z,t) )\n|A₂(z,t)| = ρ(z) = z·tan α ,   R_c2(z,t) = √( (R₂(1 + 0.5·z/H))² + 4νt )' },
+        { h: 'Почему именно max и сумма', p: 'Два цилиндра дают две области: ствол радиуса <code>R₁</code> и наклонный цилиндр с осью на расстоянии <code>|A₂| = ρ(z)</code> и радиусом ядра <code>R_c2</code>. Внешняя граница их объединения имеет радиус <code>max(R₁, ρ + R_c2)</code>. У земли радиус равен <code>R₁ = 40 м</code> и не меняется, пока боковой цилиндр не выйдет за него — поэтому конус сверху, ствол снизу.' },
+        { h: 'Инвариантность намотки', p: 'Намотка меняет только азимут <code>ψ</code>, но не модуль <code>|A₂| = z·tanα</code>. Тождество T2 проверяет это на всей высоте: <code>max ||A₂| − z·tanα| = 2.8·10⁻¹⁴</code>. Наклон <code>tanα = 0.17633</code> при <code>α = 10°</code> — инвариант φ-лестницы.' },
+        { h: 'Длина спиральной оси', p: 'Хотя радиус конверта тот же, сама ось длиннее прямой: <code>L_helix = 1788.13 м</code> при замкнутой форме через <code>asinh</code> против <code>H/cosα = 1218.51 м</code> у прямой наклонной оси. Обе формы сверены квадратурой (ошибка 4.6·10⁻¹¹ м).' },
+        { h: 'Числа на облачной базе', p: 'При <code>t = 0</code>: <code>ρ(H) = 211.59 м</code>, <code>R_c2(H,0) = 37.5 м</code>, <code>R_env(H,0) = 249.09 м</code>. С ростом времени <code>t</code> конверт слегка расширяется — на вязкий рост ядра.' },
+      ],
+      faq: [
+        { q: 'Почему у земли конверт «торчит» вверх трубой?', a: 'Пока <code>ρ(z) + R_c2(z,t) &lt; R₁</code>, максимум равен <code>R₁</code>: это ствол постоянного радиуса 40 м. Конус начинается там, где сумма обгоняет R₁ (примерно с <code>z ≈ 60 м</code> при α = 10°).' },
+        { q: 'Куда девается «лишняя» длина спирали?', a: 'Она уходит в длину пути и наклон оси, но не в радиус: конверт видит только расстояние оси от центра плюс радиус ядра. Это и есть перераспределение вместо добавления (след тензорного проектора сохраняется).' },
+      ],
+      links: [{ to: 't2', label: 'Буква T2: геометрия двух цилиндров' }, { to: 'cores', label: 'Ядра: откуда 4νt' }, { to: 'h', label: 'Буква H: хирость' }],
+      source: 'lab/master_equation.py § 7 · lab/data/two_cylinder_corkscrew.json → design.corkscrew',
+    },
+
+    corkscrew: {
+      kicker: 'Замыкание · шнек',
+      title: 'Двухцилиндровый шнек: один замкнутый принцип',
+      lead: 'Ствол и наклонный боковой цилиндр сведены в одну систему из пяти объектов и 17 замкнутых тождеств. Это аналитический слой над точными примитивами Навье–Стокса: без симуляции частиц и без RK4.',
+      hero: {
+        visual: 'schematic',
+        caption: 'Схема шнека при проектных числах: ствол R₁ = 40 м, ось-спираль A₂(z,t) с радиусом ρ = z·tanα, боковое ядро R_c2 и конверт R_env = max(R₁, ρ + R_c2). Горизонтальный масштаб ×2 для наглядности.',
+        controls: [],
+      },
+      blocks: [
+        { h: 'Пять объектов — одна система', formula: 'Поле:     ∂u/∂t = P[ u×ω + s_mode·B_b(u) + C(u;f) + N(u) + P_π(u;γ) ] − νΔu\nОси:      dA₂/dt = u₁(A₂)            — вихревые линии материальны\nЯдра:     dR_ci²/dt = 4ν              — точный закон Ламба–Озена\nФаза:     ψ(z,t) = k_h·z − σΩ_p·t    — винтовой перенос фазы\nКонверт:  R_env(z,t) = max(R₁, |A₂| + R_c2(z,t))' },
+        { h: 'Проектные числа', p: '<code>H = 1200 м</code>, <code>R₁ = 40 м</code>, <code>R₂ = 25 м</code>, <code>α = 10°</code>, <code>Γ₁ = 33 000 м²/с</code>, <code>Γ₂ = Γ₁/φ = 20 395.12 м²/с</code>, <code>ν = 1 м²/с</code>, <code>κ_w = 0.08</code>, <code>σ = +1</code>. Пики Ламба–Озена: <code>V_peak1 = 83.79 м/с</code> (r = 44.84 м), <code>V_peak2 = 82.86 м/с</code> (r = 28.02 м).' },
+        { h: 'Что проверяют 17 тождеств', p: 'Хирость: <code>χ(H/2) = ½</code>, <code>χ(z) = 2Hz/(4z²+H²)</code>, <code>⟨χ⟩ = ln5/4</code>. Тяга/снос: <code>cotβ = 2z/H</code>, паритет на <code>H/2</code>. Геометрия спирали: <code>κ = 0.004900919 м⁻¹</code>, <code>τ = 0.004978880 м⁻¹</code>, <code>L = 1788.13 м</code>. Конверт: <code>|A₂| = z·tanα</code>. Динамика: <code>Ω_p</code>, <code>R_c² = R_c0² + 4νt</code>, <code>r_peak/R_c = 1.1209</code>. Волны: <code>ω₁ = 1.2862 рад/с</code>, <code>γ_π = 1.3729·10⁻³ с⁻¹</code>, <code>Q₁ = 936.87</code>, <code>n_res = 3.6104</code>. Лестница: <code>Γ₂/Γ₁ = 1/φ</code> и инварианты на <code>{1, φ, φ²}</code>.' },
+        { h: 'Как это прочитать в коде', p: 'Всё живёт в <code>lab/master_equation.py</code>: класс <code>CorkscrewParams</code>, функции <code>precession_omega</code>, <code>chirality</code>, <code>thrust_ratio</code>, <code>helix_length</code>, <code>frenet_serret_conical_helix</code>, <code>corkscrew_verification</code>. Браузерный двойник — <code>app/app/src/physics/corkscrew.ts</code> (тот же API в TypeScript, проверяется селфтестами).' },
+      ],
+      faq: [
+        { q: 'Почему это «замыкание», а не новая модель?', a: 'Пять уравнений не вводят новых свободных параметров: все константы — проектные (<code>H, R₁, R₂, α, Γ₁, ν, κ_w</code>), а остальные величины выражаются замкнутыми формулами. Уравнения связаны: ось движется полем, фаза задаёт азимут оси, конверт ограничивает геометрию, хирость переводит вращение в тягу.' },
+        { q: 'Почему Γ₂ = Γ₁/φ, а не R₁/R₂ = φ?', a: 'В шнеке золотое сечение связано с циркуляцией: <code>Γ₂/Γ₁ = 1/φ = 0.6180</code>. В φ-семени решателя (<code>phi-seed</code>) — с геометрией формы: <code>R₁/R₂ = φ</code>. Проектные <code>R₁ = 40</code> и <code>R₂ = 25</code> округлены до целых метров.' },
+        { q: 'Что означает «trace of the tensor = 2»?', a: 'Проектор нормального сопротивления <code>P⊥(β)</code> имеет след 2: он не создаёт и не уничтожает силу, а перераспределяет её между азимутальным сносом и осевой тягой. Поэтому намотка перераспределяет, а не добавляет.' },
+      ],
+      links: [{ to: 't2', label: 'T2 — конверт' }, { to: 'w', label: 'W — прецессия' }, { to: 'k', label: 'K — волны Кельвина' }, { to: 'h', label: 'H — хирость' }, { to: 'verify', label: '17 + 12 проверок' }],
+      source: 'lab/master_equation.py · lab/data/two_cylinder_corkscrew.json · app/app/src/physics/corkscrew.ts',
+    },
+
+    t2: {
+      kicker: 'Буква T2 · конверт шнека',
+      title: 'T2: два цилиндра и их общий конверт',
+      lead: 'На каждом этаже высоты два ядра: ствол R₁ в центре и боковое ядро R_c2 на расстоянии ρ = z·tanα. Их внешняя граница — конверт R_env = max(R₁, ρ + R_c2).',
+      hero: {
+        visual: 't2',
+        caption: 'Сечения на трёх высотах (z/H = 0.12, 0.5, 0.88). Голубой круг — ствол R₁; бирюзовый — боковое ядро R_c2(z,t); штриховой оранжевый — конверт R_env; расстояние между центрами — |A₂| = z·tanα.',
+        controls: [
+          { key: 'alphaDeg', label: 'α — наклон, °', min: 4, max: 20, step: 0.5, value: 10 },
+          { key: 't', label: 'Время t, с', min: 0, max: 40, step: 1, value: 0 },
+          { key: 'nu', label: 'ν_eff — вязкость, м²/с', min: 0.2, max: 3, step: 0.1, value: 1 },
+        ],
+      },
+      blocks: [
+        { h: 'Формула буквы', formula: 'R_env(z,t) = max( R₁ , |A₂| + R_c2(z,t) )\n|A₂| = z·tanα ,   R_c2(z,0) = R₂·(1 + 0.5·z/H) ,   R_c2(z,t) = √(R_c2(z,0)² + 4νt)' },
+        { h: 'Три тождества T2', p: '1) Модуль оси равен <code>z·tanα</code> при любом <code>t</code> (ошибка 2.8·10⁻¹⁴). 2) Длина спирали по замкнутой форме <code>asinh</code> совпадает с квадратурой: <code>1788.133 м</code> (ошибка 4.6·10⁻¹¹ м). 3) Наклон конверта <code>tanα</code> — инвариант на φ-лестнице.' },
+        { h: 'Предупреждение об округлении', p: 'В протоколе <code>R₂ = 25 м</code> — округлённое значение; боковое ядро растёт с высотой до 37.5 м, поэтому на облачной базе смещение <code>211.59 м</code> плюс ядро дают <code>R_env(H, 0) = 249.09 м</code>. Если открыть сцену в конструкторе и менять α, конверт перестроится сразу.' },
+      ],
+      faq: [
+        { q: 'Почему на первом сечении конверт больше бокового ядра?', a: 'У земли <code>ρ + R_c2 = 0 + 26.5 = 26.5 м &lt; R₁ = 40 м</code>, поэтому максимум — радиус ствола. Конус начинается выше.' },
+        { q: 'Что даёт параметр t на этой странице?', a: 'Вязкую диффузию <code>R_c2 = √(R_c2(z,0)² + 4νt)</code> — обе окружности медленно растут. Это то же <code>4νt</code>, что и в объекте «Ядра».' },
+      ],
+      links: [{ to: 'envelope', label: 'Конверт: график R_env(z)' }, { to: 'h', label: 'H: хирость' }, { to: 'verify', label: 'Проверка T2 в протоколе' }],
+      source: 'lab/master_equation.py § 7 (§ T2) · lab/data/two_cylinder_corkscrew.json → checks T2',
+    },
+
+    w: {
+      kicker: 'Буква W · прецессия',
+      title: 'W: ось прецессирует вокруг ствола',
+      lead: 'Наклонная ось — это мода m = 1: она обходит ствол с частотой Ω_p. На φ-лестнице геометрия копируется, а период растёт как ×φ.',
+      hero: {
+        visual: 'precession',
+        caption: 'Слева — топ-вид прецессии оси на высоте 0.72·H; справа — период вобблинга на φ-лестнице S ∈ {1, φ, φ²}.',
+        controls: [
+          { key: 'phase', label: 'Фаза Ω_p·t, °', min: 0, max: 720, step: 5, value: 0 },
+          { key: 'kappaW', label: 'κ_w', min: 0.03, max: 0.2, step: 0.01, value: 0.08 },
+          { key: 'gamma1', label: 'Γ₁, м²/с', min: 15000, max: 45000, step: 500, value: 33000 },
+          { key: 'r1', label: 'R₁, м', min: 20, max: 80, step: 1, value: 40 },
+        ],
+      },
+      blocks: [
+        { h: 'Формула буквы W', formula: 'Ω_p = κ_w · Γ₁ / (2π·R₁²)   [рад/с]\nT_wobble = 2π / Ω_p\nω_tremble = 6·Ω_p ,   ω_flexural = 0.8·Ω_p' },
+        { h: 'Проектные числа', p: '<code>Ω_p = 0.2626056561016273 рад/с</code>, <code>T_wobble = 23.9263137 с</code>, <code>ω_t = 1.575634 рад/с</code> (0.2508 Гц), <code>ω_w = 0.210085 рад/с</code> (0.03344 Гц). Все три частоты пропорциональны <code>Γ₁/R₁²</code>.' },
+        { h: 'φ-лестница', p: 'Масштаб <code>S ∈ {1, φ, φ²}</code> умножает длины, циркуляции, время и вязкость на <code>S</code>. Циркуляции делятся друг на друга, поэтому <code>Γ₂/Γ₁ = 1/φ</code> сохраняется; <code>Ω_p</code> падает как <code>1/S</code>, период растёт как <code>S</code>: <code>23.93 → 38.71 → 62.64 с</code>. Пиковые скорости <code>V_peak1 = 83.79 м/с</code> и <code>V_peak2 = 82.86 м/с</code> при этом не меняются.' },
+      ],
+      faq: [
+        { q: 'Почему γ — это мода m = 1?', a: 'Боковое ядро одно и смещено от оси на <code>ρ(z)</code>. При обороте вокруг ствола оно возвращается в то же положение, поэтому это азимутальное волновое число <code>m = 1</code> — вобблинг. Более высокие моды <code>m</code> живут в букве K.' },
+        { q: 'Что такое тремор?', a: 'Быстрая составляющая с частотой <code>ω_t = 6Ω_p</code> — в 6 раз быстрее вобблинга. В протоколе это поле <code>tremble_freq_hz = 0.25077 Гц</code>.' },
+      ],
+      links: [{ to: 'phase', label: 'Фаза ψ(z,t)' }, { to: 'k', label: 'K: волны Кельвина' }, { to: 'verify', label: 'Проверки W в протоколе' }],
+      source: 'lab/master_equation.py § 6, 9 · lab/data/two_cylinder_corkscrew.json → design.phase, phi_ladder_invariants',
+    },
+
+    k: {
+      kicker: 'Буква K · волны Кельвина',
+      title: 'K: изгибные волны и Bragg-синхронизм',
+      lead: 'Ствол — это вихревая нить, и по ней бегут змеиные изгибы. Спектр задаёт локальное индукционное приближение, а намотка шнека попадает точно между модами 3 и 4.',
+      hero: {
+        visual: 'kelvin',
+        caption: 'Спектр ЛИА: ω_k = (2S_θ/π_L²)·ln(1/Π_a)·sin²(πk/(2N)), N = 30. Оранжевая линия — n_res = k_h·H/π = 2/(π tanα); при α = 10° она стоит на 3.6104 между модами 3 и 4.',
+        controls: [
+          { key: 'alphaDeg', label: 'α — наклон боковой оси, ° (двигает n_res)', min: 4, max: 20, step: 0.5, value: 10 },
+        ],
+      },
+      blocks: [
+        { h: 'Формулы буквы K', formula: 'η(z,t) = A_s·d₀(z)·sin(k_s·z − ω_w·t) ,   A_s = 0.10 ,   ω_w = 0.8·Ω_p\nω_k = (2·S_θ / π_L²) · ln(1/Π_a) · sin²( π·k / (2N) ) ,   N = 30\nS_θ = V/R = 23.25 / 53.686163 = 0.43308 с⁻¹ ,   Π_a = π/1200 ,   Π_l = π/30\nγ_π = n_θ·C_n·V·Π_a·ln(1+Π_l)/(π·R·Π_l) = 1.3728838912813·10⁻³ с⁻¹' },
+        { h: 'Что говорят числа', p: 'Основная мода: <code>ω₁ = 1.2862070369784488 рад/с</code>. Затухание от Π-игл: <code>γ_π = 1.3728838912813·10⁻³ с⁻¹</code> (<code>n_θ = 4</code>, <code>C_n = 1</code>). Добротность <code>Q₁ = ω₁/γ_π = 936.865</code>. Горизонтальный эталон — пара Мура 2013: <code>R_c = 53.686 м</code>, <code>V = 23.25 м/с</code>.' },
+        { h: 'Почему n_res важно', p: 'Намотка шнека — периодическая деформация с волновым числом <code>k_h</code>. Резонанс с модой k наступает при <code>k_h = πk/H</code>, то есть <code>n_res = k_h·H/π = 2/(π·tanα) = 3.61045</code>. Это не целое число: между модами 3 и 4, вдали от основной моды <code>k = 1</code>. При увеличении α на ползунке линия n_res сдвигается влево; при α ≈ 18° она входит в резонанс с модой 3.' },
+      ],
+      faq: [
+        { q: 'Что такое локальное индукционное приближение (ЛИА)?', a: 'Это приближение для тонкого вихря: индуцированная скорость в точке нити считается от ближайшего участка (локально). Оно даёт дисперсионное соотношение <code>ω ∝ sin²(πk/2N)</code> для изгибных волн на конечной нити из N ярусов.' },
+        { q: 'Зачем N = 30?', a: 'Это число ярусов антенны Π-игл вдоль ствола (<code>N_STATIONS = 30</code>): та же лестница, на которой стоят стабилизаторы. <code>Π_a = π/1200</code> и <code>Π_l = π/30</code> — их поперечный и продольный размеры.' },
+        { q: 'Откуда взялось γ_π?', a: 'Из сертификата Π-игл на паре Мура: <code>γ = n_θ·C_n·V·Π_a·ln(1+Π_l)/(π·R·Π_l)</code>. В протоколе шнека эта величина сверена с закоммиченным сертификатом: <code>1.3728838912813·10⁻³ с⁻¹</code>.' },
+      ],
+      links: [{ to: 'w', label: 'W: прецессия' }, { to: 'h', label: 'H: хирость и n_res' }, { to: 'verify', label: 'Проверки K в протоколе' }],
+      source: 'lab/master_equation.py § 6, 8 · lab/data/two_cylinder_corkscrew.json → design.kelvin_tie_in',
+    },
+
+    h: {
+      kicker: 'Буква H · хирость',
+      title: 'H: хирость превращает вращение в тягу',
+      lead: 'Наклонная спираль встречает азимутальный поток под углом β. Проектор нормального сопротивления даёт две величины: хирость χ = sinβ·cosβ и отношение тяги к сносу cotβ = 2z/H.',
+      hero: {
+        visual: 'chirality',
+        caption: 'Три кривые буквы H по высоте z/H ∈ [0, 1]: хирость χ(z), отношение тяги к сносу cotβ(z) и осевой насос w_cs(z). Максимумы: χ = ½ при z/H = ½; w_cs = 33.726 м/с при z/H = 0.420.',
+        controls: [
+          { key: 'mode', type: 'seg', label: 'Кривая', value: 'chi', options: [{ value: 'chi', label: 'χ(z)' }, { value: 'cot', label: 'cot β(z)' }, { value: 'wcs', label: 'w_cs(z)' }] },
+          { key: 'sigma', type: 'seg', label: 'σ (для w_cs)', value: '1', options: [{ value: '1', label: '+1' }, { value: '-1', label: '−1' }] },
+        ],
+      },
+      blocks: [
+        { h: 'Формулы буквы H', formula: 'tan β(z) = H / (2z)          — из «β(H/2) = 45°» и k_h = 2/(H·tanα)\nχ(z) = sinβ·cosβ = 2H·z / (4z² + H²) ,   max χ = ½ при z = H/2\n⟨χ⟩ = (1/H)∫₀ᴴ χ dz = ln 5 / 4 = 0.4023594781\n|F_z^ind| / |F_θ| = χ / sin²β = cot β = 2z/H\nw_cs(z) = σ · χ(z) · u_θ2(z,t)' },
+        { h: 'Как это читать', p: '<b>Хирость</b> — доля силы, которая идёт в полезную тягу. У земли она нулевая (<code>β → 90°</code>, чистое вращение), на облачной базе снова падает, а максимум <code>χ = ½</code> ровно на середине высоты — там угол β = 45°. <b>Тяга/снос</b> <code>cotβ = 2z/H</code> растёт линейно: 0 у земли, 2 на базе, паритет <code>cotβ = 1</code> на <code>z = H/2</code>. <b>Насос</b> <code>w_cs</code> — вертикальная скорость от хирости: максимум 33.726 м/с при <code>z/H = 0.420</code> и точная оценка сверху <code>½u_θ2(0) = 41.43 м/с</code>.' },
+        { h: 'Почему β = 45° на середине', p: 'Хирость максимальна при β = 45° — это алгебра <code>sinβ·cosβ = ½sin2β</code>. Замыкание «максимум на середине высоты» даёт условие <code>k_h·ρ(H/2) = 1</code>, откуда <b>инвариант</b> <code>k_h·H = 2/tanα</code>: при α = 10° это <code>11.34256</code>. Кривизна и кручение спирали: <code>κ(H/2) = 0.004900919 м⁻¹</code>, <code>τ(H/2) = 0.004978880 м⁻¹</code>.' },
+      ],
+      faq: [
+        { q: 'Почему w_cs зависит от σ, а χ — нет?', a: '<code>χ(z) = 2Hz/(4z²+H²)</code> — геометрия (всегда положительная), а направление подъёма задаёт рука винта: <code>w_cs = σ·χ·u_θ2</code>. Правый винт σ = +1 при циклонном вращении даёт подъём вверх.' },
+        { q: 'Почему максимум w_cs не на H/2?', a: 'На H/2 максимально само χ, но <code>u_θ2(z,t)</code> берётся с учётом растущего с высотой бокового ядра и поэтому медленно падает. Произведение двух функций достигает максимума чуть ниже середины: <code>z/H = 0.420</code>.' },
+        { q: 'Что такое проектор P⊥?', a: 'Это линейное отображение силы на направление, перпендикулярное нити с наклоном β. Его внедиагональный элемент равен <code>−χ = −sinβ·cosβ</code> — именно он связывает азимутальную силу с вертикальной. След проектора равен 2, поэтому тяга и снос не создают новой силы.' },
+      ],
+      links: [{ to: 't2', label: 'T2: конверт' }, { to: 'w', label: 'W: прецессия' }, { to: 'k', label: 'K: волны и n_res' }, { to: 'verify', label: 'Проверки H в протоколе' }],
+      source: 'lab/master_equation.py § 8 · lab/data/two_cylinder_corkscrew.json → design.corkscrew, verification',
+    },
+
+    letters: {
+      kicker: 'Алфавит оператора',
+      title: '20 букв мастер-уравнения',
+      lead: 'Один оператор эволюции M(q; k) собирает прикладные формулы репозитория как 20 слагаемых. У каждой буквы есть семейство, формула, свои ручки в векторе k и модуль-источник.',
+      special: 'letters',
+      blocks: [
+        { h: 'Три эквивалентные формы записи', p: 'В <code>lab/data/master_equation_assembly.json</code> закоммичены три формы одного уравнения. <b>dimensionless_ns</b>: <code>du/dt = P[u×ω + s_mode(t)·B_b(u) + C(u;f) + N(u; w_f,w_s,w_k) + P_π(u;γ)] − νΔu</code>, где <code>ω = curl u</code>, <code>ν = 1/Re</code>, <code>div u = 0</code>. <b>si_finite_volume</b>: <code>dq/dt = −div F(q) + div τ(u,T) + M(q) + F_s + C(f) + G(Cs) + N(q;w) + C_hold(q)</code>, <code>q = (ρ, ρu, ρe_tot)</code>, <code>τ = 2(μ_mol + μ_t)S_dev</code>, <code>μ_t = ρ(CsΔ)²|S_dev|</code>. <b>corkscrew_unified_principle</b> — пятиобъектная система, которая замыкает T2/W/K/H.' },
+        { h: 'Как читать таблицу', p: 'Семейства <code>spectral_ns_phase_gyre</code>, <code>boussinesq_les</code>, <code>atmospheric_fv_si</code>, <code>tornado_state</code>, <code>needle_models + needle_coupling</code>, <code>pi_needles</code>, <code>radial_fit</code>, <code>vortex_core</code>, <code>lattice_jacobian + lattice_eigen</code> — это модули из <code>tasks/</code>. Четыре буквы <code>T2, W, K, H</code> замыкаются прямо в <code>lab/master_equation.py</code>. Колонка «ручки» — поля вектора управления k: один в один с панелью консоли и <code>DEFAULT_CONFIG</code>.' },
+      ],
+      faq: [
+        { q: 'Почему клавиш 20, а не больше и не меньше?', a: 'Это полный список алгебраических слагаемых, которые реально применяются в коде репозитория: каждая формула из <code>tasks/</code> и шнека вошла в оператор ровно одним слагаемым. Список закоммичен в <code>master_equation_assembly.json → terms</code> и проверен тестом <code>test_master_equation_carries_corkscrew_letters</code>.' },
+        { q: 'Где живёт вектор k целиком?', a: 'Класс <code>ControlVector</code> в <code>lab/master_equation.py</code>: 26 полей — по одному на элемент панели <code>tasks/console/static/index.html</code> и на ключ <code>DEFAULT_CONFIG</code>. В артефакте сборки он сохранён блоком <code>control_vector</code>.' },
+      ],
+      links: [{ to: 'corkscrew', label: 'Шнек T2/W/K/H' }, { to: 'scripts', label: 'Карта кода' }, { to: 'verify', label: 'Проверка букв' }],
+      source: 'lab/data/master_equation_assembly.json · lab/master_equation.py → master_operator_terms',
+    },
+
+    verify: {
+      kicker: 'Проверка',
+      title: 'Что и как проверено',
+      lead: 'Каждая буква сверена с закоммиченным протоколом-якорем. Ниже — полные таблицы проверок из двух артефактов шнека и сборки, плюс тесты и браузерный двойник.',
+      special: 'verify',
+      blocks: [
+        { h: 'Как устроена сверка', p: '<code>python -m lab.master_equation</code> строит тождества шнека (<code>corkscrew_verification</code>), собирает буквы и проверяет их в <code>master_verification</code>. Ошибки — машинной точности, кроме явно указанных допусков (квадратура, конечные разности, якоря протоколов). Оба артефакта переписываются побайтово-воспроизводимо.' },
+        { h: 'Заморозка артефактов', p: '<code>SHA256SUMS.txt</code> в корне репозитория запечатывает артефакты мастер-уравнения и шнека. CI (<code>.github/workflows/ci.yml</code>) запускает <code>python -m lab.master_equation</code>. Протоколы в <code>lab/data/</code> — неизменяемые экспериментальные записи.' },
+      ],
+      faq: [
+        { q: 'Что означает all_ok = true?', a: 'В протоколе проверок <code>ok</code> — это <code>abs(actual − expected) &lt; tol</code>. В шнеке 17 проверок, все с <code>ok = true</code>. В сборке 12 проверок — тоже все <code>ok</code>.' },
+        { q: 'Можно ли пересчитать протоколы?', a: 'Да: <code>python -m lab.master_equation</code> перепишет <code>two_cylinder_corkscrew.json</code> и <code>master_equation_assembly.json</code> байт-в-байт. Проверить без записи: <code>--no-write</code>. Тесты: <code>pytest tests -q</code> в папке <code>lab/</code>.' },
+      ],
+      links: [{ to: 'scripts', label: 'Карта кода и команды' }, { to: 'corkscrew', label: 'Шнек: 17 тождеств' }, { to: 'letters', label: '20 букв' }],
+      source: 'lab/data/two_cylinder_corkscrew.json → verification · lab/data/master_equation_assembly.json → verification',
+    },
+
+    scripts: {
+      kicker: 'Карта кода',
+      title: 'Как все скрипты связаны между собой',
+      lead: 'Один код с одной задачей — ядро. Вокруг него: протоколы-якоря, ансамбль модулей, браузерный двойник, тесты и исследовательский пакет.',
+      special: 'scripts',
+      blocks: [
+        { h: 'Запуск', p: 'Из корня репозитория: <code>python -m pip install -r lab/requirements.txt</code>, затем <code>python -m lab.master_equation</code> (проверить и переписать артефакты) или <code>--no-write</code> (только проверить). Тесты: <code>cd lab &amp;&amp; PYTHONPATH=. python -m pytest tests -q</code> — 33 теста. Браузерный двойник: <code>cd app &amp;&amp; npm ci &amp;&amp; npm run selftest</code> — 34 проверки.' },
+      ],
+      faq: [
+        { q: 'Что делает lab/master_equation.py по шагам?', a: '1) Строит тождества шнека (T2, W, K, H) и пишет <code>two_cylinder_corkscrew.json</code>. 2) Собирает оператор из 20 букв и три формы записи. 3) Проверяет каждую букву против якорей в <code>lab/data/</code>. 4) Пишет <code>master_equation_assembly.json</code>. Класс <code>CorkscrewParams</code> держит все проектные константы шнека.' },
+        { q: 'Чем app/ отличается от lab/?', a: 'В <code>lab/</code> — только замкнутые тождества и проверки протоколов. В <code>app/app/src/physics/</code> — браузерный двойник: тот же <code>corkscrew.ts</code> плюс сетка, FFT, 3-D решатель <code>ns3d.ts</code>, поле <code>field2d.ts</code> и консоль с режимами Field, Chase, Cinema, Corkscrew, Certificate. Селфтест — 34 проверки.' },
+        { q: 'А где эмпирика?', a: '<code>empirical/</code> — отдельный наблюдательный слой: каталог SPC 1950–2025, сверка NCEI, событие Мур-2013 (KTLX NEXRAD, зондирования OUN 72357 12 и 18 UTC). <code>lab/tornado_master_equation_lab/</code> — исследовательский пакет из 21 эксперимента, у каждого README, результаты и офлайн-панель <code>panel.html</code>.' },
+      ],
+      links: [{ to: 'verify', label: 'Таблицы проверок' }, { to: 'letters', label: '20 букв и модули' }, { to: 'about', label: 'О странице' }],
+      source: 'README + lab/README.md + lab/docs/master_equation.md + app/README.md',
+    },
+
+    about: {
+      kicker: 'О странице',
+      title: 'Как пользоваться этим флипбуком',
+      lead: 'Страница собрана по идее flipbook.page: каждый экран — визуальная карточка, а клик по точке на сцене уходит вглубь. Но картинки рисует canvas из замкнутых формул репозитория, а не ИИ-модель.',
+      special: 'about',
+      blocks: [
+        { h: 'Три способа смотреть', p: '<b>Сцена</b> — живой шнек: тяните мышью, чтобы вращать; кликайте точки «Поле», «Оси», «Ядра», «Фаза», «Конверт», чтобы открыть страницу-объяснение. <b>Конструктор справа</b> — включайте объекты и члены оператора, двигайте ползунки: сцена и числа пересчитываются формулами. <b>FAQ</b> — короткие ответы на вопросы с переходом на визуальные страницы.' },
+        { h: 'Честные границы', p: 'Числа на странице совпадают с протоколом при базовых значениях (<code>k_h = 0.0094521 рад/м</code>, <code>Ω_p = 0.262606 рад/с</code>, <code>T_w = 23.926 с</code>, <code>L_helix = 1788.13 м</code>, <code>w_cs,max = 33.726 м/с</code>, <code>n_res = 3.61045</code>). Ползунки меняют проектные параметры — это исследовательский конструктор, а не прогноз. Анимация и частицы — схема для наглядности; в <code>lab/</code> нет решателей и симуляции частиц, только замкнутые тождества. Вязкость эффективная турбулентная.' },
+        { h: 'Где лежит страница', p: 'Папка <code>flipbook/</code> в корне репозитория: <code>index.html</code>, <code>style.css</code>, <code>content.js</code> (тексты и протоколы), <code>physics.js</code> (браузерный двойник <code>corkscrew.ts</code>), <code>app.js</code> (сцена, графики, роутер). Зависимостей нет: откройте через любой статический сервер, например <code>python -m http.server 8000</code> в папке <code>flipbook/</code>.' },
+      ],
+      faq: [
+        { q: 'Это сделано на flipbook.page?', a: 'Нет. flipbook.page — бесконечный визуальный браузер, где каждая страница генерируется ИИ-моделью; публичного API для встраивания у него нет. Здесь применён его принцип навигации («страница — картинка; клик по элементу — глубже»), а вся графика считается локально из формул и рисуется Canvas 2D.' },
+        { q: 'Почему графики иногда не такие, как в консоли app/?', a: 'Графики на этой странице — учебные демонстрации одной формулы: профиль Ламба–Озена, рост ядра, фаза, конверт, χ/cotβ/w_cs, спектр Кельвина. Полная консоль <code>app/</code> показывает живой спектральный решатель и 3-D сцену — это другой инструмент из того же репозитория.' },
+      ],
+      links: [{ to: 'corkscrew', label: 'Начать со шнека' }, { to: 'scripts', label: 'Карта кода' }, { to: 'letters', label: '20 букв' }],
+      source: 'flipbook/ · идея навигации: flipbook.page',
+    },
+  },
+
+  /* ---------------- Scripts map (for the «scripts» page) ---------------- */
+  scriptsMap: {
+    core: {
+      file: 'lab/master_equation.py',
+      title: 'Ядро · один код — одна задача',
+      points: [
+        'строит 17 замкнутых тождеств шнека T2/W/K/H',
+        'собирает оператор M(q; k) из 20 букв в 3 формах',
+        'сверяет каждую букву с якорями lab/data/',
+        'пишет 2 артефакта побайтово-воспроизводимо',
+        'CLI: python -m lab.master_equation [--no-write]',
+      ],
+    },
+    artifacts: [
+      { file: 'lab/data/two_cylinder_corkscrew.json', what: '17 тождеств шнека, all_ok = true' },
+      { file: 'lab/data/master_equation_assembly.json', what: '20 букв, 3 формы, 12 проверок, all_ok = true' },
+    ],
+    ensemble: {
+      title: 'tasks/ · ансамбль «одна папка — один код»',
+      items: [
+        ['tasks/solver/', 'N_rot, B_b, C(f), phi-seed, L_visc'],
+        ['tasks/console/', 'HTTP-консоль и панель управления (источник вектора k)'],
+        ['tasks/boussinesq/', 'G(Cs) — Boussinesq + Smagorinsky LES'],
+        ['tasks/atmospheric_fv/', 'F_FV, C(f) SI, G(Cs) — SI конечный объём'],
+        ['tasks/moisture/', 'M — влажная ветка, зондирование OUN'],
+        ['tasks/tornado_state/', 'U_hold, q* — сбалансированное состояние'],
+        ['tasks/needle_model/ · needles/ · needle_derivation/ · needle_coupling/', 'N_needles — игольные модели'],
+        ['tasks/pi_needles/', 'P_pi — стабилизатор Π-игл'],
+        ['tasks/radial_fit/', 'R_radial — профиль по Doppler'],
+        ['tasks/vortex_core_stability/', 'S_core — устойчивость ядра'],
+        ['tasks/lattice/ · lattice_eigen/', 'A_lattice — якобиан и спектр'],
+      ],
+    },
+    browser: {
+      title: 'app/ · браузерный двойник',
+      points: [
+        'app/app/src/physics/constants.ts — проектные константы',
+        'app/app/src/physics/corkscrew.ts — порт формул шнека (T2/W/K/H)',
+        'app/app/src/physics/field2d.ts · ns3d.ts · grid.ts · fft.ts — поле, решатель, сетка, FFT',
+        'режимы консоли: Field · Chase · Cinema · Corkscrew · Certificate',
+        'npm run selftest — 34 проверки (FFT, 18 тождеств шнека, 3-D решатель, баланс)',
+      ],
+    },
+    tests: {
+      title: 'lab/tests/ · 33 теста',
+      file: 'lab/tests/test_master_equation.py',
+      points: [
+        'заново выводят каждое тождество независимо от кода',
+        'проверяют формулы букв и тождества шнека до машинной точности',
+        'сверяют закоммиченные протоколы и сборку букв',
+        'команда: cd lab && PYTHONPATH=. python -m pytest tests -q',
+      ],
+    },
+    research: {
+      title: 'lab/tornado_master_equation_lab/ · 21 эксперимент',
+      points: [
+        'отдельный исследовательский пакет конической мастер-формулы (PHI-GYRE)',
+        'у каждого эксперимента — README, результаты и офлайн-панель panel.html',
+        'темы: конический ствол, S_cyl, S_pierce, иглы, гиперболы, решётка, дебрис, EM-оценка',
+      ],
+    },
+    seal: 'SHA256SUMS.txt (корень) · CI: .github/workflows/ci.yml → python -m lab.master_equation',
+  },
+};

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tornado Lab: визуальный флипбук мастер-уравнения — конструктор сцены шнека, FAQ и карта кода.">
+  <title>Tornado Lab · Мастер-уравнение — визуальный флипбук</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d1628'/%3E%3Ctext x='32' y='46' font-size='42' text-anchor='middle' fill='%23ffb454' font-family='Georgia,serif'%3E%CF%86%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="cine-intro" id="cineIntro" aria-hidden="true">
+    <div class="cine-inner">
+      <div class="cine-mark">φ</div>
+      <div class="cine-title">TORNADO LAB</div>
+      <div class="cine-sub">мастер-уравнение · живой флипбук</div>
+    </div>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#/scene" aria-label="Tornado Lab — на главную сцену">
+      <span class="brand-mark" aria-hidden="true">φ</span>
+      <span class="brand-text"><b>TORNADO LAB</b><small>мастер-уравнение · флипбук</small></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Разделы">
+      <a href="#/scene" data-route="scene">Сцена</a>
+      <a href="#/faq" data-route="faq">FAQ</a>
+      <a href="#/page/letters" data-route="letters">20 букв</a>
+      <a href="#/page/corkscrew" data-route="corkscrew">Шнек</a>
+      <a href="#/page/scripts" data-route="scripts">Код</a>
+      <a href="#/page/verify" data-route="verify">Проверка</a>
+    </nav>
+    <div class="top-note">17 тождеств · 12 проверок · 33 теста</div>
+  </header>
+
+  <main id="app">
+    <section id="view-scene" class="view" aria-label="Конструктор сцены">
+      <div class="stage-col">
+        <div class="stage" id="stage">
+          <canvas id="scene" aria-label="Живая сцена шнека мастер-уравнения"></canvas>
+          <div class="stage-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="stage-rec" aria-hidden="true"><span></span>LIVE 3D</div>
+          <div class="pins" id="pins"></div>
+          <div class="stage-top">
+            <div class="stage-title" id="stageTitle">Конструктор сцены</div>
+            <div class="stage-sub">кликните точку — откроется страница · тяните мышью — поворот · двойной клик — сброс</div>
+          </div>
+          <div class="stage-formula" id="stageFormula"></div>
+          <div class="stage-meta" id="stageMeta"></div>
+        </div>
+        <div class="stage-caption">
+          Схема по замкнутым формулам <code>lab/master_equation.py</code> · по горизонтали масштаб ×2 · время анимации ускорено ×4 · не прогноз погоды.
+          Идея навигации — как у <a href="https://flipbook.page/" target="_blank" rel="noopener">flipbook.page</a>: страница-картинка, клик по элементу ведёт глубже.
+        </div>
+      </div>
+      <aside class="builder" id="builder" aria-label="Панель конструктора"></aside>
+    </section>
+
+    <section id="view-faq" class="view" hidden aria-label="Вопросы и ответы">
+      <div class="wrap" id="faqView"></div>
+    </section>
+
+    <section id="view-page" class="view" hidden aria-label="Страница">
+      <div class="wrap" id="pageView"></div>
+    </section>
+  </main>
+
+  <noscript>
+    <p style="padding:24px">Для интерактивной страницы нужен JavaScript. Формулы и протоколы лежат в lab/master_equation.py и lab/data/.</p>
+  </noscript>
+
+  <script src="physics.js"></script>
+  <script src="content.js"></script>
+  <script src="studio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
