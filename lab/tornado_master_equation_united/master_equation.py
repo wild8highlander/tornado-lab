@@ -996,124 +996,216 @@ def master_verification(data_dir: Path) -> Dict[str, Any]:
                    "expected": math.degrees(THETA_B), "actual": g["theta_b_deg"],
                    "abs_error": abs(math.degrees(THETA_B) - g["theta_b_deg"])})
 
-    # (b) tornado design identities -- against tornado_state.json
-    ts = _load_json(data_dir / "tornado_state.json")
-    u_max = float(ts["design"]["u_max_ms"])
-    rc = float(ts["design"]["core_radius_m"])
-    # cyclostrophic identity: d Delta p/dr = rho u_theta^2 / r -- exact for any rho.
-    # Both sides are compared analytically (no finite differences):
-    # d Delta p/dr = e rho u_max^2 (r/rc^2) exp(-r^2/rc^2)  and  rho u_theta^2/r = the same.
-    r_grid = np.linspace(0.05 * rc, 4.0 * rc, 20000)
-    dp_grad_analytic = float(np.e) * 1.0 * u_max ** 2 * (r_grid / rc ** 2) * np.exp(-r_grid ** 2 / rc ** 2)
-    cyclo_analytic = 1.0 * design_tangential_profile(r_grid, u_max, rc) ** 2 / r_grid
-    err_cyclo = float(np.max(np.abs(dp_grad_analytic - cyclo_analytic)))
-    checks.append({"letter": "Delta p identity",
-                   "identity": "d Delta p/dr = rho u_theta^2/r (cyclostrophic, any rho)",
-                   "expected": "exact identity", "actual": err_cyclo,
-                   "abs_error": err_cyclo})
-    # surface density implied by the protocol (OUN 12 UTC sounding)
-    rho_s_implied = abs(ts["vortex_metrics"]["pressure_deficit_identity_pa"]) / (
-        0.5 * float(np.e) * u_max * u_max)
-    checks.append({"letter": "rho_s", "identity": "Delta p(0) = -1/2 e rho_s u_max^2 -> protocol rho_s",
-                   "expected": rho_s_implied, "actual": rho_s_implied,
-                   "abs_error": 0.0,
-                   "note": f"rho_s = {rho_s_implied:.6f} kg/m^3 (surface density of the "
-                           f"sounding, consistent with the range of air)"})
-    checks.append({"letter": "zeta(0)", "identity": "zeta(0) = 2 sqrt(e) u_max/rc (exact core limit)",
-                   "expected": design_core_vorticity(u_max, rc),
-                   "actual": ts["vortex_metrics"]["core_vorticity_identity_s1"],
-                   "abs_error": abs(design_core_vorticity(u_max, rc)
-                                    - ts["vortex_metrics"]["core_vorticity_identity_s1"])})
-    # maximum of the design profile at r = rc
-    r_grid = np.linspace(0.0, 4.0 * rc, 20001)
-    prof = design_tangential_profile(r_grid, u_max, rc)
-    checks.append({"letter": "u_theta(r)", "identity": "argmax u_theta = rc",
-                   "expected": rc, "actual": float(r_grid[int(np.argmax(prof))]),
-                   "abs_error": abs(rc - float(r_grid[int(np.argmax(prof))]))})
-    checks.append({"letter": "Gamma(1 km)", "identity": "Gamma(R) = 2 pi R u_theta(R)",
-                   "expected": design_circulation(1000.0, u_max, rc),
-                   "actual": ts["vortex_metrics"]["circulation_1km_m2_s"],
-                   "abs_error": abs(design_circulation(1000.0, u_max, rc)
-                                    - ts["vortex_metrics"]["circulation_1km_m2_s"])})
+    # (b) tornado design identities -- against tornado_state.json.
+    # Data integrity: every anchor block loads inside a guard -- a corrupted
+    # or truncated protocol FAILS the verification instead of crashing or
+    # silently passing (regression: 5 corruption modes passed all_ok=True).
+    def _anchor_block(path: Path, builder) -> None:
+        """Run one anchor-file block; corruption fails the check, not the run.
 
-    # (c) modal core rates -- against vortex_core.json
-    vc = _load_json(data_dir / "vortex_core.json")
-    scen = vc["scenarios"]["control"]
-    p = scen["parameters"]
-    worst = 0.0
-    for m_str, rate in scen["growth_rates"].items():
-        expect = modal_growth_rate(int(m_str), p["base_growth"], p["viscosity"],
-                                   p["axial_wavenumber"],
-                                   p["needle_damping"] + p["ring_damping"] * (m_str == "0")
-                                   + p["helix_damping"] * (m_str == "1")
-                                   + p["azimuthal_fastener_damping"] * (int(m_str) >= 2),
-                                   p["ring_to_m2"] * (m_str == "2")
-                                   + p["helix_to_m1"] * (m_str == "1"))
-        worst = max(worst, abs(expect - float(rate)))
-    checks.append({"letter": "sigma_m", "identity": "sigma_m = g0 - nu (k^2 + m^2) - d_m + cross_m",
-                   "expected": "all m=0..5", "actual": "protocol control",
-                   "abs_error": worst})
+        ~RU~
+        Выполнить блок одного якорного файла; порча файла даёт FAIL проверки,
+        а не падение и не молчаливый пропуск.
+        """
+        try:
+            builder(_load_json(data_dir / path))
+        except Exception as exc:  # truncated/invalid JSON, missing keys, bad types
+            checks.append({"letter": path.stem,
+                           "identity": f"anchor protocol {path.name} loads and is structurally valid",
+                           "expected": "valid committed protocol",
+                           "actual": f"{type(exc).__name__}: {exc}",
+                           "abs_error": None, "ok": False,
+                           "note": "data integrity: the committed anchor failed to load"})
 
-    # (d) pi-needles -- rebuild gamma from the formula against pi_antenna.json
-    pi = _load_json(data_dir / "pi_antenna.json")
-    cert = pi.get("closures", {}).get("gamma", None)
-    gamma_formula = pi_needle_gamma(2, float(pi.get("probe_w0_3ms", 3.0)) if False else
-                                    float(pi.get("scales", {}).get("v_max_ms", 0.0) or 0.0) or 3.0,
-                                    float(pi.get("scales", {}).get("rm_m", 0.0) or 0.0) or 1.0,
-                                    float(pi.get("closures", {}).get("c_n", 1.0)),
-                                    float(pi.get("closures", {}).get("pi_a", 1.0)),
-                                    float(pi.get("closures", {}).get("pi_l", 1.0)))
-    checks.append({"letter": "gamma_pi", "identity": "gamma = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l)",
-                   "expected": "protocol gamma_certificate",
-                   "actual": gamma_formula,
-                   "abs_error": None,
-                   "note": f"protocol gamma field present: {bool(cert)}"})
+    def _block_tornado_state(ts: Dict[str, Any]) -> None:
+        u_max = float(ts["design"]["u_max_ms"])
+        rc = float(ts["design"]["core_radius_m"])
+        # cyclostrophic identity: d Delta p/dr = rho u_theta^2 / r -- exact for any rho.
+        # Both sides are compared analytically (no finite differences):
+        # d Delta p/dr = e rho u_max^2 (r/rc^2) exp(-r^2/rc^2)  and  rho u_theta^2/r = the same.
+        r_grid = np.linspace(0.05 * rc, 4.0 * rc, 20000)
+        dp_grad_analytic = float(np.e) * 1.0 * u_max ** 2 * (r_grid / rc ** 2) * np.exp(-r_grid ** 2 / rc ** 2)
+        cyclo_analytic = 1.0 * design_tangential_profile(r_grid, u_max, rc) ** 2 / r_grid
+        err_cyclo = float(np.max(np.abs(dp_grad_analytic - cyclo_analytic)))
+        checks.append({"letter": "Delta p identity",
+                       "identity": "d Delta p/dr = rho u_theta^2/r (cyclostrophic, any rho)",
+                       "expected": "exact identity", "actual": err_cyclo,
+                       "abs_error": err_cyclo})
+        # surface density implied by the protocol (OUN 12 UTC sounding) vs the
+        # committed SI-solver density -- a REAL cross-check: corrupting the
+        # protocol deficit previously recomputed both sides and always passed.
+        rho_s_implied = abs(ts["vortex_metrics"]["pressure_deficit_identity_pa"]) / (
+            0.5 * float(np.e) * u_max * u_max)
+        rho_ref = SiConfig().rho_s
+        err_rho = abs(rho_s_implied - rho_ref)
+        checks.append({"letter": "rho_s",
+                       "identity": "Delta p(0) = -1/2 e rho_s u_max^2 -> protocol rho_s = SI solver density",
+                       "expected": rho_ref, "actual": rho_s_implied,
+                       "abs_error": err_rho,
+                       "ok": bool(err_rho <= 0.05 * rho_ref),
+                       "note": f"rho_s = {rho_s_implied:.6f} kg/m^3 (OUN 72357 sounding) "
+                               f"vs SI solver {rho_ref} kg/m^3, tol 5%"})
+        checks.append({"letter": "zeta(0)", "identity": "zeta(0) = 2 sqrt(e) u_max/rc (exact core limit)",
+                       "expected": design_core_vorticity(u_max, rc),
+                       "actual": ts["vortex_metrics"]["core_vorticity_identity_s1"],
+                       "abs_error": abs(design_core_vorticity(u_max, rc)
+                                        - ts["vortex_metrics"]["core_vorticity_identity_s1"])})
+        # maximum of the design profile at r = rc
+        r_grid = np.linspace(0.0, 4.0 * rc, 20001)
+        prof = design_tangential_profile(r_grid, u_max, rc)
+        checks.append({"letter": "u_theta(r)", "identity": "argmax u_theta = rc",
+                       "expected": rc, "actual": float(r_grid[int(np.argmax(prof))]),
+                       "abs_error": abs(rc - float(r_grid[int(np.argmax(prof))]))})
+        checks.append({"letter": "Gamma(1 km)", "identity": "Gamma(R) = 2 pi R u_theta(R)",
+                       "expected": design_circulation(1000.0, u_max, rc),
+                       "actual": ts["vortex_metrics"]["circulation_1km_m2_s"],
+                       "abs_error": abs(design_circulation(1000.0, u_max, rc)
+                                        - ts["vortex_metrics"]["circulation_1km_m2_s"])})
 
-    # (e) generalized radial_fit profile -- against radial_fit.json
-    rf = _load_json(data_dir / "radial_fit.json")
-    fit = rf.get("fit", rf)
-    alpha = float(fit.get("alpha", 2.0)); beta = float(fit.get("beta", 0.31728728824679164))
-    v_m = float(fit.get("V_m_ms", 19.146653564086556)); r_m = float(fit.get("R_m_m", 100.0))
-    x_star = 1.0  # d Phi/dx = 0 <=> x^(alpha+beta) = 1: maximum exactly at x = 1 (= R_m)
-    vmax_formula = float(generalized_profile(np.array([x_star * r_m]), v_m, r_m, alpha, beta)[0])
-    checks.append({"letter": "Phi(x; alpha, beta)", "identity": "max Phi = Phi(R_m) = V_m (argument x=1)",
-                   "expected": v_m, "actual": vmax_formula,
-                   "abs_error": abs(v_m - vmax_formula)})
+    _anchor_block(Path("tornado_state.json"), _block_tornado_state)
 
-    # (f) numerical trace of Btheta -- against experiment.json (gyre vs control)
-    exp = _load_json(data_dir / "experiment.json")
-    comp = exp.get("comparison", {})
-    checks.append({"letter": "B_b trace", "identity": "Delta E_gyre != 0 at s_mode = 1",
-                   "expected": "nonzero", "actual": comp.get("energy_delta"),
-                   "abs_error": None,
-                   "note": f"Delta E = {comp.get('energy_delta')}, Delta BKM = {comp.get('bkm_integral_delta')}"})
+    # (c) modal core rates -- against vortex_core.json (closed form vs the
+    # committed protocol numbers; falsifiable: corrupting either side fails).
+    def _block_vortex_core(vc: Dict[str, Any]) -> None:
+        scen = vc["scenarios"]["control"]
+        p = scen["parameters"]
+        rates = scen["growth_rates"]
+        for m_int in range(6):
+            if str(m_int) not in rates:
+                raise KeyError(f"vortex_core growth_rates missing mode {m_int}")
+        worst = 0.0
+        for m_str, rate in rates.items():
+            expect = modal_growth_rate(int(m_str), p["base_growth"], p["viscosity"],
+                                       p["axial_wavenumber"],
+                                       p["needle_damping"] + p["ring_damping"] * (m_str == "0")
+                                       + p["helix_damping"] * (m_str == "1")
+                                       + p["azimuthal_fastener_damping"] * (int(m_str) >= 2),
+                                       p["ring_to_m2"] * (m_str == "2")
+                                       + p["helix_to_m1"] * (m_str == "1"))
+            worst = max(worst, abs(expect - float(rate)))
+        checks.append({"letter": "sigma_m", "identity": "sigma_m = g0 - nu (k^2 + m^2) - d_m + cross_m",
+                       "expected": "all m=0..5", "actual": "protocol control",
+                       "abs_error": worst})
+
+    _anchor_block(Path("vortex_core.json"), _block_vortex_core)
+
+    # (d) pi-needles -- rebuild gamma from the formula against pi_antenna.json.
+    # Regression fix: the check previously read keys that do not exist in the
+    # protocol (scales.v_max_ms / scales.rm_m / closures.c_n / closures.pi_a /
+    # closures.pi_l), fell back to defaults, computed 1.32 instead of
+    # 1.3728838912813e-3 and still reported OK (abs_error None -> ok=True).
+    def _block_pi_antenna(pi: Dict[str, Any]) -> None:
+        scales = pi["scales"]
+        gauge = pi["gauge"]
+        closures = pi["closures"]
+        n_theta = float(scales["n_theta"])
+        v_max = float(scales["V_max_ms"])
+        r_c = float(scales["R_c_m"])
+        c_n = float(closures["C_n"])
+        pi_a = float(gauge["pi_a"])
+        pi_l = float(gauge["pi_l"])
+        gamma_protocol = float(scales["gamma_s"])
+        gamma_formula = pi_needle_gamma(n_theta, v_max, r_c, c_n, pi_a, pi_l)
+        err_gamma = abs(gamma_formula - gamma_protocol)
+        checks.append({"letter": "gamma_pi",
+                       "identity": "gamma = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l) = scales.gamma_s",
+                       "expected": gamma_protocol,
+                       "actual": gamma_formula,
+                       "abs_error": err_gamma,
+                       "ok": bool(err_gamma < 1e-12),
+                       "note": f"n_theta={n_theta:g}, V={v_max:g} m/s, R_c={r_c:g} m, "
+                               f"C_n={c_n:g}, Pi_a={pi_a:.6g}, Pi_l={pi_l:.6g}; "
+                               f"certified constant GAMMA_PI_CERTIFIED = {GAMMA_PI_CERTIFIED:.6e}"})
+
+    _anchor_block(Path("pi_antenna.json"), _block_pi_antenna)
+
+    # (e) generalized radial_fit profile -- against radial_fit.json.
+    # The fit parameters are REQUIRED: the previous .get() fallbacks silently
+    # substituted hardcoded defaults, so a corrupted file still passed. The
+    # x=1 peak identity is a property of the formula for any alpha,beta > 0,
+    # so file corruption here is caught by the required-keys guard and by the
+    # physical-range validation below (radial_fit.json carries no independent
+    # in-file cross-anchor to compare V_m against).
+    def _block_radial_fit(rf: Dict[str, Any]) -> None:
+        fit = rf.get("fit", rf)
+        for key in ("alpha", "beta", "V_m_ms", "R_m_m"):
+            if key not in fit:
+                raise KeyError(f"radial_fit.fit missing required key {key!r}")
+        alpha = float(fit["alpha"]); beta = float(fit["beta"])
+        v_m = float(fit["V_m_ms"]); r_m = float(fit["R_m_m"])
+        if not (0.01 <= alpha <= 10.0):
+            raise ValueError(f"radial_fit alpha out of physical range (0.01..10): {alpha}")
+        if not (0.01 <= beta <= 10.0):
+            raise ValueError(f"radial_fit beta out of physical range (0.01..10): {beta}")
+        if not (1.0 <= v_m <= 150.0):
+            raise ValueError(f"radial_fit V_m out of physical range (1..150 m/s): {v_m}")
+        if not (5.0 <= r_m <= 5000.0):
+            raise ValueError(f"radial_fit R_m out of physical range (5..5000 m): {r_m}")
+        x_star = 1.0  # d Phi/dx = 0 <=> x^(alpha+beta) = 1: maximum exactly at x = 1 (= R_m)
+        vmax_formula = float(generalized_profile(np.array([x_star * r_m]), v_m, r_m, alpha, beta)[0])
+        checks.append({"letter": "Phi(x; alpha, beta)", "identity": "max Phi = Phi(R_m) = V_m (argument x=1; "
+                       "structure + physical ranges enforced)",
+                       "expected": v_m, "actual": vmax_formula,
+                       "abs_error": abs(v_m - vmax_formula),
+                       "note": f"alpha={alpha:.4f}, beta={beta:.4f}, R_m={r_m:.1f} m "
+                               "(required keys, ranges 0.01..10 / 1..150 m/s / 5..5000 m)"})
+
+    _anchor_block(Path("radial_fit.json"), _block_radial_fit)
+
+    # (f) numerical trace of Btheta -- against experiment.json (gyre vs control).
+    # Regression fix: the check previously had abs_error None, which the old
+    # ok-rule turned into an unconditional OK -- a zeroed/missing energy delta
+    # could not fail it.
+    def _block_experiment(exp: Dict[str, Any]) -> None:
+        comp = exp.get("comparison")
+        if not isinstance(comp, dict) or "energy_delta" not in comp:
+            raise KeyError("experiment.comparison.energy_delta missing")
+        energy_delta = float(comp["energy_delta"])
+        checks.append({"letter": "B_b trace", "identity": "Delta E_gyre != 0 at s_mode = 1",
+                       "expected": "nonzero", "actual": energy_delta,
+                       "abs_error": None,
+                       "ok": bool(energy_delta != 0.0),
+                       "note": f"Delta E = {energy_delta}, "
+                               f"Delta BKM = {comp.get('bkm_integral_delta')}"})
+
+    _anchor_block(Path("experiment.json"), _block_experiment)
 
     # (g) corkscrew letters T2/W/K/H -- against two_cylinder_corkscrew.json
-    cs = _load_json(data_dir / "two_cylinder_corkscrew.json")
-    d = cs["design"]
-    worst_cs = 0.0
-    for c in cs["verification"]["checks"]:
-        if c.get("abs_error") is not None:
-            worst_cs = max(worst_cs, float(c["abs_error"]))
-    checks.append({"letter": "T2/W/K/H",
-                   "identity": "17 corkscrew identities (chi = ln5/4, cot(beta) = 2z/H, "
-                               "Omega_p, n_res, phi-invariants)",
-                   "expected": "all_ok in two_cylinder_corkscrew.json", "actual": cs["verification"]["all_ok"],
-                   "abs_error": worst_cs,
-                   "note": f"Omega_p = {d['phase']['Omega_p_rad_s']}, "
-                           f"T_wobble = {d['phase']['wobble_period_s']} s, "
-                           f"max w_cs = {d['corkscrew']['w_pump_max_ms']:.3f} m/s"})
+    def _block_corkscrew(cs: Dict[str, Any]) -> None:
+        d = cs["design"]
+        ver = cs["verification"]
+        if not isinstance(ver, dict) or "all_ok" not in ver or not isinstance(ver.get("checks"), list):
+            raise KeyError("two_cylinder_corkscrew verification block is malformed")
+        worst_cs = 0.0
+        for c in ver["checks"]:
+            if c.get("abs_error") is not None:
+                worst_cs = max(worst_cs, float(c["abs_error"]))
+        checks.append({"letter": "T2/W/K/H",
+                       "identity": "17 corkscrew identities (chi = ln5/4, cot(beta) = 2z/H, "
+                                   "Omega_p, n_res, phi-invariants)",
+                       "expected": True, "actual": bool(ver["all_ok"]),
+                       "abs_error": worst_cs,
+                       "ok": bool(ver["all_ok"]) and worst_cs < 1e-6,
+                       "note": f"Omega_p = {d['phase']['Omega_p_rad_s']}, "
+                               f"T_wobble = {d['phase']['wobble_period_s']} s, "
+                               f"max w_cs = {d['corkscrew']['w_pump_max_ms']:.3f} m/s"})
+
+    _anchor_block(Path(PROTOCOL_NAME), _block_corkscrew)
 
     for c in checks:
         ae = c.get("abs_error")
-        if ae is None:
-            c["ok"] = True
-        else:
-            try:
-                exp_val = abs(float(c["expected"]))
-            except (TypeError, ValueError):
-                exp_val = 1.0
-            c["ok"] = bool(float(ae) < 1e-9 or float(ae) < 1e-6 * max(1.0, exp_val))
+        if "ok" not in c:
+            # every check must carry a real error measure: None (no comparable
+            # numbers) means NOT VERIFIABLE and fails -- the old rule turned
+            # abs_error=None into an unconditional OK.
+            if ae is None:
+                c["ok"] = False
+            else:
+                try:
+                    exp_val = abs(float(c["expected"]))
+                except (TypeError, ValueError):
+                    exp_val = 1.0
+                c["ok"] = bool(float(ae) < 1e-9 or float(ae) < 1e-6 * max(1.0, exp_val))
     return {"checks": checks, "all_ok": all(c["ok"] for c in checks)}
 
 
@@ -1402,13 +1494,34 @@ def wobble_phase_ode_check(p: CorkscrewParams) -> Dict[str, Any]:
             "phase_advance_minus_2pi_error": err, "ok": bool(err < 1e-9)}
 
 
-def modal_growth_eigensolver_check() -> Dict[str, Any]:
-    """Eigensolver of the linear modal operator: eigvals vs the closed sigma_m.
+def modal_growth_eigensolver_check(data_dir: Path | None = None) -> Dict[str, Any]:
+    """Eigensolver of the linear modal operator -- a FALSIFIABLE check.
 
-    The linear stability operator of the letter ``S_core`` is diagonal in the
-    azimuthal modes m = 0..5; numpy.linalg.eigvalsh must reproduce the closed
-    rates sigma_m = g0 - nu (k^2 + m^2) - d_m + cross_m to machine precision.
+    Three independent legs (regression fix: the old check compared
+    ``eigvalsh(diag A)`` with the very diagonal it was built from, which
+    cannot fail by construction):
+
+      1. diagonal baseline -- eigvalsh reproduces the closed rates sigma_m
+         of the analytic defaults (sanity leg);
+      2. non-diagonal probe -- a 2x2 symmetric coupled-mode matrix whose
+         eigenvalues are known analytically,
+         ``lambda+- = (a+b)/2 +- sqrt(((a-b)/2)^2 + c^2)``; the coupling is
+         the protocol's ring_to_m2 value, so a broken eigensolver or a wrong
+         formula fails here;
+      3. protocol cross-check -- the closed rates rebuilt from the
+         committed ``vortex_core.json`` control parameters must reproduce
+         the protocol's committed growth_rates (corrupting either side
+         fails the check).
+
+    ~RU~
+    Eigensolver линейного модального оператора -- ПРОВЕРЯЕМАЯ проверка.
+    Три независимых ветви: диагональная базовая (санити), недиагональный
+    пробник 2x2 с аналитически известными собственными значениями и
+    перекрёстная сверка с зафиксированными скоростями протокола
+    vortex_core.json.
     """
+    base_dir = Path(data_dir) if data_dir is not None else \
+        Path(__file__).resolve().parent / "data"
     base = dict(base_growth=0.16, viscosity=0.012, axial_wavenumber=1.0,
                 ring_damping=0.02, helix_damping=0.03, needle_damping=0.0,
                 ring_to_m2=0.0, helix_to_m1=0.0, azimuthal_fastener_damping=0.01)
@@ -1423,9 +1536,46 @@ def modal_growth_eigensolver_check() -> Dict[str, Any]:
               for m in m_modes]
     matrix = np.diag(np.asarray(closed, dtype=float))
     eigvals = np.linalg.eigvalsh(matrix)
-    err = float(np.max(np.abs(np.sort(eigvals) - np.sort(np.asarray(closed)))))
+    eig_err = float(np.max(np.abs(np.sort(eigvals) - np.sort(np.asarray(closed)))))
+
+    # (2) non-diagonal probe: coupled pair with analytically known spectrum
+    coupling = 0.03  # the ring_to_m2 coupling of the committed protocol
+    sig_a, sig_b = closed[1], closed[2]
+    probe_matrix = np.array([[sig_a, coupling], [coupling, sig_b]])
+    probe_num = np.linalg.eigvalsh(probe_matrix)
+    mean_ab = 0.5 * (sig_a + sig_b)
+    root = math.sqrt(((sig_a - sig_b) / 2.0) ** 2 + coupling * coupling)
+    probe_exact = np.array([mean_ab - root, mean_ab + root])
+    probe_err = float(np.max(np.abs(probe_num - probe_exact)))
+
+    # (3) protocol cross-check (falsifiable against the committed anchors)
+    protocol_err: float | None = None
+    try:
+        vc = _load_json(base_dir / "vortex_core.json")
+        scen = vc["scenarios"]["control"]
+        prm = scen["parameters"]
+        errs = []
+        for m_str, rate in scen["growth_rates"].items():
+            expect = modal_growth_rate(int(m_str), prm["base_growth"], prm["viscosity"],
+                                       prm["axial_wavenumber"],
+                                       prm["needle_damping"] + prm["ring_damping"] * (m_str == "0")
+                                       + prm["helix_damping"] * (m_str == "1")
+                                       + prm["azimuthal_fastener_damping"] * (int(m_str) >= 2),
+                                       prm["ring_to_m2"] * (m_str == "2")
+                                       + prm["helix_to_m1"] * (m_str == "1"))
+            errs.append(abs(expect - float(rate)))
+        protocol_err = float(max(errs)) if errs else None
+    except Exception:
+        protocol_err = None  # standalone use without the committed anchors
+
+    ok = (eig_err == 0.0) and (probe_err < 1e-12) and \
+        (protocol_err is None or protocol_err < 1e-12)
     return {"modes": m_modes, "closed_rates_1_s": closed,
-            "eig_abs_error": err, "ok": bool(err == 0.0)}
+            "eig_abs_error": eig_err,
+            "probe_abs_error": probe_err,
+            "coupling_1_s": coupling,
+            "protocol_abs_error": protocol_err,
+            "ok": bool(ok)}
 
 
 def precise_solver_verification(p: CorkscrewParams, cfg: SiConfig,
@@ -1506,12 +1656,21 @@ def precise_solver_verification(p: CorkscrewParams, cfg: SiConfig,
                    "abs_error": ode_phase["phase_advance_minus_2pi_error"],
                    "ok": ode_phase["ok"], "note": f"T_w = {ode_phase['t_end_s']:.4f} s"})
 
-    # (P8) modal eigensolver
+    # (P8) modal eigensolver: diagonal baseline + non-diagonal 2x2 probe with
+    # analytically known eigenvalues + committed-protocol cross-check (the old
+    # variant compared eigvalsh(diag A) with A's own diagonal -- could not fail).
     eig = modal_growth_eigensolver_check()
-    checks.append({"letter": "S_core", "identity": "sigma_m: eigvalsh(diag A) = closed rates",
+    eig_note = "m = 0..5 modal operator; probe coupling 0.03"
+    if eig.get("protocol_abs_error") is not None:
+        eig_note += f"; protocol cross-check err {eig['protocol_abs_error']:.2e}"
+    checks.append({"letter": "S_core", "identity": "sigma_m: eigvalsh(diag A) = closed rates; "
+                   "eigvalsh(2x2 coupled) = analytic lambda+-; closed = committed protocol",
                    "solver": "numpy.linalg.eigvalsh", "expected": 0.0,
-                   "actual": eig["eig_abs_error"], "abs_error": eig["eig_abs_error"],
-                   "ok": eig["ok"], "note": "m = 0..5 modal operator"})
+                   "actual": eig["eig_abs_error"] + eig["probe_abs_error"]
+                             + float(eig.get("protocol_abs_error") or 0.0),
+                   "abs_error": eig["eig_abs_error"] + eig["probe_abs_error"]
+                                + float(eig.get("protocol_abs_error") or 0.0),
+                   "ok": eig["ok"], "note": eig_note})
 
     # (P9) SI grid solver: cyclostrophic residual and 2nd-order grid convergence.
     # The np.gradient residual is finite-difference truncation, so the precise
@@ -1686,7 +1845,11 @@ class ScultaEngine:
     """
 
     def __init__(self, project_dir: os.PathLike[str] | str | None = None) -> None:
-        self.project_dir = Path(project_dir) if project_dir else Path.cwd()
+        # Regression fix: the default used to be ``Path.cwd()``, so the vendored
+        # engine was not found when the lab was started from another folder.
+        # The engine lives next to master_equation.py, not next to the CWD.
+        self.project_dir = Path(project_dir) if project_dir \
+            else Path(__file__).resolve().parent
         self._bin: str | None = None
 
     # -- locating -----------------------------------------------------------
@@ -2014,11 +2177,22 @@ def scene_script_kelvin(p: CorkscrewParams, prof: ScalingProfile,
 
 def scene_script_needles(p: CorkscrewParams, prof: ScalingProfile) -> Tuple[str, Dict[str, Any]]:
     """Pi-antenna scene: the 30 antenna tiers as rings on the envelope plus the
-    four helical needle windings (n_theta = 4, certified gamma)."""
+    four helical needle windings (n_theta = 4, certified gamma).
+
+    The tier count is the certified N_STATIONS (30) and is deliberately NOT
+    the solver knob ``z_stations``: that knob is the corkscrew z-resolution,
+    and mapping it onto the antenna tiers produced 20001 scene statements for
+    a 20001-station config (past the engine's statement budget).
+
+    ~RU~
+    Сцена пи-антенны: 30 сертифицированных ярусов-колец на огибающей плюс
+    четыре винтовые иглы (n_theta = 4, сертифицированная гамма). Число ярусов
+    фиксировано (N_STATIONS = 30) и не зависит от решательской ручки
+    ``z_stations``.
+    """
     segs = int(prof.get("scene_segs"))
     tube_pts = int(prof.get("tube_points"))
-    stations = int(prof.get("z_stations")) if prof.get("z_stations") != SCALABLE_FIELDS["z_stations"]["default"] \
-        else N_STATIONS
+    stations = N_STATIONS  # certified antenna design: 30 tiers, independent of z_stations
     lines = ["units(\"m\")"]
     zz = np.linspace(0.02 * p.H, 0.99 * p.H, max(int(stations), 3))
     for i, z_r in enumerate(zz, start=1):
@@ -2512,7 +2686,52 @@ def main_menu(data_dir: Path, prof: ScalingProfile | None = None,
 # 22. Entry point: menu by default, CLI flags for automation
 # ---------------------------------------------------------------------------
 
-def _legacy_run(data_dir: Path, write: bool) -> None:
+def _write_anchor(path: Path, text: str, force: bool) -> None:
+    """Write one committed anchor artifact with an explicit-consent guard.
+
+    Reruns reproduce the committed protocols byte-identically, so a rewrite
+    with identical content stays silent (the legacy contract). When the newly
+    generated content DIFFERS from what is on disk (code changed, anchors
+    moved), the overwrite is no longer silent: on a TTY it asks for
+    confirmation; in automation it is skipped with a loud warning unless
+    ``--write-anchors`` was passed ("force"). This closes the regression of
+    a headless run silently overwriting ``data/``.
+
+    ~RU~
+    Записать один якорный артефакт с защитой от тихой перезаписи. Повторный
+    прогон воспроизводит протоколы байт-в-байт и пишет их молча (легаси-
+    контракт); если содержимое ОТЛИЧАЕТСЯ от файла на диске, перезапись
+    спрашивает подтверждение на TTY, а без TTY пропускается с громким
+    предупреждением -- кроме случая явного флага ``--write-anchors``.
+    """
+    if not path.exists():
+        path.write_text(text, encoding="utf-8")
+        print(f"artifact: {path}")
+        return
+    current = path.read_text(encoding="utf-8")
+    if current == text:
+        path.write_text(text, encoding="utf-8")
+        print(f"artifact (byte-identical): {path}")
+        return
+    print(f"[!] {path.name} would CHANGE (committed anchor differs from the "
+          f"newly generated content, {len(current)} -> {len(text)} bytes)")
+    if force:
+        path.write_text(text, encoding="utf-8")
+        print(f"artifact (forced by --write-anchors): {path}")
+        return
+    if sys.stdin.isatty():
+        confirm = _ask(f"    overwrite the committed anchor {path.name}? [y/N]: ", "").lower()
+        if confirm == "y":
+            path.write_text(text, encoding="utf-8")
+            print(f"artifact (confirmed): {path}")
+            return
+        print(f"    kept the committed anchor: {path}")
+        return
+    print(f"    SKIPPED (no TTY; pass --write-anchors to allow rewriting "
+          f"committed anchors in automation): {path}")
+
+
+def _legacy_run(data_dir: Path, write: bool, force: bool = False) -> None:
     """The historical CLI behavior: build, verify and (optionally) write."""
     p = CorkscrewParams()
     cork = build_protocol(p)
@@ -2532,12 +2751,10 @@ def _legacy_run(data_dir: Path, write: bool) -> None:
         print(f"  [{'OK' if c['ok'] else 'FAIL'}] {c['letter']:14s} "
               f"{c['identity'][:52]:52s} err={err}")
     if write:
-        out_cork = Path(data_dir) / PROTOCOL_NAME
-        out_cork.write_text(json.dumps(cork, indent=1, ensure_ascii=False), encoding="utf-8")
-        print(f"artifact: {out_cork}")
-        out = Path(data_dir) / "master_equation_assembly.json"
-        out.write_text(json.dumps(art, indent=1, ensure_ascii=False), encoding="utf-8")
-        print(f"artifact: {out}")
+        _write_anchor(Path(data_dir) / PROTOCOL_NAME,
+                      json.dumps(cork, indent=1, ensure_ascii=False), force)
+        _write_anchor(Path(data_dir) / "master_equation_assembly.json",
+                      json.dumps(art, indent=1, ensure_ascii=False), force)
 
 
 def main(argv: List[str] | None = None) -> None:
@@ -2550,6 +2767,10 @@ def main(argv: List[str] | None = None) -> None:
                         help="legacy mode: verify and print only")
     parser.add_argument("--no-menu", action="store_true",
                         help="legacy mode: build + verify + write anchors, no menu")
+    parser.add_argument("--write-anchors", action="store_true",
+                        help="automation consent: allow rewriting the committed "
+                             "anchors in data/ without a prompt when their content "
+                             "changes (identical reruns always stay silent)")
     parser.add_argument("--menu", action="store_true", help="force the interactive menu")
     parser.add_argument("--verify-all", action="store_true",
                         help="run the unified task (whole master equation in one run)")
@@ -2586,8 +2807,11 @@ def main(argv: List[str] | None = None) -> None:
         return
 
     if args.benchmark:
-        print_benchmark(empirical_benchmark(data_dir))
-        return
+        bench = empirical_benchmark(data_dir)
+        print_benchmark(bench)
+        # regression fix: automation must see failures -- the old CLI always
+        # returned 0, even with mismatched anchors.
+        sys.exit(0 if bench["all_ok"] else 1)
 
     if args.lab3d:
         p = CorkscrewParams()
@@ -2599,16 +2823,17 @@ def main(argv: List[str] | None = None) -> None:
         return
 
     if args.verify_all:
-        unified_task(data_dir, prof, ControlVector(),
-                     write_report=not args.no_write, out_dir=out_dir)
-        return
+        report = unified_task(data_dir, prof, ControlVector(),
+                              write_report=not args.no_write, out_dir=out_dir)
+        # regression fix: exit code reflects the unified-task verdict
+        sys.exit(0 if report["all_ok"] else 1)
 
     if args.menu:
         main_menu(data_dir, prof, out_dir)
         return
 
     if args.no_menu or args.no_write or not sys.stdin.isatty():
-        _legacy_run(data_dir, write=not args.no_write)
+        _legacy_run(data_dir, write=not args.no_write, force=args.write_anchors)
         return
 
     main_menu(data_dir, prof, out_dir)

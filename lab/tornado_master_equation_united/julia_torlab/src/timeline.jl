@@ -171,7 +171,11 @@ function extend_timeline_row(row::Dict{String,Any},
         row["ke_proxy_j_per_m_height"] = 0.0
     end
 
-    dp = rc > 0 ? design_pressure_deficit(rc, rho, u, rc) : 0.0
+    # Fix (mirror of tor_lab/diagnostics.py): the "minimum" deficit is the
+    # AXIS value (r = 0), not the value at r = rc. The old line reported
+    # -499.7 Pa instead of the true axial minimum -1358 Pa (the committed
+    # tornado_state anchor).
+    dp = rc > 0 ? design_pressure_deficit(0.0, rho, u, rc) : 0.0
     row["delta_p_min_pa"] = round(dp; digits=3)
 
     ef_num, ef_label = ef_scale_class(u)

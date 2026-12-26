@@ -312,12 +312,12 @@
    },
    {
     "letter": "rho_s",
-    "identity": "Delta p(0) = -1/2 e rho_s u_max^2 -> protocol rho_s",
-    "expected": 1.110400199565675,
+    "identity": "Delta p(0) = -1/2 e rho_s u_max^2 -> protocol rho_s = SI solver density",
+    "expected": 1.1104,
     "actual": 1.110400199565675,
-    "abs_error": 0.0,
-    "note": "rho_s = 1.110400 kg/m^3 (surface density of the sounding, consistent with the range of air)",
-    "ok": true
+    "abs_error": 1.9956567487433574e-07,
+    "ok": true,
+    "note": "rho_s = 1.110400 kg/m^3 (OUN 72357 sounding) vs SI solver 1.1104 kg/m^3, tol 5%"
    },
    {
     "letter": "zeta(0)",
@@ -353,19 +353,20 @@
    },
    {
     "letter": "gamma_pi",
-    "identity": "gamma = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l)",
-    "expected": "protocol gamma_certificate",
-    "actual": 1.3238136009159096,
-    "abs_error": null,
-    "note": "protocol gamma field present: False",
-    "ok": true
+    "identity": "gamma = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l) = scales.gamma_s",
+    "expected": 0.0013728838912813,
+    "actual": 0.0013728838912813,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": "n_theta=4, V=23.25 m/s, R_c=53.6862 m, C_n=1, Pi_a=0.00261799, Pi_l=0.10472; certified constant GAMMA_PI_CERTIFIED = 1.372884e-03"
    },
    {
     "letter": "Phi(x; alpha, beta)",
-    "identity": "max Phi = Phi(R_m) = V_m (argument x=1)",
+    "identity": "max Phi = Phi(R_m) = V_m (argument x=1; structure + physical ranges enforced)",
     "expected": 19.146653564086556,
     "actual": 19.146653564086556,
     "abs_error": 0.0,
+    "note": "alpha=2.0000, beta=0.3173, R_m=100.0 m (required keys, ranges 0.01..10 / 1..150 m/s / 5..5000 m)",
     "ok": true
    },
    {
@@ -374,17 +375,17 @@
     "expected": "nonzero",
     "actual": -0.0005856546815525832,
     "abs_error": null,
-    "note": "Delta E = -0.0005856546815525832, Delta BKM = 0.02939228975254693",
-    "ok": true
+    "ok": true,
+    "note": "Delta E = -0.0005856546815525832, Delta BKM = 0.02939228975254693"
    },
    {
     "letter": "T2/W/K/H",
     "identity": "17 corkscrew identities (chi = ln5/4, cot(beta) = 2z/H, Omega_p, n_res, phi-invariants)",
-    "expected": "all_ok in two_cylinder_corkscrew.json",
+    "expected": true,
     "actual": true,
     "abs_error": 7.770052052315038e-07,
-    "note": "Omega_p = 0.2626056561016273, T_wobble = 23.926313699610567 s, max w_cs = 33.726 m/s",
-    "ok": true
+    "ok": true,
+    "note": "Omega_p = 0.2626056561016273, T_wobble = 23.926313699610567 s, max w_cs = 33.726 m/s"
    }
   ],
   "all_ok": true

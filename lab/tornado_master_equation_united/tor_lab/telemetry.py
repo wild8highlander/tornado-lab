@@ -38,7 +38,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from . import theme
 from .diagnostics import (EXTENDED_COLUMNS,  # noqa: F401 re-export
-                          extend_timeline_row)
+                          extend_timeline_row, si_condensation_funnel_height_aware)
 
 # ---------------------------------------------------------------------------
 # 1. Wall-clock telemetry
@@ -383,19 +383,25 @@ def physics_timeline(p, cfg, *, seconds: int = 120,
 
     The SI profiles are computed once on a 257-point z-grid and reused for
     every second; ``progress(done, total)`` is called each second so the
-    menu can show a live bar.
+    menu can show a live bar. The condensation funnel uses the height-aware
+    LCL threshold (user-approved shell parameterization): without the
+    cloud-base ramp the visible funnel died near ~300 m and never reached
+    the 1200 m cloud base.
 
     ~RU~
     Просэмплировать решённый торнадо раз в модельную секунду,
     t = 0..seconds. SI-профили считаются один раз на сетке из 257 точек
     по z и переиспользуются; ``progress(done, total)`` вызывается каждую
-    секунду, чтобы меню показывало живой прогресс-бар.
+    секунду, чтобы меню показывало живой прогресс-бар. Конденсационная
+    воронка использует высотозависимый порог LCL (решение по лаборатории):
+    без спада порога видимая воронка обрывалась у ~300 м и не доходила
+    до облачной базы на 1200 м.
     """
     import numpy as np
     import master_equation as me
 
     z_arr = np.linspace(0.0, cfg.z_top_m, 257)
-    r_funnel = me.si_condensation_funnel_radius(z_arr, cfg)
+    r_funnel = si_condensation_funnel_height_aware(z_arr, cfg)
     r_core = me.si_r_c_profile(z_arr, cfg)
     u_theta_max = float(me.si_u_max_profile(np.array([0.0]), cfg)[0])
     zeta_axis_ground = float(me.si_zeta_axis_exact(np.array([0.0]), cfg)[0])

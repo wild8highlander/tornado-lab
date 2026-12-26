@@ -104,6 +104,12 @@ const SHORT = 20
         @test all(r["circulation_gamma_m2_s"] >= 0.0 for r in rows)
         @test rows[end]["ef_label"] in ("sub-EF0", "EF0", "EF1", "EF2",
                                         "EF3", "EF4", "EF5")
+        # Regression fix (mirror of tor_lab/diagnostics.py): the "minimum"
+        # pressure deficit is the AXIS value (r = 0), about -1358 Pa for the
+        # design wind; the old line evaluated it at r = rc (-499.7 Pa).
+        expected_dp = design_pressure_deficit(0.0, SiConfig().rho_s, 30.0, 35.0)
+        @test isapprox(rows[1]["delta_p_min_pa"], expected_dp; atol=1e-2)
+        @test rows[1]["delta_p_min_pa"] < -1000.0
     end
 
     @testset "engines: schema, sanity, determinism" begin

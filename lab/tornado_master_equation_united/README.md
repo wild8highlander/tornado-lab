@@ -53,7 +53,9 @@ julia_torlab/             the full Julia clone of the lab (zero external deps):
 data/                     committed anchor protocols (immutable experimental records;
                           the CLI rewrites them byte-identically)
 docs/master_equation.md   methodology of the master equation
-tests/                    125 tests (core + shell + engines), all passing
+tests/                    158 tests (core + shell + engines + regressions),
+                          all passing; 3 documented xfail markers pin the
+                          frozen-core physics fixes awaiting approval
 vendor/                   embedded 3D engine: sculta.py wrapper, prebuilt static
                           kits (linux x86_64 sandbox, windows x86_64), GPL-3.0 license
 examples/                 rendered sample scenes produced by the 3D laboratory
@@ -148,7 +150,7 @@ precision, not just longer runs.
 
 ```bash
 python3 -m pip install -r requirements.txt pytest
-PYTHONPATH=. python3 -m pytest tests -q      # 64 passed
+PYTHONPATH=. python3 -m pytest tests -q      # 155 passed + 3 xfail (frozen core)
 ```
 
 The analytic API is intact, so the core tests pass unchanged; the shell tests
@@ -348,8 +350,8 @@ scene metadata and shown in the report:
 ### Tests
 
 ```
-PYTHONPATH=. python3 -m pytest tests -q      # 125 tests (core + shell + engines)
-julia --project=. test/runtests.jl           # 64 tests of the Julia clone
+PYTHONPATH=. python3 -m pytest tests -q      # 155 passed + 3 xfail (158 total)
+julia --project=. test/runtests.jl           # 50 tests of the Julia clone (was 48)
 ```
 
 ## Legacy CLI (unchanged contract)

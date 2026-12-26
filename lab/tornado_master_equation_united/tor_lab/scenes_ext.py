@@ -51,6 +51,34 @@ import numpy as np
 import master_equation as me
 from master_equation import ScultaEngine, ScultaEngineError
 from . import theme as lab_theme
+from .diagnostics import si_condensation_funnel_height_aware
+
+
+def si_funnel_profile_height_aware(cfg: "me.SiConfig", n: int
+                                   ) -> List[Tuple[float, float]]:
+    """SI condensation-funnel revolve profile with the height-aware threshold.
+
+    Shell-owned scenes (storm_cinematic) use the user-approved height-aware
+    LCL ramp, so the visible funnel reaches the cloud base; the frozen core
+    builders keep the constant threshold of master_equation.py.
+
+    ~RU~
+    Профиль революции SI-воронки с высотозависимым порогом. Сцены,
+    принадлежащие оболочке (storm_cinematic), используют одобренный
+    высотной спад порога LCL, поэтому видимая воронка достигает облачной
+    базы; замороженные билдеры ядра сохраняют константный порог.
+    """
+    z_1d = np.linspace(0.0, cfg.z_top_m, max(int(n), 8))
+    r_f = si_condensation_funnel_height_aware(z_1d, cfg)
+    solid = r_f > 0.0
+    if not bool(np.any(solid)):
+        return []
+    idx = np.flatnonzero(solid)
+    z_s, r_s = z_1d[idx], r_f[idx]
+    pts = [(0.0, float(z_s[0]))]
+    pts += [(float(r), float(z)) for r, z in zip(r_s, z_s)]
+    pts.append((0.0, float(z_s[-1])))
+    return pts
 
 
 def _bolt_points(z_top: float, ground: float, azimuth: float,
@@ -148,7 +176,7 @@ def scene_script_storm_cinematic(p: "me.CorkscrewParams", cfg: "me.SiConfig",
     prof_pts = me.funnel_envelope_profile(p, tube_pts // 2)
     L.append(f'funnel_env = revolve({me._points_block(prof_pts)}, segs={segs}) '
              f'| mat("funnel", color={colors["funnel"]}, roughness=0.85)')
-    funnel_pts = me.si_funnel_profile(cfg, max(tube_pts // 2, 32))
+    funnel_pts = si_funnel_profile_height_aware(cfg, max(tube_pts // 2, 32))
     if funnel_pts:
         L.append(f'funnel_cond = revolve({me._points_block(funnel_pts)}, segs={segs}) '
                  f'| mat("condensation", color={colors["condensation"]}, alpha=0.85)')
@@ -214,9 +242,10 @@ def scene_script_storm_cinematic(p: "me.CorkscrewParams", cfg: "me.SiConfig",
         "envelope_top_m": r_top,
         "si_rc_ground_m": rc_ground,
         "u_theta_max_ms": u_max,
-        "Omega_p_rad_s": me.precession_omega(p),
-        "si_funnel_max_m": float(np.max(me.si_condensation_funnel_radius(
+        "si_funnel_max_m": float(np.max(si_condensation_funnel_height_aware(
             np.linspace(0.0, cfg.z_top_m, 256), cfg))),
+        "si_funnel_threshold": "height-aware LCL ramp (cloud base); "
+                               "замороженное ядро использует константный порог",
         "physics_decoration": {
             "lightning": "облачно-земные разряды у воронки; азимуты детерминированы, "
                          "повторяемость запуска 1:1 / deterministic cloud-to-ground "

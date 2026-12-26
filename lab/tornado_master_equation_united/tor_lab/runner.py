@@ -55,6 +55,30 @@ RUNNER_VERSION = "tor-lab-2.0"
 LAB_VERSION = "2.0"
 
 
+def effective_nu(reynolds: float) -> float:
+    """Kinematic viscosity of the dimensionless master equation: nu = 1/Re.
+
+    Regression fix: the ``reynolds`` scaling knob was parsed, swept and
+    stored but never participated in any calculation. The four standalone
+    engines now receive ``nu = 1/Re`` exactly as the master-equation
+    statement ``nu = 1/Re`` promises. The analytic corkscrew layer keeps its
+    own design turbulent viscosity (CorkscrewParams.nu), so the committed
+    anchors stay byte-identical.
+
+    ~RU~
+    Кинематическая вязкость безразмерного мастер-уравнения: nu = 1/Re.
+    Ручка масштаба ``reynolds`` раньше нигде не участвовала в расчётах;
+    теперь четыре независимых движка получают nu = 1/Re, как и заявлено в
+    мастер-уравнении. Аналитический слой винта хранит собственную
+    турбулентную вязкость, поэтому якорные протоколы остаются
+    байт-в-байт.
+    """
+    re = float(reynolds)
+    if re <= 0.0:
+        raise ValueError(f"reynolds must be positive, got {re!r}")
+    return 1.0 / re
+
+
 class Tee:
     """Copy everything printed to stdout into the run log with timestamps.
 
@@ -412,6 +436,10 @@ def _run_body(config: LabConfig, project_dir: Path, run_dir: Path,
                                "unified task"))
     prof = apply_scaling(config)
     k = me.ControlVector()
+    # reynolds actually drives the engines now: nu = 1/Re (master equation).
+    # Computed BEFORE the timeline stage: the timeline meta records it too.
+    reynolds = float(prof.get("reynolds"))
+    nu_eff = effective_nu(reynolds)
     unified = _unified_full(project_dir / "data", prof, k, tele)
     (run_dir / "data" / "unified_task_report.json").write_text(
         json.dumps(unified, indent=1, ensure_ascii=False, default=str),
@@ -439,6 +467,9 @@ def _run_body(config: LabConfig, project_dir: Path, run_dir: Path,
     if bar is not None:
         bar.finish(label="шкала физики / physics timeline")
     tmeta = {"H_m": p.H, "R1_m": p.R1, "R2_m": p.R2, "nu_m2_s": p.nu,
+             "reynolds": float(prof.get("reynolds")),
+             "nu_engines_m2_s": nu_eff,
+             "funnel_threshold": "height-aware LCL ramp (cloud base)",
              "z_top_m": cfg_si.z_top_m, "seconds": total_t,
              "grid": [cfg_si.nr, cfg_si.nz]}
     save_timeline_csv(rows, run_dir / "data" / "physics_timeline.csv")
@@ -450,10 +481,12 @@ def _run_body(config: LabConfig, project_dir: Path, run_dir: Path,
     # -- [3b/6] independent engine comparison -----------------------------
     print(theme.section_header("\u2699", "Независимые физические движки",
                                "independent physics engines"))
+    print(f"  Re = {reynolds:g} -> nu = 1/Re = {nu_eff:.3e} m^2/s "
+          f"(движки / engines)")
     with tele.stage("engines: 4 standalone cross-check"):
         engines_payload = run_engine_comparison(
             seconds=min(60, max(10, total_t)), seed=int(seed),
-            u_max=cfg_si.u_max_ref, rc0=cfg_si.r0_m, nu=p.nu,
+            u_max=cfg_si.u_max_ref, rc0=cfg_si.r0_m, nu=nu_eff,
             quality="high")
     for line in comparison_console_table(engines_payload):
         print(line)

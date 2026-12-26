@@ -166,10 +166,19 @@ def _parse_sweep(spec: str):
 def main(argv=None) -> None:
     """CLI entry point: dispatch every flag, otherwise open the menu.
 
+    Unknown flags are accepted ONLY together with ``--legacy``: they belong
+    to the legacy master_equation CLI and are forwarded to it (regression
+    fix: ``--legacy --no-menu`` used to die with "unrecognized arguments"
+    before ever reaching the core).
+
     ~RU~
-    Точка входа CLI: диспатчит все флаги, иначе открывает меню.
+    Точка входа CLI: диспатчит все флаги, иначе открывает меню. Неизвестные
+    флаги допускаются ТОЛЬКО вместе с ``--legacy``: они принадлежат легаси-
+    CLI ядра master_equation и передаются ему.
     """
-    args = build_parser().parse_args(argv)
+    args, unknown = build_parser().parse_known_args(argv)
+    if unknown and not args.legacy:
+        build_parser().error("unrecognized arguments: " + " ".join(unknown))
     if args.no_color:
         os.environ["TOR_LAB_NO_COLOR"] = "1"
     if args.no_banner or args.quiet:
@@ -193,7 +202,11 @@ def main(argv=None) -> None:
 
     # -- passthrough to the untouched physics core ---------------------------
     if args.legacy:
-        me.main(sys.argv[1:])
+        # Regression fix: the old code passed sys.argv[1:] verbatim, so the
+        # --legacy flag itself reached master_equation's argparse and every
+        # --legacy invocation died with "unrecognized arguments" (exit 2).
+        legacy_argv = [a for a in sys.argv[1:] if a != "--legacy"]
+        me.main(legacy_argv)
         return
 
     if args.version:
@@ -218,16 +231,21 @@ def main(argv=None) -> None:
         from tor_lab.engines_ext import (comparison_console_table,
                                          run_engine_comparison,
                                          save_engines_json)
+        from tor_lab.runner import effective_nu
         cfg = lab_configs.load_config(args.config)
         prof = lab_configs.apply_scaling(cfg)
         cfg_si = prof.si_config(me.SiConfig())
+        # reynolds actually drives the engines now: nu = 1/Re
+        reynolds = float(prof.get("reynolds"))
+        nu_eff = effective_nu(reynolds)
         res = run_engine_comparison(
             seconds=max(10, min(600, args.engine_seconds)),
             u_max=cfg_si.u_max_ref, rc0=cfg_si.r0_m,
-            nu=me.CorkscrewParams().nu, quality="high")
+            nu=nu_eff, quality="high")
         theme.print_banner(animated=False)
         print(theme.section_header("\u2699", "Независимые физические движки",
                                    "independent physics engines"))
+        print(f"  Re = {reynolds:g} -> nu = 1/Re = {nu_eff:.3e} m^2/s")
         for line in comparison_console_table(res):
             print(line)
         out = Path(args.out_root or "out")

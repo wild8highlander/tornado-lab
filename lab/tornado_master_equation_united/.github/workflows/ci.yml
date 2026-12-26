@@ -18,7 +18,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install numpy pytest
+      # Regression fix: the job used to install numpy only, so every
+      # scipy-backed verifier (quad/DOP853/brentq/eigensolver) failed in CI
+      # (10 tests) while passing locally. Install the full requirements.
+      - run: pip install -r requirements.txt pytest
       - name: Test suite (physics core + Tor LAB shell)
         run: python -m pytest tests -q
       - name: Fast pipeline smoke run
@@ -28,3 +31,17 @@ jobs:
           name: tor-lab-report-py${{ matrix.python-version }}
           path: results/*/index.html
           if-no-files-found: ignore
+
+  # numpy 1.26 is still allowed by requirements.txt (numpy>=1.24); keep one
+  # job on the oldest supported line so version-compatibility regressions
+  # (np.trapezoid vs np.trapz, ...) are caught before they reach users.
+  test-oldest-numpy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy==1.26.4 scipy==1.11.4 pytest
+      - name: Test suite on numpy 1.26
+        run: python -m pytest tests -q
