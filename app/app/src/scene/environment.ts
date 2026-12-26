@@ -98,9 +98,9 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   // --- sky dome ---
   const skyMat = new THREE.ShaderMaterial({
     uniforms: {
-      uZenith: { value: new THREE.Color("#232a33") },
-      uHorizon: { value: new THREE.Color("#707572") },
-      uFlashColor: { value: new THREE.Color("#cdd6e4") },
+      uZenith: { value: new THREE.Color("#1d2a3a") },
+      uHorizon: { value: new THREE.Color("#8b8474") },
+      uFlashColor: { value: new THREE.Color("#e4ecff") },
       uFlash: { value: 0 },
     },
     vertexShader: SKY_VERT,
@@ -114,7 +114,7 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   disposables.push(sky.geometry, skyMat);
 
   // --- overhead cloud deck (dark ceiling the funnel hangs from) ---
-  const deckMat = cloudMaterial(perlin, "#3d434c", 0.96, new THREE.Vector2(9, 9));
+  const deckMat = cloudMaterial(perlin, "#59616e", 0.96, new THREE.Vector2(9, 9));
   const deck = new THREE.Mesh(new THREE.CircleGeometry(170, 48), deckMat);
   deck.rotation.x = -Math.PI / 2;
   deck.position.y = 11.5;
@@ -123,7 +123,7 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   disposables.push(deck.geometry, deckMat);
 
   // --- wall cloud: fat cylinder around the funnel top ---
-  const wallMat = cloudMaterial(perlin, "#4a515a", 0.9, new THREE.Vector2(6, 1.2));
+  const wallMat = cloudMaterial(perlin, "#6b7380", 0.9, new THREE.Vector2(6, 1.2));
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 6.2, 3.4, 48, 1, true), wallMat);
   wall.position.y = 9.2;
   wall.renderOrder = -40;
@@ -136,9 +136,9 @@ export function createEnvironment(perlin: THREE.Texture): EnvironmentHandle {
   disposables.push(bankTex);
   const bankMat = new THREE.SpriteMaterial({
     map: bankTex,
-    color: new THREE.Color("#565d66"),
+    color: new THREE.Color("#6e7581"),
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.8,
     depthWrite: false,
   });
   disposables.push(bankMat);

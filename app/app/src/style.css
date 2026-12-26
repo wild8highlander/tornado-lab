@@ -1326,3 +1326,60 @@ select {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* Storm layer -- the outer visual skin                              */
+/* ---------------------------------------------------------------- */
+
+.storm {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.storm-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.storm-grain {
+  position: absolute;
+  inset: -60%;
+  background-repeat: repeat;
+  background-size: 96px 96px;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  animation: storm-grain 0.8s steps(6) infinite;
+}
+
+@keyframes storm-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-14px, 9px); }
+  40% { transform: translate(11px, -13px); }
+  60% { transform: translate(-9px, -8px); }
+  80% { transform: translate(13px, 11px); }
+  100% { transform: translate(0, 0); }
+}
+
+.storm-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(128% 96% at 50% 38%, transparent 44%, rgba(2, 4, 8, 0.6) 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storm-grain {
+    animation: none;
+  }
+}
+
+.icon-btn[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: rgba(255, 177, 74, 0.42);
+  background: rgba(255, 177, 74, 0.12);
+}

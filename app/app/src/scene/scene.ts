@@ -31,18 +31,18 @@ const SHOTS = [[8.2, 4.2, 12.5, 0.4, 0.45, 0.8, -1], [4.4, 0.6, 6.8, 0.6, -0.35,
 
 export function createScene(host: HTMLDivElement) {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x3c4a58, 0.022);
+  scene.fog = new THREE.FogExp2(0x46525e, 0.02);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.2, 3000);
   camera.position.set(8.2, 4.2, 12.5);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.22;
   host.appendChild(renderer.domElement);
 
-  const sun = new THREE.DirectionalLight(0xffb873, 2.2);
+  const sun = new THREE.DirectionalLight(0xffd2a4, 2.7);
   sun.position.set(-14, 9, -22);
-  scene.add(sun, new THREE.HemisphereLight(0x9fb8d8, 0x2c241c, 1), new THREE.AmbientLight(0x8d949c, 0.5));
+  scene.add(sun, new THREE.HemisphereLight(0x8fb6d8, 0x3c3326, 1.15), new THREE.AmbientLight(0x7f93a6, 0.55));
   const perlin = loadPerlinTexture();
   const env = createEnvironment(perlin), swirl = createGroundSwirl(perlin, 3.4), volume = createVolume();
   const wall = createWall(), flow = createFlow(), dust = createDust(), world = createWorld();
@@ -61,8 +61,8 @@ export function createScene(host: HTMLDivElement) {
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 80 });
   loadBakuPanorama((tex) => {
     scene.background = scene.environment = tex;
-    scene.backgroundIntensity = 0.62;
-    scene.environmentIntensity = 0.45;
+    scene.backgroundIntensity = 0.95;
+    scene.environmentIntensity = 0.8;
     env.setPanoramaActive(true);
   });
 
@@ -131,7 +131,7 @@ export function createScene(host: HTMLDivElement) {
     env.clouds.scale.set(k, sy, k);
     glow.mesh.position.set(drive.x, 5, drive.z);
     glow.mesh.scale.setScalar(k);
-    (scene.fog as THREE.FogExp2).density = 0.022 / k;
+    (scene.fog as THREE.FogExp2).density = 0.02 / k;
     const peak = d ? Math.max(...d.v) : 0;
     spin += step * (0.4 + peak / 25) * m.spin;
     volume.mesh.visible = !!d;

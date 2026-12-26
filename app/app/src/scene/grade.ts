@@ -17,7 +17,7 @@ void main(){
   col=clamp(col*mix(vec3(0.82,0.98,1.14),vec3(1.14,1.02,0.86),smoothstep(0.1,0.7,l)),0.0,1.0);
   col=mix(col,col*col*(3.0-2.0*col),0.4);
   col+=uFlash*vec3(0.04,0.06,0.11);
-  col*=1.0-0.7*smoothstep(0.12,0.65,r2);
+  col*=1.0-0.62*smoothstep(0.12,0.65,r2);
   col+=(fract(sin(dot(vUv*1000.0+fract(uTime)*91.7,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.035;
   gl_FragColor=vec4(col*uFade,1.0);
 }`,
@@ -33,7 +33,7 @@ void main(){
   float h=(vP.y+22.0)/44.0;
   float side=max(dot(normalize(vP.xz),normalize(vec2(-8.2,-12.5))),0.0);
   float a=exp(-pow((h-0.5)*7.0,2.0))*pow(side,3.0);
-  gl_FragColor=vec4(vec3(1.0,0.54,0.22)*a*0.85,1.0);
+  gl_FragColor=vec4(vec3(1.0,0.60,0.28)*a,1.0);
 }`,
     transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
   });

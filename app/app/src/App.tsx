@@ -16,6 +16,7 @@ import { CertificateStage } from "./views/CertificateStage";
 import { Inspector, type Mode } from "./views/Inspector";
 import { CommandPalette, type Command } from "./ui/CommandPalette";
 import { Badge, KeyHint, fmt } from "./ui/kit";
+import { StormOverlay } from "./visuals/StormOverlay";
 
 const MODES: { id: Mode; label: string; sub: string }[] = [
   { id: "field", label: "Field", sub: "живой решатель" },
@@ -28,6 +29,7 @@ export function App() {
   const [mode, setMode] = useState<Mode>("field");
   const [lang, setLang] = useState<"ru" | "en">("ru");
   const [palette, setPalette] = useState(false);
+  const [storm, setStorm] = useState(true);
   const state = useEngineThrottled(160);
 
   useEffect(() => {
@@ -113,6 +115,12 @@ export function App() {
         label: "Toggle language (RU / EN)",
         run: () => setLang((v) => (v === "ru" ? "en" : "ru")),
       },
+      {
+        id: "storm",
+        label: "Atmosphere: the storm layer",
+        hint: "on / off",
+        run: () => setStorm((v) => !v),
+      },
     );
     return list;
   }, [toggleRun]);
@@ -148,6 +156,14 @@ export function App() {
         </nav>
 
         <div className="top-actions">
+          <button
+            className="icon-btn"
+            aria-pressed={storm}
+            onClick={() => setStorm((v) => !v)}
+            title={lang === "en" ? "Atmosphere: the storm layer" : "Атмосфера: слой грозы"}
+          >
+            ATM
+          </button>
           <button
             className="icon-btn"
             onClick={toggleRun}
@@ -227,6 +243,8 @@ export function App() {
         commands={commands}
         onClose={() => setPalette(false)}
       />
+
+      <StormOverlay mode={mode} enabled={storm} />
     </div>
   );
 }

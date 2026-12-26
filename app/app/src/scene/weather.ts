@@ -92,7 +92,7 @@ export function createLightning(): LightningHandle {
   const boltGeo = new THREE.BufferGeometry();
   boltGeo.setAttribute("position", new THREE.BufferAttribute(pts, 3));
   const boltMat = new THREE.LineBasicMaterial({
-    color: new THREE.Color(5, 6, 9), transparent: true, opacity: 0,
+    color: new THREE.Color(6, 8, 12), transparent: true, opacity: 0,
     depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
   });
   const bolt = new THREE.LineSegments(boltGeo, boltMat);
@@ -119,15 +119,15 @@ export function createLightning(): LightningHandle {
     },
     update(t, dt, baseX, baseZ) {
       if (t >= nextAt) {
-        nextAt = t + 3 + Math.random() * 6;
+        nextAt = t + 2.5 + Math.random() * 5.5;
         const angle = Math.random() * Math.PI * 2;
-        const radius = 14 + Math.random() * 30;
+        const radius = 6 + Math.random() * 22;
         light.position.set(baseX + Math.cos(angle) * radius, 10.5 + Math.random() * 2, baseZ + Math.sin(angle) * radius);
         value = 1;
         strike();
       }
       value = Math.max(0, value - dt * 2.8);
-      light.intensity = value * value * 900;
+      light.intensity = value * value * 1250;
       boltMat.opacity = value * (Math.random() > 0.25 ? 1 : 0.3);
     },
     dispose() {

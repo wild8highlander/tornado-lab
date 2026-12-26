@@ -147,6 +147,26 @@ a film -- linear-light HDR target, bright pass, bloom, an anamorphic streak,
 ACES tonemap, colour grade, chromatic aberration, grain, vignette and a
 letterbox sized to the shape of the screen.
 
+### The storm layer
+
+The console carries an outer visual skin over every mode: a cumulonimbus
+ceiling above the working surface, rain over the whole frame, a lightning
+bolt that reaches the prairie, a lit horizon and a screen-wide flash. It is
+decoration in the same sense as the debris and the dust — nothing in it is
+read from the solver.
+
+The ceiling is a fractal noise field shaped into an anvil, a trunk and a
+shelf base, lit from the upper left so the billows read as volume; it is
+painted once per resize and then drifts. The intensity follows the mode: the
+data modes (Field, Corkscrew, Certificate) carry the full storm, while the
+3-D cinema keeps its own sky and its own lightning and only gets the rain.
+
+Switch it off and on with the `ATM` button in the top bar or from the
+command palette (`Ctrl K` → *Atmosphere: the storm layer*). A photo plate may
+replace the procedural ceiling: drop a wide storm sky into
+`app/public/storm/plate.jpg` — see
+[`app/public/storm/README.md`](app/public/storm/README.md).
+
 ## Documentation map
 
 | Document | Contents |
