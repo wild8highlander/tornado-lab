@@ -100,6 +100,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--verify-last", action="store_true",
                    help="проверить SHA256SUMS.txt последнего прогона / verify "
                         "the latest run's SHA256SUMS.txt")
+    p.add_argument("--engines", action="store_true",
+                   help="сравнение 4 независимых физических движков и выход / "
+                        "4 independent physics engines cross-check, then exit")
+    p.add_argument("--engine-seconds", type=int, default=60, metavar="S",
+                   help="горизонт сравнения движков в секундах (по умолчанию 60) "
+                        "/ engine comparison horizon in seconds (default 60)")
     p.add_argument("--version", action="store_true",
                    help="версии Tor LAB и ядра и выход / Tor LAB and core "
                         "versions, then exit")
@@ -206,6 +212,27 @@ def main(argv=None) -> None:
             print(theme.warnc("  движок недоступен: " + exc.args[0].splitlines()[0]))
             print(theme.muted("  режим scripts-only: сцены сохраняются как .sculta"))
         print(f"  платформенный комплект: vendor/*{me.ScultaEngine._platform()}*")
+        return
+
+    if args.engines:
+        from tor_lab.engines_ext import (comparison_console_table,
+                                         run_engine_comparison,
+                                         save_engines_json)
+        cfg = lab_configs.load_config(args.config)
+        prof = lab_configs.apply_scaling(cfg)
+        cfg_si = prof.si_config(me.SiConfig())
+        res = run_engine_comparison(
+            seconds=max(10, min(600, args.engine_seconds)),
+            u_max=cfg_si.u_max_ref, rc0=cfg_si.r0_m,
+            nu=me.CorkscrewParams().nu, quality="high")
+        theme.print_banner(animated=False)
+        print(theme.section_header("\u2699", "Независимые физические движки",
+                                   "independent physics engines"))
+        for line in comparison_console_table(res):
+            print(line)
+        out = Path(args.out_root or "out")
+        path = save_engines_json(res, out / f"engines_{args.engine_seconds}s.json")
+        print(f"  JSON: {path}")
         return
 
     if args.verify_last:

@@ -1,0 +1,14 @@
+{
+  "name": "default",
+  "title": "Стандартный прогон / Default run",
+  "description": "Значения по умолчанию мастер-уравнения: сетка SI 80x64, шкала 120 с, рендер 1024px, все 6 сцен.",
+  "scaling": {},
+  "lab": {
+    "timeline_seconds": 120,
+    "scene_time_s": 0.0,
+    "scenes": ["full", "corkscrew", "kelvin", "needles", "si_field", "storm_cinematic"],
+    "formats": ["glb", "png", "svg"],
+    "render_size": 1024,
+    "theme": "storm"
+  }
+}

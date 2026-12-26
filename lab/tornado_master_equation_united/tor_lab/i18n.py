@@ -277,7 +277,7 @@ def localize_all() -> int:
     n = localize_module(tor_lab)
     for name in ("theme", "i18n", "ui", "menu", "runner", "telemetry",
                  "configs", "diagnostics", "sweep", "manifest", "sparkline",
-                 "errors", "scenes_ext", "report"):
+                 "errors", "scenes_ext", "engines_ext", "report"):
         mod = sys.modules.get(f"tor_lab.{name}")
         if mod is not None:
             n += localize_module(mod)
@@ -375,7 +375,8 @@ def format_docs(target: str = "", lang: Optional[str] = None) -> str:
         import tor_lab
         for name in ("theme", "i18n", "ui", "menu", "runner", "telemetry",
                      "configs", "diagnostics", "sweep", "manifest",
-                     "sparkline", "errors", "scenes_ext", "report"):
+                     "sparkline", "errors", "scenes_ext", "engines_ext",
+                     "report"):
             mod = importlib.import_module(f"tor_lab.{name}")
             first = doc(mod, lang).splitlines()[0] if doc(mod, lang) else name
             lines.append(f"  tor_lab.{name:12s} {first}")

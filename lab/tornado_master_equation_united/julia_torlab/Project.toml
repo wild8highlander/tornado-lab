@@ -1,0 +1,16 @@
+name = "TorLab"
+uuid = "4921033e-876a-45f2-bad8-2fcfbbeaf77b"
+authors = ["Tor - LAB contributors"]
+version = "2.0.0"
+
+[deps]
+# zero external dependencies: only Julia stdlib (SHA for the manifest)
+
+[compat]
+julia = "1.9"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

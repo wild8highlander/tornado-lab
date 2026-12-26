@@ -134,22 +134,24 @@ def gather_report_data(*, run_label: str, run_dir: Path, config, started: float,
                        lab_version: str = "",
                        manifest: Optional[Dict[str, Any]] = None,
                        data_dictionary: Optional[List[Dict[str, str]]] = None,
-                       sweep: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                       sweep: Optional[Dict[str, Any]] = None,
+                       engines: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Assemble the JSON payload of the report (everything except base64).
 
     Collects the run meta, the config, all unified checks, the 1 Hz
     timeline, the telemetry, every scene (with its base64 GLB, PNG data URI,
     SVG blueprint and .sculta script), the full log, the file manifest with
-    digests, the data dictionary and the optional sweep. This dict is what
-    ``build_report_html`` compresses into the page.
+    digests, the data dictionary, the optional sweep and the optional
+    4-engine cross-check payload. This dict is what ``build_report_html``
+    compresses into the page.
 
     ~RU~
     Собрать JSON-полезную нагрузку отчёта (всё, кроме base64). Включает мету
     прогона, конфиг, все проверки единой задачи, шкалу 1 Гц, телеметрию,
     каждую сцену (с base64 GLB, PNG data-URI, SVG-чертежом и .sculta-
-    скриптом), полный лог, манифест файлов с дайджестами, словарь данных и
-    опциональный скан. Именно этот словарь ``build_report_html`` сжимает в
-    страницу.
+    скриптом), полный лог, манифест файлов с дайджестами, словарь данных,
+    опциональный скан и опциональный сравнение 4 движков. Именно этот
+    словарь ``build_report_html`` сжимает в страницу.
     """
     import master_equation as me
 
@@ -199,6 +201,7 @@ def gather_report_data(*, run_label: str, run_dir: Path, config, started: float,
         "manifest": _jsonable(manifest) if manifest else None,
         "data_dictionary": data_dictionary or [],
         "sweep": _jsonable(sweep) if sweep else None,
+        "engines": _jsonable(engines) if engines else None,
         "equations": {
             "dimensionless": me.MASTER_EQUATION_DIMENSIONLESS,
             "si": me.MASTER_EQUATION_SI,
@@ -674,6 +677,67 @@ const STR = {
   footer: {ru: 'мастер-уравнение торнадо, точные решатели и 3D-лаборатория Sculta. Отчёт собран автоматически, работает офлайн.',
            en: 'tornado master equation, precise solvers and the Sculta 3D laboratory. Report built automatically, works offline.'},
   payload_err: {ru: 'Не удалось декодировать данные отчёта', en: 'Failed to decode the report payload'},
+  /* ---- physics texts (switched by the RU/EN button) ---- */
+  unit_s: {ru: ' с', en: ' s'}, unit_m: {ru: ' м', en: ' m'},
+  unit_ms: {ru: ' м/с', en: ' m/s'}, unit_pa: {ru: ' Па', en: ' Pa'},
+  s_dp: {ru: 'Дp', en: 'dp'}, s_dpmin: {ru: 'Дp_min', en: 'dp_min'},
+  s_prec: {ru: 'прецессия Omega_p*t', en: 'precession Omega_p*t'},
+  s_helix: {ru: 'фаза спирали psi(H/2,t)', en: 'helix phase psi(H/2,t)'},
+  st_umax: {ru: 'u_max (финал)', en: 'u_max (final)'},
+  st_ef: {ru: 'EF (финал)', en: 'EF (final)'},
+  raw_first: {ru: 'первые 12 строк', en: 'first 12 rows'},
+  raw_hint: {ru: 'колонки: t, R_env 50%, R_fun 50%, R_c дифф, w_mid, eta_K, Дp_min, EF',
+             en: 'columns: t, R_env 50%, R_fun 50%, R_c diff, w_mid, eta_K, dp_min, EF'},
+  ch_funnel_t: {ru: 'Воронка T2 и конденсация SI', en: 'T2 envelope and SI condensation'},
+  ch_funnel_s: {ru: 'огибающая R_env(z) и воронка R_funnel(z), м', en: 'envelope R_env(z) and funnel R_funnel(z), m'},
+  ch_core_t: {ru: 'Диффузия ядра', en: 'Core diffusion'},
+  ch_core_s: {ru: 'закон R_c^2 = R_c0^2 + 4 nu t', en: 'the law R_c^2 = R_c0^2 + 4 nu t'},
+  ch_prec_t: {ru: 'Прецессия W и фаза спирали H', en: 'Precession W and helix phase H'},
+  ch_prec_s: {ru: 'фазы, рад (mod 2pi)', en: 'phases, rad (mod 2pi)'},
+  ch_kelvin_t: {ru: 'Кельвиновская волна K', en: 'Kelvin bending wave K'},
+  ch_kelvin_s: {ru: 'eta(z,t) = A_s d0(z) sin(k_s z - omega_w t)', en: 'eta(z,t) = A_s d0(z) sin(k_s z - omega_w t)'},
+  ch_pump_t: {ru: 'Осевая накачка винта', en: 'Axial corkscrew pumping'},
+  ch_pump_s: {ru: 'w_cs(z,t) = sigma chi(z) u_theta2(z,t)', en: 'w_cs(z,t) = sigma chi(z) u_theta2(z,t)'},
+  ch_wind_t: {ru: 'Пиковый ветер и завихренность', en: 'Peak wind and vorticity'},
+  ch_wind_s: {ru: 'u_max и zeta_axis (SI)', en: 'u_max and zeta_axis (SI)'},
+  ch_circ_t: {ru: 'Циркуляция и закрутка', en: 'Circulation and swirl'},
+  ch_circ_s: {ru: 'Gamma(R_env) = 2 pi R u_theta(R); S = Gamma/(2 pi R u_max)',
+              en: 'Gamma(R_env) = 2 pi R u_theta(R); S = Gamma/(2 pi R u_max)'},
+  ch_press_t: {ru: 'Давление и энергия', en: 'Pressure and energy'},
+  ch_press_s: {ru: 'циклострофический дефицит и прокси кинетической энергии', en: 'cyclostrophic deficit and kinetic-energy proxy'},
+  pl_title: {ru: 'Буквы мастер-оператора: тексты физики', en: 'Master-operator letters: physics texts'},
+  pl_sub: {ru: 'Каждая буква -- замкнутая физическая подсистема мастер-уравнения; текст следует переключателю RU/EN.',
+           en: 'Each letter is a closed physical subsystem of the master equation; the text follows the RU/EN switch.'},
+  pl_t2: {ru: '<b>T2 -- огибающая.</b> R_env(z,t) = max(R1, d0(z) + R_c2(z,t)): конус бокового смещения d0 = z tan(alpha) плюс вязкое ядро R_c^2 = R_c0^2 + 4 nu t. Наклон в линейном режиме точно tan(alpha).',
+          en: '<b>T2 -- envelope.</b> R_env(z,t) = max(R1, d0(z) + R_c2(z,t)): the conical lateral offset d0 = z tan(alpha) plus the viscous core R_c^2 = R_c0^2 + 4 nu t. The slope in the linear regime is exactly tan(alpha).' },
+  pl_w: {ru: '<b>W -- прецессия.</b> Omega_p = kappa_w Gamma1/(2 pi R1^2) -- доля угловой скорости кромки ядра; наклонная ось обходит вертикаль с фазой Omega_p*t.',
+         en: '<b>W -- precession.</b> Omega_p = kappa_w Gamma1/(2 pi R1^2) -- a fraction of the core-edge angular rate; the tilted axis circles the vertical with phase Omega_p*t.'},
+  pl_h: {ru: '<b>H -- винтовое замыкание.</b> psi(z,t) = k_h z - sigma Omega_p t, k_h = 2/(H tan(alpha)); хиральность chi(z) = 2Hz/(4z^2+H^2) максимальна (1/2) на H/2; осевая накачка w_cs = sigma chi u_theta2.',
+         en: '<b>H -- corkscrew closure.</b> psi(z,t) = k_h z - sigma Omega_p t, k_h = 2/(H tan(alpha)); the chirality chi(z) = 2Hz/(4z^2+H^2) peaks (1/2) at H/2; axial pumping w_cs = sigma chi u_theta2.'},
+  pl_k: {ru: '<b>K -- Кельвиновская волна.</b> Изгибная волна eta(z,t) = A_s d0(z) sin(k_s z - omega_w t) с omega_w = 0.8 Omega_p; спектр изгибных мод в локально-индукционном приближении omega_k ~ ln(1/Pi_a) sin^2(pi k / 2N).',
+         en: '<b>K -- Kelvin wave.</b> The bending wave eta(z,t) = A_s d0(z) sin(k_s z - omega_w t) with omega_w = 0.8 Omega_p; the local-induction modal spectrum omega_k ~ ln(1/Pi_a) sin^2(pi k / 2N).'},
+  pl_q: {ru: '<b>q* -- SI-баланс.</b> Конический ствол с сохранением циркуляции Gamma(z) = 2 pi r_c(z) u_max(z): u_theta = u_max eta e^{-(eta^2-1)/2}; циклострофический дефицит Delta p = -1/2 e rho_s u_max^2 e^{-eta^2}; div u = 0 через функцию тока.',
+         en: '<b>q* -- SI balance.</b> A conical trunk with circulation conservation Gamma(z) = 2 pi r_c(z) u_max(z): u_theta = u_max eta e^{-(eta^2-1)/2}; the cyclostrophic deficit Delta p = -1/2 e rho_s u_max^2 e^{-eta^2}; div u = 0 via the stream function.'},
+  pl_s: {ru: '<b>S -- закрутка.</b> S = Gamma(R_env)/(2 pi R_env u_max) -- компактность циркуляции; на профиле tornado_state S = r_c/R_env: ядро несёт всю циркуляцию огибающей.',
+         en: '<b>S -- swirl.</b> S = Gamma(R_env)/(2 pi R_env u_max) -- the circulation compactness; on the tornado_state profile S = r_c/R_env: the core carries the whole envelope circulation.'},
+  pl_ef: {ru: '<b>EF -- класс.</b> Пиковый модельный ветер сопоставляется шкале ветров EF (прокси 3-с порыва): EF0 >= 29 м/с ... EF5 >= 89 м/с.',
+          en: '<b>EF -- class.</b> The model peak wind is mapped onto the EF wind scale (3-s gust proxy): EF0 >= 29 m/s ... EF5 >= 89 m/s.'},
+  tab_engines: {ru: 'Движки', en: 'Engines'},
+  eng_title: {ru: 'Сравнение независимых физических движков', en: 'Independent physics engines cross-check'},
+  eng_sub: {ru: 'Четыре самостоятельных движка (без заимствований из ядра) на одном якоре среды u_max / r0 / nu. Спектральный движок независимо воспроизводит закон ядра R_c^2 = R_c0^2 + 4 nu t.',
+            en: 'Four standalone engines (no borrowings from the core) on one environment anchor u_max / r0 / nu. The spectral engine independently reproduces the core law R_c^2 = R_c0^2 + 4 nu t.'},
+  eng_none: {ru: 'Сравнение движков не запускалось в этом прогоне.', en: 'The engine cross-check did not run in this report.'},
+  eng_umax: {ru: 'Пиковый ветер по движкам', en: 'Peak wind across engines'},
+  eng_rcore: {ru: 'Ядро по движкам', en: 'Core radius across engines'},
+  eng_law: {ru: 'Закон ядра против спектрального движка', en: 'Core law vs the spectral engine'},
+  eng_law_s: {ru: 'sqrt(R_c0^2 + 4 nu t) и пиковый радиус спектрального поля', en: 'sqrt(R_c0^2 + 4 nu t) and the spectral-field peak radius'},
+  eng_consensus: {ru: 'Консенсус движков', en: 'Engine consensus'},
+  eng_core_law: {ru: 'закон ядра', en: 'core law'},
+  eng_ratio: {ru: 'спектр. отношение', en: 'spectral ratio'},
+  eng_method: {ru: 'метод', en: 'method'},
+  sw_funnel: {ru: 'воронка, м', en: 'funnel, m'},
+  sw_env: {ru: 'огибающая, м', en: 'envelope, m'},
+  unit_mb: {ru: 'МБ', en: 'MB'},
 };
 let LANG = 'ru';
 try { LANG = localStorage.getItem('torLabLang') || 'ru'; } catch (e) {}
@@ -705,7 +769,7 @@ function renderHeader() {
   add(t('run') + ' <b>' + esc(r.label) + '</b>');
   add(t('config') + ' <b>' + esc(D.config.name) + '</b>');
   add(t('started') + ' <b>' + esc(r.started) + '</b>');
-  add(t('dur') + ' <b>' + r.duration_s.toFixed(2) + ' с</b>');
+  add(t('dur') + ' <b>' + r.duration_s.toFixed(2) + t('unit_s') + '</b>');
   add(t('engine') + ' <b>' + esc(r.engine) + '</b>');
   add(t('seed') + ' <b>' + esc(String(r.seed)) + '</b>');
   const total = (u.counts.corkscrew + u.counts.letters + u.counts.precise + u.counts.benchmark);
@@ -726,7 +790,7 @@ function renderHeader() {
 /* ============================== tabs ==================================== */
 const TABS = [['overview','tab_overview'],['scenes','tab_scenes'],['timeline','tab_timeline'],
   ['checks','tab_checks'],['benchmark','tab_benchmark'],['telemetry','tab_telemetry'],
-  ['log','tab_log'],['files','tab_files'],['sweep','tab_sweep']];
+  ['log','tab_log'],['files','tab_files'],['sweep','tab_sweep'],['engines','tab_engines']];
 function renderTabs() {
   const nav = $('#nav'); nav.innerHTML = '';
   TABS.forEach(([id, key], i) => {
@@ -765,6 +829,15 @@ function renderOverview() {
   pan1.appendChild(el('h2', '', bi('eq_cork')));
   pan1.appendChild(eq(D.equations.corkscrew, 'cork'));
   p.appendChild(pan1);
+
+  /* physics letters panel: real physics texts, switched by RU/EN */
+  const panL = el('div', 'panel', '<h2>' + bi('pl_title') + '</h2>' +
+    '<p class="sub">' + bi('pl_sub') + '</p>');
+  const letters = el('div', 'deco');
+  ['pl_t2','pl_w','pl_h','pl_k','pl_q','pl_s','pl_ef'].forEach(k =>
+    letters.appendChild(el('div', 'item', t(k))));
+  panL.appendChild(letters);
+  p.appendChild(panL);
 
   const pan2 = el('div', 'panel', '<h2>' + bi('cfg_title') + '</h2>' +
     '<p class="sub">' + esc(D.config.description || '') + '</p>');
@@ -853,15 +926,15 @@ const Play = {
       b.btn.textContent = this.playing ? '❚❚' : '▶';
       b.btn.setAttribute('aria-label', this.playing ? 'pause' : 'play');
       if (document.activeElement !== b.range) b.range.value = String(this.t);
-      b.time.textContent = 't = ' + this.t.toFixed(1) + ' с';
+      b.time.textContent = 't = ' + this.t.toFixed(1) + t('unit_s');
       b.val.textContent = this.valText();
     });
   },
   valText() {
     const r = rowAt(this.t);
     if (!r) return '';
-    return 'R_env ' + fmt(r.envelope_r_50_m, 1) + ' м · u_max ' + fmt(r.u_theta_max_ms, 1) +
-      ' м/с · Дp ' + fmt(r.delta_p_min_pa, 0) + ' Па · ' + (r.ef_label || '');
+    return 'R_env ' + fmt(r.envelope_r_50_m, 1) + t('unit_m') + ' · u_max ' + fmt(r.u_theta_max_ms, 1) +
+      t('unit_ms') + ' · ' + t('s_dp') + ' ' + fmt(r.delta_p_min_pa, 0) + t('unit_pa') + ' · ' + (r.ef_label || '');
   },
   initLoop() {
     let last = performance.now();
@@ -885,7 +958,7 @@ function renderPlaybar(host, compact) {
   const range = el('input'); range.type = 'range';
   range.min = '0'; range.max = String(Play.T); range.step = '0.05'; range.value = '0';
   range.setAttribute('aria-label', 'timeline scrubber');
-  const time = el('span', 'ptime', 't = 0.0 с');
+  const time = el('span', 'ptime', 't = 0.0' + t('unit_s'));
   const sel = el('select');
   sel.innerHTML = '<option value="0.5">0.5x</option><option value="1" selected>1x</option>' +
                   '<option value="2">2x</option><option value="4">4x</option><option value="8">8x</option>';
@@ -1106,9 +1179,10 @@ class Viewer {
     if (this.flashLight) this.flashLight.intensity = 5.5 * maxPulse;
     const hud = $('#scene-hud');
     if (hud) hud.innerHTML =
-      '<b>t = ' + tsec.toFixed(1) + ' с</b> · R_env <b>' + fmt(row.envelope_r_50_m, 1) +
-      '</b> м · u_max <b>' + fmt(row.u_theta_max_ms, 1) + '</b> м/с · Дp <b>' +
-      fmt(row.delta_p_min_pa, 0) + '</b> Па · <b>' + esc(row.ef_label || '') + '</b>';
+      '<b>t = ' + tsec.toFixed(1) + t('unit_s') + '</b> · R_env <b>' + fmt(row.envelope_r_50_m, 1) +
+      '</b>' + t('unit_m') + ' · u_max <b>' + fmt(row.u_theta_max_ms, 1) + '</b>' + t('unit_ms') +
+      ' · ' + t('s_dp') + ' <b>' + fmt(row.delta_p_min_pa, 0) + '</b>' + t('unit_pa') +
+      ' · <b>' + esc(row.ef_label || '') + '</b>';
   }
   flashEnv(tsec, idx) {
     const off = (idx * 2654435761 % 1000) / 1000;
@@ -1366,8 +1440,10 @@ class LineChart {
 function chartPanel(host, title, sub, names, unit) {
   const rows = ROWS;
   const has = c => rows.length && (c in rows[0]);
-  const seriesOf = names.filter(([c]) => has(c)).map(([c, ru, ci]) => ({
-    name: ru, unit: '', color: SERIES_COLORS[ci % SERIES_COLORS.length],
+  // a series label is either a STR key (bilingual) or a literal symbol
+  const lab = k => (STR[k] ? STR[k][LANG] : k);
+  const seriesOf = names.filter(([c]) => has(c)).map(([c, nm, ci]) => ({
+    name: lab(nm), unit: '', color: SERIES_COLORS[ci % SERIES_COLORS.length],
     points: rows.map(r => [r.t_s, r[c]]) }));
   const pan = el('div', 'panel', '<h2>' + esc(title) +
     (sub ? ' <span class="en">' + esc(sub) + '</span>' : '') + '</h2>');
@@ -1397,38 +1473,38 @@ function renderTimeline() {
   const dpMin = Math.min(...ROWS.map(r => r.delta_p_min_pa || 0));
   const gMax = Math.max(...ROWS.map(r => r.circulation_gamma_m2_s || 0));
   const sMean = ROWS.reduce((a, r) => a + (r.swirl_ratio || 0), 0) / ROWS.length;
-  g.appendChild(stat('R_env(50%) max', fmt(maxEnv, 1) + ' м', 'acc'));
-  g.appendChild(stat('u_max (финал)', fmt(uLast, 2) + ' м/с', 'acc2'));
-  g.appendChild(stat('Дp_min', fmt(dpMin, 1) + ' Па', 'acc'));
-  g.appendChild(stat('Gamma_max', fmt(gMax, 0) + ' м²/с', 'acc2'));
+  g.appendChild(stat('R_env(50%) max', fmt(maxEnv, 1) + t('unit_m'), 'acc'));
+  g.appendChild(stat(t('st_umax'), fmt(uLast, 2) + t('unit_ms'), 'acc2'));
+  g.appendChild(stat(t('s_dpmin'), fmt(dpMin, 1) + t('unit_pa'), 'acc'));
+  g.appendChild(stat('Gamma_max', fmt(gMax, 0) + ' m\u00b2/s', 'acc2'));
   g.appendChild(stat('S (mean)', fmt(sMean, 3), 'acc'));
-  g.appendChild(stat('EF (финал)', String(ROWS[ROWS.length - 1].ef_label || '-'), 'acc2'));
+  g.appendChild(stat(t('st_ef'), String(ROWS[ROWS.length - 1].ef_label || '-'), 'acc2'));
   host.appendChild(g);
 
   const pb = el('div'); renderPlaybar(pb, false); host.appendChild(pb);
 
-  chartPanel(host, 'Воронка T2 и конденсация SI', 'envelope R_env(z) и R_funnel(z), м',
+  chartPanel(host, t('ch_funnel_t'), t('ch_funnel_s'),
     [['envelope_r_05_m','R_env 5%H',0],['envelope_r_50_m','R_env 50%H',1],
      ['envelope_r_95_m','R_env 95%H',2],['funnel_r_50_m','R_fun 50%H',3],
-     ['funnel_r_95_m','R_fun 95%H',4]], 'м');
-  chartPanel(host, 'Диффузия ядра', 'закон R_c^2 = R_c0^2 + 4 nu t',
-    [['core_radius_diffusion_m','R_c(t)',0]], 'м');
-  chartPanel(host, 'Прецессия W и фаза спирали H', 'фазы, рад (mod 2pi)',
-    [['precession_phase_rad','прецессия Omega_p*t',0],
-     ['helix_phase_mid_rad','фаза спирали psi(H/2,t)',1]], 'рад');
-  chartPanel(host, 'Кельвиновская волна K', 'eta(z,t) = A_s d0(z) sin(k_s z - omega_w t)',
-    [['kelvin_eta_mid_m','eta(H/2,t)',0]], 'м');
-  chartPanel(host, 'Осевая накачка винта', 'w_cs(z,t) = sigma chi(z) u_theta2(z,t)',
-    [['pumping_w_mid_ms','w(H/2,t)',0],['axis_offset_mid_m','|A2(H/2,t)|',1]], 'м/с, м');
-  chartPanel(host, 'Пиковый ветер и завихренность', 'u_max и zeta_axis (SI)',
-    [['u_theta_max_ms','u_theta max',0],['zeta_axis_ground_1_s','zeta(0)',1]], 'м/с, 1/с');
-  chartPanel(host, 'Циркуляция и закрутка', 'Gamma(R_env) = 2 pi R u_theta(R); S = Gamma/(2 pi R u_max)',
-    [['circulation_gamma_m2_s','Gamma',0],['swirl_ratio','S x100',1]], 'м²/с, -');
-  chartPanel(host, 'Давление и энергия', 'циклострофический дефицит и прокси кинетической энергии',
-    [['delta_p_min_pa','Дp_min',0],['ke_proxy_j_per_m_height','KE x1000',1]], 'Па, Дж/м');
+     ['funnel_r_95_m','R_fun 95%H',4]], t('unit_m'));
+  chartPanel(host, t('ch_core_t'), t('ch_core_s'),
+    [['core_radius_diffusion_m','R_c(t)',0]], t('unit_m'));
+  chartPanel(host, t('ch_prec_t'), t('ch_prec_s'),
+    [['precession_phase_rad','s_prec',0],
+     ['helix_phase_mid_rad','s_helix',1]], 'rad');
+  chartPanel(host, t('ch_kelvin_t'), t('ch_kelvin_s'),
+    [['kelvin_eta_mid_m','eta(H/2,t)',0]], t('unit_m'));
+  chartPanel(host, t('ch_pump_t'), t('ch_pump_s'),
+    [['pumping_w_mid_ms','w(H/2,t)',0],['axis_offset_mid_m','|A2(H/2,t)|',1]], t('unit_ms') + ', ' + t('unit_m'));
+  chartPanel(host, t('ch_wind_t'), t('ch_wind_s'),
+    [['u_theta_max_ms','u_theta max',0],['zeta_axis_ground_1_s','zeta(0)',1]], t('unit_ms') + ', 1/s');
+  chartPanel(host, t('ch_circ_t'), t('ch_circ_s'),
+    [['circulation_gamma_m2_s','Gamma',0],['swirl_ratio','S x100',1]], 'm\u00b2/s, -');
+  chartPanel(host, t('ch_press_t'), t('ch_press_s'),
+    [['delta_p_min_pa','s_dpmin',0],['ke_proxy_j_per_m_height','KE x1000',1]], t('unit_pa') + ', J/m');
 
   const pan = el('div', 'panel', '<h2>' + bi('raw_table') +
-    ' <span class="en">(первые 12 строк)</span></h2>' +
+    ' <span class="en">(' + t('raw_first') + ')</span></h2>' +
     '<p class="sub">' + bi('raw_sub') + '</p>');
   const tb = el('tbody');
   ROWS.slice(0, 12).forEach(r => {
@@ -1441,7 +1517,7 @@ function renderTimeline() {
       '<td class="num mono">' + fmt(r.delta_p_min_pa, 1) + '</td>' +
       '<td class="mono">' + esc(r.ef_label || '') + '</td>')); });
   const tblRaw = el('table'); tblRaw.appendChild(tb); pan.appendChild(tblRaw);
-  pan.appendChild(el('div', 'hint', 'колонки: t, R_env 50%, R_fun 50%, R_c дифф, w_mid, eta_K, Дp_min, EF'));
+  pan.appendChild(el('div', 'hint', t('raw_hint')));
   const tools = el('div', 'toolbar');
   const b1 = el('button', 'lchip', t('dl_csv')); const b2 = el('button', 'lchip', t('dl_json'));
   b1.onclick = () => downloadRows('csv');
@@ -1574,7 +1650,7 @@ function renderTelemetry() {
   tools.appendChild(bpng);
   wrap.appendChild(cv); pan2.appendChild(wrap); pan2.appendChild(tools); pan2.appendChild(lg);
   ch.setSeries([
-    { name: 'RSS', unit: 'МБ', color: SERIES_COLORS[0],
+    { name: 'RSS', unit: t('unit_mb'), color: SERIES_COLORS[0],
       points: T.samples_1hz.map(s => [s.t_wall_s, s.rss_mb || 0]) },
     { name: 'CPU', unit: '', color: SERIES_COLORS[1],
       points: T.samples_1hz.map(s => [s.t_wall_s, s.cpu_frac || 0]) }]);
@@ -1706,9 +1782,9 @@ function renderSweep() {
   const pan = el('div', 'panel', '<h2>' + bi('sweep_title') + '</h2>' +
     '<p class="sub">' + bi('sweep_sub') + ' -- <b>' + esc(sw.knob) + '</b></p>');
   const tbl = el('table');
-  tbl.innerHTML = '<thead><tr><th>' + esc(t('value')) + '</th><th class="num">r_c(0), м</th>' +
-    '<th class="num">u_max, м/с</th><th class="num">zeta, 1/с</th>' +
-    '<th class="num">воронка, м</th><th class="num">огибающая, м</th>' +
+  tbl.innerHTML = '<thead><tr><th>' + esc(t('value')) + '</th><th class="num">r_c(0), m</th>' +
+    '<th class="num">u_max, m/s</th><th class="num">zeta, 1/s</th>' +
+    '<th class="num">' + esc(t('sw_funnel')) + '</th><th class="num">' + esc(t('sw_env')) + '</th>' +
     '<th class="num">' + esc(t('point_ms')) + '</th></tr></thead>';
   const tb = el('tbody');
   sw.points.forEach(p => {
@@ -1760,7 +1836,83 @@ function drawBars(canvas, labels, values) {
   ctx.strokeStyle = 'rgba(148,158,196,.25)';
   ctx.beginPath(); ctx.moveTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b); ctx.stroke();
   ctx.fillStyle = P.muted; ctx.font = '600 12px sans-serif';
-  ctx.fillText('u_max, м/с', 6, pad.t + 2);
+  ctx.fillText('u_max' + t('unit_ms'), 6, pad.t + 2);
+}
+
+/* ============================== engines ================================== */
+function renderEngines() {
+  const host = $('#tab-engines'); if (!host) return; host.innerHTML = '';
+  const E = D.engines;
+  if (!E || !E.engines || !E.engines.length) {
+    host.appendChild(el('div', 'panel muted', esc(t('eng_none'))));
+    return;
+  }
+  const pan = el('div', 'panel', '<h2>' + bi('eng_title') + '</h2>' +
+    '<p class="sub">' + bi('eng_sub') + '</p>');
+  // method list (bilingual: current language is primary)
+  const dl = el('div', 'deco');
+  E.engines.forEach(p => dl.appendChild(el('div', 'item',
+    '<b>' + esc(p.engine) + '</b> -- ' + esc(LANG === 'ru' ? p.method_ru : p.method_en))));
+  pan.appendChild(dl);
+  host.appendChild(pan);
+
+  // u_max(t) and r_core(t) across engines
+  const mkChart = (title, key, unit) => {
+    const pp = el('div', 'panel', '<h2>' + esc(title) + '</h2>');
+    const cv = el('canvas', 'chart'); const wrap = el('div', 'chartwrap');
+    const lg = el('div', 'legend');
+    const tools = el('div', 'charttools');
+    const bpng = el('button', '', t('dl_png'));
+    wrap.appendChild(cv); pp.appendChild(wrap); pp.appendChild(tools); pp.appendChild(lg);
+    const ch = new LineChart(cv, title, unit); ch.legendHost = lg; ch.isTimeline = true;
+    ch.setSeries(E.engines.map((p, i) => ({
+      name: p.engine, unit: '', color: SERIES_COLORS[i % SERIES_COLORS.length],
+      points: p.series.t_s.map((tt, j) => [tt, p.series[key][j]]) })));
+    bpng.onclick = () => ch.exportPNG();
+    tools.appendChild(bpng);
+    host.appendChild(pp);
+  };
+  mkChart(t('eng_umax'), 'u_max_ms', t('unit_ms'));
+  mkChart(t('eng_rcore'), 'r_core_m', t('unit_m'));
+
+  // core law vs spectral peak radius
+  const spec = E.engines.find(p => p.engine === 'spectral');
+  const meta = E.meta || {};
+  const rc0 = meta.rc0_m || 35.0, nu = meta.nu_m2_s || 1.0;
+  if (spec) {
+    const pp = el('div', 'panel', '<h2>' + bi('eng_law') + '</h2>' +
+      '<p class="sub">' + bi('eng_law_s') + '</p>');
+    const cv = el('canvas', 'chart'); const wrap = el('div', 'chartwrap');
+    const lg = el('div', 'legend');
+    wrap.appendChild(cv); pp.appendChild(wrap); pp.appendChild(lg);
+    const ch = new LineChart(cv, t('eng_law'), t('unit_m')); ch.legendHost = lg; ch.isTimeline = true;
+    const lawPts = spec.series.t_s.map(tt => [tt, Math.sqrt(rc0 * rc0 + 4.0 * nu * tt)]);
+    ch.setSeries([
+      { name: 'R_c law', unit: '', color: SERIES_COLORS[0], points: lawPts },
+      { name: 'spectral', unit: '', color: SERIES_COLORS[1],
+        points: spec.series.t_s.map((tt, j) => [tt, spec.series.r_core_m[j]]) }]);
+    host.appendChild(pp);
+  }
+
+  // consensus table
+  const panC = el('div', 'panel', '<h2>' + bi('eng_consensus') + '</h2>');
+  const tbl = el('table');
+  tbl.innerHTML = '<thead><tr><th>' + t('eng_method').toUpperCase() + ' / engine</th>' +
+    '<th class="num">u_max final' + esc(t('unit_ms')) + '</th>' +
+    '<th class="num">r_core final' + esc(t('unit_m')) + '</th></tr></thead>';
+  const tb = el('tbody');
+  const C = E.consensus || {};
+  (C.u_max_final_ms || []).forEach((um, i) => {
+    const p = E.engines[i];
+    tb.appendChild(el('tr', '', '<td class="mono"><b>' + esc(p.engine) + '</b> <span class="muted">-- ' +
+      esc(LANG === 'ru' ? p.method_ru : p.method_en) + '</span></td>' +
+      '<td class="num mono">' + fmt(um, 3) + '</td>' +
+      '<td class="num mono">' + fmt((C.r_core_final_m || [])[i], 3) + '</td>')); });
+  tbl.appendChild(tb); panC.appendChild(tbl);
+  if (C.core_law_rc_m) panC.appendChild(el('div', 'hint',
+    t('eng_core_law') + ': R_c(t) = ' + fmt(C.core_law_rc_m, 3) + t('unit_m') +
+    ' · ' + t('eng_ratio') + ' = ' + fmt(C.spectral_core_law_ratio, 4)));
+  host.appendChild(panC);
 }
 
 /* ============================ page theme ================================= */
@@ -1839,7 +1991,7 @@ function renderAll() {
   CHARTS.length = 0;  // charts are rebuilt on every (re)render
   renderHeader(); renderTabs(); renderOverview(); renderTimeline();
   renderChecks(); renderBenchmark(); renderTelemetry(); renderLog();
-  renderFiles(); renderSweep();
+  renderFiles(); renderSweep(); renderEngines();
   sceneButtons(); topButtons();
   fillStatic();
   if (V) renderSceneTabs();
@@ -1941,6 +2093,7 @@ __CSS__
   <section class="card" id="tab-log"></section>
   <section class="card" id="tab-files"></section>
   <section class="card" id="tab-sweep"></section>
+  <section class="card" id="tab-engines"></section>
   <footer>
     <span class="brand">Tor - \U0001F9EA LAB \U0001F9EB</span> -- <span id="footertext"></span>
     <div class="hint no-print">payload: zlib+base64 <span id="compressed-mark">__COMPRESSED__</span> · three.js r128 · pako inflate · 3D · playback · i18n · seed</div>

@@ -1,0 +1,23 @@
+{
+  "name": "fast_preview",
+  "title": "Быстрый просмотр / Fast preview",
+  "description": "Минимальные сетки и рендер 640px: полный конвейер за секунды, идеален для проверки окружения.",
+  "scaling": {
+    "si_grid_nr": 80,
+    "si_grid_nz": 32,
+    "z_stations": 20001,
+    "helix_quad_n": 200001,
+    "scene_segs": 48,
+    "tube_points": 160,
+    "debris_rings": 8,
+    "render_size": 640
+  },
+  "lab": {
+    "timeline_seconds": 60,
+    "scene_time_s": 0.0,
+    "scenes": ["full", "corkscrew", "kelvin", "needles", "si_field", "storm_cinematic"],
+    "formats": ["glb", "png", "svg"],
+    "render_size": 640,
+    "theme": "storm"
+  }
+}

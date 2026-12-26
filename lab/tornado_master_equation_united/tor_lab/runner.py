@@ -42,6 +42,8 @@ from . import sparkline
 from .configs import LabConfig, apply_scaling, cost_warnings
 from .diagnostics import write_data_dictionary_csv
 from .errors import print_error
+from .engines_ext import (comparison_console_table,  # noqa: F401 re-export
+                          run_engine_comparison, save_engines_json)
 from .manifest import (build_manifest, sha256_text, write_manifest,
                        write_sha256_sums)
 from .report import SCENE_TITLES, gather_report_data, build_report_html
@@ -445,6 +447,20 @@ def _run_body(config: LabConfig, project_dir: Path, run_dir: Path,
     tele.bump("timeline_rows", len(rows))
     summary["timeline_rows"] = len(rows)
 
+    # -- [3b/6] independent engine comparison -----------------------------
+    print(theme.section_header("\u2699", "Независимые физические движки",
+                               "independent physics engines"))
+    with tele.stage("engines: 4 standalone cross-check"):
+        engines_payload = run_engine_comparison(
+            seconds=min(60, max(10, total_t)), seed=int(seed),
+            u_max=cfg_si.u_max_ref, rc0=cfg_si.r0_m, nu=p.nu,
+            quality="high")
+    for line in comparison_console_table(engines_payload):
+        print(line)
+    save_engines_json(engines_payload, run_dir / "data" / "engines_report.json")
+    tele.bump("engine_runs", len(engines_payload["engines"]))
+    summary["engines"] = [e["engine"] for e in engines_payload["engines"]]
+
     # -- [4/6] 3D scenes ---------------------------------------------------
     print(theme.section_header("◈", "3D-сцены (Sculta)", "3D scene rendering"))
     scene_metas: List[Dict[str, Any]] = []
@@ -527,6 +543,7 @@ def _run_body(config: LabConfig, project_dir: Path, run_dir: Path,
             "data/unified_task_report.json": "все проверки единой задачи / all unified checks",
             "data/physics_timeline.csv": "сырая физика, строка в секунду / raw 1 Hz physics (CSV)",
             "data/physics_timeline.json": "сырая физика, JSON / raw 1 Hz physics (JSON)",
+            "data/engines_report.json": "сравнение 4 независимых движков / 4-engine cross-check",
             "data/telemetry.json": "телеметрия выполнения 1 Гц + события / run telemetry",
             "data/scene_meta.json": "метаданные сцен Sculta / scene metadata",
             "data/summary.json": "краткая сводка / short summary",
@@ -550,7 +567,7 @@ def _run_body(config: LabConfig, project_dir: Path, run_dir: Path,
             engine_version=engine_ver, seed=int(seed),
             lab_version=LAB_VERSION, manifest=manifest,
             data_dictionary=_data_dictionary_payload(),
-            sweep=sweep_result)
+            sweep=sweep_result, engines=engines_payload)
         html = build_report_html(data)
         report_path = run_dir / "index.html"
         report_path.write_text(html, encoding="utf-8")

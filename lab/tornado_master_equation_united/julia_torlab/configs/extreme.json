@@ -1,0 +1,23 @@
+{
+  "name": "extreme",
+  "title": "Экстрим / Extreme (без ограничений)",
+  "description": "Максимум для мощного железа: SI 320x256, 500001 z-станций, 256 сегментов, рендер 2048px. Модель стоимости только предупреждает -- никаких потолков.",
+  "scaling": {
+    "si_grid_nr": 320,
+    "si_grid_nz": 256,
+    "z_stations": 500001,
+    "helix_quad_n": 4000001,
+    "scene_segs": 256,
+    "tube_points": 1200,
+    "debris_rings": 24,
+    "render_size": 2048
+  },
+  "lab": {
+    "timeline_seconds": 300,
+    "scene_time_s": 12.0,
+    "scenes": ["full", "storm_cinematic", "corkscrew", "kelvin", "needles", "si_field"],
+    "formats": ["glb", "png", "svg"],
+    "render_size": 2048,
+    "theme": "storm"
+  }
+}

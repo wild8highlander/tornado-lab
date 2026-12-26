@@ -1,0 +1,19 @@
+{
+  "name": "cinematic",
+  "title": "Кинематографичный / Cinematic",
+  "description": "Фокус на 3D: 160 сегментов сцены, 720 точек спирали, 20 колец обломков, рендер 1600px, шкала 180 с.",
+  "scaling": {
+    "scene_segs": 160,
+    "tube_points": 720,
+    "debris_rings": 20,
+    "render_size": 1600
+  },
+  "lab": {
+    "timeline_seconds": 180,
+    "scene_time_s": 6.0,
+    "scenes": ["storm_cinematic", "full", "corkscrew", "kelvin", "needles", "si_field"],
+    "formats": ["glb", "png", "svg"],
+    "render_size": 1600,
+    "theme": "storm"
+  }
+}

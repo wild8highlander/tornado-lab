@@ -1,0 +1,20 @@
+{
+  "name": "precise",
+  "title": "Повышенная точность / Precise",
+  "description": "Удвоенные сетки SI и z-разрешение: сходимость остатков 2-го порядка становится заметно глубже.",
+  "scaling": {
+    "si_grid_nr": 160,
+    "si_grid_nz": 128,
+    "z_stations": 200001,
+    "helix_quad_n": 2000001,
+    "render_size": 1280
+  },
+  "lab": {
+    "timeline_seconds": 120,
+    "scene_time_s": 0.0,
+    "scenes": ["full", "corkscrew", "kelvin", "needles", "si_field", "storm_cinematic"],
+    "formats": ["glb", "png", "svg"],
+    "render_size": 1280,
+    "theme": "storm"
+  }
+}

@@ -1,0 +1,267 @@
+{
+ "title": "Two-cylinder corkscrew: the two-cylinder system reduced to the unified dynamical principle of the master equation",
+ "scope": "analytic layer over exact Navier-Stokes primitives: every metric is a closed-form identity verified to machine precision",
+ "unified_principle": {
+  "statement": "field -- a superposition of two Lamb-Oseen vortices on their axes; axes -- material lines (Helmholtz); differential rotation winds the tilted axis onto the trunk -- a conical helix psi = k_h z - Omega_p t; cores diffuse by the exact Navier-Stokes law; the envelope max(R1, rho + R_c2) preserves the cone; the chiral coupling chi = sin(beta)cos(beta) redistributes drag between drift and thrust (trace of the tensor = 2)",
+  "master_equation_extension": "Unified dynamical principle (corkscrew): du/dt = P[ u x omega + s_mode B_b(u) + C(u; f) + N(u) + P_pi(u; gamma) ] - nu Lap u ; dA2/dt = u1(A2) ;  dR_ci^2/dt = 4 nu ;  psi(z,t) = k_h z - sigma Omega_p t ; R_env(z,t) = max(R1, |A2| + R_c2(z,t)) ; chi(z) = sin(beta) cos(beta) = 2Hz/(4z^2+H^2) ;  |F_z^ind|/|F_theta| = cot(beta) = 2z/H ; w_cs = sigma chi u_theta2 ,   k_h = 2/(H tan(alpha)) ,  Omega_p = kappa_w Gamma1/(2 pi R1^2) ,  div u = 0"
+ },
+ "design": {
+  "field": {
+   "Gamma1_m2_s": 33000.0,
+   "Gamma2_m2_s": 20395.12162874653,
+   "Gamma2_over_Gamma1": 0.6180339887498948,
+   "nu_eff_m2_s": 1.0,
+   "r_peak_over_Rc": 1.1209064227785341,
+   "V_peak1_ms": 83.79387850108918,
+   "V_peak2_ms": 82.85994394056353,
+   "r_peak1_m": 44.83625691114136,
+   "r_peak2_m": 28.022660569463355
+  },
+  "axes": {
+   "H_m": 1200.0,
+   "R1_m": 40.0,
+   "R2_m": 25.0,
+   "alpha_deg": 10.0,
+   "envelope_slope_m_per_m": 0.17632698070846498,
+   "axis_offset_at_H_m": 211.59237685015796
+  },
+  "cores": {
+   "core_diffusion_law": "R_c^2(t) = R_c0^2 + 4 nu t",
+   "Rc1_at_Tw_m": 41.17894188536712,
+   "Rc2_mid_at_Tw_m": 32.74549976406593
+  },
+  "phase": {
+   "k_h_rad_per_m": 0.009452136366029516,
+   "Omega_p_rad_s": 0.2626056561016273,
+   "wobble_period_s": 23.926313699610567,
+   "tremble_freq_hz": 0.250769929514786,
+   "flexural_wave_freq_hz": 0.033435990601971464,
+   "screwing_speed_m_s": 27.782677474419252,
+   "handedness_sigma": 1
+  },
+  "corkscrew": {
+   "chi_formula": "chi(z) = 2 H z / (4 z^2 + H^2)",
+   "chi_max": 0.5,
+   "chi_max_at_z_over_H": 0.5,
+   "chi_mean_ln5_over_4": 0.40235947810852507,
+   "cot_beta_formula": "cot(beta) = 2 z / H",
+   "cot_beta_at_ground": 0.0,
+   "cot_beta_at_cloud": 2.0,
+   "cot_beta_mean": 1.0,
+   "w_pump_max_ms": 33.725743908276556,
+   "w_pump_mean_ms": 26.360044566395718,
+   "helix_length_m": 1788.132620715344,
+   "straight_axis_length_m": 1218.511934262894,
+   "bragg_n_res": 3.6104501410374286,
+   "frenet_kappa_mid_m1": 0.004900918971376914,
+   "frenet_tau_mid_m1": 0.004978879814498923
+  },
+  "kelvin_tie_in": {
+   "omega1_LIA_rad_s": 1.2862070369784488,
+   "gamma_pi_certified_s1": 0.0013728838912813,
+   "gamma_pi_formula_s1": 0.0013728838912813,
+   "Q1_quality": 936.8651239530851
+  }
+ },
+ "phi_ladder_invariants": {
+  "chi_mean": [
+   0.40235947810852507,
+   0.40235947810852507,
+   0.40235947810852507
+  ],
+  "cot_beta_mid": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kh_over_H": [
+   11.342563639235419,
+   11.342563639235419,
+   11.342563639235419
+  ],
+  "envelope_slope": [
+   0.17632698070846498,
+   0.17632698070846498,
+   0.17632698070846498
+  ],
+  "gamma2_over_gamma1": [
+   0.6180339887498948,
+   0.6180339887498949,
+   0.6180339887498948
+  ],
+  "v_peak1_ms": [
+   83.79387850108918,
+   83.79387850108917,
+   83.7938785010892
+  ],
+  "wobble_period_s": [
+   23.926313699610567,
+   38.713588791462136,
+   62.6399024910727
+  ],
+  "n_res": [
+   3.6104501410374286,
+   3.6104501410374286,
+   3.6104501410374286
+  ]
+ },
+ "verification": {
+  "checks": [
+   {
+    "letter": "H",
+    "identity": "chi(H/2) = 1/2 (beta* = 45 deg, chiral optimum)",
+    "expected": 0.5,
+    "actual": 0.5,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": "beta(H/2) = 45.000000 deg"
+   },
+   {
+    "letter": "H",
+    "identity": "chi(z) = sin(beta) cos(beta) = 2Hz/(4z^2+H^2) (definition, full height)",
+    "expected": 0.0,
+    "actual": 2.220446049250313e-16,
+    "abs_error": 2.220446049250313e-16,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "letter": "H",
+    "identity": "<chi> = (1/H) integral_0^H chi dz = ln(5)/4",
+    "expected": 0.40235947810852507,
+    "actual": 0.4023594781085251,
+    "abs_error": 5.551115123125783e-17,
+    "ok": true,
+    "note": "ln(5)/4 = 0.402359478109 (quad quadrature)"
+   },
+   {
+    "letter": "H",
+    "identity": "|F_z|/|F_theta| = chi/sin^2(beta) = cot(beta) = 2z/H",
+    "expected": 0.0,
+    "actual": 1.1102230246251565e-15,
+    "abs_error": 1.1102230246251565e-15,
+    "ok": true,
+    "note": "force parity at z = H/2; <cot(beta)> = 1 exactly"
+   },
+   {
+    "letter": "H",
+    "identity": "Frenet-Serret kappa: closed form = FD geometry (theta = k_h H/2)",
+    "expected": 0.0,
+    "actual": 8.551882905790795e-08,
+    "abs_error": 8.551882905790795e-08,
+    "ok": true,
+    "note": "kappa = 0.004900919 1/m"
+   },
+   {
+    "letter": "H",
+    "identity": "Frenet-Serret tau: closed form = FD geometry (theta = k_h H/2)",
+    "expected": 0.0,
+    "actual": 7.770052052315038e-07,
+    "abs_error": 7.770052052315038e-07,
+    "ok": true,
+    "note": "tau = 0.004978880 1/m; tau/kappa = 1.015907 (Lanconet)"
+   },
+   {
+    "letter": "T2",
+    "identity": "L_helix: closed form = quadrature",
+    "expected": 1788.1326207153897,
+    "actual": 1788.132620715344,
+    "abs_error": 4.5702108764089644e-11,
+    "ok": true,
+    "note": "L = 1788.133 m against the straight axis 1218.512 m"
+   },
+   {
+    "letter": "T2",
+    "identity": "|A2(z,t)| = z tan(alpha) for all t (corkscrew envelope = base envelope)",
+    "expected": 0.0,
+    "actual": 2.842170943040401e-14,
+    "abs_error": 2.842170943040401e-14,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "letter": "NS",
+    "identity": "r_peak/R_c = sqrt(x*), x*: e^x = 1+2x (Burgers-Rott 1.1209)",
+    "expected": 1.1209064227785341,
+    "actual": 1.1209064227785341,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": "x* = 1.256431208626170"
+   },
+   {
+    "letter": "NS",
+    "identity": "R_c^2(t) = R_c0^2 + 4 nu t (viscous core diffusion)",
+    "expected": 46.36809247747852,
+    "actual": 46.36809247747852,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "letter": "W",
+    "identity": "Omega_p = kappa_w Gamma1/(2 pi R1^2) = 0.2626056561016273 rad/s (design)",
+    "expected": 0.2626056561016273,
+    "actual": 0.2626056561016273,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": "T_wobble = 23.9263 s"
+   },
+   {
+    "letter": "phi",
+    "identity": "Gamma2/Gamma1 = 1/phi",
+    "expected": 0.6180339887498948,
+    "actual": 0.6180339887498948,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "letter": "phi",
+    "identity": "chi, cot(beta), k_h H, tan(alpha), Gamma2/Gamma1, n_res invariant on SCALE in {1, phi, phi^2}",
+    "expected": 0.0,
+    "actual": 1.1102230246251565e-16,
+    "abs_error": 1.1102230246251565e-16,
+    "ok": true,
+    "note": "the wobble period scales as x phi: 23.93 -> 38.71 -> 62.64 s"
+   },
+   {
+    "letter": "K",
+    "identity": "omega_1 = (2 S_theta/pi_L^2) ln(1/Pi_a) sin^2(pi/(2N)) = 1.2862070369784493 rad/s",
+    "expected": 1.2862070369784493,
+    "actual": 1.2862070369784488,
+    "abs_error": 4.440892098500626e-16,
+    "ok": true,
+    "note": "S_theta = V/R exact ratio; N = 30"
+   },
+   {
+    "letter": "K",
+    "identity": "gamma_pi = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l) = 1.3728838912813e-3 1/s",
+    "expected": 0.0013728838912813,
+    "actual": 0.0013728838912813,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": "Q1 = omega_1/gamma = 936.8651"
+   },
+   {
+    "letter": "K",
+    "identity": "n_res = k_h H/pi = 2/(pi tan(alpha)) in (3, 4) -- off resonance with n = 1",
+    "expected": 3.5,
+    "actual": 3.5,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": "n_res = 3.610450"
+   },
+   {
+    "letter": "H",
+    "identity": "0 < w_cs(z) <= chi_max max(u_theta2) = (1/2) u_theta2(0) (exact bound)",
+    "expected": 1.0,
+    "actual": 1.0,
+    "abs_error": 0.0,
+    "ok": true,
+    "note": "max w_cs = 33.726 m/s at z/H = 0.420; bound 0.5 u_theta2(0) = 41.430 m/s"
+   }
+  ],
+  "all_ok": true,
+  "n_checks": 17
+ }
+}

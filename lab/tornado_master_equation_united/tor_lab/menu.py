@@ -96,6 +96,7 @@ class LabShell:
         self.project_dir = Path(__file__).resolve().parent.parent
         self.results_dir = self.project_dir / "results"
         self.last_sweep = None
+        self.last_engines = None
 
     # -- status line ----------------------------------------------------------
     def status_rows(self) -> List[str]:
@@ -159,6 +160,9 @@ class LabShell:
                      "\u21ba", self.sub_legacy),
             MenuItem("9", "Сканирование чувствительности",
                      "sweep: knob vs solution metrics", "\u21d7", self.sub_sweep),
+            MenuItem("E", "Физические движки", "4 standalone engines: spectral / "
+                     "particles / filaments / buoyancy", "\u2699",
+                     self.sub_engines),
             MenuItem("0", "Выход", "exit", "\u2715"),
         ]
         reader_loop = True
@@ -424,6 +428,78 @@ class LabShell:
             i18n.t(f"evolution time t, s (current {current}): ",
                    f"время эволюции t, с (текущее {current}): "), current)
         print(f"  t = {self._scene_time} с")
+
+    # =======================================================================
+    # Sub-menu 2b: independent physics engines
+    # =======================================================================
+    def sub_engines(self) -> None:
+        """Sub-menu of the four standalone physics engines.
+
+        Runs the cross-engine comparison on the current config's environment
+        anchor (u_max, r0, nu), prints the console table and can attach the
+        result to the next full report (Engines tab).
+
+        ~RU~
+        Подменю четырёх самостоятельных физических движков. Запускает
+        кросс-сравнение на якоре среды текущего конфига (u_max, r0, nu),
+        печатает консольную таблицу и может прикрепить результат к
+        следующему полному отчёту (вкладка «Движки»).
+        """
+        items = [
+            MenuItem("1", "Сравнение движков (60 с)",
+                     "run the 4-engine comparison", "\u2699",
+                     lambda: self._do_engines(60)),
+            MenuItem("2", "Сравнение движков (120 с)",
+                     "longer comparison horizon", "\u21d1",
+                     lambda: self._do_engines(120)),
+            MenuItem("3", "Своё время, с", "custom horizon in seconds", "\u23f1",
+                     self._ask_engines),
+            MenuItem("0", "Назад", "back"),
+        ]
+        self._submenu("ФИЗИЧЕСКИЕ ДВИЖКИ", "PHYSICS ENGINES", items)
+
+    def _ask_engines(self) -> None:
+        """Ask for a custom comparison horizon and run it.
+
+        ~RU~
+        Запросить своё время сравнения и выполнить его.
+        """
+        seconds = ask_int(i18n.t("horizon in seconds (10..600): ",
+                                 "горизонт в секундах (10..600): "), 90)
+        self._do_engines(max(10, min(600, seconds)))
+
+    def _do_engines(self, seconds: int) -> None:
+        """Run the engine comparison on the current environment anchor.
+
+        The anchor triple (u_max, r0, nu) comes from the SI config of the
+        session scaling profile; the result is printed, saved to
+        ``out/engines_<s>s.json`` and optionally attached to the next full
+        report.
+
+        ~RU~
+        Выполнить сравнение движков на якоре среды текущего сеанса. Якорная
+        тройка (u_max, r0, nu) берётся из SI-конфига профиля масштабирования;
+        результат печатается, сохраняется в ``out/engines_<s>s.json`` и по
+        желанию прикрепляется к следующему полному отчёту.
+        """
+        from .engines_ext import (comparison_console_table, run_engine_comparison,
+                                  save_engines_json)
+        cfg_si = self.prof.si_config(me.SiConfig())
+        result = run_engine_comparison(
+            seconds=seconds, u_max=cfg_si.u_max_ref, rc0=cfg_si.r0_m,
+            nu=me.CorkscrewParams().nu, quality="high")
+        for line in comparison_console_table(result):
+            print(line)
+        out = self.project_dir / "out"
+        path = save_engines_json(result, out / f"engines_{seconds}s.json")
+        print(theme.okc(f"  {i18n.t('saved', 'сохранено')}: {path}"))
+        if ask(i18n.t("attach to the next full report? [y/N]: ",
+                      "прикрепить к следующему полному отчёту? [y/N]: "),
+               "").lower() == "y":
+            self.last_engines = result
+            print(theme.okc(i18n.t(
+                "  the comparison will join the report Engines tab",
+                "  сравнение будет встроено во вкладку «Движки» отчёта")))
 
     # =======================================================================
     # Sub-menu 3: configs

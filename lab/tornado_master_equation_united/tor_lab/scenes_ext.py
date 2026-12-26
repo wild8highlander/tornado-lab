@@ -253,6 +253,67 @@ SCENE_FLAG_ALL = ("full", "corkscrew", "kelvin", "needles", "si_field",
                   "storm_cinematic")
 
 
+def scene_script_needles_lab(p: "me.CorkscrewParams", cfg: "me.SiConfig",
+                             prof: "me.ScalingProfile", t: float = 0.0
+                             ) -> Tuple[str, Dict[str, Any]]:
+    """Lab pi-antenna scene with the FIXED tier count (30 stations).
+
+    The core builder maps the ``z_stations`` *solver* knob onto the antenna
+    tier count, so a config that raises the solver resolution (fast_preview:
+    20001) also multiplies the scene statements past the engine's 4096
+    limit. The lab wrapper keeps the certified physics (30 tiers =
+    N_STATIONS, four helical needles with the certified gamma, Kelvin LIA
+    metadata) and stays inside the statement budget.
+
+    ~RU~
+    Лабораторная сцена пи-антенны с ФИКСИРОВАННЫМ числом ярусов (30).
+    Билдер ядра отображает *решательскую* ручку ``z_stations`` на число
+    ярусов антенны, поэтому конфиг с повышенным разрешением солвера
+    (fast_preview: 20001) раздувает число операторов сцены за лимит
+    движка в 4096. Лабораторная обёртка держит сертифицированную физику
+    (30 ярусов = N_STATIONS, четыре винтовые иглы с сертифицированной
+    гаммой, метаданные Кельвиновского спектра) и укладывается в лимит
+    операторов.
+    """
+    segs = int(prof.get("scene_segs"))
+    tube_pts = int(prof.get("tube_points"))
+    stations = me.N_STATIONS
+    lines: List[str] = ['units("m")']
+    zz = np.linspace(0.02 * p.H, 0.99 * p.H, max(int(stations), 3))
+    for i, z_r in enumerate(zz, start=1):
+        r_env = float(me.envelope_straight(np.array([z_r]), p)[0])
+        lines.append(f'tier_{i} = torus({me._f(r_env)}, '
+                     f'{me._f(max(p.R1 * 0.02, 0.6))}, '
+                     f'segs={min(segs, 96)}, at=(0, 0, {me._f(z_r)})) '
+                     f'| mat("tier", color=(0.62, 0.58, 0.30))')
+    for k in range(4):
+        phi0 = me.TWO_PI * k / 4.0
+        pts = []
+        for x2, y2, z2 in me.corkscrew_tube_points(p, t, max(tube_pts, 64)):
+            rr = math.hypot(x2, y2) + 2.0
+            ang = math.atan2(y2, x2) + phi0
+            pts.append((rr * math.cos(ang), rr * math.sin(ang), z2))
+        pstr = me._points_block(pts)
+        lines.append(f'needle_{k + 1} = tube({pstr}, '
+                     f'r={me._f(max(p.R1 * 0.02, 0.5))}) '
+                     f'| mat("needle", color=(0.80, 0.30, 0.12))')
+    meta = {"scene": "needles", "stations": len(zz),
+            "t_s": float(t),
+            "gamma_pi_certified_s1": me.GAMMA_PI_CERTIFIED,
+            "omega_1_LIA_rad_s": me.kelvin_lia_omega(1),
+            "Q1_quality": me.kelvin_quality_factor(me.GAMMA_PI_CERTIFIED),
+            "note": "ярусы фиксированы (30, N_STATIONS); ручка z_stations "
+                    "влияет только на решатель / tiers fixed at 30 "
+                    "(N_STATIONS); the z_stations knob only drives the solver"}
+    return "\n".join(lines) + "\n", meta
+
+
+#: shell-level scene overrides (the physics core stays byte-identical)
+LAB_SCENE_OVERRIDES = {
+    "needles": scene_script_needles_lab,
+}
+
+
 def generate_scene_lab(name: str, p: "me.CorkscrewParams", cfg: "me.SiConfig",
                        prof: "me.ScalingProfile", t: float, out_dir: Path,
                        formats: List[str], engine: ScultaEngine | None = None
@@ -274,7 +335,8 @@ def generate_scene_lab(name: str, p: "me.CorkscrewParams", cfg: "me.SiConfig",
     engine = engine or ScultaEngine()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    code, meta = me.SCENE_BUILDERS[name](p, cfg, prof, t)
+    builder = LAB_SCENE_OVERRIDES.get(name) or me.SCENE_BUILDERS[name]
+    code, meta = builder(p, cfg, prof, t)
     script_path = out_dir / f"scene_{name}.sculta"
     script_path.write_text(code, encoding="utf-8")
     meta["script"] = str(script_path)

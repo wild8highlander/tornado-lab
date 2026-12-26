@@ -43,12 +43,17 @@ master_equation.py        the single-file system (~2600 lines):
                                          empirical benchmark
                           sections 20-22 unified task, interactive menu, CLI
 tor_lab/                  the Tor LAB shell: theme, i18n engine, menu, runner,
-                          telemetry, configs, scenes, report builder
-tor_lab_cli.py            the shell CLI (--run-all, --sweep, --docs, --lang, ...)
+                          telemetry, configs, scenes, engines_ext (4 standalone
+                          physics engines), report builder
+tor_lab_cli.py            the shell CLI (--run-all, --sweep, --engines, --docs, --lang, ...)
+julia_torlab/             the full Julia clone of the lab (zero external deps):
+                          physics core port, 1 Hz timeline, 4 engines with an own
+                          radix-2 FFT, configs, verification, bilingual report,
+                          CLI; see julia_torlab/README.md
 data/                     committed anchor protocols (immutable experimental records;
                           the CLI rewrites them byte-identically)
 docs/master_equation.md   methodology of the master equation
-tests/                    64 tests, all passing
+tests/                    125 tests (core + shell + engines), all passing
 vendor/                   embedded 3D engine: sculta.py wrapper, prebuilt static
                           kits (linux x86_64 sandbox, windows x86_64), GPL-3.0 license
 examples/                 rendered sample scenes produced by the 3D laboratory
@@ -264,10 +269,67 @@ Self-contained single file -- works offline from a double click:
 * the full run log with live search;
 * the output file manifest with SHA-256 and relative download links;
 * the data dictionary and the sensitivity sweep tab;
+* the **Engines tab**: the cross-check of the four standalone physics
+  engines (u_max(t) and r_core(t) per engine, the core law vs the spectral
+  engine, the bilingual consensus table with methods);
+* the **physics texts switch**: every physics text of the report -- the
+  eight timeline chart titles/subtitles, the series labels, the stat cards,
+  the units (с/м/м/с/Па) and the "Master-operator letters" panel (T2, W, H,
+  K, q*, S, EF explanations) -- follows the same RU/EN button as the
+  interface labels and persists in the browser;
 * Storm-themed decoration: gradient sky, glass panels, subtle lightning
   flashes; keyboard 1-9 switches sections; RU/EN labels switch inside the
   page; deep links `#timeline`, `#scenes`, ...; print styles and
   accessibility (aria/focus/reduced-motion).
+
+### Four standalone physics engines (no borrowings)
+
+`tor_lab/engines_ext.py` adds four fully independent engines -- none of
+them imports `master_equation`; each carries its own formulation, numerics
+and textbook basis. They exist to cross-examine the balanced solutions of
+the master equation:
+
+| engine | numerics | what it independently confirms |
+|---|---|---|
+| `spectral` | pseudo-spectral NS vortex: exact spectral diffusion `exp(-nu k^2 dt)` + FFT Poisson solve | the viscous core law `R_c^2 = R_c0^2 + 4 nu t` (~2% over 60 s) |
+| `lagrangian` | polar particle swarm, SPH-style poly-6 kernel, angular-momentum coupling | the tangential target profile (peak at r = r_c) |
+| `filaments` | ring stack, exact on-axis Biot-Savart coupling + `dR/dt = 2 nu/R`, RK4 | circulation conservation along the trunk |
+| `buoyancy` | two-cell moist parcel: Brunt-Vaisala + latent heat + swirl spin-up, RK4 | moisture-limited bounded spin-up |
+
+Run them from the menu (item **E**, attachable to the next report) or from
+the CLI:
+
+```bash
+python tor_lab_cli.py --engines --engine-seconds 120
+```
+
+Every full run embeds the comparison into `data/engines_report.json` and
+the new **Engines** report tab. Determinism: seeded `numpy.random.Generator`;
+`tests/test_engines_ext.py` pins the schema, determinism, physical sanity
+(monotone enstrophy decay, core-law agreement) and JSON round-trips.
+
+### The Julia clone (`julia_torlab/`)
+
+A full Julia port of the lab with **zero external dependencies** (stdlib
+only): the mirrored physics core (letters W/K/H/T2 + SI q*), the same 1 Hz
+timeline with derived diagnostics, the same five configs with strict
+validation, the same four engines re-implemented with an **own radix-2
+Cooley-Tukey FFT**, a compact 14-check unified verification, a bilingual
+summary report (SVG charts + RU/EN switch) and a CLI:
+
+```bash
+cd julia_torlab
+julia --project=. run.jl --run-all --config fast_preview
+julia --project=. run.jl --engines --engine-seconds 120
+julia --project=. run.jl --verify          # 14 identities, ALL OK
+julia --project=. run.jl --lang ru|en|both
+julia --project=. test/runtests.jl         # 64 tests
+```
+
+Every docstring/comment of the clone follows the same bilingual EN/~RU~
+convention, and `TOR_LANG`/`--lang` switches the console language.
+Results land in `julia_torlab/results/run_<stamp>/` with a SHA-256
+manifest (stdlib SHA). See `julia_torlab/README.md`.
 
 ### The Storm Cinematic scene (physics decoration)
 
@@ -286,7 +348,8 @@ scene metadata and shown in the report:
 ### Tests
 
 ```
-PYTHONPATH=. python3 -m pytest tests -q      # 64 core + 30+ shell, всё зелёное
+PYTHONPATH=. python3 -m pytest tests -q      # 125 tests (core + shell + engines)
+julia --project=. test/runtests.jl           # 64 tests of the Julia clone
 ```
 
 ## Legacy CLI (unchanged contract)
