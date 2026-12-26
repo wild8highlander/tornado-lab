@@ -53,9 +53,8 @@ julia_torlab/             the full Julia clone of the lab (zero external deps):
 data/                     committed anchor protocols (immutable experimental records;
                           the CLI rewrites them byte-identically)
 docs/master_equation.md   methodology of the master equation
-tests/                    158 tests (core + shell + engines + regressions),
-                          all passing; 3 documented xfail markers pin the
-                          frozen-core physics fixes awaiting approval
+tests/                    160 tests (core + shell + engines + regressions),
+                          all passing
 vendor/                   embedded 3D engine: sculta.py wrapper, prebuilt static
                           kits (linux x86_64 sandbox, windows x86_64), GPL-3.0 license
 examples/                 rendered sample scenes produced by the 3D laboratory
@@ -150,7 +149,7 @@ precision, not just longer runs.
 
 ```bash
 python3 -m pip install -r requirements.txt pytest
-PYTHONPATH=. python3 -m pytest tests -q      # 155 passed + 3 xfail (frozen core)
+PYTHONPATH=. python3 -m pytest tests -q      # 160 passed
 ```
 
 The analytic API is intact, so the core tests pass unchanged; the shell tests
@@ -161,9 +160,10 @@ report and the full-run pipeline.
 
 ## Tor - 🧪 LAB 🧫 -- the interactive shell, full runs and the HTML report
 
-The physics core `master_equation.py` is untouched and keeps every legacy
-contract (byte-identical anchors, original menu, original CLI). The shell
-`tor_lab/` + `tor_lab_cli.py` wraps it into a decorated console experience:
+The physics core `master_equation.py` keeps its single-file contract: menu,
+CLI and protocols in one file, pristine anchors rewritten byte-identically.
+The shell `tor_lab/` + `tor_lab_cli.py` wraps it into a decorated console
+experience:
 
 ```
 python3 tor_lab_cli.py                 # interactive menu (Storm theme, sub-menus)
@@ -287,8 +287,8 @@ Self-contained single file -- works offline from a double click:
 ### Four standalone physics engines (no borrowings)
 
 `tor_lab/engines_ext.py` adds four fully independent engines -- none of
-them imports `master_equation`; each carries its own formulation, numerics
-and textbook basis. They exist to cross-examine the balanced solutions of
+them imports `master_equation`; each carries its own formulation and
+numerics. They exist to cross-examine the balanced solutions of
 the master equation:
 
 | engine | numerics | what it independently confirms |
@@ -325,7 +325,7 @@ julia --project=. run.jl --run-all --config fast_preview
 julia --project=. run.jl --engines --engine-seconds 120
 julia --project=. run.jl --verify          # 14 identities, ALL OK
 julia --project=. run.jl --lang ru|en|both
-julia --project=. test/runtests.jl         # 64 tests
+julia --project=. test/runtests.jl         # 63 tests
 ```
 
 Every docstring/comment of the clone follows the same bilingual EN/~RU~
@@ -350,8 +350,8 @@ scene metadata and shown in the report:
 ### Tests
 
 ```
-PYTHONPATH=. python3 -m pytest tests -q      # 155 passed + 3 xfail (158 total)
-julia --project=. test/runtests.jl           # 50 tests of the Julia clone (was 48)
+PYTHONPATH=. python3 -m pytest tests -q      # 160 passed
+julia --project=. test/runtests.jl           # 63 tests of the Julia clone
 ```
 
 ## Legacy CLI (unchanged contract)

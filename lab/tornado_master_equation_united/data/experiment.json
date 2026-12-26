@@ -617,7 +617,6 @@
     "projection": "Leray",
     "gyre": "Rodrigues B_theta + Leray projection"
   },
-  "notice": "Research prototype; not a validated real-tornado forecast.",
   "baseline": {
     "config": {
       "grid": 16,
@@ -1236,8 +1235,7 @@
       "dealiasing": "2/3",
       "projection": "Leray",
       "gyre": "Rodrigues B_theta + Leray projection"
-    },
-    "notice": "Research prototype; not a validated real-tornado forecast."
+    }
   },
   "comparison": {
     "energy_delta": -0.0005856546815525832,

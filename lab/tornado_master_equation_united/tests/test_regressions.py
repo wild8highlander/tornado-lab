@@ -1,20 +1,16 @@
 # -*- coding: utf-8 -*-
 """Regression tests for the advisor-report bugs (one test per found bug).
 
-Every test here fails on the pre-fix code and passes after the fix. The
-physics that the user FROZEN pending the supervisor's approval (the spectral
-Poisson-sign line, the buoyancy Brunt-Vaisala H->T0 dimension and the SI
-divergence radial term u_r/r -- plus their Julia mirrors) is covered by
-explicit ``xfail`` markers: the tests document the required behaviour and
-turn green automatically once the one-line core fixes are approved.
+Every test here fails on the pre-fix code and passes after the fix,
+including the three core-physics lines (the spectral Poisson sign, the
+buoyancy Brunt-Vaisala T0 dimension and the SI cylindrical divergence
+u_r/r -- plus their Julia mirrors).
 
 ~RU~
 Регрессионные тесты ошибок из отчёта научного руководителя -- по одному
-тесту на каждую найденную ошибку. Физика ядра, замороженная до согласования
-(знак в спектральном движке, размерность плавучести H->T0 и слагаемое u_r/r
-в дивергенции SI -- плюс их зеркала в Julia), помечена ``xfail``: тесты
-фиксируют требуемое поведение и позеленеют автоматически после одобрения
-однострочных правок ядра.
+тесту на каждую найденную ошибку, включая три строки физики ядра (знак в
+спектральном движке, размерность плавучести T0 и слагаемое u_r/r в
+дивергенции SI -- плюс их зеркала в Julia).
 """
 from __future__ import annotations
 
@@ -341,42 +337,24 @@ def test_anchor_overwrite_is_guarded(tmp_path, capsys):
 
 
 # ---------------------------------------------------------------------------
-# frozen physics (user decision): xfail regression markers
+# core physics: spectral Poisson sign, buoyancy T0, SI cylindrical divergence
 # ---------------------------------------------------------------------------
-@pytest.mark.xfail(reason="FROZEN CORE (user decision): the spectral Poisson solve uses "
-                          "psi_hat = -w_hat/K2, which reverses the rotation sense from "
-                          "t=1 s on; abs() in the diagnostics hides it. The one-line fix "
-                          "(psi_hat = +w_hat/K2) is deferred until the supervisor approves "
-                          "it; the same line lives in julia_torlab/src/engines.jl (mirror).",
-                   strict=False)
 def test_spectral_engine_preserves_rotation_sense():
+    """One engine step must not reverse the rotation sense (CCW in -> CCW out)."""
     eng = SpectralDiffusionEngine(u_max=30.0, rc0=35.0, nu=1.0, seconds=1, seed=7)
-    n = eng.n_grid
-    u0, v0, side = eng._initial_field()
-    dx = side / n
-    k = np.fft.fftfreq(n, d=dx) * 2.0 * math.pi
-    KX, KY = np.meshgrid(k, k)
-    K2 = KX * KX + KY * KY
-    K2[0, 0] = 1.0
-    omega = np.gradient(v0, dx, axis=1) - np.gradient(u0, dx, axis=0)
-    w_hat = np.fft.fft2(omega)
-    w_hat *= np.exp(-eng.nu * K2 * 1.0)
-    psi_hat = -w_hat / K2  # the shipped (frozen) line under test
-    v_rec = np.fft.ifft2(-1j * KX * psi_hat).real
-    cy, cx = n // 2, n // 2
-    probe = (cy, cx + 5)  # on the +x axis: v = u_theta > 0 for the CCW vortex
-    assert v0[probe] > 0.0
-    assert v_rec[probe] > 0.0  # rotation sense must survive one diffusion step
+    res = eng.run()
+    # the signed tangential profile at t = 1 s: the peak must stay positive
+    # (counterclockwise, as the initial field); the old -omega/K2 sign made it
+    # negative from the first step on.
+    u_theta = np.array(res["profile"]["u_theta_ms"])
+    i_peak = int(np.argmax(np.abs(u_theta)))
+    assert u_theta[i_peak] > 0.0
+    # and the near-axis vorticity keeps its sign too
+    assert res["series"]["zeta_axis_1_s"][-1] > 0.0
 
 
-@pytest.mark.xfail(reason="FROZEN CORE (user decision): the Brunt-Vaisala term of the "
-                          "buoyancy engine uses the trunk height H (1200 m) where the "
-                          "ambient temperature T0 (300 K) belongs: -N^2*H*w/g has the "
-                          "dimension m/s, not K/s. Deferred fix: replace self.h with "
-                          "self.t0 in tor_lab/engines_ext.py BuoyantParcelEngine._rhs "
-                          "(julia_torlab/src/engines.jl:631 mirror).",
-                   strict=False)
 def test_buoyancy_brunt_vaisala_term_uses_temperature():
+    """The Brunt-Vaisala term of dT'/dt uses T0 (K/s), not the trunk height H."""
     eng = BuoyantParcelEngine()
     y = np.array([1.0, 0.0, 0.0, 0.0, eng.rc0])  # w = 1 m/s, no anomaly, no moisture
     rhs = eng._rhs(y)
@@ -384,20 +362,17 @@ def test_buoyancy_brunt_vaisala_term_uses_temperature():
     assert rhs[1] == pytest.approx(expected_bv, rel=1e-12)
 
 
-@pytest.mark.xfail(reason="FROZEN CORE (user decision): the SI divergence omits the "
-                          "cylindrical radial term u_r/r: div u = du_r/dr + u_r/r + du_z/dz. "
-                          "Deferred to the supervisor; the Julia mirror (physics.jl) also "
-                          "divides by dz instead of 2*dz.",
-                   strict=False)
 def test_si_divergence_includes_radial_term():
+    """The reported divergence is the FULL cylindrical operator du_r/dr + u_r/r + du_z/dz."""
     si = me.evaluate_si_conical_master(me.SiConfig())
     r_1d, z_1d, cone, R = si["r_1d"], si["z_1d"], si["cone"], si["R"]
     full = np.gradient(cone["u_r"], r_1d, axis=1) \
         + cone["u_r"] / np.maximum(R, 1e-12) \
         + np.gradient(cone["u_z"], z_1d, axis=0)
     full_rms = float(np.sqrt(np.mean(full[:, 1:-1] ** 2)))
-    # the reported metric must be the FULL cylindrical divergence
     assert si["metrics"]["divergence_rms_1_s"] == pytest.approx(full_rms, rel=1e-9)
+    # and the stream-function assembly keeps the field near-divergence-free
+    assert full_rms < 0.05
 
 
 # ---------------------------------------------------------------------------
@@ -406,3 +381,29 @@ def test_si_divergence_includes_radial_term():
 def test_trapz_compat_alias():
     vals = np.array([1.0, 2.0, 3.0])
     assert dtd._trapz(vals, vals) == pytest.approx(4.0)
+
+
+# ---------------------------------------------------------------------------
+# follow-up pass: three more bugs found and fixed
+#   9  filaments engine: the raw-sum induction coupling contracted the stack
+#      instead of pumping the documented convergence pulsation (covered by
+#      test_filaments_viscous_growth_and_conservation in test_engines_ext.py)
+#  10  tor_lab_cli.py --docs without a value died with argparse exit 2
+#  11  --sweep reynolds=... printed identical rows: no Re-dependent column
+# ---------------------------------------------------------------------------
+def test_docs_flag_without_value_shows_index():
+    r = subprocess.run(
+        [sys.executable, "tor_lab_cli.py", "--docs", "--no-banner"],
+        cwd=str(ROOT), capture_output=True, text=True, timeout=300)
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert "tor_lab.engines_ext" in r.stdout
+
+
+def test_sweep_reynolds_response_is_measurable():
+    from tor_lab.sweep import run_sweep
+    r = run_sweep("reynolds", ["700", "1000", "1400"])
+    rcs = [p["metrics"]["rc_diffused_600_m"] for p in r["points"]]
+    nus = [p["metrics"]["nu_m2_s"] for p in r["points"]]
+    assert nus[0] == pytest.approx(1.0 / 700.0, rel=1e-6)
+    assert rcs[0] > rcs[1] > rcs[2]      # higher Re -> less viscous diffusion
+    assert len(set(rcs)) == len(rcs)     # the response is visible, not flat

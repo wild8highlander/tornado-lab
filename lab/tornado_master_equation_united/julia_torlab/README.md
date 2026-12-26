@@ -24,7 +24,7 @@ docstrings/comments (EN + `~RU~`) and a language switcher.
 | `src/report_lite.jl` | двуязычный HTML-отчёт с SVG и RU/EN / bilingual report |
 | `src/runner.jl` | полный прогон + манифест SHA-256 / full run + manifest |
 | `src/cli.jl` | CLI без ArgParse / dependency-free CLI |
-| `test/runtests.jl` | 64 теста / 64 tests |
+| `test/runtests.jl` | 63 теста / 63 tests |
 
 ## Быстрый старт / Quick start
 
@@ -35,7 +35,7 @@ julia --project=. run.jl --timeline                        # шкала 1 Гц
 julia --project=. run.jl --engines --engine-seconds 120    # 4 движка
 julia --project=. run.jl --verify                          # 14 тождеств
 julia --project=. run.jl --lang ru|en|both                 # язык
-julia --project=. test/runtests.jl                         # 64 теста
+julia --project=. test/runtests.jl                         # 63 теста
 ```
 
 Результаты кладутся в `results/run_<stamp>/`: `index.html` (двуязычный

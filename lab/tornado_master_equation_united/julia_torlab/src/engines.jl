@@ -257,7 +257,7 @@ function engine_run(e::SpectralDiffusionEngine)
                 copyto!(w_hat, fft2(omega))
             end
             w_hat .*= decay
-            psi_hat = -w_hat ./ K2
+            psi_hat = w_hat ./ K2
             u_cur = real.(ifft2(1im .* KY .* psi_hat))
             v_cur = real.(ifft2(-1im .* KX .* psi_hat))
             omega_cur = real.(ifft2(w_hat))
@@ -481,13 +481,17 @@ mean_of(idx::Vector{Int}, v::Vector{Float64}) =
 """
 A stack of circular vortex filaments (mirror of the Python
 VortexFilamentEngine): exact on-axis Biot-Savart coupling
-`w = Gamma R^2 / (2 (R^2 + dz^2)^{3/2})` plus viscous growth
+`w = Gamma R^2 / (2 (R^2 + dz^2)^{3/2})` whose vertical gradient pumps a
+convergence pulsation through the exact axial-strain kinematics
+`dR/dt = -(R/2) dw/dz` (end-mirrored stack), viscous growth
 `dR/dt = 2 nu / R` and weak conical relaxation; classical RK4.
 
 ~RU~
 Стопка круговых вихревых нитей (зеркало Python-VortexFilamentEngine):
-точная осевая связь Био-Савара `w = Gamma R^2 / (2 (R^2 + dz^2)^{3/2})`
-плюс вязкий рост `dR/dt = 2 nu / R` и слабая коническая релаксация;
+точная осевая связь Био-Савара `w = Gamma R^2 / (2 (R^2 + dz^2)^{3/2})`,
+чей вертикальный градиент качает сжатие через точную кинематику растяжения
+тонкой вихревой трубки `dR/dt = -(R/2) dw/dz` (зеркальное продолжение
+стопки), вязкий рост `dR/dt = 2 nu / R` и слабая коническая релаксация;
 классический RK4.
 """
 Base.@kwdef mutable struct VortexFilamentEngine
@@ -503,18 +507,34 @@ end
 
 function _rhs(e::VortexFilamentEngine, R::Vector{Float64},
               z::Vector{Float64})
+    n = length(R)
     dR = similar(R)
     for i in eachindex(R)
         target = e.rc0 + e.alpha_c * z[i]
         dR[i] = 2.0 * e.nu / max(R[i], EPS_R) + 0.15 * (target - R[i])
-        w_sum = 0.0
-        for j in eachindex(R)
-            j == i && continue
-            dz = z[i] - z[j]
-            w_sum += e.gamma0 * R[j]^2 /
-                     (2.0 * (R[j]^2 + dz * dz)^1.5)
+    end
+    # exact on-axis induction of the whole stack, evaluated on the
+    # end-mirrored grid: the mirror kills the artificial end-gradient of
+    # the discrete truncation, and the vertical gradient of the induction
+    # pumps a convergence pulsation via the exact axial-strain kinematics
+    # dR/dt = -(R/2) * dw/dz (the self term Gamma/(2R) is a regular part
+    # of the on-axis field and stays in the sum)
+    zm = vcat(-reverse(z), z[2:end], reverse(2.0 .* e.z_top .- z[1:end-1]))
+    Rm = vcat(reverse(R), R[2:end], reverse(R[1:end-1]))
+    w_axis = similar(zm)
+    for i in eachindex(zm)
+        s = 0.0
+        for j in eachindex(zm)
+            dz = zm[i] - zm[j]
+            s += e.gamma0 * Rm[j]^2 / (2.0 * (Rm[j]^2 + dz * dz)^1.5)
         end
-        dR[i] += -0.008 * w_sum * (R[i] / e.rc0)
+        w_axis[i] = s
+    end
+    dzm = zm[2] - zm[1]
+    for i in 1:n
+        k = n - 1 + i                      # index of ring i inside zm
+        dw_dz = (w_axis[k+1] - w_axis[k-1]) / (2 * dzm)
+        dR[i] += -0.5 * R[i] * dw_dz
     end
     return dR
 end
@@ -628,7 +648,7 @@ function _rhs(e::BuoyantParcelEngine, y::Vector{Float64})
     u_max = gamma / (2π * max(rc, EPS_R))
     dq = -e.k_cond * q_l * (u_max / 30.0)
     dw = e.g * t_anom / e.t0_k - e.drag * w - 1.2e-4 * u_max * w
-    dt_a = -e.n2 * e.h_trunk * w / e.g - e.lambda_rad * t_anom +
+    dt_a = -e.n2 * e.t0_k * w / e.g - e.lambda_rad * t_anom +
            e.lv_cp * (-dq)
     dgamma = -e.mu_gamma * gamma + e.c_gamma * e.h_trunk * w
     drc = 2.0 * e.nu / max(rc, EPS_R)

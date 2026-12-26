@@ -14,13 +14,17 @@ Two families of knobs are allowed:
   ``r0_m, alpha_c, z_top_m, u_max_ref, delta_lcl_pa, w_up_peak_ms`` -- these
   genuinely bend the closed-form solution curves;
 * solver/numerics knobs of the ScalingProfile registry:
-  ``si_radius_m, si_grid_nr, si_grid_nz, reynolds`` -- kept for completeness
-  (their effect shows up in the full unified run, not in the closed forms).
+  ``si_radius_m, si_grid_nr, si_grid_nz, reynolds``. The SI knobs reshape the
+  grid the closed forms are sampled on; ``reynolds`` enters the closed-form
+  core-diffusion law ``R_c^2 = R_c0^2 + 4 nu t`` through ``nu = 1/Re`` -- the
+  sweep reports the diffused core radius ``r_c(600 s)`` so the Re response is
+  measurable.
 
 ~RU~
 Сканирование чувствительности параметров Tor - LAB. Скан ведёт ОДНУ ручку
 по списку значений и показывает отклик метрик закрытых решений: радиус
-ядра r_c(0), пиковая тангенциальная скорость u_max, завихренность на оси,
+ядра r_c(0), диффундирующий радиус ядра r_c(600 с), пиковая тангенциальная
+скорость u_max, завихренность на оси,
 размер SI-воронки и само время скана. Это *параметрический скан закрытых
 профилей* -- полный прогон он не повторяет (для этого есть run_full),
 поэтому даже широкий скан стоит секунды, а не минуты.
@@ -31,8 +35,11 @@ Two families of knobs are allowed:
   ``r0_m, alpha_c, z_top_m, u_max_ref, delta_lcl_pa, w_up_peak_ms`` -- они
   по-настоящему гнут кривые закрытых решений;
 * решательные/численные ручки реестра ScalingProfile:
-  ``si_radius_m, si_grid_nr, si_grid_nz, reynolds`` -- для полноты (их
-  эффект виден в полном прогоне, а не в закрытых формах).
+  ``si_radius_m, si_grid_nr, si_grid_nz, reynolds``. SI-ручки меняют сетку,
+  на которой дискретизируются закрытые формы; ``reynolds`` входит в
+  закрытую форму диффузии ядра ``R_c^2 = R_c0^2 + 4 nu t`` через
+  ``nu = 1/Re`` -- скан показывает диффундирующий радиус ``r_c(600 с)``,
+  поэтому отклик на Re измерим.
 """
 from __future__ import annotations
 
@@ -78,9 +85,15 @@ def sweep_point_metrics(prof: "me.ScalingProfile",
     funnel = me.si_condensation_funnel_radius(
         np.linspace(0.0, cfg.z_top_m, 129), cfg)
     env_top = me.envelope_straight(np.array([p.H]), p, t=0.0)
+    # closed-form core-diffusion law with the effective viscosity nu = 1/Re:
+    # the one closed form where the Reynolds number is physically present
+    nu = 1.0 / max(float(prof.get("reynolds")), 1e-9)
+    rc_diffused = me.core_radius(float(rc[0]), nu, 600.0)
     elapsed = time.perf_counter() - t0
     return {
         "rc_ground_m": round(float(rc[0]), 4),
+        "rc_diffused_600_m": round(float(rc_diffused), 4),
+        "nu_m2_s": round(nu, 8),
         "u_max_ms": round(float(u[0]), 4),
         "zeta_axis_1_s": round(float(zeta[0]), 4),
         "funnel_max_m": round(float(np.max(funnel)), 4),
@@ -150,12 +163,13 @@ def console_table(result: Dict[str, Any]) -> List[str]:
                                   f"sweep: {result['knob']} ({result['family']})")]
     pts = result["points"]
     lines.append(theme.muted(
-        "  значение/value   r_c(0),м   u_max,м/с   zeta,1/с   "
-        "воронка,м   oгибающая,м   мс/точка"))
+        "  значение/value   r_c(0),м  r_c(600),м   u_max,м/с   zeta,1/с   "
+        "воронка,м   огибающая,м   мс/точка"))
     for pt in pts:
         m = pt["metrics"]
         lines.append(
             f"  {pt['value']!r:>14}  {m['rc_ground_m']:>8.3f}  "
+            f"{m['rc_diffused_600_m']:>9.3f}  "
             f"{m['u_max_ms']:>9.3f}  {m['zeta_axis_1_s']:>9.3f}  "
             f"{m['funnel_max_m']:>9.3f}  {m['envelope_top_m']:>11.3f}  "
             f"{m['eval_ms']:>8.1f}")

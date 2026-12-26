@@ -2,7 +2,7 @@
 """Four standalone physics engines of Tor - LAB (zero borrowings).
 
 This module does NOT import ``master_equation``: every engine below carries
-its own formulation, its own numerics and its own textbook basis. The engines
+its own formulation and its own numerics. The engines
 exist so the balanced-branch solutions of the master equation can be
 *cross-examined* by independent physics:
 
@@ -30,7 +30,7 @@ carries bilingual docstrings in the ``~RU~`` convention of ``tor_lab.i18n``.
 ~RU~
 Четыре самостоятельных физических движка Tor - LAB (без заимствований).
 Модуль НЕ импортирует ``master_equation``: каждый движок несёт свою
-формулировку, свою численную схему и собственный учебный базис. Движки
+формулировку и свою численную схему. Движки
 созданы, чтобы равновесные решения мастер-уравнения можно было
 *перекрёстно проверить* независимой физикой:
 
@@ -135,7 +135,8 @@ class SpectralDiffusionEngine:
     ``omega_hat(k) -> omega_hat(k) * exp(-nu k^2 dt)`` each step -- the
     exact solution of the diffusion equation in Fourier space, no CFL
     restriction, no splitting error. The velocity is recovered from the
-    vorticity through the FFT Poisson solve ``psi_hat = -omega_hat / k^2``.
+    vorticity through the FFT Poisson solve ``psi_hat = +omega_hat / k^2``
+    (curl convention ``omega = dv/dx - du/dy``).
     The engine independently reproduces the viscous core-diffusion law
     ``R_c^2(t) = R_c0^2 + 4 nu t`` and the peak-wind decay
     ``u_max(t) = u_max(0) sqrt(R_c0^2 / R_c^2(t))``.
@@ -148,7 +149,8 @@ class SpectralDiffusionEngine:
     ``omega_hat(k) -> omega_hat(k) * exp(-nu k^2 dt)`` -- точное решение
     уравнения диффузии в пространстве Фурье, без CFL-ограничения и без
     ошибки расщепления. Скорость восстанавливается из завихренности
-    FFT-решением Пуассона ``psi_hat = -omega_hat / k^2``. Движок
+    FFT-решением Пуассона ``psi_hat = +omega_hat / k^2`` (конвенция
+    завихренности ``omega = dv/dx - du/dy``). Движок
     независимо воспроизводит вязкий закон роста ядра
     ``R_c^2(t) = R_c0^2 + 4 nu t`` и спад пикового ветра
     ``u_max(t) = u_max(0) sqrt(R_c0^2 / R_c^2(t))``.
@@ -238,7 +240,7 @@ class SpectralDiffusionEngine:
                     self._w_hat = np.fft.fft2(omega)
                     self._zeta0_sq = float(np.sum(omega * omega))
                 self._w_hat *= np.exp(-self.nu * K2 * 1.0)
-                psi_hat = -self._w_hat / K2
+                psi_hat = self._w_hat / K2
                 u_cur = np.fft.ifft2(1j * KY * psi_hat).real
                 v_cur = np.fft.ifft2(-1j * KX * psi_hat).real
                 omega_cur = np.fft.ifft2(self._w_hat).real
@@ -458,23 +460,28 @@ class VortexFilamentEngine:
 
     ``K`` rings at heights ``z_k`` carry radii ``R_k`` and a common
     circulation ``Gamma0`` (conserved along the trunk). Two independent
-    mechanisms drive the radii: the exact on-axis induction of every other
-    ring ``w(dz) = Gamma0 R^2 / (2 (R^2 + dz^2)^{3/2})`` whose vertical
-    gradient pumps a convergence pulsation, and the viscous core growth
-    ``dR/dt = 2 nu / R`` (the differential form of ``R^2 = R0^2 + 4 nu t``).
-    A weak relaxation toward the conical target keeps the stack stable.
-    Integration is classical RK4.
+    mechanisms drive the radii: the exact on-axis induction of the whole
+    stack ``w(dz) = Gamma0 R^2 / (2 (R^2 + dz^2)^{3/2})`` whose vertical
+    gradient pumps a convergence pulsation through the exact axial-strain
+    kinematics ``dR/dt = -(R/2) dw/dz`` (the gradient is taken on the
+    end-mirrored stack, so the discrete truncation adds no artificial
+    end-gradient), and the viscous core growth ``dR/dt = 2 nu / R`` (the
+    differential form of ``R^2 = R0^2 + 4 nu t``). A weak relaxation toward
+    the conical target keeps the stack stable. Integration is classical RK4.
 
     ~RU~
     Стопка круговых вихревых нитей (колец), связанных индукцией Био-Савара.
     ``K`` колец на высотах ``z_k`` несёт радиусы ``R_k`` и общую циркуляцию
     ``Gamma0`` (сохраняется вдоль ствола). Радиусы ведут два независимых
-    механизма: точная осевая индукция остальных колец
+    механизма: точная осевая индукция всей стопки
     ``w(dz) = Gamma0 R^2 / (2 (R^2 + dz^2)^{3/2})``, чей вертикальный
-    градиент качает сжатие, и вязкий рост ядра ``dR/dt = 2 nu / R``
-    (дифференциальная форма ``R^2 = R0^2 + 4 nu t``). Слабая релаксация
-    к конической цели держит стопку устойчивой. Интегратор -- классический
-    RK4.
+    градиент качает сжатие через точную кинематику растяжения тонкой
+    вихревой трубки ``dR/dt = -(R/2) dw/dz`` (градиент берётся на
+    зеркально продолженной стопке, чтобы дискретная обрезка ствола не
+    создавала ложный концевой градиент), и вязкий рост ядра
+    ``dR/dt = 2 nu / R`` (дифференциальная форма ``R^2 = R0^2 + 4 nu t``).
+    Слабая релаксация к конической цели держит стопку устойчивой.
+    Интегратор -- классический RK4.
     """
 
     key = "filaments"
@@ -506,18 +513,38 @@ class VortexFilamentEngine:
     def _rhs(self, R: np.ndarray, z: np.ndarray) -> np.ndarray:
         """Right-hand side: induction pulsation + viscous growth + relaxation.
 
+        The exact on-axis induction of the whole ring stack is evaluated at
+        every ring height; its vertical gradient pumps a convergence
+        pulsation through the exact axial-strain kinematics of a thin vortex
+        tube, ``dR/dt = -(R/2) dw/dz``. The stack is mirrored at both ends
+        before the gradient is taken, so the discrete truncation of the
+        trunk does not fake an end-gradient. On the axis the self term of
+        the ring lying in the plane is a regular part of the field
+        (``Gamma/(2R)``) and stays in the sum.
+
         ~RU~
         Правая часть: индукционная пульсация + вязкий рост + релаксация.
+        Точная осевая индукция всей стопки колец считается на высоте каждого
+        кольца; её вертикальный градиент качает сжатие через точную кинематику
+        растяжения тонкой вихревой трубки ``dR/dt = -(R/2) dw/dz``. Стопка
+        зеркалится на обоих концах до взятия градиента, чтобы дискретная
+        обрезка ствола не создавала ложный концевой градиент. На оси
+        собственный член кольца, лежащего в плоскости сечения, -- регулярная
+        часть поля (``Gamma/(2R)``) и остаётся в сумме.
         """
         target = self.rc0 + self.alpha_c * z
         dR_dt = 2.0 * self.nu / np.maximum(R, _EPS_R) \
             + 0.15 * (target - R)
-        for i in range(len(R)):
-            dz = z[i] - z
-            w = self.gamma0 * R * R / (2.0 * (R * R + dz * dz) ** 1.5)
-            w_sum = float(w.sum() - w[i])  # exclude self-induction (zero on axis)
-            # axial induction gradient compresses the ring toward the neighbours
-            dR_dt[i] += -0.008 * w_sum * (R[i] / self.rc0)
+        zm = np.concatenate([-z[::-1], z[1:],
+                             (2.0 * self.z_top - z[:-1])[::-1]])
+        Rm = np.concatenate([R[::-1], R[1:], R[:-1][::-1]])
+        w_axis = np.empty_like(zm)
+        for i in range(len(zm)):
+            dz = zm[i] - zm
+            w_axis[i] = float((self.gamma0 * Rm * Rm
+                               / (2.0 * (Rm * Rm + dz * dz) ** 1.5)).sum())
+        interior = np.gradient(w_axis, zm)[len(R) - 1: 2 * len(R) - 1]
+        dR_dt += -0.5 * R * interior
         return dR_dt
 
     def run(self) -> Dict[str, Any]:
@@ -577,11 +604,12 @@ class BuoyantParcelEngine:
 
     State ``[w, T', q_l, Gamma, R_c]`` -- updraft, temperature anomaly,
     liquid moisture, circulation and viscous core radius. The closed system
-    (textbook parcel dynamics, own assembly):
+    (own assembly):
 
     * ``dw/dt = g T'/T0 - D w`` -- buoyant acceleration vs entrainment drag;
-    * ``dT'/dt = -N^2 H w / g - lambda T' + (L_v/cp) dq/dt`` -- Brunt-Vaisala
-      restoring plus latent-heat release from condensation;
+    * ``dT'/dt = -N^2 T0 w / g - lambda T' + (L_v/cp) dq/dt`` -- Brunt-Vaisala
+      restoring (T0, not H: the term must have the K/s dimension) plus
+      latent-heat release from condensation;
     * ``dq/dt = -k_cond q (u_max/u_ref)`` -- moisture consumed by the swirl;
     * ``dGamma/dt = -mu Gamma + c_G H w`` -- swirl spun by the rotating
       updraft, damped;
@@ -595,12 +623,13 @@ class BuoyantParcelEngine:
     Термодинамическое ODE-ядро двух ячеек с осциллятором Брента-Вяйсяля.
     Состояние ``[w, T', q_l, Gamma, R_c]`` -- восходящий поток, аномалия
     температуры, жидкая влага, циркуляция и вязкое ядро. Замкнутая система
-    (учебная динамика частицы, собственная сборка):
+    (собственная сборка):
 
     * ``dw/dt = g T'/T0 - D w`` -- подъёмная сила против энтренировочного
       сопротивления;
-    * ``dT'/dt = -N^2 H w / g - lambda T' + (L_v/cp) dq/dt`` -- возврат
-      Брента-Вяйсяля плюс скрытое тепло конденсации;
+    * ``dT'/dt = -N^2 T0 w / g - lambda T' + (L_v/cp) dq/dt`` -- возврат
+      Брента-Вяйсяля (T0, не H: размерность слагаемого -- К/с) плюс скрытое
+      тепло конденсации;
     * ``dq/dt = -k_cond q (u_max/u_ref)`` -- влага расходуется закруткой;
     * ``dGamma/dt = -mu Gamma + c_G H w`` -- закрутка раскручивается
       вращающимся восходящим потоком и диссипирует;
@@ -668,7 +697,7 @@ class BuoyantParcelEngine:
         dq = -self.k_cond * q_l * (u_max / 30.0)
         dw = self.g * t_anom / self.t0 - self.drag * w \
             - 1.2e-4 * u_max * w
-        dt_a = -self.n2 * self.h * w / self.g - self.lambda_rad * t_anom \
+        dt_a = -self.n2 * self.t0 * w / self.g - self.lambda_rad * t_anom \
             + self.lv_cp * (-dq)
         dgamma = -self.mu_gamma * gamma + self.c_gamma * self.h * w
         drc = 2.0 * self.nu / max(rc, _EPS_R)

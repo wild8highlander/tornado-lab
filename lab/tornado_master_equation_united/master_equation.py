@@ -1387,8 +1387,9 @@ def evaluate_si_conical_master(cfg: SiConfig) -> Dict[str, Any]:
     zeta_num_z0 = float((cone["u_theta"][0, 1] - cone["u_theta"][0, 0]) / dr * 2.0)
     zeta_exact_z0 = float(si_zeta_axis_exact(np.array([0.0]), cfg)[0])
 
-    divergence = np.gradient(cone["u_r"], r_1d, axis=1) + \
-        np.gradient(cone["u_z"], z_1d, axis=0)
+    divergence = np.gradient(cone["u_r"], r_1d, axis=1) \
+        + cone["u_r"] / np.maximum(R, 1e-12) \
+        + np.gradient(cone["u_z"], z_1d, axis=0)
     div_rms = float(np.sqrt(np.mean(divergence[:, 1:-1] ** 2)))
 
     metrics = {

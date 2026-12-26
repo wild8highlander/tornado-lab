@@ -583,13 +583,15 @@ function evaluate_si_conical_master(cfg::SiConfig)
     zeta_num_z0 = (cone["u_theta"][2, 1] - cone["u_theta"][1, 1]) / dr * 2.0
     zeta_exact_z0 = si_zeta_axis_exact(0.0, cfg)
 
-    # divergence RMS on interior nodes
+    # divergence RMS on interior nodes (full cylindrical operator:
+    # dur/dr + ur/r + duz/dz; ur/r is the term without which the
+    # cylindrical divergence is not the divergence)
     div_rms = 0.0
     for k in 2:cfg.nz-1, i in 2:cfg.nr-1
         dur = (cone["u_r"][i+1, k] - cone["u_r"][i-1, k]) / (2 * dr)
         duz = (cone["u_z"][i, k+1] - cone["u_z"][i, k-1]) /
-              (z_1d[2] - z_1d[1])
-        div_rms += (dur + duz)^2
+              (2 * (z_1d[2] - z_1d[1]))
+        div_rms += (dur + cone["u_r"][i, k] / max(r_1d[i], 1e-12) + duz)^2
     end
     div_rms = sqrt(div_rms / max((cfg.nz - 2) * (cfg.nr - 2), 1))
 

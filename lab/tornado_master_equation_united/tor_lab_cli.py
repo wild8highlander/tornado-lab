@@ -112,7 +112,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--lang", choices=["ru", "en", "both"], default=None,
                    help="язык документации и интерфейса / docs and UI language: "
                         "ru | en | both (default: TOR_LANG or both)")
-    p.add_argument("--docs", metavar="TARGET", default=None,
+    p.add_argument("--docs", nargs="?", const="", default=None,
+                   metavar="TARGET",
                    help="показать двуязычную документацию: пусто -- индекс "
                         "модулей, tor_lab.theme -- модуль, "
                         "tor_lab.theme.print_banner -- функция / bilingual "

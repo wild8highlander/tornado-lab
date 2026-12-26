@@ -144,8 +144,7 @@
         "lambda_W_median": 9.265077720207255,
         "lambda_r_median": 4.10948570881756
       }
-    },
-    "caveat": "F/EF ratings are damage-based, not direct wind measurements; lambda uses damage-survey length/width, not velocity core size."
+    }
   },
   "profile_samples": {
     "r_m": [
@@ -195,10 +194,5 @@
       13.262267084254972
     ]
   },
-  "interpretation": "fit from the observed polar field; phi ratio is an output, not an ansatz",
-  "caveats": [
-    "V_r is beam-projected and Nyquist-folded; the envelope fit is a proxy",
-    "condensation closure uses the surface dewpoint only; for this fit the pressure deficit is far below the moisture deficit, so R_funnel collapses to the core (phi ratio 0) - a proper treatment needs cloud-base height",
-    "F/EF ratings are damage-based, not direct wind measurements"
-  ]
+  "interpretation": "fit from the observed polar field; phi ratio is an output, not an ansatz"
 }

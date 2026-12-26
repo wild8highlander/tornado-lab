@@ -2,16 +2,16 @@
 """Tests of the four standalone physics engines of Tor - LAB.
 
 The engines live in ``tor_lab.engines_ext`` and must stay independent of
-``master_equation``: no imports from the core, own numerics, own textbook
-basis. These tests pin the shared series schema, determinism, physical
+``master_equation``: no imports from the core, own numerics. These tests
+pin the shared series schema, determinism, physical
 sanity (monotone enstrophy decay, the core-diffusion law cross-check,
 bounded spin-up) and JSON round-trips.
 
 ~RU~
 Тесты четырёх самостоятельных физических движков Tor - LAB. Движки живут в
 ``tor_lab.engines_ext`` и обязаны оставаться независимыми от
-``master_equation``: без импортов ядра, со своими численными схемами и
-своим учебным базисом. Тесты фиксируют общую схему серий, детерминизм,
+``master_equation``: без импортов ядра, со своими численными схемами.
+Тесты фиксируют общую схему серий, детерминизм,
 физическую разумность (монотонный спад энстрофии, перекрёстная проверка
 закона диффузии ядра, ограниченная раскрутка) и JSON-круговорот.
 """
@@ -104,7 +104,9 @@ def test_lagrangian_deterministic() -> None:
 
 def test_filaments_viscous_growth_and_conservation() -> None:
     """u_max = Gamma/(2 pi R): with conserved Gamma the ground-ring radius
-    must grow viscously (R^2 = R0^2 + 4 nu t within the relaxation band)."""
+    grows viscously (R^2 = R0^2 + 4 nu t, within the relaxation band) and
+    the peak wind decays; the induction pulsation must never reverse the
+    growth (the old raw-sum coupling shrank the stack)."""
     eng = VortexFilamentEngine(gamma0=2.0 * math.pi * 35.0 * 30.0,
                                rc0=35.0, nu=1.0, seconds=SHORT, seed=13)
     p = eng.run()
@@ -113,7 +115,10 @@ def test_filaments_viscous_growth_and_conservation() -> None:
     u1, rc1 = p["series"]["u_max_ms"][-1], p["series"]["r_core_m"][-1]
     # Gamma*u_max product stays near-conserved in the engine's own units
     assert abs(u0 * rc0 - u1 * rc1) / (u0 * rc0) < 0.35
-    assert 0.5 * rc0 <= rc1 <= 1.5 * rc0
+    law = math.sqrt(rc0 ** 2 + 4.0 * 1.0 * SHORT)
+    assert rc1 > rc0                              # viscous growth, no shrinkage
+    assert abs(rc1 - law) / law < 0.05            # within the relaxation band
+    assert u1 < u0                                # peak wind decays with the core
     assert p["profile"]["z_m"][0] == 0.0
 
 
