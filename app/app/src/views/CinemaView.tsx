@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { createScene } from "./scene/scene";
-import { at, clock, DURATION, runs, sample, sky, ui } from "./scene/data";
-import { sound } from "./scene/sound";
-import { record, recording, save } from "./scene/record";
-import { director } from "./scene/director";
-import { Console } from "./components/Console";
-import { L, lang, toggleLang } from "./i18n";
+import { createScene } from "../scene/scene";
+import { at, clock, DURATION, runs, sample, sky, ui } from "../scene/data";
+import { sound } from "../scene/sound";
+import { record, recording, save } from "../scene/record";
+import { director } from "../scene/director";
+import { Console } from "../components/Console";
+import { L, lang, toggleLang } from "../i18n";
 
 /** Solid: model. Dashed: control. */
 function Plot({ title, x, a, b, mark }: { title: string; x: number[]; a: number[]; b: number[]; mark?: number }) {
@@ -34,7 +34,7 @@ const set = (key: string, v: number) => {
   return "ok";
 };
 
-export function App() {
+export function CinemaView() {
   const host = useRef<HTMLDivElement>(null);
   const [, tick] = useState(0);
   useEffect(() => createScene(host.current!), []);

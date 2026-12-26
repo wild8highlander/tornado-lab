@@ -19,7 +19,8 @@
     "useDefineForClassFields": true,
     "noEmit": true,
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ],
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true

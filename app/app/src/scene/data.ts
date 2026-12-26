@@ -12,8 +12,8 @@ export const clock = { t: 0, playing: true };
 export function sample(time: number, run: Run = "network") {
   const d = runs[run];
   if (!d) return null;
-  const t = Math.min(time, (d.f.length - 1) * d.step);
-  const i = Math.min(Math.floor(t / d.step), d.f.length - 2), k = t / d.step - i;
+  const t = Math.min(Math.max(time, 0), (d.f.length - 1) * d.step);
+  const i = Math.max(0, Math.min(Math.floor(t / d.step), d.f.length - 2)), k = t / d.step - i;
   const a = d.f[i], b = d.f[i + 1];
   const mix = (key: "rc" | "v" | "dp") => a[key].map((x, j) => x + (b[key][j] - x) * k);
   return { t, z: d.z, rc: mix("rc"), v: mix("v"), dp: mix("dp"), rows: a.rows, s: a.s };

@@ -102,7 +102,9 @@ export function createScene(host: HTMLDivElement) {
   let raf = 0, last = performance.now(), elapsed = 0, spin = 0, shotT = 0, flash = 0;
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000), step = clock.playing ? dt : 0;
+    // The rAF timestamp is the start of the frame, which can precede the
+    // end of a heavy setup: clamp the step so the clock never runs backwards.
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)), step = clock.playing ? dt : 0;
     last = now;
     elapsed += dt;
     const cinema = document.body.classList.contains("cinema");
