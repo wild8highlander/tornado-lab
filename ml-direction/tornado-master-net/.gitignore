@@ -1,0 +1,12 @@
+# trained weights and big binaries are committed only in the small-adapter
+# form; merged snapshots and volumes are released, not committed
+merged_a1/
+merged_final/
+model_volumes/volumes/model.vol*
+model_volumes/volumes/aux.*
+checkpoints/
+.cache/
+__pycache__/
+*.pyc
+results/tornado_arm/gemma3_tornado_lora/checkpoint-*
+results/probe/*.npz

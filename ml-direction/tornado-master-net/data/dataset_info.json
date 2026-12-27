@@ -1,0 +1,8 @@
+{
+ "tornado": {
+  "file_name": "tornado_corpus.jsonl",
+  "columns": {
+   "prompt": "text"
+  }
+ }
+}

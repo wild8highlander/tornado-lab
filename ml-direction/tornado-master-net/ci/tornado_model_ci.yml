@@ -1,0 +1,108 @@
+# TORNADO-9 CI: the two-phase training program as one reproducible workflow.
+#
+# NOTE: this file lives under ml-direction/tornado-master-net/ci/ because the
+# GitHub App used to author this branch cannot write .github/workflows/.
+# To activate the one-click training run, MOVE it into place:
+#
+#   mkdir -p .github/workflows
+#   git mv ml-direction/tornado-master-net/ci/tornado_model_ci.yml \
+#          .github/workflows/tornado_model_ci.yml
+#   git commit -m "TORNADO-9: activate the CI workflow"
+#   git push
+#
+# Then: Actions -> "TORNADO-9 tornado model" -> Run workflow.
+#
+# What it does:
+#   PHASE 1 — the rmt-llm-research RCDA-9 methodology on the real Gemma:
+#     clone the kit, download unsloth/gemma-3-1b-it, run probe + base eval +
+#     monograph-corpus LoRA (adapter A1) + full evaluator.
+#   PHASE 2 — the tornado-lab integration:
+#     build the TORNADO-9 corpus from Tornado Master-Phys.py (this repo),
+#     merge base+A1, train the tornado LoRA A2, evaluate base/a1/tornado,
+#     merge final, split into volumes <= 100 MB, commit artifacts +
+#     attach the split-volume archive to a GitHub Release.
+#
+# Everything is resumable: re-running the workflow skips finished stages.
+# Budget on ubuntu-latest (4 cores): ~3.5-4.5 h total.
+
+name: "TORNADO-9 tornado model"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tornado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      HF_HOME: ${{ github.workspace }}/.cache/hf
+      HF_HUB_OFFLINE: "0"
+      TOKENIZERS_PARALLELISM: "false"
+      GEMMA_MODEL: ${{ github.workspace }}/.cache/hf/hub/models--unsloth--gemma-3-1b-it/snapshots/5b11413a10db4e486ef16a20101fd028f8f2499c
+      LAB1_DIR: ${{ github.workspace }}/lab1
+      NET_DIR: ${{ github.workspace }}/ml-direction/tornado-master-net
+    steps:
+      - name: Check out tornado-lab
+        uses: actions/checkout@v4
+        with:
+          path: tornado-lab
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the stack (CPU torch)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "llamafactory==0.9.5" transformers peft accelerate datasets safetensors sentencepiece
+          pip uninstall -y torchvision torchaudio || true
+
+      - name: Download the base model (unsloth/gemma-3-1b-it @ 5b11413a)
+        run: |
+          pip install huggingface_hub
+          python - <<'EOF'
+          import os
+          from huggingface_hub import snapshot_download
+          snapshot_download("unsloth/gemma-3-1b-it",
+                            revision="5b11413a10db4e486ef16a20101fd028f8f2499c",
+                            local_dir=os.environ["GEMMA_MODEL"])
+          EOF
+
+      - name: Check out rmt-llm-research (phase-1 kit)
+        run: |
+          git clone --depth 1 https://github.com/wild8highlander/rmt-llm-research.git kit
+          echo "KIT_DIR=$PWD/kit/neural_lab/Gemma3-1B-IT/R - CDA — 8" >> "$GITHUB_ENV"
+
+      - name: PHASE 1 — probe, base eval, monograph-corpus LoRA A1, eval
+        working-directory: tornado-lab
+        run: |
+          mkdir -p "$LAB1_DIR/configs" "$LAB1_DIR/data" "$LAB1_DIR/scripts"
+          bash "$NET_DIR/scripts/run_phase1.sh"
+
+      - name: PHASE 2 — tornado corpus, LoRA A2, evaluator, volumes
+        working-directory: tornado-lab
+        run: |
+          bash "$NET_DIR/scripts/run_phase2.sh"
+
+      - name: Commit artifacts into ml-direction/tornado-master-net
+        working-directory: tornado-lab
+        run: |
+          git config user.name "tornado-ci"
+          git config user.email "tornado-ci@users.noreply.github.com"
+          git add ml-direction/tornado-master-net
+          git commit -m "TORNADO-9: trained artifacts (A1+A2 adapters, evals, corpus, volumes manifest)" || echo "nothing to commit"
+          git push
+
+      - name: Release the split-volume model (<= 100 MB per volume)
+        working-directory: tornado-lab
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="tornado-master-net-v1"
+          gh release create "$TAG" --title "Tornado Master-Net (Gemma3-1B-IT, TORNADO-9)" \
+            --notes "Merged model (base+A1+A2) as split volumes <= 100 MB, SHA-256 pinned. Assemble: python3 assemble.py --volumes volumes/ --out merged/" || true
+          gh release upload "$TAG" "$NET_DIR/model_volumes/volumes"/* --clobber
