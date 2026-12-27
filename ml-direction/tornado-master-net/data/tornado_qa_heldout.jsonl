@@ -1,0 +1,66 @@
+{"text": "design_core_vorticity(u_max=40.0, rc=45.0) => zeta0 = 2.931060"}
+{"text": "design_pressure_deficit_peak(rho=1.05, u_max=40.0, rc=45.0) => dp0 = -2283.356736"}
+{"text": "design_circulation(radius=250.0, u_max=40.0, rc=45.0) => Gamma = 0.114282"}
+{"text": "design_circulation(radius=500.0, u_max=40.0, rc=45.0) => Gamma = 0.000000"}
+{"text": "lamb_oseen_peak(gamma=11310, rc=45.0) => (u_peak, r_peak) = (50.440789, 25.526907)"}
+{"text": "design_core_vorticity(u_max=40.0, rc=60.0) => zeta0 = 2.198295"}
+{"text": "design_pressure_deficit_peak(rho=1.05, u_max=40.0, rc=60.0) => dp0 = -2283.356736"}
+{"text": "design_circulation(radius=250.0, u_max=40.0, rc=60.0) => Gamma = 73.315954"}
+{"text": "design_circulation(radius=500.0, u_max=40.0, rc=60.0) => Gamma = 0.000000"}
+{"text": "lamb_oseen_peak(gamma=15080, rc=60.0) => (u_peak, r_peak) = (67.254385, 25.526907)"}
+{"text": "design_core_vorticity(u_max=55.0, rc=45.0) => zeta0 = 4.030208"}
+{"text": "design_pressure_deficit_peak(rho=1.05, u_max=55.0, rc=45.0) => dp0 = -4316.971329"}
+{"text": "design_circulation(radius=250.0, u_max=55.0, rc=45.0) => Gamma = 0.157138"}
+{"text": "design_circulation(radius=500.0, u_max=55.0, rc=45.0) => Gamma = 0.000000"}
+{"text": "lamb_oseen_peak(gamma=15551, rc=45.0) => (u_peak, r_peak) = (50.440789, 35.099498)"}
+{"text": "design_core_vorticity(u_max=55.0, rc=60.0) => zeta0 = 3.022656"}
+{"text": "design_pressure_deficit_peak(rho=1.05, u_max=55.0, rc=60.0) => dp0 = -4316.971329"}
+{"text": "design_circulation(radius=250.0, u_max=55.0, rc=60.0) => Gamma = 100.809437"}
+{"text": "design_circulation(radius=500.0, u_max=55.0, rc=60.0) => Gamma = 0.000000"}
+{"text": "lamb_oseen_peak(gamma=20735, rc=60.0) => (u_peak, r_peak) = (67.254385, 35.099498)"}
+{"text": "rayleigh_discriminant(omega=0.4, zeta=0.6) => Phi_R = 0.480000"}
+{"text": "rayleigh_discriminant(omega=0.4, zeta=1.2) => Phi_R = 0.960000"}
+{"text": "rayleigh_discriminant(omega=0.7, zeta=0.6) => Phi_R = 0.840000"}
+{"text": "rayleigh_discriminant(omega=0.7, zeta=1.2) => Phi_R = 1.680000"}
+{"text": "modal_growth_rate(m=1, g0=0.18, nu=0.02, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = 0.108200"}
+{"text": "modal_growth_rate(m=1, g0=0.18, nu=0.02, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = 0.105000"}
+{"text": "modal_growth_rate(m=1, g0=0.18, nu=0.04, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = 0.086400"}
+{"text": "modal_growth_rate(m=1, g0=0.18, nu=0.04, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = 0.080000"}
+{"text": "modal_growth_rate(m=1, g0=0.26, nu=0.02, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = 0.188200"}
+{"text": "modal_growth_rate(m=1, g0=0.26, nu=0.02, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = 0.185000"}
+{"text": "modal_growth_rate(m=1, g0=0.26, nu=0.04, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = 0.166400"}
+{"text": "modal_growth_rate(m=1, g0=0.26, nu=0.04, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = 0.160000"}
+{"text": "modal_growth_rate(m=2, g0=0.18, nu=0.02, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = 0.048200"}
+{"text": "modal_growth_rate(m=2, g0=0.18, nu=0.02, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = 0.045000"}
+{"text": "modal_growth_rate(m=2, g0=0.18, nu=0.04, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = -0.033600"}
+{"text": "modal_growth_rate(m=2, g0=0.18, nu=0.04, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = -0.040000"}
+{"text": "modal_growth_rate(m=2, g0=0.26, nu=0.02, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = 0.128200"}
+{"text": "modal_growth_rate(m=2, g0=0.26, nu=0.02, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = 0.125000"}
+{"text": "modal_growth_rate(m=2, g0=0.26, nu=0.04, kk=0.3, d_m=0.1, cross_m=0.05) => sigma_m = 0.046400"}
+{"text": "modal_growth_rate(m=2, g0=0.26, nu=0.04, kk=0.5, d_m=0.1, cross_m=0.05) => sigma_m = 0.040000"}
+{"text": "bkm_step(w_max_prev=6.0, w_max_now=10.0, dt=0.6) => dBKM = 4.800000"}
+{"text": "bkm_step(w_max_prev=10.0, w_max_now=14.0, dt=0.4) => dBKM = 4.800000"}
+{"text": "core_radius(rc0=30.0, nu=1.2, t=15.0) => R_c = 31.176915"}
+{"text": "core_radius(rc0=30.0, nu=1.2, t=45.0) => R_c = 33.406586"}
+{"text": "core_radius(rc0=30.0, nu=2.0, t=15.0) => R_c = 31.937439"}
+{"text": "core_radius(rc0=30.0, nu=2.0, t=45.0) => R_c = 35.496479"}
+{"text": "core_radius(rc0=45.0, nu=1.2, t=15.0) => R_c = 45.793013"}
+{"text": "core_radius(rc0=45.0, nu=1.2, t=45.0) => R_c = 47.339202"}
+{"text": "core_radius(rc0=45.0, nu=2.0, t=15.0) => R_c = 46.314145"}
+{"text": "core_radius(rc0=45.0, nu=2.0, t=45.0) => R_c = 48.836462"}
+{"text": "kelvin_lia_omega(k=1) => omega_k = 1.286207"}
+{"text": "kelvin_lia_omega(k=2) => omega_k = 5.130736"}
+{"text": "kelvin_lia_omega(k=3) => omega_k = 11.491466"}
+{"text": "kelvin_quality_factor(gamma=0.05) => Q1 = 25.724141"}
+{"text": "kelvin_quality_factor(gamma=0.1) => Q1 = 12.862070"}
+{"text": "kelvin_quality_factor(gamma=0.2) => Q1 = 6.431035"}
+{"text": "pi_needle_gamma_certified(n_theta=4, c_n=0.95) => gamma = 0.001304"}
+{"text": "pi_needle_gamma_certified(n_theta=4, c_n=1.1) => gamma = 0.001510"}
+{"text": "pi_needle_gamma_certified(n_theta=5, c_n=0.95) => gamma = 0.001630"}
+{"text": "pi_needle_gamma_certified(n_theta=5, c_n=1.1) => gamma = 0.001888"}
+{"text": "corkscrew_omega_family(H=1000.0, R1=42.0, R2=20.0, alpha_deg=11.0, Gamma1=25000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.180448, 1.082687, 0.144358, 0.010289)"}
+{"text": "corkscrew_omega_family(H=1000.0, R1=42.0, R2=20.0, alpha_deg=11.0, Gamma1=36000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.259845, 1.559069, 0.207876, 0.010289)"}
+{"text": "corkscrew_omega_family(H=1300.0, R1=48.0, R2=26.0, alpha_deg=9.5, Gamma1=25000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.138155, 0.828932, 0.110524, 0.009193)"}
+{"text": "corkscrew_omega_family(H=1300.0, R1=48.0, R2=26.0, alpha_deg=9.5, Gamma1=36000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.198944, 1.193662, 0.159155, 0.009193)"}
+{"text": "moisture_identities(mixing_ratio=0.014, rh_percent=90.0, theta=298.0, theta_v=301.0) => (r_vs, T_v_ratio) = (0.015556, 1.010067)"}
+{"text": "moisture_identities(mixing_ratio=0.009, rh_percent=70.0, theta=307.0, theta_v=306.0) => (r_vs, T_v_ratio) = (0.012857, 0.996743)"}

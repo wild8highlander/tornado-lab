@@ -1,0 +1,15 @@
+{
+ "name": "TORNADO-9 formula corpus",
+ "built_by": "build_tornado_corpus.py",
+ "method": "faithful adaptation of RCDA-9 build_formula_corpus.py (rmt-llm-research, neural_lab/Gemma3-1B-IT)",
+ "splits": {
+  "train": "Master-Phys doc blocks (train sections) + RULES + train-grid pairs + lab prose formula lines",
+  "val": "held-out families (moisture + Kelvin + pi-needle) + net description + val-grid pairs",
+  "qa_heldout": "pairs on a third parameter grid for post-training QA"
+ },
+ "note": "every numeric value in computed pairs comes from executing Tornado Master-Phys.py itself; no number is hand-typed",
+ "sha256": {
+  "tornado_corpus_train.txt": "b6f7f08b0bdae4a55129b8a672344338ee3955fadb3f7dd7c56b7ca89625199e",
+  "tornado_corpus_val.txt": "c1783ebe94028406b40278c5d167ce78fa1eb8a5aa120e62f258ab52f695ea2a"
+ }
+}

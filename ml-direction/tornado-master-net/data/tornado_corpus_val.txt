@@ -1,0 +1,116 @@
+FORMULA pi_needle_gamma(n_theta: 'int', v_max: 'float', radius_m: 'float', c_n: 'float', pi_a: 'float', pi_l: 'float') -> 'float'
+pi_needles family: pi-needle stabilisation rate
+gamma = n_theta*C_n*V*Pi_a*ln(1+Pi_l)/(pi*R*Pi_l) [1/s].
+
+
+FORMULA moisture_identities(mixing_ratio: 'float', rh_percent: 'float', theta: 'float', theta_v: 'float') -> 'Dict[str, float]'
+atmospheric_fv_si family (moisture.py): data identities
+r_vs = r_v/RH and T_v = T theta_v/theta (on common Exner factors).
+code: rh = rh_percent / 100.0
+
+
+FORMULA kelvin_lia_omega(k: 'int') -> 'float'
+Spectrum of the bending Kelvin modes in the local-induction approximation:
+omega_k = (2 S_theta/pi_L^2) ln(1/Pi_a) sin^2(pi k/(2 N)), N = 30 tiers.
+
+
+FORMULA pi_needle_gamma_certified(n_theta: 'int' = 4, c_n: 'float' = 1.0) -> 'float'
+Certified pi-antenna closure:
+gamma = n_theta C_n V Pi_a ln(1+Pi_l)/(pi R Pi_l) on the Moore couplet anchor.
+
+
+FORMULA kelvin_quality_factor(gamma: 'float') -> 'float'
+Quality factor of the fundamental bending mode Q1 = omega_1/gamma.
+
+
+design_core_vorticity(u_max=35.0, rc=40.0) => zeta0 = 2.885262
+
+
+design_pressure_deficit_peak(rho=1.1, u_max=35.0, rc=40.0) => dp0 = -1831.442382
+
+
+design_circulation(radius=200.0, u_max=35.0, rc=40.0) => Gamma = 1.351183
+
+
+lamb_oseen_peak(gamma=8796, rc=40.0) => (u_peak, r_peak) = (44.836257, 22.336044)
+
+
+design_core_vorticity(u_max=35.0, rc=65.0) => zeta0 = 1.775546
+
+
+design_pressure_deficit_peak(rho=1.1, u_max=35.0, rc=65.0) => dp0 = -1831.442382
+
+
+design_circulation(radius=200.0, u_max=35.0, rc=65.0) => Gamma = 1962.049326
+
+
+lamb_oseen_peak(gamma=14294, rc=65.0) => (u_peak, r_peak) = (72.858917, 22.336044)
+
+
+design_core_vorticity(u_max=70.0, rc=40.0) => zeta0 = 5.770524
+
+
+design_pressure_deficit_peak(rho=1.1, u_max=70.0, rc=40.0) => dp0 = -7325.769528
+
+
+design_circulation(radius=200.0, u_max=70.0, rc=40.0) => Gamma = 2.702366
+
+
+lamb_oseen_peak(gamma=17593, rc=40.0) => (u_peak, r_peak) = (44.836257, 44.672088)
+
+
+design_core_vorticity(u_max=70.0, rc=65.0) => zeta0 = 3.551092
+
+
+design_pressure_deficit_peak(rho=1.1, u_max=70.0, rc=65.0) => dp0 = -7325.769528
+
+
+design_circulation(radius=200.0, u_max=70.0, rc=65.0) => Gamma = 3924.098652
+
+
+lamb_oseen_peak(gamma=28588, rc=65.0) => (u_peak, r_peak) = (72.858917, 44.672088)
+
+
+rayleigh_discriminant(omega=0.35, zeta=0.75) => Phi_R = 0.525000
+
+
+modal_growth_rate(m=1, g0=0.22, nu=0.03, kk=0.4, d_m=0.1, cross_m=0.05) => sigma_m = 0.135200
+
+
+bkm_step(w_max_prev=5.0, w_max_now=9.0, dt=0.75) => dBKM = 5.250000
+
+
+core_radius(rc0=35.0, nu=1.5, t=20.0) => R_c = 36.674242
+
+
+kelvin_lia_omega(k=1) => omega_k = 1.286207
+
+
+kelvin_lia_omega(k=2) => omega_k = 5.130736
+
+
+kelvin_lia_omega(k=3) => omega_k = 11.491466
+
+
+kelvin_quality_factor(gamma=0.05) => Q1 = 25.724141
+
+
+kelvin_quality_factor(gamma=0.1) => Q1 = 12.862070
+
+
+kelvin_quality_factor(gamma=0.2) => Q1 = 6.431035
+
+
+pi_needle_gamma_certified(n_theta=3, c_n=0.9) => gamma = 0.000927
+
+
+corkscrew_omega_family(H=1100.0, R1=45.0, R2=22.0, alpha_deg=9.0, Gamma1=27500.0) => (Omega_p, omega_t, omega_w, k_h) = (0.172909, 1.037454, 0.138327, 0.011480)
+
+
+moisture_identities(mixing_ratio=0.01, rh_percent=75.0, theta=305.0, theta_v=304.0) => (r_vs, T_v_ratio) = (0.013333, 0.996721)
+
+
+NET universal_tornado_net vuniversal-tornado-ml-1.0
+recognition net of the tornado laboratory: 29 features -> 24 hidden -> 7 regression targets + 6 EF classes; features: u_ratio_final, rc_ratio_final, gamma_ratio_final, u_spread_norm, log10_Re_core, log10_nu_ratio, swirl_number, log10_swirl, pi_pressure, pi_lcl, pi_helicity, pi_buoyancy, ...
+targets: u_max_peak_ms, rc_final_m, w_peak_ms, dp0_min_hpa, swirl_number, r_funnel_ground_m, nu_eff_m2_s; EF labels: EF0, EF1, EF2, EF3, EF4, EF5
+weights W1, b1, Wr, br, Wc, bc shipped quantised in universal_tornado_net.json; normalization x_mean/x_std, y_mean/y_std
