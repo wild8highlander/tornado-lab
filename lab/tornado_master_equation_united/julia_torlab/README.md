@@ -1,72 +1,52 @@
-# Tor - 🧪 LAB 🧫 — Julia clone (julia_torlab)
+# TorLabAllInOne -- Julia clone of the tornado master equation lab
 
-Полный клон лаборатории мастер-уравнения торнадо для Julia: **ноль внешних
-зависимостей** (только stdlib: Printf, Random, Dates, SHA), двуязычные
-докстринги/комментарии (EN + `~RU~`) и переключатель языка.
+Multi-file layout of `tornado_all_in_one.jl` (full parity with the Python
+original `tornado_all_in_one.py`). Zero external dependencies: Julia
+stdlib only (SHA, Printf, Random). Julia >= 1.9 (tested on 1.10 LTS).
 
-A full Julia clone of the tornado master equation lab: **zero external
-dependencies** (stdlib only: Printf, Random, Dates, SHA), bilingual
-docstrings/comments (EN + `~RU~`) and a language switcher.
+## Run
 
-## Что внутри / What is inside
+    julia --project=. run.jl                     # everything, exit code 0/1
+    julia --project=. run.jl --verify-all        # the unified task (50 checks)
+    julia --project=. run.jl --benchmark         # the empirical benchmark
+    julia --project=. run.jl --engines           # the four physics engines
+    julia --project=. run.jl --engines --engine-seconds 120
+    julia --project=. run.jl --selftest          # the 35 regression self-tests
+    julia --project=. run.jl --julia             # the native clone smoke stage
+    julia --project=. run.jl --legacy            # build + verify + write anchors
+    julia --project=. run.jl --data-out DIR      # extract the embedded protocols
+    julia --project=. run.jl --scale si_grid_nr=160
+    julia --project=. run.jl --help              # the full staged list
 
-| файл / file | назначение / purpose |
-| --- | --- |
-| `src/TorLab.jl` | главный модуль / the umbrella module |
-| `src/lang.jl` | переключатель языка `TOR_LANG=ru\|en\|both` / language switcher |
-| `src/theme.jl` | Storm-палитра, ANSI, блочный баннер TOR LAB / palette, banner |
-| `src/jsonx.jl` | свой JSON-ридер/райтер / own JSON reader/writer |
-| `src/physics.jl` | точный порт ядра: буквы W/K/H/T2 + SI q* / faithful core port |
-| `src/timeline.jl` | шкала 1 Гц + производные диагностики (32 колонки) / 1 Hz timeline |
-| `src/engines.jl` | 4 самостоятельных движка + свой radix-2 FFT / 4 standalone engines |
-| `src/configs.jl` | 5 конфигов со строгой валидацией / 5 validated configs |
-| `src/verify.jl` | компактная единая проверка (14 тождеств) / compact verification |
-| `src/report_lite.jl` | двуязычный HTML-отчёт с SVG и RU/EN / bilingual report |
-| `src/runner.jl` | полный прогон + манифест SHA-256 / full run + manifest |
-| `src/cli.jl` | CLI без ArgParse / dependency-free CLI |
-| `test/runtests.jl` | 63 теста / 63 tests |
+## Tests
 
-## Быстрый старт / Quick start
+    julia --project=. test/runtests.jl           # 35/35 regression checks
 
-```bash
-cd julia_torlab
-julia --project=. run.jl --run-all --config fast_preview   # полный прогон
-julia --project=. run.jl --timeline                        # шкала 1 Гц
-julia --project=. run.jl --engines --engine-seconds 120    # 4 движка
-julia --project=. run.jl --verify                          # 14 тождеств
-julia --project=. run.jl --lang ru|en|both                 # язык
-julia --project=. test/runtests.jl                         # 63 теста
-```
+## Layout
 
-Результаты кладутся в `results/run_<stamp>/`: `index.html` (двуязычный
-отчёт с SVG-графиками и переключателем RU/EN), `data/physics_timeline.csv`
-+ `.json`, `data/engines_report.json`, `data/unified_verification.json`,
-`manifest.json`, `SHA256SUMS.txt`, `logs/run.log`.
+    src/numerics.jl   SECTION 0  mixed-radix FFT, JSON, array helpers
+    src/solvers.jl    SECTION 1  brentq, adaptive Gauss-Legendre, RK4, Jacobi
+    src/core.jl       SECTION 2  letters, corkscrew closure, identities
+    src/task.jl       SECTION 2  letter table, anchors, SI solver, benchmark,
+                                 unified task, scaling console
+    src/engines.jl    SECTION 3  four standalone physics engines (own FFT)
+    src/timeline.jl   SECTION 4  1 Hz timeline diagnostics
+    src/anchors.jl    SECTION 5-6 embedded protocols + SHA-256 gate
+    src/selftests.jl  SECTION 7  the 35 regression self-tests
+    src/cli.jl        SECTION 8  entry point and staged modes
 
-Results land in `results/run_<stamp>/` (see the list above, English names).
+# TorLabAllInOne -- Julia-клон лаборатории мастер-уравнения торнадо
 
-## Четыре движка / Four engines
+Многофайловая раскладка `tornado_all_in_one.jl` (полная паритет с
+Python-оригиналом `tornado_all_in_one.py`). Ноль внешних зависимостей:
+только стандартная библиотека Julia. Julia >= 1.9 (проверено на 1.10 LTS).
 
-1. **spectral** — псевдоспектральный вихрь НС: точная спектральная диффузия
-   `exp(-nu k^2 dt)` + FFT-Пуассон (свой radix-2 FFT). Независимо
-   воспроизводит закон ядра `R_c^2 = R_c0^2 + 4 nu t` (расхождение ~2%).
-2. **lagrangian** — рой частиц с SPH-подобным керном poly-6.
-3. **filaments** — стопка колец Био-Савара + вязкий рост `dR/dt = 2 nu/R`, RK4.
-4. **buoyancy** — влажная частица Брента-Вяйсяля со скрытым теплом и
-   циклострофической раскруткой, RK4.
+## Запуск
 
-Ни один движок не заимствует код физического ядра — у каждого своя
-формулировка и своя численная схема. / No engine borrows the core's code —
-each carries its own formulation and numerics.
+    julia --project=. run.jl                     # всё, код выхода 0/1
+    julia --project=. run.jl --verify-all        # единая задача (50 проверок)
+    julia --project=. run.jl --selftest          # 35 регрессионных селфтестов
 
-## Границы клона / Clone scope
+## Тесты
 
-Порт охватывает физическое ядро (замкнутые формы), шкалу 1 Гц, движки,
-конфиги, проверки, телеметрию этапов и сводный отчёт. Полный интерактивный
-3D-отчёт (three.js, ~18 MB) и сцены Sculta остаются в Python-оболочке
-(`tor_lab/`); Julia-клон даёт компактный двуязычный HTML со SVG-графиками.
-
-The port covers the physics core (closed forms), the 1 Hz timeline, the
-engines, the configs, the verification, the stage telemetry and the summary
-report. The full interactive 3D report and the Sculta scenes remain in the
-Python shell; the Julia clone ships a compact bilingual HTML with SVG charts.
+    julia --project=. test/runtests.jl           # 35/35 регрессионных проверок

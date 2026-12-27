@@ -1,10 +1,10 @@
-name = "TorLab"
-uuid = "4921033e-876a-45f2-bad8-2fcfbbeaf77b"
+name = "TorLabAllInOne"
+uuid = "7c3f02e4-8f6d-4b7a-9a1f-2f1e5d3c8b90"
 authors = ["Tor - LAB contributors"]
-version = "2.0.0"
+version = "2.1.0"
 
 [deps]
-# zero external dependencies: only Julia stdlib (SHA for the manifest)
+# zero external dependencies: Julia stdlib only (SHA, Printf, Random)
 
 [compat]
 julia = "1.9"

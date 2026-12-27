@@ -1,182 +1,147 @@
-# =====================================================================
-# TorLab.timeline -- the 1 Hz physics timeline of the Julia clone.
+
+# =========================================================================
+# SECTION 4. Timeline diagnostics.
 #
-# English: samples the solved tornado once per simulated second t = 0..T
-# from the SAME closed forms as the Python shell (letters W/H/K/T2, the
-# SI funnel/core, exact core diffusion, axial pumping) and appends the
-# derived diagnostics (Stokes circulation, swirl ratio, core vorticity,
-# enstrophy proxy, KE proxy, cyclostrophic deficit, EF class, funnel
-# aspect). Column names and order are identical to
-# tor_lab.telemetry.TIMELINE_COLUMNS (34 columns).
+# Every column here is a *closed-form* identity of the core evaluated on
+# the already-solved state -- no re-solving, no extra cost:
+#   * circulation        Gamma(R) = 2 pi R u_theta(R)          (Stokes)
+#   * swirl ratio        S = Gamma(R_env) / (2 pi R_env u_max)
+#   * core vorticity     zeta(0) = 2 sqrt(e) u_max / r_c       (solid-core limit)
+#   * enstrophy proxy    zeta_c^2 * pi r_c^2                    (core-area integral)
+#   * kinetic energy     rho/2 INT u_theta^2 2 pi r dr          (Lamb-type profile)
+#   * pressure deficit   Delta p(0) = -1/2 e rho u_max^2        (axis minimum)
+#   * EF class           model u_max mapped onto the EF wind scale (proxy)
+#   * funnel aspect      H_trunk / R_funnel(50%H)
 #
 # ~RU~
-# TorLab.timeline -- физическая шкала 1 Гц Julia-клона. Просэмплировать
-# решённый торнадо раз в модельную секунду t = 0..T из ТЕХ ЖЕ замкнутых
-# форм, что и Python-оболочка (буквы W/H/K/T2, SI-воронка/ядро, точная
-# диффузия ядра, осевая накачка), добавив производные диагностики
-# (циркуляция Стокса, отношение закрутки, завихренность ядра,
-# прокси-энстрофия, прокси кинетической энергии, циклострофический
-# дефицит, класс EF, аспект воронки). Имена и порядок колонок совпадают
-# с tor_lab.telemetry.TIMELINE_COLUMNS (34 колонки).
-# =====================================================================
+# Производные диагностики для физической шкалы 1 Гц. Каждая колонка --
+# закрытая тождественность ядра, вычисленная на уже решённом состоянии.
+# Отображение EF считает модельный пиковый ветер прокси 3-секундного
+# порыва и везде помечается как таковое.
+# =========================================================================
 
-module timeline
+# EF (Enhanced Fujita) 3-second gust boundaries, m/s
+const EF_BOUNDS = ((29.0, "EF0"), (38.0, "EF1"), (49.0, "EF2"), (60.0, "EF3"),
+                   (74.0, "EF4"), (89.0, "EF5"))
+const EF_LABELS = ("EF0", "EF1", "EF2", "EF3", "EF4", "EF5")
 
-using Printf: @printf
-using ..lang: tr
-using ..physics
-using ..jsonx: jsonwrite
-
-export TIMELINE_Z_FRACTIONS, TIMELINE_COLUMNS, EXTENDED_COLUMNS,
-       physics_timeline_row, physics_timeline, extend_timeline_row,
-       save_timeline_csv, save_timeline_json, timeline_console_preview,
-       trapz
-
-const TIMELINE_Z_FRACTIONS = (0.05, 0.25, 0.50, 0.75, 0.95)
-
-const BASE_COLUMNS = String[
-    "t_s",
-    "precession_omega_rad_s", "precession_phase_rad",
-    "chirality_mid", "axis_offset_mid_m", "helix_phase_mid_rad",
-    "kelvin_eta_mid_m", "kelvin_omega_rad_s",
-    "envelope_r_05_m", "envelope_r_25_m", "envelope_r_50_m",
-    "envelope_r_75_m", "envelope_r_95_m",
-    "funnel_r_05_m", "funnel_r_25_m", "funnel_r_50_m",
-    "funnel_r_75_m", "funnel_r_95_m",
-    "si_rc_ground_m", "si_rc_top_m",
-    "core_radius_diffusion_m", "pumping_w_mid_ms",
-    "u_theta_max_ms", "zeta_axis_ground_1_s"]
-
-const EXTENDED_COLUMNS = String[
-    "circulation_gamma_m2_s", "swirl_ratio", "core_vorticity_1_s",
-    "enstrophy_proxy_m2_s2", "ke_proxy_j_per_m_height", "delta_p_min_pa",
-    "ef_class", "funnel_aspect_ratio"]
-
-const TIMELINE_COLUMNS = vcat(BASE_COLUMNS, EXTENDED_COLUMNS)
+# Height-aware condensation threshold (user-approved model decision):
+# the surface LCL pressure drop ramps to ~0 at the cloud base, because the
+# ambient air there is at its lifted-condensation level (RH -> 100%), so any
+# pressure deficit condenses. The floor prevents the geometric blow-up of
+# sqrt(-ln(ratio)) as the ratio tends to zero.
+const LCL_FLOOR_PA = 25.0
 
 """
-    trapz(y, x) -> Float64
+    condensation_threshold_height_aware(z, cfg)
 
-Trapezoidal integral (own implementation, replaces numpy.trapz).
+LCL pressure-drop threshold Delta p_LCL(z) with the cloud-base ramp:
+``Delta p_LCL(z) = max(delta_lcl_pa * (1 - z/z_top)^2, LCL_FLOOR_PA)``:
+the surface value ``delta_lcl_pa`` is calibrated against the surface
+dewpoint depression, and the quadratic ramp encodes that the ambient air
+approaches saturation at the cloud base (z_top).
 
 ~RU~
-Интеграл трапециями (своя реализация, вместо numpy.trapz).
+Порог перепада давления конденсации с высотным спадом: поверхностное
+значение квадратично спадает к нулю у облачной базы, с нижним пределом
+LCL_FLOOR_PA, защищающим от расходимости sqrt(-ln(ratio)).
 """
-function trapz(y::AbstractVector{<:Real}, x::AbstractVector{<:Real})::Float64
-    s = 0.0
-    for i in 1:length(y)-1
-        s += 0.5 * (y[i] + y[i+1]) * (x[i+1] - x[i])
-    end
-    return s
+function condensation_threshold_height_aware(z, cfg::SiConfig)
+    zz = max.(Float64.(z), 0.0)
+    z_top = max(cfg.z_top_m, 1.0)
+    ramp = clamp.(1.0 .- zz ./ z_top, 0.0, 1.0)
+    return max.(cfg.delta_lcl_pa .* ramp .^ 2, LCL_FLOOR_PA)
 end
 
 """
-One per-second snapshot of the solved physics (closed forms only) -- a
-faithful mirror of tor_lab.telemetry.physics_timeline_row.
+    si_condensation_funnel_height_aware(z, cfg)
+
+Visible condensation funnel R_funnel(z) with the height-aware threshold:
+same cyclostrophic deficit as the core solver, but the LCL threshold
+decreases with height, so the funnel is no longer cut off near the
+ground and reaches the cloud base: without the ramp the funnel died near
+~300 m and never reached the 1200 m cloud.
 
 ~RU~
-Один покадровый снимок решённой физики за секунду (только закрытые
-формы) -- точное зеркало tor_lab.telemetry.physics_timeline_row.
+Видимая конденсационная воронка R_funnel(z) с высотозависимым порогом:
+порог LCL спадает с высотой, поэтому воронка не обрывается у земли и
+достигает облачной базы (без спада она исчезала уже к ~300 м).
 """
-function physics_timeline_row(t::Float64, p::CorkscrewParams,
-                              cfg::SiConfig, cache::Dict{String,Any})
-    row = Dict{String,Any}()
-    row["t_s"] = isinteger(t) ? Int(round(t)) : round(t; digits=3)
-
-    # letter W: precession phase of the tilted axis about the vertical
-    omega_p = precession_omega(p)
-    row["precession_omega_rad_s"] = round(omega_p; digits=6)
-    row["precession_phase_rad"] = round(mod(omega_p * t, 2π); digits=6)
-
-    # letter H: helix phase and lateral axis offset at mid-height
-    z_mid = 0.5 * p.H
-    row["chirality_mid"] = round(chirality(z_mid, p); digits=6)
-    ax = screw_axis(z_mid, t, p)
-    row["axis_offset_mid_m"] = round(hypot(ax[1], ax[2]); digits=4)
-    row["helix_phase_mid_rad"] = round(mod(helix_phase(z_mid, t, p), 2π); digits=6)
-
-    # letter K: bending Kelvin wave at mid-height
-    eta = p.A_snake * straight_axis_offset(z_mid, p) *
-          sin(helix_wavenumber(p) * z_mid - flexural_wave_frequency(p) * t)
-    row["kelvin_eta_mid_m"] = round(eta; digits=4)
-    row["kelvin_omega_rad_s"] = round(flexural_wave_frequency(p); digits=6)
-
-    # letter T2: envelope radii at fixed height fractions (viscous growth)
-    for frac in TIMELINE_Z_FRACTIONS
-        zz = frac * p.H
-        r_env = envelope_straight(zz, p, t)
-        row[envelope_key(frac)] = round(r_env; digits=4)
+function si_condensation_funnel_height_aware(z, cfg::SiConfig)
+    z_arr = Float64.(z)
+    rc = si_r_c_profile(z_arr, cfg)
+    um = si_u_max_profile(z_arr, cfg)
+    p_axis = 0.5 * ℯ * cfg.rho_s .* (um .^ 2)
+    thr = condensation_threshold_height_aware(z_arr, cfg)
+    ratio = thr ./ max.(p_axis, 1e-12)
+    r_funnel = zeros(Float64, length(z_arr))
+    for i in eachindex(ratio)
+        if ratio[i] < 1.0
+            r_funnel[i] = rc[i] * sqrt(-log(clamp(ratio[i], 1e-12, 1.0)))
+        end
     end
-
-    # SI balanced branch: condensation funnel and core (interpolated in z)
-    for frac in TIMELINE_Z_FRACTIONS
-        z_val = frac * cfg.z_top_m
-        row[funnel_key(frac)] = round(cache["interp"](z_val); digits=4)
-    end
-    row["si_rc_ground_m"] = round(cache["r_core"][1]; digits=3)
-    row["si_rc_top_m"] = round(cache["r_core"][end]; digits=3)
-
-    # exact NS core diffusion: R_c^2(t) = R_c0^2 + 4 nu t
-    row["core_radius_diffusion_m"] =
-        round(core_radius(p.R2 * 0.5, p.nu, t); digits=4)
-
-    # axial pumping at mid-height (chiral conversion of azimuthal speed)
-    row["pumping_w_mid_ms"] = round(pumping_velocity(z_mid, p, t); digits=4)
-
-    # peak tangential wind and axis vorticity (steady balanced state)
-    row["u_theta_max_ms"] = round(cache["u_theta_max"]; digits=4)
-    row["zeta_axis_ground_1_s"] = round(cache["zeta_axis_ground"]; digits=4)
-    return row
+    return r_funnel
 end
 
-envelope_key(frac) = "envelope_r_$(lpad(Int(round(frac * 100)), 2, "0"))_m"
-funnel_key(frac) = "funnel_r_$(lpad(Int(round(frac * 100)), 2, "0"))_m"
+"Map a wind speed (m/s) onto the EF scale; below EF0 -> class -1.
+~RU~ Сопоставить скорость ветра (м/с) шкале EF; ниже EF0 -> класс -1."
+function ef_scale_class(u_max_ms::Real)
+    cls = -1
+    for (i, (lo, _label)) in enumerate(EF_BOUNDS)
+        if u_max_ms >= lo
+            cls = i - 1
+        end
+    end
+    return cls, (cls >= 0 ? EF_LABELS[cls+1] : "sub-EF0")
+end
 
 """
-Add the derived diagnostic columns to one per-second timeline row
-(mirror of tor_lab.diagnostics.extend_timeline_row).
+    extend_timeline_row(row, p, cfg)
+
+Add the derived diagnostic columns to one per-second timeline row.
+``p`` is the CorkscrewParams of the run, ``cfg`` the SiConfig (for rho_s
+and z_top_m). Everything is computed from columns the row already has.
 
 ~RU~
-Добавить производные диагностические колонки в одну строку шкалы
-(зеркало tor_lab.diagnostics.extend_timeline_row).
+Добавить производные диагностические колонки в одну строку шкалы.
+``p`` -- CorkscrewParams прогона, ``cfg`` -- SiConfig (для rho_s и
+z_top_m). Всё считается из колонок, которые в строке уже есть.
 """
-function extend_timeline_row(row::Dict{String,Any},
-                             p::CorkscrewParams, cfg::SiConfig)
+function extend_timeline_row(row::Dict{String,Any}, p::CorkscrewParams,
+                             cfg::SiConfig)
     rc = Float64(get(row, "core_radius_diffusion_m", 0.0))
     u = Float64(get(row, "u_theta_max_ms", 0.0))
     r_env = Float64(get(row, "envelope_r_50_m", 0.0))
     r_env = r_env == 0.0 ? 1.0 : r_env
-    r_fun = Float64(get(row, "funnel_r_05_m", 0.0))
+    r_fun = Float64(get(row, "funnel_r_05_m", 0.0))  # near-ground condensation funnel
     rho = cfg.rho_s
 
     gamma_core = (u > 0 && rc > 0) ? design_circulation(rc, u, rc) : 0.0
     row["circulation_gamma_m2_s"] = round(gamma_core; digits=4)
-    row["swirl_ratio"] = round(
-        gamma_core / max(2π * r_env * u, 1e-12); digits=5)
-    row["core_vorticity_1_s"] = rc > 0 ?
-        round(design_core_vorticity(u, rc); digits=5) : 0.0
+    # core-to-envelope swirl compactness: Gamma(rc)/(2 pi R_env u_max) = rc/R_env
+    row["swirl_ratio"] = round(gamma_core / max(2.0 * pi * r_env * u, 1e-12); digits=5)
+    row["core_vorticity_1_s"] = rc > 0 ? round(design_core_vorticity(u, rc); digits=5) : 0.0
 
-    zeta_c = Float64(row["core_vorticity_1_s"])
+    zeta_c = row["core_vorticity_1_s"]
     row["enstrophy_proxy_m2_s2"] = rc > 0 ?
-        round(zeta_c * zeta_c * π * rc * rc; digits=3) : 0.0
+        round(zeta_c * zeta_c * pi * rc * rc; digits=3) : 0.0
 
-    # KE proxy: rho/2 * INT u_theta^2 2 pi r dr over 0..3 r_c
+    # kinetic-energy proxy: rho/2 * INT u_theta^2 2 pi r dr over 0..3 r_c
     if rc > 0 && u > 0
-        n = 49
-        r_grid = collect(range(0.0, 3.0 * rc; length=n))
+        r_grid = linspace(0.0, 3.0 * rc, 49)
         u_grid = design_tangential_profile(r_grid, u, rc)
-        integrand = [u_grid[i]^2 * r_grid[i] for i in 1:n]
-        row["ke_proxy_j_per_m_height"] = round(π * rho * trapz(integrand, r_grid); digits=2)
+        integrand = u_grid .^ 2 .* r_grid
+        ke = pi * rho * trapz(integrand, r_grid)
+        row["ke_proxy_j_per_m_height"] = round(ke; digits=2)
     else
         row["ke_proxy_j_per_m_height"] = 0.0
     end
 
-    # Fix (mirror of tor_lab/diagnostics.py): the "minimum" deficit is the
-    # AXIS value (r = 0), not the value at r = rc. The old line reported
-    # -499.7 Pa instead of the true axial minimum -1358 Pa (the committed
-    # tornado_state anchor).
-    dp = rc > 0 ? design_pressure_deficit(0.0, rho, u, rc) : 0.0
-    row["delta_p_min_pa"] = round(dp; digits=3)
+    # Regression fix: the "minimum" deficit is the AXIS value (r = 0). The old
+    # code evaluated it at r = rc, reporting -499.7 Pa instead of the true
+    # axial minimum -1358 Pa (the committed tornado_state anchor).
+    dp = rc > 0 ? design_pressure_deficit([0.0], rho, u, rc) : [0.0]
+    row["delta_p_min_pa"] = round(Float64(dp[1]); digits=3)
 
     ef_num, ef_label = ef_scale_class(u)
     row["ef_class"] = ef_num
@@ -187,101 +152,104 @@ function extend_timeline_row(row::Dict{String,Any},
     return row
 end
 
-"""
-Sample the solved tornado once per simulated second, t = 0..seconds
-(mirror of tor_lab.telemetry.physics_timeline). The SI profiles are
-computed once on a 257-point z-grid and reused for every second;
-`progress(done, total)` is called each second.
+const EXTENDED_COLUMNS = [
+    "circulation_gamma_m2_s", "swirl_ratio", "core_vorticity_1_s",
+    "enstrophy_proxy_m2_s2", "ke_proxy_j_per_m_height", "delta_p_min_pa",
+    "ef_class", "funnel_aspect_ratio",
+]
 
-~RU~
-Просэмплировать решённый торнадо раз в модельную секунду t = 0..seconds
-(зеркало tor_lab.telemetry.physics_timeline). SI-профили считаются один
-раз на сетке из 257 точек по z и переиспользуются; `progress(done, total)`
-вызывается каждую секунду.
-"""
-function physics_timeline(p::CorkscrewParams, cfg::SiConfig;
-                          seconds::Int=120,
-                          progress::Union{Nothing,Function}=nothing)
-    z_arr = collect(range(0.0, cfg.z_top_m; length=257))
-    r_funnel = si_condensation_funnel_radius(z_arr, cfg)
-    r_core = si_r_c_profile(z_arr, cfg)
-    u_theta_max = si_u_max_profile(0.0, cfg)
-    zeta_axis_ground = si_zeta_axis_exact(0.0, cfg)
-    interp = z_val -> begin
-        idx = clamp(Int(round(z_val / cfg.z_top_m * 256)) + 1, 1, 257)
-        return r_funnel[idx]
-    end
-    cache = Dict{String,Any}("r_funnel" => r_funnel, "r_core" => r_core,
-                             "interp" => interp,
-                             "u_theta_max" => u_theta_max,
-                             "zeta_axis_ground" => zeta_axis_ground)
-    rows = Dict{String,Any}[]
-    for t in 0:seconds
-        row = physics_timeline_row(Float64(t), p, cfg, cache)
-        push!(rows, extend_timeline_row(row, p, cfg))
-        progress !== nothing && progress(t, seconds)
-    end
-    return rows
-end
+# ---------------------------------------------------------------------------
+# Data dictionary: every timeline column documented (ru + en + unit)
+# ---------------------------------------------------------------------------
 
-"""
-Write the timeline as CSV with the fixed column order.
+const TIMELINE_COLUMN_DOCS = [
+    Dict("column" => "t_s", "ru" => "модельное время", "en" => "model time (1 Hz)", "unit" => "s"),
+    Dict("column" => "precession_omega_rad_s", "ru" => "скорость прецессии наклонной оси (W)",
+         "en" => "precession rate of the tilted axis (W)", "unit" => "rad/s"),
+    Dict("column" => "precession_phase_rad", "ru" => "фаза прецессии Omega_p*t (mod 2pi)",
+         "en" => "precession phase Omega_p*t (mod 2pi)", "unit" => "rad"),
+    Dict("column" => "chirality_mid", "ru" => "хиральность винта на H/2",
+         "en" => "corkscrew chirality at H/2", "unit" => "-"),
+    Dict("column" => "axis_offset_mid_m", "ru" => "смещение оси A2 от вертикали на H/2",
+         "en" => "lateral axis offset A2 at H/2", "unit" => "m"),
+    Dict("column" => "helix_phase_mid_rad", "ru" => "фаза спирали psi(H/2,t) (mod 2pi)",
+         "en" => "helix phase psi(H/2,t) (mod 2pi)", "unit" => "rad"),
+    Dict("column" => "kelvin_eta_mid_m", "ru" => "Кельвиновская волна eta(H/2,t)",
+         "en" => "Kelvin bending wave eta(H/2,t)", "unit" => "m"),
+    Dict("column" => "kelvin_omega_rad_s", "ru" => "частота изгибной волны",
+         "en" => "flexural wave frequency", "unit" => "rad/s"),
+    Dict("column" => "envelope_r_05_m", "ru" => "радиус огибающей T2 на 5%H",
+         "en" => "T2 envelope radius at 5%H", "unit" => "m"),
+    Dict("column" => "envelope_r_25_m", "ru" => "радиус огибающей T2 на 25%H",
+         "en" => "T2 envelope radius at 25%H", "unit" => "m"),
+    Dict("column" => "envelope_r_50_m", "ru" => "радиус огибающей T2 на 50%H",
+         "en" => "T2 envelope radius at 50%H", "unit" => "m"),
+    Dict("column" => "envelope_r_75_m", "ru" => "радиус огибающей T2 на 75%H",
+         "en" => "T2 envelope radius at 75%H", "unit" => "m"),
+    Dict("column" => "envelope_r_95_m", "ru" => "радиус огибающей T2 на 95%H",
+         "en" => "T2 envelope radius at 95%H", "unit" => "m"),
+    Dict("column" => "funnel_r_05_m", "ru" => "радиус конденсационной воронки SI на 5%H (порог LCL зависит от высоты)",
+         "en" => "SI condensation funnel radius at 5%H (height-aware LCL threshold)", "unit" => "m"),
+    Dict("column" => "funnel_r_25_m", "ru" => "радиус воронки SI на 25%H (высотозависимый порог)",
+         "en" => "SI funnel radius at 25%H (height-aware threshold)", "unit" => "m"),
+    Dict("column" => "funnel_r_50_m", "ru" => "радиус воронки SI на 50%H (высотозависимый порог)",
+         "en" => "SI funnel radius at 50%H (height-aware threshold)", "unit" => "m"),
+    Dict("column" => "funnel_r_75_m", "ru" => "радиус воронки SI на 75%H (высотозависимый порог)",
+         "en" => "SI funnel radius at 75%H (height-aware threshold)", "unit" => "m"),
+    Dict("column" => "funnel_r_95_m", "ru" => "радиус воронки SI на 95%H (высотозависимый порог)",
+         "en" => "SI funnel radius at 95%H (height-aware threshold)", "unit" => "m"),
+    Dict("column" => "si_rc_ground_m", "ru" => "ядро r_c(0) SI-солвера у земли",
+         "en" => "SI core radius r_c(0) at the ground", "unit" => "m"),
+    Dict("column" => "si_rc_top_m", "ru" => "ядро r_c(z_top) SI-солвера",
+         "en" => "SI core radius r_c(z_top)", "unit" => "m"),
+    Dict("column" => "core_radius_diffusion_m",
+         "ru" => "ядро точной диффузии R_c^2=R_c0^2+4 nu t",
+         "en" => "exact NS core diffusion R_c^2=R_c0^2+4 nu t", "unit" => "m"),
+    Dict("column" => "pumping_w_mid_ms", "ru" => "осевая накачка винта w(H/2,t)",
+         "en" => "axial corkscrew pumping w(H/2,t)", "unit" => "m/s"),
+    Dict("column" => "u_theta_max_ms", "ru" => "пиковая тангенциальная скорость (SI)",
+         "en" => "peak tangential wind (SI)", "unit" => "m/s"),
+    Dict("column" => "zeta_axis_ground_1_s", "ru" => "вертикальная завихренность на оси у земли",
+         "en" => "axis vorticity at the ground", "unit" => "1/s"),
+    Dict("column" => "circulation_gamma_m2_s",
+         "ru" => "циркуляция Гамма(R_env) = 2 pi R u_theta(R) (Стокс)",
+         "en" => "circulation Gamma(R_env) = 2 pi R u_theta(R) (Stokes)", "unit" => "m^2/s"),
+    Dict("column" => "swirl_ratio",
+         "ru" => "отношение закрутки S = Gamma/(2 pi R_env u_max)",
+         "en" => "swirl ratio S = Gamma/(2 pi R_env u_max)", "unit" => "-"),
+    Dict("column" => "core_vorticity_1_s",
+         "ru" => "завихренность ядра zeta(0)=2 sqrt(e) u_max/r_c",
+         "en" => "core vorticity zeta(0)=2 sqrt(e) u_max/r_c", "unit" => "1/s"),
+    Dict("column" => "enstrophy_proxy_m2_s2",
+         "ru" => "прокси-энстрофия zeta_c^2 pi r_c^2",
+         "en" => "enstrophy proxy zeta_c^2 pi r_c^2", "unit" => "m^2/s^2"),
+    Dict("column" => "ke_proxy_j_per_m_height",
+         "ru" => "прокси кинетической энергии rho/2 INT u^2 2 pi r dr (0..3 r_c)",
+         "en" => "KE proxy rho/2 INT u^2 2 pi r dr (0..3 r_c)", "unit" => "J/m"),
+    Dict("column" => "delta_p_min_pa",
+         "ru" => "циклострофический дефицит давления на оси Delta p(0)",
+         "en" => "cyclostrophic pressure deficit on the axis Delta p(0)", "unit" => "Pa"),
+    Dict("column" => "ef_class",
+         "ru" => "класс EF по пиковому ветру (прокси 3-с порыва)",
+         "en" => "EF class from peak wind (3-s gust proxy)", "unit" => "-"),
+    Dict("column" => "funnel_aspect_ratio",
+         "ru" => "отношение высоты ствола к радиусу воронки на 50%H",
+         "en" => "trunk height over funnel radius at 50%H", "unit" => "-"),
+]
 
-~RU~
-Записать шкалу времени в CSV с фиксированным порядком колонок.
-"""
-function save_timeline_csv(rows::Vector{Dict{String,Any}}, path::AbstractString)
-    mkpath(dirname(abspath(path)))
-    open(path, "w") do fh
-        println(fh, join(TIMELINE_COLUMNS, ","))
-        for row in rows
-            vals = [string(get(row, c, "")) for c in TIMELINE_COLUMNS]
-            println(fh, join(vals, ","))
+"Save the column dictionary next to the raw data (data_dictionary.csv).
+~RU~ Сохранить словарь колонок рядом с сырыми данными (data_dictionary.csv)."
+function write_data_dictionary_csv(path::AbstractString)
+    mkpath(dirname(String(path)))
+    open(String(path), "w") do fh
+        println(fh, "column,ru,en,unit")
+        for row in TIMELINE_COLUMN_DOCS
+            println(fh, _csv_line(row["column"], row["ru"], row["en"], row["unit"]))
         end
     end
     return path
 end
 
-"""
-Write the timeline as a self-describing JSON (columns + meta + rows).
-
-~RU~
-Записать шкалу времени в самодокументируемый JSON (колонки + мета + строки).
-"""
-function save_timeline_json(rows::Vector{Dict{String,Any}},
-                            path::AbstractString; meta=Dict{String,Any}())
-    mkpath(dirname(abspath(path)))
-    payload = Dict{String,Any}(
-        "description" => "raw per-second state of the solved tornado " *
-                         "(closed forms of the master equation, 1 Hz)",
-        "columns" => TIMELINE_COLUMNS,
-        "n_rows" => length(rows),
-        "meta" => meta,
-        "rows" => rows)
-    write(path, jsonwrite(payload))
-    return path
-end
-
-"""
-A small themed table: every 10th second of the timeline.
-
-~RU~
-Небольшая тематическая таблица: каждая десятая секунда шкалы.
-"""
-function timeline_console_preview(rows::Vector{Dict{String,Any}})::Nothing
-    println("  t,s   R_env(50%),м  R_fun(50%),м  Rc.диф,м   w_mid,м/с  " *
-            "eta_K,м   Дp_min,Па   EF")
-    for row in rows
-        mod(Int(row["t_s"]), 10) == 0 || continue
-        @printf("  %4d   %10.2f   %11.2f   %7.3f   %8.3f  %7.3f  %9.1f  %5s\n",
-                row["t_s"], row["envelope_r_50_m"],
-                row["funnel_r_50_m"], row["core_radius_diffusion_m"],
-                row["pumping_w_mid_ms"], row["kelvin_eta_mid_m"],
-                row["delta_p_min_pa"], row["ef_label"])
-    end
-    println(tr("  rows total: $(length(rows)) (every second); columns: $(length(TIMELINE_COLUMNS))",
-               "  всего строк: $(length(rows)) (каждую секунду); колонок: $(length(TIMELINE_COLUMNS))"))
-    return nothing
-end
-
-end # module timeline
+_csv_field(s::AbstractString) = any(c -> c in (',', '"', '\n'), s) ?
+    "\"" * replace(String(s), "\"" => "\"\"") * "\"" : String(s)
+_csv_line(args...) = join(_csv_field.(args), ",")
