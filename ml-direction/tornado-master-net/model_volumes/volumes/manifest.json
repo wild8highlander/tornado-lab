@@ -1,0 +1,17 @@
+{
+ "archive": "tornado-master-net split-volume model",
+ "pattern": "model.volNNN byte slices, concatenated in order",
+ "n_volumes": 21,
+ "source": "merged_final (base + A1 + A2, bf16)",
+ "source_sha256": "b3c434bcf95d5f5da9b958dd8b01f5617876fd6f108c0d0db0fd937f9506d4c2",
+ "source_bytes": 1999811208,
+ "vol_mb": 95,
+ "assembler": "assemble.py",
+ "built_at": "2026-12-27T13:13:13",
+ "small_files": [
+  "config.json",
+  "generation_config.json",
+  "chat_template.jinja",
+  "merge_provenance.json"
+ ]
+}
