@@ -495,3 +495,538 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-of
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
 }
+
+/* ============================================================================
+   Tornado Lab · Flipbook v2 — Bilingual Toggle + flipbook.page Effects & Polish
+   ============================================================================ */
+
+/* Topbar actions & RU/EN switcher */
+.top-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.lang-toggle {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(15, 24, 42, 0.85);
+  border: 1px solid var(--line-strong);
+  color: var(--muted); font-size: 11.5px; letter-spacing: 0.06em;
+  cursor: pointer; transition: border-color .18s, background .18s, transform .12s;
+}
+.lang-toggle:hover { border-color: rgba(255, 180, 84, 0.55); background: rgba(255, 180, 84, 0.08); }
+.lang-toggle:active { transform: scale(0.96); }
+.lang-toggle b { font-weight: 700; transition: color .18s; }
+.lang-toggle b.on { color: var(--accent); }
+.lang-toggle .sep { opacity: 0.4; }
+
+/* Stage Flipbook HUD toolbar */
+.fb-hud-bar {
+  position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 18;
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(7, 11, 21, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(140, 170, 210, 0.22);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.fb-hud-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent; color: var(--soft);
+  font-size: 11.5px; font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+  transition: color .15s, background .15s, border-color .15s, transform .12s;
+}
+.fb-hud-btn.icon-only { padding: 5px 9px; font-weight: 700; }
+.fb-hud-btn:hover { color: var(--text); background: rgba(140, 170, 210, 0.14); }
+.fb-hud-btn.active {
+  color: var(--accent);
+  background: rgba(255, 180, 84, 0.14);
+  border-color: rgba(255, 180, 84, 0.45);
+}
+.fb-hud-btn:active { transform: scale(0.95); }
+
+/* Enhanced pulsing pins (pre-highlighted hotspots) */
+.pin { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s, border-color .2s; }
+.pin::after {
+  content: '';
+  position: absolute; inset: -5px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 180, 84, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  animation: fbPinPulse 2.8s ease-out infinite;
+}
+@keyframes fbPinPulse {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  70% { transform: scale(1.26); opacity: 0; }
+  100% { transform: scale(1.26); opacity: 0; }
+}
+.pin:hover { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 24px rgba(255, 180, 84, 0.35); }
+
+/* Focus mode: expand 3D stage to full width */
+body.fb-focus-mode #view-scene { grid-template-columns: 1fr !important; }
+body.fb-focus-mode .builder { display: none !important; }
+body.fb-focus-mode .stage { min-height: calc(100vh - 108px); }
+
+/* Portal Dive transition overlay */
+.fb-portal {
+  position: fixed; inset: 0; z-index: 120;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%),
+    rgba(255, 180, 84, 0.45) 0%,
+    rgba(95, 211, 243, 0.22) 22%,
+    rgba(7, 11, 21, 0.94) 68%);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity .22s ease, transform .32s cubic-bezier(.22,1,.36,1);
+}
+.fb-portal.active { opacity: 1; transform: scale(1.06); }
+.fb-portal.out { opacity: 0; transform: scale(1.18); transition: opacity .32s ease, transform .34s ease; }
+
+/* Card arrival 3D perspective transition */
+.page {
+  animation: fbCardArrive .38s cubic-bezier(.22,1,.36,1) both;
+  transform-origin: center top;
+}
+@keyframes fbCardArrive {
+  0% { opacity: 0; transform: perspective(1200px) translateY(14px) rotateX(2.4deg) scale(0.985); }
+  100% { opacity: 1; transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1); }
+}
+
+/* Lasso inspect overlay */
+.stage.lasso-mode { cursor: crosshair !important; }
+.fb-lasso-canvas {
+  position: absolute; inset: 0; z-index: 16;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+.fb-lasso-canvas.active { pointer-events: none; }
+.fb-lasso-hint {
+  position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
+  z-index: 19; padding: 6px 14px; border-radius: 999px;
+  background: rgba(255, 180, 84, 0.16);
+  border: 1px solid rgba(255, 180, 84, 0.55);
+  color: #ffe3b3; font-size: 12px; font-weight: 500;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Spotlight Inspect Card */
+.fb-inspect-card {
+  position: fixed; z-index: 95; width: 290px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(11, 18, 34, 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 180, 84, 0.45);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  animation: fbPopIn .22s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes fbPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fb-ic-kicker { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.fb-inspect-card h3 { font-size: 16px; margin: 0 0 6px; color: var(--text); }
+.fb-inspect-card p { font-size: 12.5px; line-height: 1.45; color: var(--soft); margin: 0 0 10px; }
+.fb-ic-metric {
+  font-family: var(--mono); font-size: 11.5px; color: var(--cyan);
+  background: rgba(95, 211, 243, 0.09); border: 1px solid rgba(95, 211, 243, 0.22);
+  border-radius: 8px; padding: 6px 9px; margin-bottom: 11px;
+}
+.fb-ic-dive { width: 100%; justify-content: center; }
+.fb-ic-close {
+  position: absolute; top: 8px; right: 10px;
+  width: 26px; height: 26px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent;
+  color: var(--muted); font-size: 17px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.fb-ic-close:hover { color: var(--text); border-color: var(--line-strong); background: rgba(140, 170, 210, 0.12); }
+
+/* Film-strip Time-Scrubber Drawer */
+.fb-trail-drawer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+  padding: 12px 18px 16px;
+  background: rgba(7, 11, 21, 0.92);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.52);
+  transform: translateY(105%);
+  transition: transform .28s cubic-bezier(.22,1,.36,1);
+}
+.fb-trail-drawer.open { transform: translateY(0); }
+.fb-trail-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.fb-trail-title { font-size: 13px; letter-spacing: 0.04em; color: var(--text); }
+.fb-trail-count {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+  background: rgba(255, 180, 84, 0.16); color: var(--accent);
+  font-family: var(--mono); font-size: 11px;
+}
+.fb-trail-sub { margin-left: 8px; color: var(--muted); font-size: 11.5px; }
+.fb-trail-actions { display: flex; align-items: center; gap: 10px; position: relative; padding-right: 34px; }
+.fb-trail-actions .fb-ic-close { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.fb-trail-scrub { width: 150px; accent-color: var(--accent); }
+.fb-trail-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+.fb-trail-empty { color: var(--muted); font-size: 12.5px; padding: 10px 4px; }
+.fb-trail-card {
+  position: relative; flex: 0 0 auto; min-width: 136px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  padding: 9px 11px; border-radius: 11px;
+  background: rgba(15, 24, 42, 0.85);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--tc, var(--cyan));
+  color: var(--soft); text-align: left;
+  cursor: pointer; transition: transform .15s, border-color .15s, background .15s;
+}
+.fb-trail-card:hover { transform: translateY(-2px); border-color: var(--tc, var(--cyan)); background: rgba(22, 34, 58, 0.92); }
+.fb-trail-card.active {
+  border-color: var(--accent);
+  background: rgba(255, 180, 84, 0.12);
+  color: var(--text);
+}
+.fb-tc-dot {
+  position: absolute; top: 9px; right: 9px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--tc, var(--cyan));
+}
+.fb-tc-idx { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.fb-tc-title { font-size: 12.5px; font-weight: 600; max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-tc-time { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+/* Citation / Source Anchor Chip */
+.fb-cite-wrap { position: relative; display: inline-flex; margin-left: auto; }
+.fb-cite-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(95, 211, 243, 0.08);
+  border: 1px solid rgba(95, 211, 243, 0.28);
+  color: var(--cyan); font-size: 11.5px; font-family: var(--mono);
+  cursor: pointer; transition: background .15s, border-color .15s;
+}
+.fb-cite-chip:hover { background: rgba(95, 211, 243, 0.16); border-color: rgba(95, 211, 243, 0.55); }
+.fb-cite-pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50;
+  min-width: 240px; max-width: 340px;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(11, 18, 34, 0.96);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  font-size: 12px; color: var(--soft); line-height: 1.45;
+}
+.fb-cite-pop b { display: block; color: var(--accent); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px; }
+
+/* Page header row with flipbook pager */
+.crumbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fb-pager {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-top: 26px; padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.fb-pager a {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: rgba(15, 24, 42, 0.72);
+  color: var(--soft); font-size: 13px; text-decoration: none;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.fb-pager a:hover { border-color: rgba(255, 180, 84, 0.5); color: var(--accent); background: rgba(255, 180, 84, 0.08); text-decoration: none; }
+
+/* Keyboard Shortcuts Modal */
+.fb-modal {
+  position: fixed; inset: 0; z-index: 110;
+  display: none; place-items: center; padding: 18px;
+  background: rgba(3, 6, 14, 0.68);
+  backdrop-filter: blur(8px);
+}
+.fb-modal.open { display: grid; }
+.fb-modal-card {
+  position: relative; width: 100%; max-width: 440px;
+  padding: 20px 22px; border-radius: 16px;
+  background: rgba(11, 18, 34, 0.96);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+}
+.fb-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.fb-modal-head h3 { font-size: 16px; color: var(--text); }
+.fb-key-list { display: flex; flex-direction: column; gap: 8px; }
+.fb-key-row { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--soft); }
+.fb-key-row kbd {
+  min-width: 58px; text-align: center;
+  padding: 3px 8px; border-radius: 7px;
+  background: rgba(255, 180, 84, 0.12);
+  border: 1px solid rgba(255, 180, 84, 0.38);
+  color: var(--accent); font-family: var(--mono); font-size: 11.5px; font-weight: 600;
+}
+
+/* Toast notification */
+.fb-toast {
+  position: fixed; left: 50%; bottom: 26px; z-index: 130;
+  transform: translate(-50%, 16px);
+  padding: 9px 16px; border-radius: 999px;
+  background: rgba(15, 24, 42, 0.95);
+  border: 1px solid var(--line-strong);
+  color: var(--text); font-size: 12.5px; font-weight: 500;
+  opacity: 0; pointer-events: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  transition: opacity .2s, transform .22s cubic-bezier(.22,1,.36,1);
+}
+.fb-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.fb-toast.ok { border-color: rgba(74, 222, 128, 0.5); color: #bdf7cf; }
+.fb-toast.err { border-color: rgba(255, 123, 123, 0.5); color: #ffd1d1; }
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+  .top-note { display: none; }
+  .fb-hud-bar { top: auto; bottom: 12px; left: 12px; right: 12px; transform: none; justify-content: center; flex-wrap: nowrap; overflow-x: auto; }
+  .fb-hud-btn span { display: none; }
+  .fb-hud-btn.icon-only span { display: inline; }
+  .fb-trail-sub { display: none; }
+}
+@media (max-width: 560px) {
+  .topbar { gap: 8px; padding: 0 10px; }
+  .brand-text small { display: none; }
+  .nav a { padding: 6px 8px; font-size: 12px; }
+  .fb-trail-scrub { width: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page, .pin::after, .fb-portal, .fb-inspect-card { animation: none !important; transition: none !important; }
+}
+
+/* ============================================================================
+   Tornado Lab · Flipbook v3 — Hover Spotlight, Auto-Tour, Command Palette, Sparkline
+   ============================================================================ */
+
+/* Hover Spotlight Preview Card on 3D pins */
+.fb-pin-hover {
+  position: fixed; z-index: 90; width: 264px;
+  padding: 11px 13px; border-radius: 13px;
+  background: rgba(9, 15, 29, 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--hc, rgba(95, 211, 243, 0.45));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  pointer-events: none;
+  opacity: 0; transform: translateY(6px) scale(0.96);
+  transition: opacity .16s ease, transform .18s cubic-bezier(.22,1,.36,1);
+}
+.fb-pin-hover.show { opacity: 1; transform: translateY(0) scale(1); }
+.fb-ph-head { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--text); margin-bottom: 5px; }
+.fb-ph-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hc, var(--cyan)); box-shadow: 0 0 8px var(--hc, var(--cyan)); }
+.fb-ph-formula { font-family: var(--mono); font-size: 11px; color: var(--hc, var(--cyan)); background: rgba(255,255,255,0.04); border-radius: 6px; padding: 4px 7px; margin-bottom: 6px; }
+.fb-pin-hover p { margin: 0 0 6px; font-size: 11.5px; line-height: 1.4; color: var(--soft); }
+.fb-ph-metric { font-family: var(--mono); font-size: 10.5px; color: var(--accent); margin-bottom: 4px; }
+.fb-ph-hint { font-size: 10px; color: var(--muted); }
+
+/* Active pin highlight during Auto-Tour */
+.pin.tour-focus {
+  transform: translate(-50%, -50%) scale(1.16) !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(255, 180, 84, 0.35), 0 0 28px rgba(255, 180, 84, 0.55) !important;
+  z-index: 22 !important;
+}
+
+/* Guided Auto-Tour Banner */
+.fb-tour-banner {
+  position: fixed; left: 50%; bottom: 20px; z-index: 88;
+  width: min(760px, calc(100vw - 24px));
+  transform: translate(-50%, 130%);
+  border-radius: 16px;
+  background: rgba(9, 15, 29, 0.94);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--tc, rgba(255, 180, 84, 0.5));
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.22,1,.36,1);
+}
+.fb-tour-banner.open { transform: translate(-50%, 0); }
+.fb-tb-progress { height: 3px; width: 100%; background: rgba(255, 255, 255, 0.08); }
+.fb-tb-progress i { display: block; height: 100%; width: 0%; background: var(--tc, var(--accent)); transition: width .06s linear; }
+.fb-tb-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 44px 14px 16px; position: relative; flex-wrap: wrap; }
+.fb-tb-meta { flex: 1; min-width: 240px; }
+.fb-tb-kicker { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--tc, var(--accent)); font-weight: 700; margin-bottom: 3px; }
+.fb-tb-formula { font-family: var(--mono); font-size: 12px; color: var(--text); margin-bottom: 4px; }
+.fb-tb-desc { font-size: 12.5px; color: var(--soft); line-height: 1.4; }
+.fb-tb-metric { font-family: var(--mono); font-size: 11px; color: var(--cyan); margin-top: 4px; }
+.fb-tb-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fb-tb-actions .fb-ic-close { position: absolute; right: 10px; top: 10px; }
+
+/* Command Palette (Ctrl+K) */
+.fb-cmd-card { max-width: 560px; padding: 0; overflow: hidden; }
+.fb-cmd-input-wrap {
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.fb-cmd-input-wrap input {
+  flex: 1; background: transparent; border: 0; outline: 0;
+  color: var(--text); font-size: 14.5px; font-family: inherit;
+}
+.fb-cmd-input-wrap kbd {
+  padding: 2px 7px; border-radius: 6px;
+  background: rgba(140, 170, 210, 0.14); color: var(--muted);
+  font-family: var(--mono); font-size: 11px;
+}
+.fb-cmd-list { max-height: 360px; overflow-y: auto; padding: 8px; }
+.fb-cmd-group { padding: 8px 10px 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+.fb-cmd-item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 9px; border: 0;
+  background: transparent; color: var(--soft); text-align: left; cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.fb-cmd-item:hover, .fb-cmd-item.sel { background: rgba(255, 180, 84, 0.14); color: var(--text); }
+.fb-cmd-title { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-cmd-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); flex-shrink: 0; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-cmd-empty { padding: 24px 12px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* Dual-curve live telemetry sparkline */
+.fb-spark-section { padding-bottom: 10px; }
+.fb-spark-canvas {
+  display: block; width: 100%; height: 92px;
+  border-radius: 10px;
+  background: rgba(7, 11, 21, 0.55);
+  border: 1px solid rgba(140, 170, 210, 0.16);
+  margin-top: 8px;
+}
+
+/* Give stage formula bar breathing room from subtitle */
+@media (min-width: 901px) {
+  .stage-top { max-width: 340px; }
+  .stage-sub { max-width: 340px; line-height: 1.35; }
+}
+
+/* ============================================================================
+   Visual Shell (purely decorative, NO calculations)
+   Palette & atmosphere sampled from the supercell reference photograph:
+   - Storm-teal cloud shelf (#1b333a, #376670, #6baab4)
+   - Warm sunlit rain-curtain glow (#f5dfad, #d6bc87)
+   - Deep prairie slate horizon (#0e1618)
+   ============================================================================ */
+
+:root {
+  --vs-opacity: 0.42;
+}
+
+.vs-backdrop {
+  position: absolute; inset: 0; z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+body.vs-shell-on .vs-backdrop {
+  opacity: 1;
+}
+
+.vs-photo {
+  position: absolute; inset: -4%;
+  width: 108%; height: 108%;
+  object-fit: cover;
+  object-position: center 46%;
+  opacity: var(--vs-opacity);
+  filter: contrast(1.06) saturate(0.95) brightness(0.76);
+  transform: scale(1.02);
+  animation: vsDrift 28s ease-in-out infinite alternate;
+}
+@keyframes vsDrift {
+  0% { transform: scale(1.02) translate3d(-0.8%, 0.4%, 0); }
+  100% { transform: scale(1.06) translate3d(0.8%, -0.6%, 0); }
+}
+
+/* Color-grading wash: storm-teal upper shelf + warm sunlit rain curtain below */
+.vs-wash {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(68% 42% at 50% 18%, rgba(82, 152, 162, 0.20), transparent 68%),
+    radial-gradient(54% 38% at 56% 78%, rgba(242, 214, 154, 0.16), transparent 66%),
+    linear-gradient(180deg, rgba(12, 24, 29, 0.56) 0%, rgba(16, 30, 34, 0.26) 48%, rgba(12, 16, 15, 0.72) 100%);
+}
+.vs-mist {
+  position: absolute; inset: 0;
+  box-shadow: inset 0 0 110px rgba(6, 12, 15, 0.85);
+}
+
+/* Keep the 3D scene crisp & luminous over the atmospheric backdrop */
+body.vs-shell-on #scene {
+  position: relative; z-index: 2;
+  mix-blend-mode: lighten;
+}
+body.vs-shell-on .stage-frame,
+body.vs-shell-on .stage-rec,
+body.vs-shell-on .pins,
+body.vs-shell-on .stage-top,
+body.vs-shell-on .stage-formula,
+body.vs-shell-on .stage-meta,
+body.vs-shell-on .fb-hud-bar {
+  z-index: 12;
+}
+body.vs-shell-on .fb-hud-bar { z-index: 18; }
+body.vs-shell-on .pins { z-index: 14; }
+
+/* Stage atmosphere & global storm-teal / sunlit-champagne accent harmony */
+body.vs-shell-on {
+  background:
+    radial-gradient(1100px 640px at 36% 8%, rgba(84, 154, 164, 0.14), transparent 62%),
+    radial-gradient(880px 560px at 66% 92%, rgba(235, 206, 146, 0.08), transparent 58%),
+    #091114;
+}
+body.vs-shell-on .topbar {
+  background: rgba(9, 17, 20, 0.84);
+  border-bottom-color: rgba(116, 174, 182, 0.22);
+}
+body.vs-shell-on .stage {
+  background: #0c171a;
+  border-color: rgba(116, 174, 182, 0.28);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(242, 214, 154, 0.06);
+}
+body.vs-shell-on .builder {
+  background: linear-gradient(180deg, rgba(13, 24, 28, 0.88), rgba(10, 17, 19, 0.92));
+  border-color: rgba(116, 174, 182, 0.22);
+}
+body.vs-shell-on .b-formula {
+  background: rgba(8, 16, 19, 0.72);
+  border-color: rgba(116, 174, 182, 0.22);
+}
+
+/* Explicit decorative badge on stage */
+.vs-badge {
+  position: absolute; top: 78px; left: 16px; transform: none;
+  z-index: 17;
+  padding: 4px 11px; border-radius: 999px;
+  background: rgba(11, 21, 24, 0.76);
+  border: 1px solid rgba(242, 214, 154, 0.36);
+  color: #f0dba8;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.1em;
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+/* Builder visual-shell card accent */
+.vs-section {
+  border: 1px solid rgba(242, 214, 154, 0.20);
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: rgba(242, 214, 154, 0.04);
+  margin: 4px 0 10px;
+}
+.vs-section .b-title small {
+  color: #e6cb91;
+}
+.vs-opacity-wrap { margin-top: 8px; margin-bottom: 0; }
+
+@media (max-width: 900px) {
+  .vs-badge { font-size: 8.5px; padding: 3px 8px; top: auto; bottom: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-photo { animation: none !important; }
+}

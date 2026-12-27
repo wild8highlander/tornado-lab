@@ -4,6 +4,10 @@
 
   const P = window.FBPhysics;
   const C = window.FBC;
+  const L = window.FBLang;
+  const FX = window.FBFx;
+  function tr(k, fb) { return L ? L.t(k, fb) : (fb || k); }
+  function isEn() { return !!(L && L.get() === 'en'); }
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
@@ -143,16 +147,17 @@
   function buildBuilder() {
     const b = $('#builder');
     b.innerHTML = '';
-    b.appendChild(el('div', 'b-head', '<h2>Конструктор сцены</h2><span>M(q; k)</span>'));
+    b.appendChild(el('div', 'b-head', '<h2>' + tr('builder.title', 'Конструктор сцены') + '</h2><span>M(q; k)</span>'));
 
     // operator
     const secF = el('div', 'b-section');
-    secF.appendChild(el('div', 'b-title', 'Оператор <small>жмите на слагаемые</small>'));
+    secF.appendChild(el('div', 'b-title', tr('builder.operator') + ' <small>' + tr('builder.operatorSub') + '</small>'));
     const fbox = el('div', 'b-formula'); fbox.id = 'builderFormula'; secF.appendChild(fbox);
     const chips = el('div', 'term-chips'); chips.style.marginTop = '8px';
     TERM_META.forEach(function (t) {
-      const c = el('button', 'chip', '<span class="dot"></span>' + t.label);
-      c.type = 'button'; c.dataset.term = t.id; c.title = t.name;
+      const tm = tr('terms.' + t.id, t);
+      const c = el('button', 'chip', '<span class="dot"></span>' + (tm.label || t.label));
+      c.type = 'button'; c.dataset.term = t.id; c.title = (tm.name || t.name);
       c.addEventListener('click', function () { state.terms[t.id] = !state.terms[t.id]; syncBuilder(); });
       chips.appendChild(c);
     });
@@ -161,7 +166,7 @@
 
     // objects
     const secL = el('div', 'b-section');
-    secL.appendChild(el('div', 'b-title', 'Объекты <small>пять частей одной системы</small>'));
+    secL.appendChild(el('div', 'b-title', tr('builder.objects') + ' <small>' + tr('builder.objectsSub') + '</small>'));
     const list = el('div', 'layer-list');
     LAYER_META.forEach(function (L) {
       const row = el('div', 'layer-row');
@@ -169,11 +174,12 @@
       input.type = 'checkbox'; input.id = 'layer-' + L.id; input.dataset.layer = L.id;
       input.addEventListener('change', function () { state.layers[L.id] = input.checked; syncBuilder(); });
       const sw = el('label', 'switch'); sw.setAttribute('for', input.id);
-      const nameEl = el('label', 'layer-name', L.name + '<small>' + L.sub + '</small>');
+      const lm = tr('layers.' + L.id, L);
+      const nameEl = el('label', 'layer-name', (lm.name || L.name) + '<small>' + (lm.sub || L.sub) + '</small>');
       nameEl.setAttribute('for', input.id); nameEl.style.cursor = 'pointer';
       row.appendChild(input); row.appendChild(sw); row.appendChild(nameEl);
       if (L.page) {
-        const goEl = el('a', 'layer-go', 'страница →');
+        const goEl = el('a', 'layer-go', tr('builder.pageLink', 'страница →'));
         goEl.href = '#/page/' + L.page;
         row.appendChild(goEl);
       }
@@ -184,10 +190,11 @@
 
     // parameters
     const secP = el('div', 'b-section');
-    secP.appendChild(el('div', 'b-title', 'Параметры <small>вектор k</small>'));
+    secP.appendChild(el('div', 'b-title', tr('builder.params') + ' <small>' + tr('builder.paramsSub') + '</small>'));
     PARAM_SPECS.forEach(function (spec) {
       const wrapEl = el('div', 'param');
-      wrapEl.appendChild(el('div', 'param-head', '<label for="p-' + spec.key + '">' + spec.label + '</label><output id="o-' + spec.key + '"></output>'));
+      const pm = tr('params.' + spec.key, { label: spec.label });
+      wrapEl.appendChild(el('div', 'param-head', '<label for="p-' + spec.key + '">' + (pm.label || spec.label) + '</label><output id="o-' + spec.key + '"></output>'));
       const inp = document.createElement('input');
       inp.type = 'range'; inp.id = 'p-' + spec.key;
       inp.min = spec.min; inp.max = spec.max; inp.step = spec.step;
@@ -196,9 +203,9 @@
       secP.appendChild(wrapEl);
     });
     const sig = el('div', 'param');
-    sig.appendChild(el('div', 'param-head', '<label>σ — рука винта</label><output id="o-sigma"></output>'));
+    sig.appendChild(el('div', 'param-head', '<label>' + tr('builder.sigmaLabel') + '</label><output id="o-sigma"></output>'));
     const seg = el('div', 'seg');
-    [{ v: '1', l: '+1 · правый' }, { v: '-1', l: '−1 · левый' }].forEach(function (o) {
+    [{ v: '1', l: tr('builder.sigmaPos') }, { v: '-1', l: tr('builder.sigmaNeg') }].forEach(function (o) {
       const bt = el('button', '', o.l);
       bt.type = 'button'; bt.dataset.sigma = o.v;
       bt.addEventListener('click', function () { state.params.handedness = parseInt(o.v, 10); syncBuilder(); });
@@ -208,7 +215,7 @@
     secP.appendChild(sig);
 
     const time = el('div', 'param');
-    time.appendChild(el('div', 'param-head', '<label for="p-t">Время t — ядра и фаза</label><output id="o-t"></output>'));
+    time.appendChild(el('div', 'param-head', '<label for="p-t">' + tr('builder.timeLabel') + '</label><output id="o-t"></output>'));
     const tinp = document.createElement('input');
     tinp.type = 'range'; tinp.id = 'p-t'; tinp.min = 0; tinp.max = 60; tinp.step = 0.1;
     tinp.addEventListener('input', function () { state.t = parseFloat(tinp.value); state.playing = false; syncBuilder(); });
@@ -223,10 +230,10 @@
 
     // presets
     const secR = el('div', 'b-section');
-    secR.appendChild(el('div', 'b-title', 'Пресеты сцены'));
+    secR.appendChild(el('div', 'b-title', tr('builder.presets')));
     const pr = el('div', 'presets');
     PRESETS.forEach(function (p) {
-      const bt = el('button', 'btn', p.label);
+      const bt = el('button', 'btn', tr('presets.' + p.id, p.label));
       bt.type = 'button';
       bt.addEventListener('click', function () { p.apply(); syncBuilder(); });
       pr.appendChild(bt);
@@ -236,13 +243,13 @@
 
     // readouts
     const secO = el('div', 'b-section');
-    secO.appendChild(el('div', 'b-title', 'Живые величины <small>замкнутые формы</small>'));
+    secO.appendChild(el('div', 'b-title', tr('builder.readouts') + ' <small>' + tr('builder.readoutsSub') + '</small>'));
     const ro = el('div', 'readouts'); ro.id = 'readouts';
     secO.appendChild(ro);
     b.appendChild(secO);
 
-    b.appendChild(el('div', 'b-note', 'Числа пересчитываются формулами <code>lab/master_equation.py</code> в браузере. При базовых значениях они совпадают с протоколом: k_h = 0.0094521 рад/м, Ω_p = 0.262606 рад/с, T_wobble = 23.926 с, L_helix = 1788.13 м, w_cs,max = 33.726 м/с. Сцена — схема, не прогноз.'));
-    const reset = el('button', 'btn ghost', 'Сбросить сцену');
+    b.appendChild(el('div', 'b-note', tr('builder.note')));
+    const reset = el('button', 'btn ghost', tr('builder.reset'));
     reset.type = 'button'; reset.style.marginTop = '10px';
     reset.addEventListener('click', function () { PRESETS[0].apply(); syncBuilder(); });
     b.appendChild(reset);
@@ -264,22 +271,22 @@
     const vp = P.lambOseenPeak(p.gamma1, p.R1);
     const envH = P.envelope(p.H, pe, state.t);
     return [
-      { v: fmt(kh, 4), l: 'k_h — волновое число спирали, рад/м', cls: 'accent' },
-      { v: fmt(kh * p.H, 4), l: 'k_h·H = 2 / tan α' },
-      { v: fmt(om, 4), l: 'Ω_p — прецессия, рад/с', cls: 'cyan' },
-      { v: fmt(tw, 4), l: 'T_wobble = 2π / Ω_p, с' },
-      { v: fmt(wm.w, 4), l: 'w_cs,max при t = 0, м/с · z/H = ' + wm.zOverH.toFixed(3) },
-      { v: '0.5', l: 'χ_max при β* = 45° (z = H/2)' },
-      { v: fmt(P.meanChirality(), 4), l: '⟨χ⟩ = ln 5 / 4' },
-      { v: '1', l: 'cot β на z = H/2' },
-      { v: fmt(rc1, 4), l: 'R_c1(t) — ствол, м' },
-      { v: fmt(rc2m, 4), l: 'R_c2(H/2, t) — боковое ядро, м' },
-      { v: fmt(envH, 4), l: 'R_env(H, t) — конверт, м' },
-      { v: fmt(lh, 5) + ' / ' + fmt(ls, 5), l: 'L_helix / L прямой оси, м' },
-      { v: fmt(nres, 4), l: 'n_res = 2 / (π tan α)' },
-      { v: fmt(P.BURGERS_ROTT_RPEAK_OVER_RC, 4), l: 'r_peak / R_c (Бюргерс–Ротт)' },
-      { v: fmt(vp.vPeak, 5) + ' м/с', l: 'V_peak1 при r = ' + fmt(vp.rPeak, 4) + ' м' },
-      { v: fmt(P.gamma2(p), 5), l: 'Γ₂ = Γ₁ / φ, м²/с' },
+      { v: fmt(kh, 4), l: tr('readoutLabels.kh'), cls: 'accent' },
+      { v: fmt(kh * p.H, 4), l: tr('readoutLabels.khH') },
+      { v: fmt(om, 4), l: tr('readoutLabels.om'), cls: 'cyan' },
+      { v: fmt(tw, 4), l: tr('readoutLabels.tw') },
+      { v: fmt(wm.w, 4), l: tr('readoutLabels.wm') + wm.zOverH.toFixed(3) },
+      { v: '0.5', l: tr('readoutLabels.chimax') },
+      { v: fmt(P.meanChirality(), 4), l: tr('readoutLabels.chimean') },
+      { v: '1', l: tr('readoutLabels.cotb') },
+      { v: fmt(rc1, 4), l: tr('readoutLabels.rc1') },
+      { v: fmt(rc2m, 4), l: tr('readoutLabels.rc2') },
+      { v: fmt(envH, 4), l: tr('readoutLabels.envH') },
+      { v: fmt(lh, 5) + ' / ' + fmt(ls, 5), l: tr('readoutLabels.lhl') },
+      { v: fmt(nres, 4), l: tr('readoutLabels.nres') },
+      { v: fmt(P.BURGERS_ROTT_RPEAK_OVER_RC, 4), l: tr('readoutLabels.rpeak') },
+      { v: fmt(vp.vPeak, 5) + ' ' + tr('units.ms'), l: tr('readoutLabels.vpeak') + fmt(vp.rPeak, 4) + ' ' + tr('units.m') },
+      { v: fmt(P.gamma2(p), 5), l: tr('readoutLabels.gamma2') },
     ];
   }
 
@@ -362,9 +369,13 @@
       this.wrap = $('#stage'); this.pinsBox = $('#pins'); this.metaEl = $('#stageMeta');
       const self = this;
       Object.keys(C.pinLabels).forEach(function (id) {
-        const b = el('button', 'pin pin-' + id, '<span class="pin-dot"></span><span class="pin-label">' + C.pinLabels[id] + '</span>');
-        b.type = 'button'; b.dataset.page = id; b.title = 'Открыть страницу: ' + C.pinLabels[id];
-        b.addEventListener('click', function (ev) { ev.stopPropagation(); go('#/page/' + id); });
+        const b = el('button', 'pin pin-' + id, '<span class="pin-dot"></span><span class="pin-label">' + (tr('pinLabels.' + id, C.pinLabels[id])) + '</span>');
+        b.type = 'button'; b.dataset.page = id; b.title = 'Открыть страницу: ' + (tr('pinLabels.' + id, C.pinLabels[id]));
+        b.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (FX && FX.portalDive) FX.portalDive(ev.clientX, ev.clientY, function () { go('#/page/' + id); });
+          else go('#/page/' + id);
+        });
         self.pinsBox.appendChild(b);
         self.pinEls[id] = b;
       });
@@ -1728,10 +1739,15 @@
     if (studioInstance) { studioInstance.destroy(); studioInstance = null; }
     if (revealObserver) { revealObserver.disconnect(); revealObserver = null; }
     host.innerHTML = '';
-    const crumbs = el('nav', 'crumbs', '<a href="#/scene">Лента</a><span class="sep">›</span><a href="#/faq">FAQ</a><span class="sep">›</span><span>' + page.title + '</span>');
+    const metaEn = (isEn() && L.PAGE_META_EN && L.PAGE_META_EN[id]) ? L.PAGE_META_EN[id] : null;
+    const pTitle = metaEn ? metaEn.title : page.title;
+    const pKicker = metaEn ? metaEn.kicker : page.kicker;
+    const pLead = metaEn ? metaEn.lead : page.lead;
+    const crumbs = el('nav', 'crumbs', '<a href="#/scene">' + tr('page.crumbHome') + '</a><span class="sep">›</span><a href="#/faq">' + tr('page.crumbFaq') + '</a><span class="sep">›</span><span>' + escHtml(pTitle) + '</span>');
+    if (FX && FX.createSourceChip) crumbs.appendChild(FX.createSourceChip(page.source || 'lab/master_equation.py'));
     host.appendChild(crumbs);
     const article = el('article', 'page');
-    article.appendChild(el('header', 'page-head', '<div class="kicker">' + page.kicker + '</div><h1>' + page.title + '</h1><p class="lead">' + page.lead + '</p>'));
+    article.appendChild(el('header', 'page-head', '<div class="kicker">' + escHtml(pKicker) + '</div><h1>' + escHtml(pTitle) + '</h1><p class="lead">' + escHtml(pLead) + '</p>'));
     if (page.special) {
       article.appendChild(renderSpecial(page.special, page));
     } else {
@@ -1759,7 +1775,28 @@
       article.appendChild(renderPageFaq(page.faq));
       const links = renderLinks(page.links);
       if (links) article.appendChild(links);
-      if (page.source) article.appendChild(el('footer', 'page-src', 'Источник: ' + page.source));
+      if (page.source) article.appendChild(el('footer', 'page-src', tr('page.sourceLabel') + page.source));
+      if (L && L.FLIPBOOK_ORDER) {
+        const idx = L.FLIPBOOK_ORDER.indexOf(id);
+        if (idx !== -1) {
+          const pager = el('nav', 'fb-pager');
+          const prevId = idx > 0 ? L.FLIPBOOK_ORDER[idx - 1] : null;
+          const nextId = idx < L.FLIPBOOK_ORDER.length - 1 ? L.FLIPBOOK_ORDER[idx + 1] : null;
+          const prevA = el('a', '', prevId ? tr('hud.prevCard') : tr('hud.backToScene'));
+          prevA.href = prevId ? ('#/page/' + prevId) : '#/scene';
+          pager.appendChild(prevA);
+          if (nextId) {
+            const nextA = el('a', '', tr('hud.nextCard'));
+            nextA.href = '#/page/' + nextId;
+            pager.appendChild(nextA);
+          } else {
+            const endA = el('a', '', tr('hud.backToScene') + ' ↺');
+            endA.href = '#/scene';
+            pager.appendChild(endA);
+          }
+          article.appendChild(pager);
+        }
+      }
     }
     host.appendChild(article);
     wireReveal(article);
@@ -1772,25 +1809,22 @@
     host.innerHTML = '';
     const groups = [];
     C.faq.forEach(function (f) { if (groups.indexOf(f.group) === -1) groups.push(f.group); });
+    const tilesHtml = (L.ui().faq.tiles || []).map(function (t) {
+      return '<div class="tile' + (t[2] ? ' ok' : '') + '"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>';
+    }).join('');
     const hero = el('div', 'faq-hero');
-    hero.innerHTML = '<div class="kicker">FAQ · визуальный путеводитель</div>' +
-      '<h1>Как работает мастер-уравнение</h1>' +
-      '<p class="lead">Короткие ответы о торнадо-мастер-уравнении: поле, оси, ядра, фаза, конверт, буквы T2 · W · K · H, проверки и код. У многих ответов есть переход на страницу с живым графиком.</p>' +
-      '<div class="tiles">' +
-      '<div class="tile"><b>20</b><span>букв алфавита</span></div>' +
-      '<div class="tile"><b>5</b><span>объектов одной системы</span></div>' +
-      '<div class="tile ok"><b>17 <em>/ 17</em></b><span>тождеств шнека</span></div>' +
-      '<div class="tile ok"><b>12 <em>/ 12</em></b><span>проверок сборки</span></div>' +
-      '<div class="tile ok"><b>33 + 34</b><span>теста Python + браузерный двойник</span></div>' +
-      '</div>';
+    hero.innerHTML = '<div class="kicker">' + tr('faq.kicker') + '</div>' +
+      '<h1>' + tr('faq.title') + '</h1>' +
+      '<p class="lead">' + tr('faq.lead') + '</p>' +
+      '<div class="tiles">' + tilesHtml + '</div>';
     host.appendChild(hero);
     const tools = el('div', 'faq-tools');
     const search = el('label', 'search');
     search.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
     const inp = document.createElement('input');
     inp.type = 'search';
-    inp.placeholder = 'Поиск по вопросам: хирость, прецессия, φ, тесты…';
-    inp.setAttribute('aria-label', 'Поиск по FAQ');
+    inp.placeholder = tr('faq.searchPlaceholder');
+    inp.setAttribute('aria-label', tr('faq.searchAria'));
     search.appendChild(inp);
     tools.appendChild(search);
     host.appendChild(tools);
@@ -1804,19 +1838,27 @@
       groups.forEach(function (g) {
         const items = C.faq.filter(function (f) {
           if (f.group !== g) return false;
+          const idx = C.faq.indexOf(f);
+          const enItem = (isEn() && L.FAQ_EN && L.FAQ_EN[idx]) ? L.FAQ_EN[idx] : null;
+          const fq = enItem ? enItem.q : f.q;
+          const fa = enItem ? enItem.a : f.a;
+          const fg = (isEn() && L.FAQ_GROUP_EN && L.FAQ_GROUP_EN[g]) ? L.FAQ_GROUP_EN[g] : g;
           if (!q) return true;
-          return (f.q + ' ' + f.a + ' ' + f.group).toLowerCase().indexOf(q) !== -1;
+          return (fq + ' ' + fa + ' ' + fg).toLowerCase().indexOf(q) !== -1;
         });
         if (!items.length) return;
         const sec = el('section', 'faq-group');
-        sec.appendChild(el('h2', '', g));
+        const gLabel = (isEn() && L.FAQ_GROUP_EN && L.FAQ_GROUP_EN[g]) ? L.FAQ_GROUP_EN[g] : g;
+        sec.appendChild(el('h2', '', gLabel));
         items.forEach(function (f) {
           shown++;
+          const idx = C.faq.indexOf(f);
+          const enItem = (isEn() && L.FAQ_EN && L.FAQ_EN[idx]) ? L.FAQ_EN[idx] : null;
           const d = el('details', 'faq-item');
-          d.appendChild(el('summary', '', f.q));
-          const a = el('div', 'faq-a', '<p>' + f.a + '</p>');
+          d.appendChild(el('summary', '', enItem ? enItem.q : f.q));
+          const a = el('div', 'faq-a', '<p>' + (enItem ? enItem.a : f.a) + '</p>');
           if (f.page) {
-            const goEl = el('a', 'go', 'Открыть визуальную страницу →');
+            const goEl = el('a', 'go', tr('faq.openPage'));
             goEl.href = '#/page/' + f.page;
             a.appendChild(goEl);
           }
@@ -1825,7 +1867,7 @@
         });
         listHost.appendChild(sec);
       });
-      if (!shown) listHost.appendChild(el('div', 'faq-empty', 'Ничего не найдено. Попробуйте «шнек», «хирость», «ядра», «проверка» или «запуск».'));
+      if (!shown) listHost.appendChild(el('div', 'faq-empty', tr('faq.empty')));
     };
     inp.addEventListener('input', build);
     build();
@@ -1839,11 +1881,58 @@
     else location.hash = hash;
   }
 
+  function applyStaticI18n() {
+    const ui = L ? L.ui() : null;
+    if (!ui) return;
+    const setTxt = function (id, txt) { const n = document.getElementById(id); if (n) n.textContent = txt; };
+    const setHtml = function (id, html) { const n = document.getElementById(id); if (n) n.innerHTML = html; };
+    setTxt('brandSub', ui.brandSub);
+    setTxt('introSub', ui.introSub);
+    setTxt('topNote', ui.topNote);
+    setTxt('stageTitle', ui.stageTitle);
+    setTxt('stageSub', ui.stageSub);
+    setTxt('liveBadge', ui.liveBadge);
+    setHtml('stageCaption', ui.stageCaption);
+    $$('#nav a').forEach(function (a) {
+      const k = a.dataset.route;
+      if (ui.nav && ui.nav[k]) a.textContent = ui.nav[k];
+    });
+    Object.keys(scene.pinEls || {}).forEach(function (id) {
+      const lbl = tr('pinLabels.' + id, C.pinLabels[id]);
+      const sp = scene.pinEls[id].querySelector('.pin-label');
+      if (sp) sp.textContent = lbl;
+      scene.pinEls[id].title = (isEn() ? 'Open module: ' : 'Открыть страницу: ') + lbl;
+    });
+    if (FX && FX.updateHudButtons) FX.updateHudButtons();
+  }
+
+  function makeSnapshot() {
+    return {
+      params: Object.assign({}, state.params),
+      terms: Object.assign({}, state.terms),
+      layers: Object.assign({}, state.layers),
+      t: state.t,
+    };
+  }
+
+  function restoreSnapshot(snap) {
+    if (!snap) return;
+    if (snap.params) state.params = Object.assign({}, state.params, snap.params);
+    if (snap.terms) state.terms = Object.assign({}, snap.terms);
+    if (snap.layers) state.layers = Object.assign({}, snap.layers);
+    if (typeof snap.t === 'number') state.t = snap.t;
+    syncBuilder();
+  }
+
   function onRoute() {
-    const hash = location.hash || '#/scene';
+    const rawHash = location.hash || '#/scene';
+    const hash = rawHash.split('?')[0];
     const isScene = hash === '#/scene' || hash === '#/' || hash === '#';
     const isFaq = hash === '#/faq';
     const pageMatch = hash.match(/^#\/page\/([\w-]+)/);
+    if (FX) {
+      FX.recordVisit(hash, makeSnapshot());
+    }
     $('#view-scene').hidden = !isScene;
     $('#view-faq').hidden = !isFaq;
     $('#view-page').hidden = !pageMatch;
@@ -1892,11 +1981,62 @@
     window.addEventListener('hashchange', function () { setTimeout(setProgress, 90); });
     setProgress();
 
+    /* Restore optional URL query parameters for shareable permalinks */
+    try {
+      const qStr = (location.hash.split('?')[1] || '');
+      const spParams = new URLSearchParams(qStr);
+      if (spParams.has('a')) state.params.alphaDeg = clamp(parseFloat(spParams.get('a')) || state.params.alphaDeg, 4, 20);
+      if (spParams.has('H')) state.params.H = clamp(parseFloat(spParams.get('H')) || state.params.H, 600, 1800);
+      if (spParams.has('R1')) state.params.R1 = clamp(parseFloat(spParams.get('R1')) || state.params.R1, 20, 80);
+      if (spParams.has('g')) state.params.gamma1 = clamp(parseFloat(spParams.get('g')) || state.params.gamma1, 15000, 45000);
+      if (spParams.has('s')) state.params.handedness = parseInt(spParams.get('s'), 10) < 0 ? -1 : 1;
+    } catch (err) { /* ignore malformed params */ }
+
+    applyStaticI18n();
+    if (L) {
+      L.onChange(function () {
+        applyStaticI18n();
+        buildBuilder();
+        syncBuilder();
+        onRoute();
+      });
+    }
+
+    const langBtn = document.getElementById('langToggleBtn');
+    if (langBtn && L) langBtn.addEventListener('click', function () { L.toggle(); if (FX) FX.playTick(); });
+
+    if (FX) {
+      FX.mountHud();
+      FX.wireShortcuts();
+      const bTrail = document.getElementById('hudTrailBtn');
+      const bLasso = document.getElementById('hudLassoBtn');
+      const bSound = document.getElementById('hudSoundBtn');
+      const bFocus = document.getElementById('hudFocusBtn');
+      const bShare = document.getElementById('hudShareBtn');
+      const bKeys = document.getElementById('hudKeysBtn');
+      if (bTrail) bTrail.addEventListener('click', function () { FX.toggleTrail(); });
+      if (bLasso) bLasso.addEventListener('click', function () { FX.setLasso(!FX.isLassoOn()); });
+      if (bSound) bSound.addEventListener('click', function () { FX.setSound(!FX.isSoundOn()); });
+      if (bFocus) bFocus.addEventListener('click', function () { FX.toggleFocus(); });
+      if (bShare) bShare.addEventListener('click', function () { FX.copyShareLink(); });
+      if (bKeys) bKeys.addEventListener('click', function () { FX.toggleShortcuts(); });
+    }
+
+    /* Expose public API for flipbook-fx.js */
+    window.FBApp = {
+      go: go,
+      getState: function () { return state; },
+      restoreSnapshot: restoreSnapshot,
+      refreshRoute: onRoute,
+      togglePlay: function () { state.playing = !state.playing; syncBuilder(); },
+      applyLanguage: applyStaticI18n,
+    };
+
     window.addEventListener('hashchange', onRoute);
     if (!location.hash) history.replaceState(null, '', '#/scene');
     onRoute();
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && location.hash !== '#/scene') go('#/scene');
+      if (e.key === 'Escape' && location.hash.split('?')[0] !== '#/scene') go('#/scene');
     });
   }
 
