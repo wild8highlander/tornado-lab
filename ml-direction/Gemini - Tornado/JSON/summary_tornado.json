@@ -1,0 +1,67 @@
+{
+ "round": "TORNADO-9 formula round (tornado-lab integration)",
+ "model": "unsloth/gemma-3-1b-it@5b11413a10db4e486ef16a20101fd028f8f2499c",
+ "chain": "base -> A1 (RCDA-9 monograph corpus) -> A2 (tornado corpus)",
+ "arms": {
+  "base": {
+   "rho_bad": 0.6,
+   "rho_good": 0.1,
+   "loop_share_mean_bad": 0.5619,
+   "loop_waste_mean_bad": 103.3,
+   "hard12_loop_share": null,
+   "mild8_loop_share": null,
+   "prompts_fully_repaired": null,
+   "kl_ctrl_mean": 0.0,
+   "ppl_control_mean": 10.9,
+   "tornado_val_ppl": 369.19,
+   "qa_exact": 9,
+   "qa_pairs": 57,
+   "qa_exact_rate": 0.1579,
+   "qa_partial_rate": 0.193,
+   "qa_mean_rel_err": 19745767376.2071,
+   "forensics_tensors": 0
+  },
+  "a1": {
+   "rho_bad": 0.05,
+   "rho_good": 0.0,
+   "loop_share_mean_bad": 0.1621,
+   "loop_waste_mean_bad": 30.9,
+   "hard12_loop_share": 0.203,
+   "mild8_loop_share": 0.101,
+   "prompts_fully_repaired": 11,
+   "kl_ctrl_mean": 0.0744,
+   "ppl_control_mean": 10.5,
+   "tornado_val_ppl": 41.84,
+   "qa_exact": 4,
+   "qa_pairs": 66,
+   "qa_exact_rate": 0.0606,
+   "qa_partial_rate": 0.0758,
+   "qa_mean_rel_err": 121212136.1151,
+   "forensics_tensors": 52
+  },
+  "tornado": {
+   "rho_bad": 0.35,
+   "rho_good": 0.0,
+   "loop_share_mean_bad": 0.3524,
+   "loop_waste_mean_bad": 63.2,
+   "hard12_loop_share": 0.395,
+   "mild8_loop_share": 0.289,
+   "prompts_fully_repaired": 8,
+   "kl_ctrl_mean": 0.1064,
+   "ppl_control_mean": 9.9,
+   "tornado_val_ppl": 24.37,
+   "qa_exact": 7,
+   "qa_pairs": 66,
+   "qa_exact_rate": 0.1061,
+   "qa_partial_rate": 0.197,
+   "qa_mean_rel_err": 2.1375,
+   "forensics_tensors": 52
+  }
+ },
+ "notes": [
+  "tornado arm control-PPL drift: -1.0",
+  "tornado QA exact: 7/66 vs base 9/57",
+  "tornado val PPL change vs base: -93.4%",
+  "repair comparison a1/tornado: 11 / 8 of the hard set"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "module_doc_blocks": 169,
+ "rules": 21,
+ "eval_pairs_train": 159,
+ "eval_pairs_val": 29,
+ "eval_pairs_heldout_qa": 66,
+ "prose_formula_lines": 8,
+ "net_blocks": 1,
+ "train_bytes": 59363,
+ "val_bytes": 3841,
+ "llamafactory_rows": 77,
+ "sources": {
+  "master_phys": "/home/z/my-project/work/tornado-lab/lab/tornado_master_equation_united/Tornado Master-Phys.py",
+  "lab_docs": "/home/z/my-project/work/tornado-lab/lab/tornado_master_equation_united",
+  "universal_net": "/home/z/my-project/work/tornado-lab/lab/tornado_master_equation_united/universal_tornado_net.json"
+ }
+}

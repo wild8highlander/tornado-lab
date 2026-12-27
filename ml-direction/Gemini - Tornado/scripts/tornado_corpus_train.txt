@@ -1,0 +1,1635 @@
+# MODULE TORNADO_MASTER_PHYS
+TORNADO MASTER EQUATION LAB -- all-in-one single file, zero dependencies.
+
+One self-sufficient file that carries the whole unified task of the
+tornado master equation laboratory: the analytic corkscrew closure
+(letters T2/W/K/H over exact Navier-Stokes primitives), the master
+operator letter table, the committed anchor protocols with their SHA-256
+integrity gate, the dimensional SI (r, z) conical solver with the
+height-aware condensation funnel, the high-precision numerical
+verifiers, the empirical benchmark against the observed Moore 2013-05-20
+couplet, the four standalone physics engines (spectral NS vortex, SPH
+swarm, Biot-Savart ring stack, moist buoyant parcel), the regression
+self-test suite (one check per advisor-reported bug, including the three
+core-physics fixes: the spectral Poisson sign ``+omega_hat/K^2``, the
+Brunt-Vaisala T0 dimension and the cylindrical divergence ``u_r/r``),
+pure Python stdlib only (no external runtimes or Julia clone).
+PATH.
+
+Everything below is the standard library only: no numpy, no scipy, no
+pytest, no vendored binaries, no data files, no network. Run it and read
+the verdict:
+
+    python tornado_all_in_one.py            # the full result, exit c
+
+
+FORMULA brentq(f, a, b, xtol=2e-12, rtol=8.9e-16, maxiter=200)
+Root finder with the scipy.optimize.brentq contract.
+
+Bisection with a secant-accelerated midpoint: for the smooth monotone
+roots used here it reaches machine precision well inside maxiter.
+code: m = 0.5 * (a + b)
+
+
+FORMULA quad(func, a, b, epsabs=1e-12, epsrel=1e-12, limit=500, args=())
+Adaptive Gauss-Legendre quadrature (scipy.integrate.quad contract).
+
+Recursive 10-node panels with a length-scaled tolerance; returns
+(value, error_estimate).
+code: budget = epsabs + epsrel * 1.0
+
+
+FORMULA solve_ivp(fun, t_span, y0, method='RK4', rtol=1e-13, atol=1e-16, dense_output=True, t_eval=None)
+Fixed-step RK4 integrator (stdlib replacement for solve_ivp).
+
+The two ODEs verified here have constant right-hand sides, for which
+RK4 is exact up to floating-point rounding.
+code: dt = (t1 - t0) / n_steps
+
+
+FORMULA CLASS ControlVector
+The full control vector k = k(buttons, config) of the task.
+
+Every field is exactly one element of the control panel
+(tasks/console/static/index.html) or one DEFAULT_CONFIG key; the formulas
+of the repository contain no parameter outside this vector.
+
+
+FORMULA phi_geometry_terms() -> 'Dict[str, float]'
+spectral_ns_phase_gyre family: phi-seed geometry (solver.py).
+code: r2 = r1 / PHI
+
+
+FORMULA btheta_correction(u_mag: 'np.ndarray', omega_rms: 'float', k: 'ControlVector') -> 'Tuple[np.ndarray, Dict[str, float]]'
+spectral_ns_phase_gyre family: the "b" correction -- the phase gyre Btheta.
+
+Btheta[u] = u + sin(theta_eff)(n x u_perp) - (1 - cos(theta_eff)) u_perp,
+    n = omega/sqrt(|omega|^2 + delta^2),  u_perp = u - (u.n) n,
+    theta_eff = theta*gain*gate*|omega|/sqrt(|omega|^2 + delta^2),
+    gate = clip((|omega| - q*omega_rms)/omega_rms, 0, 1).
+
+code: regularizer = u_mag / np.sqrt(u_mag ** 2 + k.delta ** 2)
+
+
+FORMULA mode_switch(t: 'float', k: 'ControlVector') -> 'float'
+The button multiplier s_mode(t) in front of the "b" correction.
+
+control -> 0; gyre -> 1; pulsed -> the Phase-Gyre window t in [0.75, 2.15].
+
+
+FORMULA needle_core_radius(cfg_like: 'Dict[str, float]', t: 'float') -> 'float'
+needle_models family: viscous core growth a^2(t) = a0^2 + 4 nu t.
+code: a0 = 0.5 * cfg_like['transverse_diameter']
+
+
+FORMULA needle_biot_savart_factor(gamma: 'float', r_perp2: 'float', core2: 'float') -> 'float'
+needle_models family: regularised Biot-Savart factor
+u_swirl = gamma/(2 pi (r_perp^2 + a^2)) -- the same algebraic form as in
+the phi-seed and in the filament class of the needles.
+
+
+FORMULA needle_coupling_amp_factor(sigma: 'float', r2: 'np.ndarray', ds: 'float', weight: 'float') -> 'np.ndarray'
+needle_coupling family: Gaussian deposition of the vector potential
+A += t_hat*w*ds*exp(-r^2/(2 sigma^2)), then delta u = curl A (divergence-free).
+
+
+FORMULA smagorinsky_eddy_viscosity(rho: 'np.ndarray', s_dev_sq: 'np.ndarray', dx: 'float', dy: 'float', dz: 'float', cs: 'float') -> 'np.ndarray'
+boussinesq_les / atmospheric_fv_si families: mu_t = rho (Cs Delta)^2 |S|,
+Delta = (dx*dy*dz)^(1/3).
+code: delta = (dx * dy * dz) ** (1.0 / 3.0)
+
+
+FORMULA design_tangential_profile(r: 'np.ndarray', u_max: 'float', rc: 'float') -> 'np.ndarray'
+tornado_state family: design tangential velocity profile
+u_theta(r) = u_max (r/rc) exp(-(r^2-rc^2)/(2 rc^2)); maximum at r = rc.
+
+
+FORMULA design_pressure_deficit(r: 'np.ndarray', rho: 'float', u_max: 'float', rc: 'float') -> 'np.ndarray'
+tornado_state family: cyclostrophic deficit (identity)
+Delta p(r) = -1/2 e rho u_max^2 exp(-r^2/rc^2).
+
+
+FORMULA design_core_vorticity(u_max: 'float', rc: 'float') -> 'float'
+tornado_state family: exact zeta(0) = 2 sqrt(e) u_max/rc (solid-core limit).
+
+The shifted profile behaves as u_theta ~ sqrt(e) u_max r/rc as r -> 0,
+hence curl gives omega_z(0) = 2 sqrt(e) u_max/rc.
+
+
+FORMULA design_circulation(radius: 'float', u_max: 'float', rc: 'float') -> 'float'
+tornado_state family: Gamma(R) = 2 pi R u_theta(R) -- Stokes identity.
+
+
+FORMULA generalized_profile(r: 'np.ndarray', v_m: 'float', r_m: 'float', alpha: 'float', beta: 'float') -> 'np.ndarray'
+radial_fit family: generalized profile Phi(x; alpha, beta), x = r/R_m:
+Phi = V_m (1 + alpha/beta) x^alpha / (1 + (alpha/beta) x^(alpha+beta)).
+code: x = np.asarray(r, dtype=float) / float(r_m)
+
+
+FORMULA rayleigh_discriminant(omega: 'float', zeta: 'float') -> 'float'
+vortex_core family: Phi_R = 2 Omega zeta (centrifugal stability sign).
+
+
+FORMULA modal_growth_rate(m: 'int', g0: 'float', nu: 'float', kk: 'float', d_m: 'float', cross_m: 'float') -> 'float'
+vortex_core family: sigma_m = g0 - nu (k^2 + m^2) - d_m + cross_m.
+
+
+FORMULA bkm_step(w_max_prev: 'float', w_max_now: 'float', dt: 'float') -> 'float'
+bkm_integral metric: trapezoid dBKM = 1/2 (Omega_inf^n + Omega_inf^{n+1}) dt.
+
+
+FORMULA CLASS CorkscrewParams
+Parameters of the two-cylinder corkscrew (SI; design values).
+
+
+FORMULA scale_params(p: 'CorkscrewParams', scale: 'float') -> 'CorkscrewParams'
+Phi-ladder scaling: lengths and circulations x S, winds preserved,
+time x S (one turnover L/U), viscosity x S. Returns the scaled parameters.
+
+
+FORMULA lamb_oseen(r: 'np.ndarray', gamma: 'float', rc: 'float') -> 'np.ndarray'
+Exact Navier-Stokes solution: u_t(r) = Gamma/(2 pi r) (1 - exp(-r^2/Rc^2)).
+
+
+FORMULA core_radius(rc0: 'float', nu: 'float', t: 'float') -> 'float'
+Exact Navier-Stokes core-diffusion law: R_c^2(t) = R_c0^2 + 4 nu t.
+
+
+FORMULA burgers_rott_peak_x() -> 'float'
+Root x* of e^x = 1 + 2x (Lamb-Oseen peak, x = r^2/Rc^2).
+
+Bisection to machine epsilon; the same equation defines the
+Burgers-Rott peak ratio 1.1209*Rc.
+code: mid = 0.5 * (lo + hi)
+
+
+FORMULA lamb_oseen_peak(gamma: 'float', rc: 'float') -> 'Tuple[float, float]'
+Lamb-Oseen vortex peak: r_peak = sqrt(x*) Rc, V_peak = Gamma/(2 pi r_peak) (1 - e^{-x*}).
+code: r_peak = math.sqrt(x) * rc
+
+
+FORMULA lamb_oseen_angular_velocity(r: 'np.ndarray', gamma: 'float', rc: 'float') -> 'np.ndarray'
+Angular velocity Omega_1(r) = u_theta/r = Gamma/(2 pi r^2) (1 - e^{-r^2/Rc^2}) --
+the differential rotation that winds the tilted axis onto the trunk.
+
+
+FORMULA precession_omega(p: 'CorkscrewParams') -> 'float'
+Letter W: Omega_p = kappa_w Gamma1/(2 pi R1^2) -- a fraction of the
+core-edge angular rate (m=1 mode, precession of the tilted axis about the vertical).
+
+
+FORMULA tremble_frequency(p: 'CorkscrewParams') -> 'float'
+Azimuthal tremble: omega_t = m_trem Omega_p (m_trem = 6).
+
+
+FORMULA flexural_wave_frequency(p: 'CorkscrewParams') -> 'float'
+Letter K (snake): omega_w = 0.8 Omega_p.
+
+
+FORMULA straight_axis_offset(z: 'np.ndarray', p: 'CorkscrewParams') -> 'np.ndarray'
+Straight tilt of the base system: d0(z) = z tan(alpha) (conical offset).
+
+
+FORMULA lateral_core_radius(z: 'np.ndarray', p: 'CorkscrewParams', t: 'float') -> 'np.ndarray'
+Lateral cylinder core: linear widening with height (0.5 fraction over H)
+plus the exact viscous growth R_c^2 = R_c0^2 + 4 nu t.
+code: r2z = p.R2 * (1.0 + 0.5 * np.clip(zz / p.H, 0.0, 1.0))
+
+
+FORMULA envelope_straight(z: 'np.ndarray', p: 'CorkscrewParams', t: 'float' = 0.0) -> 'np.ndarray'
+Letter T2 (base case): R_env = max(R1, d0(z) + R_c2(z,t)).
+
+
+FORMULA envelope_slope_straight(p: 'CorkscrewParams') -> 'float'
+Envelope slope in the z-linear regime: exactly tan(alpha) (identity).
+
+
+FORMULA helix_wavenumber(p: 'CorkscrewParams') -> 'float'
+Winding wavenumber of the corkscrew: k_h = 2/(H tan(alpha)).
+
+Chiral-optimum closure: the thread pitch angle beta(z) is chosen so that
+at mid-height of the cone it equals beta* = 45 deg -- the exact maximum of
+the chirality chi. Hence tan(beta(H/2)) = 1, i.e. k_h rho(H/2) = 1, i.e.
+k_h = 2/(H tan(alpha)).
+
+
+FORMULA helix_phase(z: 'np.ndarray', t: 'float', p: 'CorkscrewParams') -> 'np.ndarray'
+Helical phase transport: psi(z,t) = k_h z - sigma Omega_p t (sigma = handedness).
+
+The vertical phase speed of the winding dz/dt = Omega_p/k_h ("screwing"
+into the cloud) is a phase speed, not a fluid speed.
+
+
+FORMULA screw_axis(z: 'np.ndarray', t: 'float', p: 'CorkscrewParams') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'
+Axis of the corkscrew lateral cylinder: conical helix
+A2(z,t) = (rho(z) cos psi, rho(z) sin psi, z), rho(z) = z tan(alpha).
+
+The radius modulus |A2| = rho(z) is independent of the winding: the T2
+envelope preserves the cone of the base system -- the winding
+redistributes rather than adds (trace-of-tensor conservation).
+
+
+FORMULA local_pitch_tan_beta(z: 'np.ndarray', p: 'CorkscrewParams') -> 'np.ndarray'
+Local tangent of the thread pitch angle: tan(beta(z)) = 1/(k_h rho(z)) = H/(2z).
+
+beta is measured from the horizontal plane (as in needles.ts:
+sin(beta) = s/n_theta -> beta = 90 deg for rings at z -> 0, beta -> 0 for
+vertical turns at z -> H).
+
+
+FORMULA chirality(z: 'np.ndarray', p: 'CorkscrewParams') -> 'np.ndarray'
+Letter H: chiral coupling chi(z) = sin(beta) cos(beta) = 2Hz/(4z^2 + H^2).
+
+Closed form: substituting tan(beta) = H/(2z) into chi = tan(beta)/(1+tan^2(beta)).
+Maximum chi_max = 1/2 at z = H/2 (beta* = 45 deg) -- the exact
+chirality optimum; a phi-ladder invariant.
+
+
+FORMULA mean_chirality(p: 'CorkscrewParams') -> 'float'
+Mean chirality of the cone: <chi> = (1/H) integral_0^H chi dz = ln(5)/4.
+
+Exact antiderivative: integral 2Hz/(4z^2+H^2) dz = (H/4) ln(4z^2+H^2) + C,
+hence <chi> = (1/4) [ln(5H^2) - ln(H^2)] = ln(5)/4 = 0.40236...
+
+
+FORMULA thrust_ratio(z: 'np.ndarray', p: 'CorkscrewParams') -> 'np.ndarray'
+Induced axial thrust of the corkscrew: |F_z^ind|/|F_theta| = cot(beta(z)) = 2z/H.
+
+From the normal-drag projector P_perp(beta): the off-diagonal term
+-chi = -sin(beta)cos(beta) converts azimuthal flow into vertical force
+with ratio chi/sin^2(beta) = cot(beta). Linear growth with height:
+0 at the ground (pure drift) -> 2 at the cloud base (thrust twice the
+drift), parity exactly at mid-height z = H/2.
+
+
+FORMULA pumping_velocity(z: 'np.ndarray', p: 'CorkscrewParams', t: 'float' = 0.0) -> 'np.ndarray'
+Axial pumping of the corkscrew: w_cs(z) = sigma chi(z) u_theta2(z,t) --
+the chiral conversion of the lateral cylinder's azimuthal speed into a
+vertical one (projector P_perp: vertical component chi v_theta). The
+direction is set by the handedness sigma (right screw + cyclonic
+rotation -> lift).
+
+
+FORMULA helix_length(p: 'CorkscrewParams') -> 'float'
+Length of the helical axis: L = integral_0^H sqrt(1 + tan^2(alpha) (1 + k_h^2 z^2)) dz.
+
+Closed form: with A = 1/cos^2(alpha), B = (k_h tan(alpha))^2 the
+integral of sqrt(A + B z^2) dz = (z/2) sqrt(A + B z^2)
++ (A/(2 sqrt(B))) asinh(z sqrt(B)/A). Verified by quadrature to machine
+precision.
+code: A = 1.0 + ta * ta
+
+
+FORMULA helix_length_quadrature(p: 'CorkscrewParams', n: 'int' = 2000001) -> 'float'
+Independent numerical check of the helical axis length (quadrature).
+
+
+FORMULA frenet_serret_conical_helix(theta: 'float', p: 'CorkscrewParams') -> 'Tuple[float, float]'
+Exact curvature and torsion of the conical helix (Frenet-Serret).
+
+Parameterisation theta = k_h z, R(theta) = (tan(alpha) theta cos(theta),
+tan(alpha) theta sin(theta), theta); the true curve is r = R/k_h, so
+kappa_true = k_h kappa_R, tau_true = k_h tau_R. Closed forms:
+
+    kappa_R(theta) = sqrt(a^2 b^2 (theta^2+4) + a^4 (theta^2+2)^2) / (a^2 (1+theta^2) + b^2)^{3/2},
+code: t2 = theta * theta
+
+
+FORMULA frenet_serret_numeric(theta: 'float', p: 'CorkscrewParams', h: 'float' = 0.001) -> 'Tuple[float, float]'
+Independent check of kappa, tau by central differences on the curve
+r(theta) = (tan(alpha) theta cos(theta), tan(alpha) theta sin(theta), theta)/k_h
+(pure geometry).
+
+The step h = 1e-3 balances truncation error and roundoff of the third
+derivative; the comparison tolerance is 1e-6 (the primary verification is
+the closed forms above).
+code: d1 = (rp - rm) / (2.0 * h)
+
+
+FORMULA bragg_resonance_kelvin(p: 'CorkscrewParams') -> 'float'
+Bragg synchronism of the winding with the bending Kelvin modes.
+
+k_h = k_n = pi n/H -> n_res = k_h H/pi = 2/(pi tan(alpha)). For
+alpha = 10 deg: n_res = 3.6096 -- the winding lies between the modes
+n = 3 and n = 4, avoiding direct coincidence with the fundamental mode n = 1.
+
+
+FORMULA phi_ladder_invariants(p: 'CorkscrewParams') -> 'Dict[str, List[float]]'
+Dimensionless corkscrew invariants on the phi-ladder SCALE in {1, phi, phi^2}.
+
+Ladder rule: all lengths x S, circulations x S (winds preserved),
+time x S (one turnover L/U), viscosity x S. Analytic consequences:
+  * chi(z/H), cot(beta)(z/H) depend only on z/H -> invariant;
+  * k_h H = 2/tan(alpha) -> invariant;
+  * the envelope slope tan(alpha) -> invariant (the cone is self-similar);
+
+
+FORMULA unified_state_summary(p: 'CorkscrewParams') -> 'Dict[str, Any]'
+All closed quantities of the unified principle in one dictionary (SI).
+
+
+FORMULA corkscrew_verification(p: 'CorkscrewParams') -> 'Dict[str, Any]'
+Verifies every link of the unified corkscrew principle.
+
+All checks are closed analytic identities; errors are expected at
+roundoff level (1e-12) except where a tolerance is stated (quadrature,
+FD geometry, protocol anchors).
+code: chi_def = np.sin(beta) * np.cos(beta)
+
+
+FORMULA build_protocol(p: 'CorkscrewParams') -> 'Dict[str, Any]'
+Assembles the two_cylinder_corkscrew.json protocol.
+
+
+FORMULA master_operator_terms(k: 'ControlVector') -> 'List[Dict[str, Any]]'
+The full table of master-equation terms: letter -> family -> formula
+-> buttons/parameters that enter it.
+
+
+FORMULA master_verification(data_dir: 'Path') -> 'Dict[str, Any]'
+Verifies every letter of the master equation against the anchor protocols.
+code: dp_grad_analytic = float(np.e) * 1.0 * u_max ** 2 * (r_grid / rc ** 2) * np.exp(-r_grid ** 2 / rc ** 2)
+
+
+FORMULA build_assembly(data_dir: 'Path', k: 'ControlVector') -> 'Dict[str, Any]'
+
+
+FORMULA CLASS SiConfig
+Control vector of the dimensional SI (r, z) conical solver.
+
+Ported from the research package ``tornado_master_equation_lab`` so the
+single file carries its precise solver. All fields are SI; the defaults
+are the committed sounding/panel values.
+
+
+FORMULA si_r_c_profile(z: 'np.ndarray', cfg: 'SiConfig') -> 'np.ndarray'
+Core radius r_c(z) of the SI solver (three cone modes).
+
+
+FORMULA si_u_max_profile(z: 'np.ndarray', cfg: 'SiConfig') -> 'np.ndarray'
+Peak tangential velocity u_max(z): circulation-conserving or constant.
+
+
+FORMULA si_zeta_axis_exact(z: 'np.ndarray', cfg: 'SiConfig') -> 'np.ndarray'
+Exact axial vorticity zeta(0, z) = 2 sqrt(e) u_max(z)/r_c(z).
+
+
+FORMULA si_conical_state(R: 'np.ndarray', Z: 'np.ndarray', cfg: 'SiConfig') -> 'Dict[str, np.ndarray]'
+Conical-trunk fields on the (r, z) grid: u_theta, u_r, u_z, Delta p.
+
+u_theta(r, z) = u_max(z) eta exp(-(eta^2 - 1)/2), eta = R/r_c(z);
+Delta p = -1/2 e rho_s u_max^2 exp(-eta^2) (exact cyclostrophic deficit);
+meridional flow from the self-similar Stokes stream function
+psi = 0.5 w_peak r_c(z)^2 (1 - exp(-eta^2))  =>  div u = 0 exactly.
+code: eta = R / rc
+
+
+FORMULA si_condensation_funnel_radius(z: 'np.ndarray', cfg: 'SiConfig') -> 'np.ndarray'
+Visible condensation funnel R_funnel(z) from |Delta p| >= Delta p_LCL.
+
+R_funnel(z) = r_c(z) sqrt(-ln(delta_lcl / (1/2 e rho_s u_max(z)^2))) where
+the axis deficit exceeds the LCL threshold, else 0 (no funnel at that level).
+code: p_axis = 0.5 * math.e * cfg.rho_s * um ** 2
+
+
+FORMULA evaluate_si_conical_master(cfg: 'SiConfig') -> 'Dict[str, Any]'
+The precise SI solver of the master equation on the (r, z) grid.
+
+Solves the balanced-state branch q* of the master equation (letter
+``q* (balance)``) as a field: conical trunk with circulation conservation,
+exact cyclostrophic pressure and a divergence-free stream-function
+meridional flow. Returns the fields and the numerical diagnostics:
+the cyclostrophic residual (np.gradient vs analytic d(Delta p)/dr),
+code: cyclo_residual = dp_dr_num[:, 2:-2] - cone['dp_dr_analytic'][:, 2:-2]
+
+
+FORMULA burgers_rott_root_brentq() -> 'float'
+Precise root of e^x = 1 + 2x by brentq (tolerance 1e-15, machine level).
+
+
+FORMULA burgers_rott_root_newton() -> 'float'
+Precise root of e^x = 1 + 2x by Newton iteration to machine epsilon.
+code: f = math.exp(x) - 1.0 - 2.0 * x
+
+
+FORMULA chirality_mean_quad(p: 'CorkscrewParams') -> 'Tuple[float, float]'
+<chi> by adaptive Gauss-Kronrod quadrature (epsabs = epsrel = 1e-12).
+
+
+FORMULA helix_length_gauss(p: 'CorkscrewParams') -> 'Tuple[float, float]'
+Helical axis length by adaptive Gauss-Kronrod quadrature.
+
+
+FORMULA pumping_mean_quad(p: 'CorkscrewParams') -> 'Tuple[float, float]'
+Mean corkscrew pumping <w_cs> by adaptive Gauss-Kronrod quadrature.
+
+
+FORMULA core_diffusion_ode_check(p: 'CorkscrewParams', t_end: 'float' = 600.0) -> 'Dict[str, Any]'
+DOP853 integration of the exact core-diffusion ODE d(R_c^2)/dt = 4 nu.
+
+The closed Navier-Stokes law R_c^2 = R_c0^2 + 4 nu t is reproduced by the
+8th-order explicit Dormand-Prince solver at rtol = atol = 1e-13.
+
+
+FORMULA wobble_phase_ode_check(p: 'CorkscrewParams') -> 'Dict[str, Any]'
+DOP853 integration of the helical phase dpsi/dt = -Omega_p over one wobble.
+
+After exactly one wobble period T_w = 2 pi / Omega_p the phase must have
+advanced by -2 pi (the screw completes one turn); the ODE is integrated
+numerically and compared with the exact 2 pi.
+code: t_end = TWO_PI / omega_p
+
+
+FORMULA modal_growth_eigensolver_check(data_dir: 'Path | None' = None) -> 'Dict[str, Any]'
+Eigensolver of the linear modal operator -- a FALSIFIABLE check.
+
+Three independent legs (regression fix: the old check compared
+``eigvalsh(diag A)`` with the very diagonal it was built from, which
+cannot fail by construction):
+
+  1. diagonal baseline -- eigvalsh reproduces the closed rates sigma_m
+code: mean_ab = 0.5 * (sig_a + sig_b)
+
+
+FORMULA precise_solver_verification(p: 'CorkscrewParams', cfg: 'SiConfig', z_points: 'int' = 100001, helix_quad_n: 'int' = 2000001) -> 'Dict[str, Any]'
+The precise-solver verification of the master equation (v3).
+
+Every analytic identity of the corkscrew closure is re-derived by an
+independent high-precision numerical method. All checks are expected at
+solver-accuracy level; this is the 'more precise solver' branch of the
+unified task.
+code: trap_f = float(_trap(pumping_velocity(zz_f, p), zz_f)) / p.H
+
+
+FORMULA CLASS ScalingProfile
+Overrides of the scalable knobs; everything unset keeps its default.
+
+There is deliberately no upper bound: any positive value is accepted and
+only the cost model warns. ``from_pairs`` parses ``name=value`` pairs.
+
+
+FORMULA empirical_benchmark(data_dir: 'Path') -> 'Dict[str, Any]'
+Compares the model with the committed observed anchors.
+
+Every row is (quantity, observed anchor, model value, error). The anchors
+come from the committed protocols only -- no outside data is invented:
+  * Newcastle-Moore 2013-05-20 couplet (pi_antenna.json): separation
+    107.3723 m, inbound -21.5 / outbound +25.0 m/s -> the model recovers
+    R_c = separation/2, V = mean |inbound|, |outbound| and the azimuthal
+code: rc_model = separation / 2.0
+
+
+FORMULA print_benchmark(bench: 'Dict[str, Any]') -> 'None'
+
+
+FORMULA unified_task(data_dir: 'Path', prof: 'ScalingProfile | None' = None, k: 'ControlVector | None' = None, write_report: 'bool' = False, out_dir: 'Path | None' = None) -> 'Dict[str, Any]'
+One unified task: the whole master equation, verified end to end.
+
+Branches composed into a single coupled run (one physics, one task):
+  1. corkscrew identities (letters T2, W, K, H) -- closed forms;
+  2. master-operator letter verification against the committed anchors;
+  3. precise-solver verification (quad, DOP853, brentq/Newton, eigensolver);
+  4. the dimensional SI (r, z) field solver of the balanced branch q*;
+code: path = out_dir / 'unified_task_report.json'
+
+
+FORMULA CLASS SpectralDiffusionEngine
+Pseudo-spectral NS vortex with the exact spectral diffusion operator.
+
+The tangential field of a Lamb-Oseen-type vortex (peak speed ``u_max``
+at the Burgers-Rott peak radius) is embedded into a periodic 2D box,
+transformed to vorticity and evolved by
+``omega_hat(k) -> omega_hat(k) * exp(-nu k^2 dt)`` each step -- the
+exact solution of the diffusion equation in Fourier space, no CFL
+code: r_peak = math.sqrt(x_star) * self.rc0
+
+
+FORMULA CLASS LagrangianSwirlEngine
+Kernel-coupled particle swarm in polar coordinates (no grid at all).
+
+``N`` parcels carry ``(r, phi, u_r, u_theta)``. Angular momentum is
+exchanged between neighbours through a poly-6 style SPH kernel
+``K(s) = (1 - s^2)^3`` (support ``h``), the tangential target profile
+``u_target(r) = 2 u_max (r/rc) / (1 + (r/rc)^2)`` peaks exactly at
+``u_max`` on ``r = rc``, and radial entrainment relaxes parcels toward
+code: self.h = float(h_core) * self.rc0
+
+
+FORMULA CLASS VortexFilamentEngine
+A stack of circular vortex filaments coupled by Biot-Savart induction.
+
+``K`` rings at heights ``z_k`` carry radii ``R_k`` and a common
+circulation ``Gamma0`` (conserved along the trunk). Two independent
+mechanisms drive the radii: the exact on-axis induction of the whole
+stack ``w(dz) = Gamma0 R^2 / (2 (R^2 + dz^2)^{3/2})`` whose vertical
+gradient pumps a convergence pulsation through the exact axial-strain
+code: target = self.rc0 + self.alpha_c * z
+
+
+FORMULA CLASS BuoyantParcelEngine
+Two-cell thermodynamic ODE core with a Brunt-Vaisala swirl oscillator.
+
+State ``[w, T', q_l, Gamma, R_c]`` -- updraft, temperature anomaly,
+liquid moisture, circulation and viscous core radius. The closed system
+(own assembly):
+
+* ``dw/dt = g T'/T0 - D w`` -- buoyant acceleration vs entrainment drag;
+code: u_max = gamma / (2.0 * math.pi * max(rc, _EPS_R))
+
+
+FORMULA engine_order() -> 'List[str]'
+Stable engine order used everywhere (menus, report, CSV).
+
+~RU~
+Стабильный порядок движков для меню, отчёта и CSV.
+
+
+FORMULA run_engine_comparison(seconds: 'int' = 60, seed: 'int' = 42, u_max: 'float' = 30.0, rc0: 'float' = 35.0, nu: 'float' = 1.0, engines: 'Optional[List[str]]' = None, quality: 'str' = 'fast') -> 'Dict[str, Any]'
+Run every engine on the same environment and return the comparison.
+
+All engines receive the identical environmental anchor triple
+``(u_max, rc0, nu)``; each converts it through its own formulation. The
+result dict carries the per-engine payloads, a shared ``meta`` block and
+the cross-engine ``consensus`` metrics (peak-wind spread, core-law
+agreement of the spectral engine against ``R_c^2 = R_c0^2 + 4 nu t``).
+
+
+FORMULA comparison_console_table(result: 'Dict[str, Any]') -> 'List[str]'
+Compact themed console table of an engine comparison.
+
+~RU~
+Компактная тематическая консольная таблица сравнения движков.
+
+
+FORMULA save_engines_json(result: 'Dict[str, Any]', path) -> 'Path'
+Persist an engine-comparison result as pretty JSON.
+
+~RU~
+Сохранить результат сравнения движков в красивый JSON.
+
+
+FORMULA condensation_threshold_height_aware(z: 'np.ndarray', cfg) -> 'np.ndarray'
+LCL pressure-drop threshold Delta p_LCL(z) with the cloud-base ramp.
+
+``Delta p_LCL(z) = max(delta_lcl_pa * (1 - z/z_top)^2, LCL_FLOOR_PA)``:
+the surface value ``delta_lcl_pa`` is calibrated against the surface
+dewpoint depression, and the quadratic ramp encodes that the ambient air
+approaches saturation at the cloud base (z_top). This is the shell-level
+parameterization approved as a lab decision; the frozen core keeps the
+
+
+FORMULA si_condensation_funnel_height_aware(z: 'np.ndarray', cfg) -> 'np.ndarray'
+Visible condensation funnel R_funnel(z) with the height-aware threshold.
+
+Same cyclostrophic deficit as the core solver,
+``|Delta p(r,z)| = 1/2 e rho_s u_max(z)^2 exp(-(r/r_c(z))^2)``, but the
+LCL threshold decreases with height (see
+:func:`condensation_threshold_height_aware`), so the funnel is no longer
+cut off near the ground and reaches the cloud base: without the ramp the
+code: p_axis = 0.5 * math.e * float(cfg.rho_s) * um ** 2
+
+
+FORMULA ef_scale_class(u_max_ms: 'float') -> 'Tuple[int, str]'
+Map a wind speed (m/s) onto the EF scale; below EF0 -> class -1.
+
+~RU~
+Сопоставить скорость ветра (м/с) шкале EF; ниже EF0 -> класс -1.
+
+
+FORMULA extend_timeline_row(row: 'Dict[str, Any]', p, cfg) -> 'Dict[str, Any]'
+Add the derived diagnostic columns to one per-second timeline row.
+
+``p`` is the CorkscrewParams of the run, ``cfg`` the SiConfig (for rho_s
+and z_top_m). Everything is computed from columns the row already has.
+
+~RU~
+Добавить производные диагностические колонки в одну строку шкалы.
+code: integrand = u_grid * u_grid * r_grid
+
+
+FORMULA write_data_dictionary_csv(path: 'Path') -> 'Path'
+Save the column dictionary next to the raw data (data_dictionary.csv).
+
+~RU~
+Сохранить словарь колонок рядом с сырыми данными (data_dictionary.csv).
+
+
+FORMULA verify_embedded_data() -> 'Dict[str, Any]'
+SHA-256 gate over all embedded protocols (returns the report dict).
+
+
+FORMULA check_regenerated_matches_committed() -> 'Dict[str, Any]'
+Rebuild both anchor artifacts from code and compare them with the
+committed embedded copies (value-level, rel tol 1e-9).
+
+
+FORMULA effective_nu(reynolds: 'float') -> 'float'
+Kinematic viscosity of the dimensionless master equation: nu = 1/Re.
+
+The ``reynolds`` knob participates in every engine run: the four
+standalone engines receive ``nu = 1/Re`` exactly as the master-equation
+statement ``nu = 1/Re`` promises.
+
+~RU~
+
+
+FORMULA test_embedded_data_sha256_gate()
+
+
+FORMULA test_regenerated_anchors_match_committed_values()
+
+
+FORMULA test_gamma_pi_reads_real_protocol_keys()
+
+
+FORMULA test_gamma_pi_corrupted_certificate_fails(tmp)
+
+
+FORMULA test_rho_s_check_is_not_tautological()
+
+
+FORMULA test_letters_verification_detects_corruption(tmp)
+code: p = d / 'radial_fit.json'
+
+
+FORMULA test_verify_all_exit_code_one_on_corruption(tmp)
+
+
+FORMULA test_modal_eigensolver_check_is_falsifiable(tmp)
+
+
+FORMULA test_timeline_pressure_deficit_is_axis_value()
+
+
+FORMULA test_timeline_deficit_matches_committed_anchor()
+
+
+FORMULA test_height_aware_funnel_reaches_cloud_base()
+
+
+FORMULA test_height_aware_threshold_formula()
+
+
+FORMULA test_reynolds_wired_into_engine_comparison()
+
+
+FORMULA test_anchor_overwrite_is_guarded(tmp)
+
+
+FORMULA test_spectral_engine_preserves_rotation_sense()
+
+
+FORMULA test_buoyancy_brunt_vaisala_term_uses_temperature()
+code: expected_bv = -eng.n2 * eng.t0 * 1.0 / eng.g
+
+
+FORMULA test_si_divergence_includes_radial_term()
+code: full = np.gradient(cone['u_r'], r_1d, axis=1) + cone['u_r'] / np.maximum(R, 1e-12) + np.gradient(cone['u_z'], z_1d, axis=0)
+
+
+FORMULA test_spectral_reproduces_core_diffusion_law()
+code: ratio = p['series']['r_core_m'][-1] / math.sqrt(35.0 ** 2 + 4.0 * SHORT)
+
+
+FORMULA test_spectral_enstrophy_monotone_down()
+
+
+FORMULA test_lagrangian_profile_and_bounds()
+
+
+FORMULA test_filaments_viscous_growth_and_conservation()
+
+
+FORMULA test_comparison_shape_and_consensus()
+
+
+FORMULA test_comparison_deterministic_and_json_roundtrip(tmp)
+code: path = tmp / 'engines.json'
+
+
+FORMULA CLASS EngineConfig
+All inputs of the single engine run, in one place.
+
+Replaces the old flag soup (``--verify-all`` / ``--engines`` /
+``--selftest`` / ``--benchmark`` ...): there is nothing to select --
+the engine always runs the whole system; flags only tune it or switch
+an optional subsystem off.
+
+
+FORMULA CLASS World
+The single mutable state of one engine run.
+
+Subsystems never call each other: they read ``world.env`` (the shared
+environment, written once at boot) and publish into named namespaces
+(``world.put("core", ...)``, ``world.put("engines.spectral", ...)``).
+The fuse phase and the final report read everything back from here.
+
+
+FORMULA CLASS Subsystem
+Base class. Subclass, set ``name``/``phase``, implement ``execute``.
+
+``execute(world)`` does its work against the shared world and returns
+``True`` / ``False`` / ``None`` (skipped) -- or ``None`` after calling
+``world.set_check(...)`` itself. Raising is allowed: the scheduler
+records the failure and keeps the rest of the engine alive.
+
+
+FORMULA CLASS TickableSubsystem
+A subsystem driven by the shared world clock, tick by tick.
+
+Lifecycle inside one run (execution="tick")::
+
+    tick_reset(world)          build state from world.env
+    per tick t = 0, dt, 2dt..horizon:
+        tick_sample(world)     publish current row via world.publish_live
+
+
+FORMULA CLASS TickObserverSubsystem
+Passive per-tick observer (no verdict of its own).
+
+``on_tick(world, t)`` runs after every tickable has sampled at ``t``
+and before any of them steps -- the one moment the whole system is
+visible at a single model time. In legacy execution modes observers
+are inert (``execute`` returns None).
+
+
+FORMULA CLASS IntegritySubsystem
+Base class. Subclass, set ``name``/``phase``, implement ``execute``.
+
+``execute(world)`` does its work against the shared world and returns
+``True`` / ``False`` / ``None`` (skipped) -- or ``None`` after calling
+``world.set_check(...)`` itself. Raising is allowed: the scheduler
+records the failure and keeps the rest of the engine alive.
+code: path = world.data_dir / name
+
+
+FORMULA CLASS CoreSubsystem
+Base class. Subclass, set ``name``/``phase``, implement ``execute``.
+
+``execute(world)`` does its work against the shared world and returns
+``True`` / ``False`` / ``None`` (skipped) -- or ``None`` after calling
+``world.set_check(...)`` itself. Raising is allowed: the scheduler
+records the failure and keeps the rest of the engine alive.
+
+
+FORMULA CLASS EngineSubsystem
+One physics engine as a tick-driven organ of the single run.
+
+Tick mode drives the kernel stepper (``reset/sample/step/finish``)
+through the shared world clock; ``execute()`` keeps the legacy
+monolithic ``run()`` for the parallel/sequential execution modes.
+Both paths produce bit-identical series (kernel ``run()`` is itself
+the steppable cycle at dt = 1 s).
+code: viscous = 2.0 * st.nu / max(r0, eps)
+
+
+FORMULA CLASS LiveTelemetrySubsystem
+Fuse a live snapshot row at every tick, from ``world.live``.
+
+This is the simultaneity made visible: at model time ``t`` -- after
+every engine sampled, before any engine stepped -- it records all
+engines' ``u_max``/``r_core`` at that same ``t`` plus cross-engine
+mean/spread, the exact core law and the EF class into
+``world.timeline_live``. In tick mode with ``tick_dt=1`` these rows
+
+
+FORMULA CLASS FuseSubsystem
+Base class. Subclass, set ``name``/``phase``, implement ``execute``.
+
+``execute(world)`` does its work against the shared world and returns
+``True`` / ``False`` / ``None`` (skipped) -- or ``None`` after calling
+``world.set_check(...)`` itself. Raising is allowed: the scheduler
+records the failure and keeps the rest of the engine alive.
+
+
+FORMULA CLASS InvariantsSubsystem
+Base class. Subclass, set ``name``/``phase``, implement ``execute``.
+
+``execute(world)`` does its work against the shared world and returns
+``True`` / ``False`` / ``None`` (skipped) -- or ``None`` after calling
+``world.set_check(...)`` itself. Raising is allowed: the scheduler
+records the failure and keeps the rest of the engine alive.
+
+
+FORMULA default_subsystems(config: 'EngineConfig') -> 'List[Subsystem]'
+Built-in pure-Python organ system: boot, core, 4 tickable engines,
+live telemetry observer, fuse, and invariants.
+
+
+FORMULA CLASS EngineResult
+EngineResult(world: 'World', report: 'Dict[str, Any]')
+
+
+FORMULA CLASS TornadoEngine
+One engine. Register subsystems, call ``run()`` once, get one result.
+
+>>> result = TornadoEngine(EngineConfig(engine_seconds=3,
+...                                     invariants=False)).run()
+>>> result.ok and result.world.get("timeline")
+code: special = {id(s) for s in tickables} | {id(s) for s in observers}
+
+
+FORMULA run_sweep(config: 'EngineConfig', knob: 'str', values) -> 'Dict[str, Any]'
+Scan one knob over values; two families (repo tor_lab semantics).
+
+* closed-form knobs (default): cheap closed-profile metrics per point
+  (SI physics knobs + ScalingProfile numerics incl. ``reynolds``);
+* engine env knobs (prefix ``env:`` or env-only names): full coupled
+  tick-cycle runs with only the four engines + telemetry + fuse.
+
+
+FORMULA write_html_report(report: 'Dict[str, Any]', path) -> 'Path'
+Write the single-file HTML report (standalone: inline CSS/SVG only).
+
+
+FORMULA write_scene_script(path, scale_pairs=(), scene_time: 'float' = 0.0, n_z: 'int' = 121, n_debris: 'int' = 12, n_helix: 'int' = 241) -> 'Path'
+Write a Sculta scene script (.sculta text) from the solved profiles.
+
+Ported from the repository's 3D lab (master_equation / tor_lab scenes):
+T2 envelope revolve + height-aware SI condensation funnel revolve +
+corkscrew helix tube A2(z,t) + debris torus rings on the envelope.
+The script is plain text: any Sculta runner can consume it (scripts-only
+mode of the original lab); no binary is embedded in this file.
+code: zv = cfg.z_top_m * (0.15 + 0.8 * i / (int(n_debris) + 1))
+
+
+FORMULA write_timeline_csv(report: 'Dict[str, Any]', path) -> 'Path'
+Export the fused timeline of a report as flat CSV (one row per tick).
+
+
+FORMULA generate_ml_dataset(n: 'int' = 500, seed: 'int' = 42) -> 'List[Dict[str, Any]]'
+Sample the unified physics over ML_RANGES -> flat ML-ready records.
+
+Each record carries the sampled control-vector features (ML_FEATURES),
+the closed-form targets of the master-equation SI solver, and the EF
+band label of the peak wind. Deterministic for a given seed; this is
+the training set on which a network can learn the unified physics.
+
+
+FORMULA write_ml_dataset_csv(records: 'List[Dict[str, Any]]', path) -> 'Path'
+Write ML dataset records (features + targets + ef_label) as CSV.
+
+
+FORMULA real_tornado_records() -> 'List[Dict[str, Any]]'
+Real-event and committed-anchor records from the embedded protocols.
+
+Honest provenance: the observed rows are the Newcastle-Moore
+2013-05-20 radar couplet and the observed radial-profile fit; the
+benchmark rows carry the committed observed anchors vs model values;
+the grid-anchor row is the tornado_state design run (labelled as such,
+not a storm). No outside data is invented.
+code: u_couplet = 0.5 * (abs(vin) + abs(vout))
+
+
+FORMULA write_real_records_csv(records: 'List[Dict[str, Any]]', path) -> 'Path'
+Write real-anchor records as flat CSV (one row per record).
+
+
+FORMULA physics_spec() -> 'Dict[str, Any]'
+Machine-readable specification of the unified physics in this file:
+the master equation (all forms), its terms, exact laws, coupling,
+symbol table and the ML schema — everything a network needs to study
+the full code without reading it line by line.
+
+
+FORMULA physics_textbook(spec: 'Optional[Dict[str, Any]]' = None) -> 'str'
+Plain-text rendering of the physics spec: the whole master equation
+as readable text an LLM/network can ingest as training context.
+
+
+FORMULA write_physics_spec(path, spec: 'Optional[Dict[str, Any]]' = None) -> 'Path'
+Write the physics specification as JSON.
+
+
+FORMULA write_physics_textbook(path, spec: 'Optional[Dict[str, Any]]' = None) -> 'Path'
+Write the physics textbook (plain text) next to the JSON spec.
+
+
+FORMULA CLASS SurrogateMLP
+Small pure-stdlib MLP regressor (tanh hidden layer, linear output).
+
+Trained on unified-physics records it becomes a fast surrogate of the
+whole solver: control vector in, physics targets out.
+code: v = self.b2[t] + sum((h[j] * self.W2[t][j] for j in range(self.hidden)))
+
+
+FORMULA train_surrogate(records: 'List[Dict[str, Any]]', hidden: 'int' = 12, epochs: 'int' = 200, lr: 'float' = 0.03, seed: 'int' = 42, val_fraction: 'float' = 0.25, feature_names=('r0_m', 'u_max_ref_ms', 'alpha_c', 'z_top_m', 'delta_lcl_pa', 'w_up_peak_ms', 'reynolds'), target_names=('rc_diffused_600_m', 'zeta_axis_1_s', 'funnel_max_m', 'funnel_r_ground_m', 'funnel_r_10_m', 'delta_p_min_pa', 'gamma0_m2_s')) -> 'Tuple[SurrogateMLP, Dict[str, Any]]'
+Train the MLP surrogate on ML records; returns (model, metrics).
+
+Full-batch gradient descent with momentum on standardised features and
+targets; metrics report held-out RMSE/R^2 per target next to the
+mean-predictor baseline, so the learned physics is falsifiable.
+code: m = sum(vals) / len(vals)
+
+
+FORMULA save_surrogate(model: 'SurrogateMLP', path, metrics: 'Optional[Dict[str, Any]]' = None) -> 'Path'
+Serialise the surrogate (weights + metrics) as JSON.
+
+
+FORMULA load_surrogate(path) -> 'SurrogateMLP'
+Load a surrogate saved by save_surrogate.
+
+
+FORMULA generate_profile_dataset(n: 'int' = 500, seed: 'int' = 42, n_z: 'int' = 25) -> 'List[Dict[str, Any]]'
+ML records with full height profiles (one unified control vector).
+
+Profiles are sampled on height fractions 0..1 of each record's
+z_top_m: condensation funnel radius, core radius, peak wind u(z),
+T2 envelope (CorkscrewParams unified to the same control vector:
+H = z_top_m, alpha = atan(alpha_c)) and axial pressure deficit
+-(e/2) rho_s u(z)^2. Scalars are the usual ML_FEATURES/ML_TARGETS.
+code: nu = 1.0 / feat['reynolds']
+
+
+FORMULA profile_dataset_arrays(records: 'List[Dict[str, Any]]') -> 'Dict[str, Tuple[Tuple[int, ...], list, str]]'
+Flatten profile records into named (shape, flat values, descr).
+code: key = name + '_profile'
+
+
+FORMULA write_profile_dataset_npz(records: 'List[Dict[str, Any]]', path, n_z: 'int' = 25) -> 'Path'
+Write the profile dataset as .npz (zip of .npy) + JSON manifest.
+
+The .npz loads directly with numpy.load (and into PyTorch via
+torch.from_numpy), so external networks train on the exact profile
+vectors; heights are fractions of each record's z_top_m (the scalar
+z_top_m feature recovers metres). Pure stdlib: no binary writer deps.
+
+
+FORMULA write_profile_dataset_csv(records: 'List[Dict[str, Any]]', path) -> 'Path'
+Write profile records as wide CSV (profile samples as columns).
+
+
+FORMULA CLASS EFClassifier
+Multinomial logistic classifier over couplet/profile observables.
+
+
+FORMULA train_ef_classifier(records: 'List[Dict[str, Any]]', epochs: 'int' = 2500, lr: 'float' = 0.08, seed: 'int' = 42, val_fraction: 'float' = 0.25, anchor_weight: 'float' = 0.0) -> 'Tuple[EFClassifier, Dict[str, Any]]'
+Train EFClassifier on ML records; metrics vs majority baseline.
+code: b = [0.0] * nc
+
+
+FORMULA save_ef_classifier(model: 'EFClassifier', path, metrics: 'Optional[Dict[str, Any]]' = None) -> 'Path'
+Serialise the EF classifier (weights + metrics) as JSON.
+
+
+FORMULA load_ef_classifier(path) -> 'EFClassifier'
+Load an EF classifier saved by save_ef_classifier.
+
+
+FORMULA classify_event(model: 'EFClassifier', rc_m: 'float', u_ms: 'float') -> 'Tuple[str, Dict[str, float]]'
+Classify one observed couplet/profile core: (label, probabilities).
+
+
+FORMULA active_learning(rounds: 'int' = 3, n_init: 'int' = 200, n_query: 'int' = 50, pool_n: 'int' = 3000, hidden: 'int' = 12, epochs: 'int' = 150, seed: 'int' = 42, val_n: 'int' = 250) -> 'List[Dict[str, Any]]'
+Ensemble-uncertainty active learning against the unified solver.
+
+A pool of candidate control vectors is generated once; each round an
+ensemble of surrogates scores the pool by prediction disagreement
+(normalised by target scale), the most uncertain points are queried
+from the closed-form solver and added to the training set. Returns
+the per-round history with held-out R^2 on rc_diffused_600_m.
+code: mu = sum(vals) / len(vals)
+
+
+FORMULA train_profile_surrogate(records: 'List[Dict[str, Any]]', hidden: 'int' = 16, epochs: 'int' = 150, lr: 'float' = 0.03, seed: 'int' = 42, val_fraction: 'float' = 0.25) -> 'Tuple[SurrogateMLP, Dict[str, Any]]'
+Train one MLP on the height-profile state (funnel/core/u/envelope).
+
+dp_axis is NOT learned: it is the exact axial law dp = -(e/2) rho_s
+u(z)^2 applied to the predicted u profile — the same unification the
+solver itself uses. Metrics group R^2 by profile (dp via derivation).
+code: m = sum(vals) / len(vals)
+
+
+FORMULA profile_predict(model: 'SurrogateMLP', features: 'Dict[str, float]') -> 'Dict[str, List[float]]'
+Predict all height profiles for one control vector, reshaped.
+
+dp_axis follows from the predicted u profile by the exact axial law
+when the model was trained without dp targets.
+
+
+FORMULA ef_anchor_points() -> 'List[Dict[str, Any]]'
+Real observed couplet/profile points usable as weighted anchors.
+
+
+FORMULA generate_hybrid_dataset(n_synth: 'int' = 400, n_anchor: 'int' = 200, seed: 'int' = 42, sigma_rc: 'float' = 0.12, sigma_u: 'float' = 0.1) -> 'List[Dict[str, Any]]'
+Synthetic physics records + Moore-anchored physics + noisy real
+couplet replicates (domain-adaptation set).
+
+Anchored-physics records keep the full control vector but centre
+(r0, u_ref) on the observed Moore couplet with log-normal jitter;
+couplet replicates are pure observables (noisy Rc/V around both real
+anchors, labelled by their true band). Sigmas model radar couplet
+code: n_phys = int(n_anchor) // 2
+
+
+FORMULA main(argv: 'Optional[List[str]]' = None) -> 'int'
+code: _hdr = list(_ds['feature_names']) + ['ef_class', 'ef_label', 'morphology'] + list(_ds['target_names'])
+
+
+FORMULA CLASS UnifiedLabConfig
+Single source of truth for ALL physics, coupling, field, and solver knobs.
+
+
+FORMULA CLASS UnifiedState
+Single fused physical state q(t) shared across all physics modules.
+
+
+FORMULA CLASS UnifiedTornadoSolver
+Single coupled solver fusing RK4 state + 2D FFT omega(x,y,t) + SPH swarm.
+code: nu_t = mu_t / max(self.cfg.rho_s, 1e-06)
+
+
+FORMULA write_unified_lab_html(result: 'Dict[str, Any]', path: '_Union[str, Path]') -> 'Path'
+Write a standalone, zero-dependency interactive HTML5/Canvas Laboratory.
+
+
+FORMULA extract_universal_record(result: 'Dict[str, Any]') -> 'Dict[str, Any]'
+Convert a UnifiedTornadoSolver result into a strictly anonymized universal record.
+
+Drops all configuration identifiers, seeds, timestamps, and named-event references.
+Retains only dimensionless Buckingham-Pi invariants, scale-free profile shapes,
+and physics-derived target labels/characteristics.
+code: t_star = rc_fin / u_fin
+
+
+FORMULA generate_universal_dataset(n_samples: 'int' = 200, seed: 'int' = 12345, seconds: 'float' = 10.0, enable_spectral: 'bool' = False) -> 'Dict[str, Any]'
+Generate an anonymized universal dataset covering EF0-EF5 & all physics regimes.
+code: morph_counts[rec['morphology']] = morph_counts.get(rec['morphology'], 0) + 1
+
+
+FORMULA CLASS UniversalTornadoNet
+Compact pure-Python multi-task MLP: predicts EF class + physical characteristics.
+code: self.b1 = [0.0] * n_hidden
+
+
+RULE design_profile: u_theta(r) = u_max (r/rc) exp(-(r^2-rc^2)/(2 rc^2)); maximum at r = rc
+
+
+RULE design_pressure_deficit: Delta p(r) = -0.5*e*rho*u_max^2*exp(-r^2/rc^2), e = 2.718282 (cyclostrophic identity)
+
+
+RULE design_core_vorticity: zeta(0) = 2*sqrt(e)*u_max/rc = 3.297443*u_max/rc (solid-core limit)
+
+
+RULE design_circulation: Gamma(R) = 2*pi*R*u_theta(R) (Stokes identity)
+
+
+RULE core_diffusion: R_c^2(t) = R_c0^2 + 4*nu*t (exact Navier-Stokes core-diffusion law)
+
+
+RULE rayleigh_discriminant: Phi_R = 2*Omega*zeta; Phi_R > 0 => centrifugally stable, Phi_R < 0 => unstable
+
+
+RULE modal_growth: sigma_m = g0 - nu*(k^2 + m^2) - d_m + cross_m
+
+
+RULE bkm_integral: dBKM = 0.5*(Omega_inf^n + Omega_inf^(n+1))*dt (trapezoid accumulation)
+
+
+RULE precession_letter_W: Omega_p = kappa_w*Gamma1/(2*pi*R1^2) (m=1 precession of the tilted axis)
+
+
+RULE tremble_letter: omega_t = m_trem*Omega_p with m_trem = 6
+
+
+RULE flexural_letter_K: omega_w = omega_w_rel*Omega_p with omega_w_rel = 0.8 (snake letter)
+
+
+RULE helix_closure: k_h = 2/(H*tan(alpha)); chirality optimum beta(H/2) = 45 deg
+
+
+RULE kelvin_local_induction: omega_k = (2*S_theta/pi_L^2)*ln(1/Pi_a)*sin^2(pi*k/(2*N)) with N = 30 tiers, S_theta = 0.433072, Pi_a = 0.00261799, Pi_l = 0.10472
+
+
+RULE kelvin_quality: Q1 = omega_1/gamma (quality factor of the fundamental bending mode)
+
+
+RULE needle_gamma_certified: gamma = n_theta*C_n*V*Pi_a*ln(1+Pi_l)/(pi*R*Pi_l) on the Moore couplet anchor, V = 23.25 m/s, R = 53.6862 m
+
+
+RULE needle_core_growth: a^2(t) = a0^2 + 4*nu*t (viscous core growth of a needle filament)
+
+
+RULE moisture_identities: r_vs = r_v/RH and T_v = T*theta_v/theta (on common Exner factors)
+
+
+RULE smagorinsky_les: mu_t = rho*(Cs*Delta)^2*|S| with Delta = (dx*dy*dz)^(1/3)
+
+
+RULE mode_switch: s_mode(t): control -> 0, gyre -> 1, pulsed -> 1 inside window t in [0.75, 2.15], else 0
+
+
+RULE lamb_oseen: u_theta(r) = Gamma/(2*pi*r)*(1 - exp(-r^2/rc^2)); Burgers-Rott peak x* = 1.256431 rc
+
+
+RULE corkscrew_geometry: CorkscrewParams: cone H, R1 -> R2, alpha_deg, Gamma1, nu, kappa_w, A_snake, omega_w_rel, m_trem; scale_params(p, s) scales lengths and Gamma
+
+
+design_core_vorticity(u_max=30.0, rc=30.0) => zeta0 = 3.297443
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=30.0, rc=30.0) => dp0 = -1223.226823
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=30.0, rc=30.0) => dp0 = -1467.872187
+
+
+design_circulation(radius=100.0, u_max=30.0, rc=30.0) => Gamma = 400.479221
+
+
+design_circulation(radius=300.0, u_max=30.0, rc=30.0) => Gamma = 0.000000
+
+
+design_circulation(radius=900.0, u_max=30.0, rc=30.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=5655, rc=30.0) => (u_peak, r_peak) = (33.627193, 19.145181)
+
+
+design_core_vorticity(u_max=30.0, rc=50.0) => zeta0 = 1.978466
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=30.0, rc=50.0) => dp0 = -1223.226823
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=30.0, rc=50.0) => dp0 = -1467.872187
+
+
+design_circulation(radius=100.0, u_max=30.0, rc=50.0) => Gamma = 8411.808863
+
+
+design_circulation(radius=300.0, u_max=30.0, rc=50.0) => Gamma = 0.008520
+
+
+design_circulation(radius=900.0, u_max=30.0, rc=50.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=9425, rc=50.0) => (u_peak, r_peak) = (56.045321, 19.145181)
+
+
+design_core_vorticity(u_max=30.0, rc=80.0) => zeta0 = 1.236541
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=30.0, rc=80.0) => dp0 = -1223.226823
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=30.0, rc=80.0) => dp0 = -1467.872187
+
+
+design_circulation(radius=100.0, u_max=30.0, rc=80.0) => Gamma = 17785.489112
+
+
+design_circulation(radius=300.0, u_max=30.0, rc=80.0) => Gamma = 309.006639
+
+
+design_circulation(radius=900.0, u_max=30.0, rc=80.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=15080, rc=80.0) => (u_peak, r_peak) = (89.672514, 19.145181)
+
+
+design_core_vorticity(u_max=45.0, rc=30.0) => zeta0 = 4.946164
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=45.0, rc=30.0) => dp0 = -2752.260351
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=45.0, rc=30.0) => dp0 = -3302.712422
+
+
+design_circulation(radius=100.0, u_max=45.0, rc=30.0) => Gamma = 600.718832
+
+
+design_circulation(radius=300.0, u_max=45.0, rc=30.0) => Gamma = 0.000000
+
+
+design_circulation(radius=900.0, u_max=45.0, rc=30.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=8482, rc=30.0) => (u_peak, r_peak) = (33.627193, 28.717771)
+
+
+design_core_vorticity(u_max=45.0, rc=50.0) => zeta0 = 2.967698
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=45.0, rc=50.0) => dp0 = -2752.260351
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=45.0, rc=50.0) => dp0 = -3302.712422
+
+
+design_circulation(radius=100.0, u_max=45.0, rc=50.0) => Gamma = 12617.713294
+
+
+design_circulation(radius=300.0, u_max=45.0, rc=50.0) => Gamma = 0.012779
+
+
+design_circulation(radius=900.0, u_max=45.0, rc=50.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=14137, rc=50.0) => (u_peak, r_peak) = (56.045321, 28.717771)
+
+
+design_core_vorticity(u_max=45.0, rc=80.0) => zeta0 = 1.854811
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=45.0, rc=80.0) => dp0 = -2752.260351
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=45.0, rc=80.0) => dp0 = -3302.712422
+
+
+design_circulation(radius=100.0, u_max=45.0, rc=80.0) => Gamma = 26678.233668
+
+
+design_circulation(radius=300.0, u_max=45.0, rc=80.0) => Gamma = 463.509959
+
+
+design_circulation(radius=900.0, u_max=45.0, rc=80.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=22619, rc=80.0) => (u_peak, r_peak) = (89.672514, 28.717771)
+
+
+design_core_vorticity(u_max=60.0, rc=30.0) => zeta0 = 6.594885
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=60.0, rc=30.0) => dp0 = -4892.907291
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=60.0, rc=30.0) => dp0 = -5871.488749
+
+
+design_circulation(radius=100.0, u_max=60.0, rc=30.0) => Gamma = 800.958442
+
+
+design_circulation(radius=300.0, u_max=60.0, rc=30.0) => Gamma = 0.000000
+
+
+design_circulation(radius=900.0, u_max=60.0, rc=30.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=11310, rc=30.0) => (u_peak, r_peak) = (33.627193, 38.290361)
+
+
+design_core_vorticity(u_max=60.0, rc=50.0) => zeta0 = 3.956931
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=60.0, rc=50.0) => dp0 = -4892.907291
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=60.0, rc=50.0) => dp0 = -5871.488749
+
+
+design_circulation(radius=100.0, u_max=60.0, rc=50.0) => Gamma = 16823.617726
+
+
+design_circulation(radius=300.0, u_max=60.0, rc=50.0) => Gamma = 0.017039
+
+
+design_circulation(radius=900.0, u_max=60.0, rc=50.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=18850, rc=50.0) => (u_peak, r_peak) = (56.045321, 38.290361)
+
+
+design_core_vorticity(u_max=60.0, rc=80.0) => zeta0 = 2.473082
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=60.0, rc=80.0) => dp0 = -4892.907291
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=60.0, rc=80.0) => dp0 = -5871.488749
+
+
+design_circulation(radius=100.0, u_max=60.0, rc=80.0) => Gamma = 35570.978224
+
+
+design_circulation(radius=300.0, u_max=60.0, rc=80.0) => Gamma = 618.013278
+
+
+design_circulation(radius=900.0, u_max=60.0, rc=80.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=30159, rc=80.0) => (u_peak, r_peak) = (89.672514, 38.290361)
+
+
+design_core_vorticity(u_max=75.0, rc=30.0) => zeta0 = 8.243606
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=75.0, rc=30.0) => dp0 = -7645.167643
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=75.0, rc=30.0) => dp0 = -9174.201171
+
+
+design_circulation(radius=100.0, u_max=75.0, rc=30.0) => Gamma = 1001.198053
+
+
+design_circulation(radius=300.0, u_max=75.0, rc=30.0) => Gamma = 0.000000
+
+
+design_circulation(radius=900.0, u_max=75.0, rc=30.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=14137, rc=30.0) => (u_peak, r_peak) = (33.627193, 47.862951)
+
+
+design_core_vorticity(u_max=75.0, rc=50.0) => zeta0 = 4.946164
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=75.0, rc=50.0) => dp0 = -7645.167643
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=75.0, rc=50.0) => dp0 = -9174.201171
+
+
+design_circulation(radius=100.0, u_max=75.0, rc=50.0) => Gamma = 21029.522157
+
+
+design_circulation(radius=300.0, u_max=75.0, rc=50.0) => Gamma = 0.021299
+
+
+design_circulation(radius=900.0, u_max=75.0, rc=50.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=23562, rc=50.0) => (u_peak, r_peak) = (56.045321, 47.862951)
+
+
+design_core_vorticity(u_max=75.0, rc=80.0) => zeta0 = 3.091352
+
+
+design_pressure_deficit_peak(rho=1.0, u_max=75.0, rc=80.0) => dp0 = -7645.167643
+
+
+design_pressure_deficit_peak(rho=1.2, u_max=75.0, rc=80.0) => dp0 = -9174.201171
+
+
+design_circulation(radius=100.0, u_max=75.0, rc=80.0) => Gamma = 44463.722780
+
+
+design_circulation(radius=300.0, u_max=75.0, rc=80.0) => Gamma = 772.516598
+
+
+design_circulation(radius=900.0, u_max=75.0, rc=80.0) => Gamma = 0.000000
+
+
+lamb_oseen_peak(gamma=37699, rc=80.0) => (u_peak, r_peak) = (89.672514, 47.862951)
+
+
+rayleigh_discriminant(omega=0.2, zeta=0.5) => Phi_R = 0.200000
+
+
+rayleigh_discriminant(omega=0.2, zeta=1.0) => Phi_R = 0.400000
+
+
+rayleigh_discriminant(omega=0.2, zeta=1.5) => Phi_R = 0.600000
+
+
+rayleigh_discriminant(omega=0.5, zeta=0.5) => Phi_R = 0.500000
+
+
+rayleigh_discriminant(omega=0.5, zeta=1.0) => Phi_R = 1.000000
+
+
+rayleigh_discriminant(omega=0.5, zeta=1.5) => Phi_R = 1.500000
+
+
+rayleigh_discriminant(omega=0.9, zeta=0.5) => Phi_R = 0.900000
+
+
+rayleigh_discriminant(omega=0.9, zeta=1.0) => Phi_R = 1.800000
+
+
+rayleigh_discriminant(omega=0.9, zeta=1.5) => Phi_R = 2.700000
+
+
+modal_growth_rate(m=0, g0=0.15, nu=0.01, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.099600
+
+
+modal_growth_rate(m=0, g0=0.15, nu=0.01, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.096400
+
+
+modal_growth_rate(m=0, g0=0.15, nu=0.05, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.098000
+
+
+modal_growth_rate(m=0, g0=0.15, nu=0.05, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.082000
+
+
+modal_growth_rate(m=0, g0=0.3, nu=0.01, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.249600
+
+
+modal_growth_rate(m=0, g0=0.3, nu=0.01, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.246400
+
+
+modal_growth_rate(m=0, g0=0.3, nu=0.05, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.248000
+
+
+modal_growth_rate(m=0, g0=0.3, nu=0.05, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.232000
+
+
+modal_growth_rate(m=1, g0=0.15, nu=0.01, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.089600
+
+
+modal_growth_rate(m=1, g0=0.15, nu=0.01, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.086400
+
+
+modal_growth_rate(m=1, g0=0.15, nu=0.05, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.048000
+
+
+modal_growth_rate(m=1, g0=0.15, nu=0.05, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.032000
+
+
+modal_growth_rate(m=1, g0=0.3, nu=0.01, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.239600
+
+
+modal_growth_rate(m=1, g0=0.3, nu=0.01, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.236400
+
+
+modal_growth_rate(m=1, g0=0.3, nu=0.05, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.198000
+
+
+modal_growth_rate(m=1, g0=0.3, nu=0.05, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.182000
+
+
+modal_growth_rate(m=2, g0=0.15, nu=0.01, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.059600
+
+
+modal_growth_rate(m=2, g0=0.15, nu=0.01, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.056400
+
+
+modal_growth_rate(m=2, g0=0.15, nu=0.05, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = -0.102000
+
+
+modal_growth_rate(m=2, g0=0.15, nu=0.05, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = -0.118000
+
+
+modal_growth_rate(m=2, g0=0.3, nu=0.01, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.209600
+
+
+modal_growth_rate(m=2, g0=0.3, nu=0.01, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.206400
+
+
+modal_growth_rate(m=2, g0=0.3, nu=0.05, kk=0.2, d_m=0.1, cross_m=0.05) => sigma_m = 0.048000
+
+
+modal_growth_rate(m=2, g0=0.3, nu=0.05, kk=0.6, d_m=0.1, cross_m=0.05) => sigma_m = 0.032000
+
+
+bkm_step(w_max_prev=8.0, w_max_now=12.0, dt=0.5) => dBKM = 5.000000
+
+
+bkm_step(w_max_prev=3.0, w_max_now=6.0, dt=1.0) => dBKM = 4.500000
+
+
+bkm_step(w_max_prev=15.0, w_max_now=10.0, dt=0.25) => dBKM = 3.125000
+
+
+core_radius(rc0=20.0, nu=1.0, t=10.0) => R_c = 20.976177
+
+
+core_radius(rc0=20.0, nu=1.0, t=30.0) => R_c = 22.803509
+
+
+core_radius(rc0=20.0, nu=1.0, t=60.0) => R_c = 25.298221
+
+
+core_radius(rc0=20.0, nu=2.5, t=10.0) => R_c = 22.360680
+
+
+core_radius(rc0=20.0, nu=2.5, t=30.0) => R_c = 26.457513
+
+
+core_radius(rc0=20.0, nu=2.5, t=60.0) => R_c = 31.622777
+
+
+core_radius(rc0=50.0, nu=1.0, t=10.0) => R_c = 50.398413
+
+
+core_radius(rc0=50.0, nu=1.0, t=30.0) => R_c = 51.185936
+
+
+core_radius(rc0=50.0, nu=1.0, t=60.0) => R_c = 52.345009
+
+
+core_radius(rc0=50.0, nu=2.5, t=10.0) => R_c = 50.990195
+
+
+core_radius(rc0=50.0, nu=2.5, t=30.0) => R_c = 52.915026
+
+
+core_radius(rc0=50.0, nu=2.5, t=60.0) => R_c = 55.677644
+
+
+kelvin_lia_omega(k=1) => omega_k = 1.286207
+
+
+kelvin_lia_omega(k=2) => omega_k = 5.130736
+
+
+kelvin_lia_omega(k=3) => omega_k = 11.491466
+
+
+kelvin_quality_factor(gamma=0.05) => Q1 = 25.724141
+
+
+kelvin_quality_factor(gamma=0.1) => Q1 = 12.862070
+
+
+kelvin_quality_factor(gamma=0.2) => Q1 = 6.431035
+
+
+pi_needle_gamma_certified(n_theta=2, c_n=0.8) => gamma = 0.000549
+
+
+pi_needle_gamma_certified(n_theta=2, c_n=1.0) => gamma = 0.000686
+
+
+pi_needle_gamma_certified(n_theta=2, c_n=1.2) => gamma = 0.000824
+
+
+pi_needle_gamma_certified(n_theta=4, c_n=0.8) => gamma = 0.001098
+
+
+pi_needle_gamma_certified(n_theta=4, c_n=1.0) => gamma = 0.001373
+
+
+pi_needle_gamma_certified(n_theta=4, c_n=1.2) => gamma = 0.001647
+
+
+pi_needle_gamma_certified(n_theta=6, c_n=0.8) => gamma = 0.001647
+
+
+pi_needle_gamma_certified(n_theta=6, c_n=1.0) => gamma = 0.002059
+
+
+pi_needle_gamma_certified(n_theta=6, c_n=1.2) => gamma = 0.002471
+
+
+corkscrew_omega_family(H=1200.0, R1=40.0, R2=25.0, alpha_deg=10.0, Gamma1=22000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.175070, 1.050423, 0.140056, 0.009452)
+
+
+corkscrew_omega_family(H=1200.0, R1=40.0, R2=25.0, alpha_deg=10.0, Gamma1=33000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.262606, 1.575634, 0.210085, 0.009452)
+
+
+corkscrew_omega_family(H=1200.0, R1=40.0, R2=25.0, alpha_deg=10.0, Gamma1=44000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.350141, 2.100845, 0.280113, 0.009452)
+
+
+corkscrew_omega_family(H=900.0, R1=35.0, R2=18.0, alpha_deg=8.0, Gamma1=22000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.228663, 1.371981, 0.182931, 0.015812)
+
+
+corkscrew_omega_family(H=900.0, R1=35.0, R2=18.0, alpha_deg=8.0, Gamma1=33000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.342995, 2.057971, 0.274396, 0.015812)
+
+
+corkscrew_omega_family(H=900.0, R1=35.0, R2=18.0, alpha_deg=8.0, Gamma1=44000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.457327, 2.743961, 0.365861, 0.015812)
+
+
+corkscrew_omega_family(H=1500.0, R1=50.0, R2=30.0, alpha_deg=12.0, Gamma1=22000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.112045, 0.672270, 0.089636, 0.006273)
+
+
+corkscrew_omega_family(H=1500.0, R1=50.0, R2=30.0, alpha_deg=12.0, Gamma1=33000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.168068, 1.008406, 0.134454, 0.006273)
+
+
+corkscrew_omega_family(H=1500.0, R1=50.0, R2=30.0, alpha_deg=12.0, Gamma1=44000.0) => (Omega_p, omega_t, omega_w, k_h) = (0.224090, 1.344541, 0.179272, 0.006273)
+
+
+moisture_identities(mixing_ratio=0.012, rh_percent=85.0, theta=300.0, theta_v=302.0) => (r_vs, T_v_ratio) = (0.014118, 1.006667)
+
+
+moisture_identities(mixing_ratio=0.008, rh_percent=60.0, theta=310.0, theta_v=308.0) => (r_vs, T_v_ratio) = (0.013333, 0.993548)
+
+
+moisture_identities(mixing_ratio=0.016, rh_percent=95.0, theta=295.0, theta_v=299.0) => (r_vs, T_v_ratio) = (0.016842, 1.013559)
+
+
+=== LAB DOCUMENT FEATURES ===
+
+
+FORMULA PROSE ядра `R_c^2 = R_c0^2 + 4 nu t` (~2% на горизонте 60 с).
+
+
+FORMULA PROSE Био-Савара + вязкий рост `dR/dt = 2 nu/R`, RK4; сохранение циркуляции
+
+
+=== LAB DOCUMENT LAB README ===
+
+
+FORMULA PROSE reynolds                  Reynolds number Re (nu = 1/Re)
+
+
+FORMULA PROSE diffusion `R_c^2 = R_c0^2 + 4 nu t`, precession phase, helix phase, Kelvin
+
+
+=== LAB DOCUMENT MASTER DOC ===
+
+
+FORMULA PROSE - winding wavenumber `k_h = 2/(H tan(alpha))` — the chiral optimum puts the
+
+
+FORMULA PROSE - Bragg synchronism `n_res = 2/(pi tan(alpha))` between Kelvin modes 3 and 4;
+
+
+FORMULA PROSE - Burgers–Rott peak `r_peak/R_c = sqrt(x*)` with `e^x = 1 + 2x`;
+
+
+FORMULA PROSE - core diffusion `R_c^2(t) = R_c0^2 + 4 nu t` (exact Navier–Stokes law).

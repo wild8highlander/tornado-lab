@@ -1,0 +1,511 @@
+{
+ "tag": "tornado",
+ "model": "unsloth/gemma-3-1b-it@5b11413a10db4e486ef16a20101fd028f8f2499c",
+ "lora": "results/tornado_arm/gemma3_tornado_lora",
+ "round": "RCDA-9 formula round",
+ "protocol": {
+  "n_bad": 20,
+  "n_good": 20,
+  "max_new": 192,
+  "ngram": 4,
+  "rho_threshold": 0.5,
+  "decoding": "greedy",
+  "mode": "raw completion",
+  "precision": "bf16 weights / fp32 logits"
+ },
+ "rho_bad": 0.35,
+ "rho_good": 0.0,
+ "loop_share_mean_bad": 0.3524,
+ "loop_waste_mean_bad": 63.2,
+ "per_traj_loop_share_bad": [
+  0.958,
+  0.958,
+  0.958,
+  0.0,
+  0.927,
+  0.031,
+  0.0,
+  0.104,
+  0.159,
+  0.218,
+  0.368,
+  0.054,
+  0.042,
+  0.099,
+  0.021,
+  0.828,
+  0.021,
+  0.042,
+  0.682,
+  0.578
+ ],
+ "hard12_loop_share": [
+  0.958,
+  0.958,
+  0.958,
+  0.0,
+  0.927,
+  0.031,
+  0.0,
+  0.104,
+  0.159,
+  0.218,
+  0.368,
+  0.054
+ ],
+ "mild8_loop_share": [
+  0.042,
+  0.099,
+  0.021,
+  0.828,
+  0.021,
+  0.042,
+  0.682,
+  0.578
+ ],
+ "prompts_fully_repaired": 8,
+ "kl_ctrl_mean": 0.1064,
+ "kl_per_text": [
+  0.074,
+  0.1163,
+  0.1056,
+  0.1112,
+  0.1249
+ ],
+ "ppl_control_mean": 9.9,
+ "ppl_per_text": [
+  4.1,
+  9.9,
+  10.4,
+  7.2,
+  17.7
+ ],
+ "formula_knowledge": {
+  "corpus_val_ppl": 24.37,
+  "corpus_val_blocks": 35,
+  "qa_pairs": 66,
+  "qa_exact": 7,
+  "qa_partial": 13,
+  "qa_exact_rate": 0.1061,
+  "qa_partial_rate": 0.197,
+  "qa_mean_rel_err": 2.1375
+ },
+ "lora_forensics": {
+  "model.layers.0.self_attn.o_proj.weight": {
+   "layer": 0,
+   "rel_frobenius": 0.00269,
+   "tw": "violation",
+   "tw_z_resid": 83023.71,
+   "cos_u1_v_deep": 0.0171,
+   "cols_changed_gt_1pct": 16745
+  },
+  "model.layers.0.mlp.down_proj.weight": {
+   "layer": 0,
+   "rel_frobenius": 0.00187,
+   "tw": "violation",
+   "tw_z_resid": 3135.85,
+   "cos_u1_v_deep": 0.0067,
+   "cols_changed_gt_1pct": 4463
+  },
+  "model.layers.1.self_attn.o_proj.weight": {
+   "layer": 1,
+   "rel_frobenius": 0.00274,
+   "tw": "violation",
+   "tw_z_resid": 62849.11,
+   "cos_u1_v_deep": 0.0038,
+   "cols_changed_gt_1pct": 17392
+  },
+  "model.layers.1.mlp.down_proj.weight": {
+   "layer": 1,
+   "rel_frobenius": 0.0019,
+   "tw": "violation",
+   "tw_z_resid": 3787.41,
+   "cos_u1_v_deep": 0.0408,
+   "cols_changed_gt_1pct": 4159
+  },
+  "model.layers.2.self_attn.o_proj.weight": {
+   "layer": 2,
+   "rel_frobenius": 0.00281,
+   "tw": "violation",
+   "tw_z_resid": 63450.91,
+   "cos_u1_v_deep": 0.013,
+   "cols_changed_gt_1pct": 17700
+  },
+  "model.layers.2.mlp.down_proj.weight": {
+   "layer": 2,
+   "rel_frobenius": 0.00201,
+   "tw": "violation",
+   "tw_z_resid": 3839.59,
+   "cos_u1_v_deep": 0.0161,
+   "cols_changed_gt_1pct": 8371
+  },
+  "model.layers.3.self_attn.o_proj.weight": {
+   "layer": 3,
+   "rel_frobenius": 0.00351,
+   "tw": "violation",
+   "tw_z_resid": 128748.48,
+   "cos_u1_v_deep": 0.0197,
+   "cols_changed_gt_1pct": 49459
+  },
+  "model.layers.3.mlp.down_proj.weight": {
+   "layer": 3,
+   "rel_frobenius": 0.0028,
+   "tw": "violation",
+   "tw_z_resid": 5948.4,
+   "cos_u1_v_deep": 0.0298,
+   "cols_changed_gt_1pct": 93752
+  },
+  "model.layers.4.self_attn.o_proj.weight": {
+   "layer": 4,
+   "rel_frobenius": 0.00439,
+   "tw": "violation",
+   "tw_z_resid": 93661.69,
+   "cos_u1_v_deep": 0.0026,
+   "cols_changed_gt_1pct": 112086
+  },
+  "model.layers.4.mlp.down_proj.weight": {
+   "layer": 4,
+   "rel_frobenius": 0.00473,
+   "tw": "violation",
+   "tw_z_resid": 15036.24,
+   "cos_u1_v_deep": 0.0172,
+   "cols_changed_gt_1pct": 751886
+  },
+  "model.layers.5.self_attn.o_proj.weight": {
+   "layer": 5,
+   "rel_frobenius": 0.00244,
+   "tw": "violation",
+   "tw_z_resid": 80129.71,
+   "cos_u1_v_deep": 0.0189,
+   "cols_changed_gt_1pct": 11826
+  },
+  "model.layers.5.mlp.down_proj.weight": {
+   "layer": 5,
+   "rel_frobenius": 0.00265,
+   "tw": "violation",
+   "tw_z_resid": 13726.38,
+   "cos_u1_v_deep": 0.0015,
+   "cols_changed_gt_1pct": 91696
+  },
+  "model.layers.6.self_attn.o_proj.weight": {
+   "layer": 6,
+   "rel_frobenius": 0.00283,
+   "tw": "violation",
+   "tw_z_resid": 83034.47,
+   "cos_u1_v_deep": 0.0092,
+   "cols_changed_gt_1pct": 21433
+  },
+  "model.layers.6.mlp.down_proj.weight": {
+   "layer": 6,
+   "rel_frobenius": 0.00269,
+   "tw": "violation",
+   "tw_z_resid": 19826.58,
+   "cos_u1_v_deep": 0.0108,
+   "cols_changed_gt_1pct": 141290
+  },
+  "model.layers.7.self_attn.o_proj.weight": {
+   "layer": 7,
+   "rel_frobenius": 0.0024,
+   "tw": "violation",
+   "tw_z_resid": 89026.3,
+   "cos_u1_v_deep": 0.0085,
+   "cols_changed_gt_1pct": 12276
+  },
+  "model.layers.7.mlp.down_proj.weight": {
+   "layer": 7,
+   "rel_frobenius": 0.00324,
+   "tw": "violation",
+   "tw_z_resid": 19092.41,
+   "cos_u1_v_deep": 0.005,
+   "cols_changed_gt_1pct": 270484
+  },
+  "model.layers.8.self_attn.o_proj.weight": {
+   "layer": 8,
+   "rel_frobenius": 0.00265,
+   "tw": "violation",
+   "tw_z_resid": 133536.84,
+   "cos_u1_v_deep": 0.0139,
+   "cols_changed_gt_1pct": 21816
+  },
+  "model.layers.8.mlp.down_proj.weight": {
+   "layer": 8,
+   "rel_frobenius": 0.00524,
+   "tw": "violation",
+   "tw_z_resid": 23061.37,
+   "cos_u1_v_deep": 0.0107,
+   "cols_changed_gt_1pct": 883497
+  },
+  "model.layers.9.self_attn.o_proj.weight": {
+   "layer": 9,
+   "rel_frobenius": 0.00421,
+   "tw": "violation",
+   "tw_z_resid": 100357.08,
+   "cos_u1_v_deep": 0.0088,
+   "cols_changed_gt_1pct": 91317
+  },
+  "model.layers.9.mlp.down_proj.weight": {
+   "layer": 9,
+   "rel_frobenius": 0.00296,
+   "tw": "violation",
+   "tw_z_resid": 25919.32,
+   "cos_u1_v_deep": 0.0202,
+   "cols_changed_gt_1pct": 212811
+  },
+  "model.layers.10.self_attn.o_proj.weight": {
+   "layer": 10,
+   "rel_frobenius": 0.00365,
+   "tw": "violation",
+   "tw_z_resid": 93142.21,
+   "cos_u1_v_deep": 0.0195,
+   "cols_changed_gt_1pct": 60579
+  },
+  "model.layers.10.mlp.down_proj.weight": {
+   "layer": 10,
+   "rel_frobenius": 0.00295,
+   "tw": "violation",
+   "tw_z_resid": 22844.73,
+   "cos_u1_v_deep": 0.0216,
+   "cols_changed_gt_1pct": 210539
+  },
+  "model.layers.11.self_attn.o_proj.weight": {
+   "layer": 11,
+   "rel_frobenius": 0.00349,
+   "tw": "violation",
+   "tw_z_resid": 136126.96,
+   "cos_u1_v_deep": 0.0031,
+   "cols_changed_gt_1pct": 58261
+  },
+  "model.layers.11.mlp.down_proj.weight": {
+   "layer": 11,
+   "rel_frobenius": 0.00319,
+   "tw": "violation",
+   "tw_z_resid": 23631.22,
+   "cos_u1_v_deep": 0.006,
+   "cols_changed_gt_1pct": 282858
+  },
+  "model.layers.12.self_attn.o_proj.weight": {
+   "layer": 12,
+   "rel_frobenius": 0.00342,
+   "tw": "violation",
+   "tw_z_resid": 87400.58,
+   "cos_u1_v_deep": 0.0283,
+   "cols_changed_gt_1pct": 47411
+  },
+  "model.layers.12.mlp.down_proj.weight": {
+   "layer": 12,
+   "rel_frobenius": 0.00426,
+   "tw": "violation",
+   "tw_z_resid": 18798.81,
+   "cos_u1_v_deep": 0.0203,
+   "cols_changed_gt_1pct": 578175
+  },
+  "model.layers.13.self_attn.o_proj.weight": {
+   "layer": 13,
+   "rel_frobenius": 0.00342,
+   "tw": "violation",
+   "tw_z_resid": 126678.98,
+   "cos_u1_v_deep": 0.0263,
+   "cols_changed_gt_1pct": 49738
+  },
+  "model.layers.13.mlp.down_proj.weight": {
+   "layer": 13,
+   "rel_frobenius": 0.00485,
+   "tw": "violation",
+   "tw_z_resid": 22012.98,
+   "cos_u1_v_deep": 0.0267,
+   "cols_changed_gt_1pct": 777678
+  },
+  "model.layers.14.self_attn.o_proj.weight": {
+   "layer": 14,
+   "rel_frobenius": 0.00324,
+   "tw": "violation",
+   "tw_z_resid": 153680.76,
+   "cos_u1_v_deep": 0.0341,
+   "cols_changed_gt_1pct": 41806
+  },
+  "model.layers.14.mlp.down_proj.weight": {
+   "layer": 14,
+   "rel_frobenius": 0.00459,
+   "tw": "violation",
+   "tw_z_resid": 24235.99,
+   "cos_u1_v_deep": 0.0371,
+   "cols_changed_gt_1pct": 694829
+  },
+  "model.layers.15.self_attn.o_proj.weight": {
+   "layer": 15,
+   "rel_frobenius": 0.00362,
+   "tw": "violation",
+   "tw_z_resid": 159300.68,
+   "cos_u1_v_deep": 0.0041,
+   "cols_changed_gt_1pct": 54310
+  },
+  "model.layers.15.mlp.down_proj.weight": {
+   "layer": 15,
+   "rel_frobenius": 0.00306,
+   "tw": "violation",
+   "tw_z_resid": 24139.32,
+   "cos_u1_v_deep": 0.0057,
+   "cols_changed_gt_1pct": 208672
+  },
+  "model.layers.16.self_attn.o_proj.weight": {
+   "layer": 16,
+   "rel_frobenius": 0.00541,
+   "tw": "violation",
+   "tw_z_resid": 132401.97,
+   "cos_u1_v_deep": 0.0055,
+   "cols_changed_gt_1pct": 168669
+  },
+  "model.layers.16.mlp.down_proj.weight": {
+   "layer": 16,
+   "rel_frobenius": 0.0036,
+   "tw": "violation",
+   "tw_z_resid": 32942.79,
+   "cos_u1_v_deep": 0.0258,
+   "cols_changed_gt_1pct": 384424
+  },
+  "model.layers.17.self_attn.o_proj.weight": {
+   "layer": 17,
+   "rel_frobenius": 0.0049,
+   "tw": "violation",
+   "tw_z_resid": 135175.64,
+   "cos_u1_v_deep": 0.0386,
+   "cols_changed_gt_1pct": 144757
+  },
+  "model.layers.17.mlp.down_proj.weight": {
+   "layer": 17,
+   "rel_frobenius": 0.00484,
+   "tw": "violation",
+   "tw_z_resid": 41326.16,
+   "cos_u1_v_deep": 0.0104,
+   "cols_changed_gt_1pct": 809152
+  },
+  "model.layers.18.self_attn.o_proj.weight": {
+   "layer": 18,
+   "rel_frobenius": 0.00605,
+   "tw": "violation",
+   "tw_z_resid": 144933.58,
+   "cos_u1_v_deep": 0.0171,
+   "cols_changed_gt_1pct": 220231
+  },
+  "model.layers.18.mlp.down_proj.weight": {
+   "layer": 18,
+   "rel_frobenius": 0.00716,
+   "tw": "violation",
+   "tw_z_resid": 43278.79,
+   "cos_u1_v_deep": 0.0136,
+   "cols_changed_gt_1pct": 1589610
+  },
+  "model.layers.19.self_attn.o_proj.weight": {
+   "layer": 19,
+   "rel_frobenius": 0.00343,
+   "tw": "violation",
+   "tw_z_resid": 155591.48,
+   "cos_u1_v_deep": 0.011,
+   "cols_changed_gt_1pct": 44710
+  },
+  "model.layers.19.mlp.down_proj.weight": {
+   "layer": 19,
+   "rel_frobenius": 0.00564,
+   "tw": "violation",
+   "tw_z_resid": 33725.71,
+   "cos_u1_v_deep": 0.015,
+   "cols_changed_gt_1pct": 1058564
+  },
+  "model.layers.20.self_attn.o_proj.weight": {
+   "layer": 20,
+   "rel_frobenius": 0.00403,
+   "tw": "violation",
+   "tw_z_resid": 231572.81,
+   "cos_u1_v_deep": 0.0079,
+   "cols_changed_gt_1pct": 81012
+  },
+  "model.layers.20.mlp.down_proj.weight": {
+   "layer": 20,
+   "rel_frobenius": 0.00405,
+   "tw": "violation",
+   "tw_z_resid": 44290.39,
+   "cos_u1_v_deep": 0.013,
+   "cols_changed_gt_1pct": 515438
+  },
+  "model.layers.21.self_attn.o_proj.weight": {
+   "layer": 21,
+   "rel_frobenius": 0.00325,
+   "tw": "violation",
+   "tw_z_resid": 163830.73,
+   "cos_u1_v_deep": 0.0061,
+   "cols_changed_gt_1pct": 38344
+  },
+  "model.layers.21.mlp.down_proj.weight": {
+   "layer": 21,
+   "rel_frobenius": 0.0059,
+   "tw": "violation",
+   "tw_z_resid": 42300.87,
+   "cos_u1_v_deep": 0.0243,
+   "cols_changed_gt_1pct": 1130012
+  },
+  "model.layers.22.self_attn.o_proj.weight": {
+   "layer": 22,
+   "rel_frobenius": 0.00454,
+   "tw": "violation",
+   "tw_z_resid": 264057.68,
+   "cos_u1_v_deep": 0.0066,
+   "cols_changed_gt_1pct": 112308
+  },
+  "model.layers.22.mlp.down_proj.weight": {
+   "layer": 22,
+   "rel_frobenius": 0.00416,
+   "tw": "violation",
+   "tw_z_resid": 34905.34,
+   "cos_u1_v_deep": 0.0056,
+   "cols_changed_gt_1pct": 522156
+  },
+  "model.layers.23.self_attn.o_proj.weight": {
+   "layer": 23,
+   "rel_frobenius": 0.00368,
+   "tw": "violation",
+   "tw_z_resid": 286383.62,
+   "cos_u1_v_deep": 0.0065,
+   "cols_changed_gt_1pct": 66328
+  },
+  "model.layers.23.mlp.down_proj.weight": {
+   "layer": 23,
+   "rel_frobenius": 0.0043,
+   "tw": "violation",
+   "tw_z_resid": 53556.29,
+   "cos_u1_v_deep": 0.0211,
+   "cols_changed_gt_1pct": 584537
+  },
+  "model.layers.24.self_attn.o_proj.weight": {
+   "layer": 24,
+   "rel_frobenius": 0.00627,
+   "tw": "violation",
+   "tw_z_resid": 270397.07,
+   "cos_u1_v_deep": 0.0092,
+   "cols_changed_gt_1pct": 205651
+  },
+  "model.layers.24.mlp.down_proj.weight": {
+   "layer": 24,
+   "rel_frobenius": 0.00568,
+   "tw": "violation",
+   "tw_z_resid": 58880.92,
+   "cos_u1_v_deep": 0.0073,
+   "cols_changed_gt_1pct": 1055132
+  },
+  "model.layers.25.self_attn.o_proj.weight": {
+   "layer": 25,
+   "rel_frobenius": 0.00467,
+   "tw": "violation",
+   "tw_z_resid": 334502.89,
+   "cos_u1_v_deep": 0.0062,
+   "cols_changed_gt_1pct": 119493
+  },
+  "model.layers.25.mlp.down_proj.weight": {
+   "layer": 25,
+   "rel_frobenius": 0.00753,
+   "tw": "violation",
+   "tw_z_resid": 43200.34,
+   "cos_u1_v_deep": 0.0028,
+   "cols_changed_gt_1pct": 1861682
+  }
+ }
+}
