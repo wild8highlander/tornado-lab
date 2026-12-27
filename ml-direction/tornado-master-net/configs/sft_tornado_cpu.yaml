@@ -1,0 +1,47 @@
+### LlamaFactory SFT/LoRA config — the tornado corpus arm of TORNADO-9 (CPU run)
+# Run:  llamafactory-cli train configs/sft_tornado_cpu.yaml [overrides...]
+# What: supervised pretraining (pt stage, raw completion) of the merged
+#       base+A1 model (the phase-1 RCDA-9 corpus arm adapter already merged)
+#       on the TORNADO-9 corpus: 77 chunks of the tornado master-equation
+#       laboratory (doc blocks of Tornado Master-Phys.py, RULE lines,
+#       computed pairs on the train grid, lab prose formula lines).
+#       Geometry matches the RCDA-9 formulas arm (LoRA r=8, all-linear)
+#       so the two rounds stay comparable.
+# Box:  CPU-only (2 cores, 4 GB RAM) — bf16 weights via model config,
+#       per-device batch 1, no packing.
+
+### model
+# model_name_or_path is passed on the command line by the pipeline
+# (locally: the merged base+A1 snapshot; in CI: $GEMMA_MODEL-merged path)
+stage: pt
+do_train: true
+finetuning_type: lora
+lora_target: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
+lora_rank: 8
+lora_alpha: 16
+
+### dataset
+dataset: tornado
+dataset_dir: data
+template: gemma
+cutoff_len: 512
+packing: false          # every example starts at position 0 (raw-completion
+                        # evaluation protocol of the RCDA evaluator)
+overwrite_cache: true
+preprocessing_num_workers: 1
+
+### output
+output_dir: results/tornado_arm/gemma3_tornado_lora
+logging_steps: 5
+save_steps: 50
+plot_loss: true
+overwrite_output_dir: true
+
+### train
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1
+learning_rate: 5.0e-5
+num_train_epochs: 3.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.05
+bf16: false
